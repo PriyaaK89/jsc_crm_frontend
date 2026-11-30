@@ -11,6 +11,7 @@ import { API_ENDPOINTS } from "../../../services/endpoints";
 import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import DeleteLedgerModal from "../../../components/models/DeleteLedgerModal";
 import { usePermissions } from "../../../context/PermissionContext";
+import SubGroupSelect from "../../../components/Accountingmastercomponents/SubGroupSelect";
 
 function ViewLedger() {
 
@@ -34,6 +35,16 @@ function ViewLedger() {
 
   // Search
   const [search, setSearch] = useState("");
+  // Group / sub-group filters
+  const [groups, setGroups] = useState([]);
+  const [groupFilter, setGroupFilter] = useState("");
+  const [subGroupFilter, setSubGroupFilter] = useState("");
+
+  useEffect(() => {
+    API.get(`${API_ENDPOINTS?.get_account_group_list}?page=1&limit=200`)
+      .then((res) => setGroups(res?.data?.data || []))
+      .catch(() => setGroups([]));
+  }, []);
 
   const getLedgerList = async () => {
     try {
@@ -44,6 +55,8 @@ function ViewLedger() {
         limit: perPage,
         search: search,
       });
+      if (groupFilter) queryParams.set("group_id", groupFilter);
+      if (groupFilter && subGroupFilter) queryParams.set("sub_group_id", subGroupFilter);
 
       const response = await API.get(
         `${API_ENDPOINTS?.get_ledger}?${queryParams.toString()}`
@@ -79,7 +92,7 @@ function ViewLedger() {
       getLedgerList();
     }, 500);
     return () => clearTimeout(delayDebounce);
-  }, [currentPage, perPage, search]);
+  }, [currentPage, perPage, search, groupFilter, subGroupFilter]);
 
   const formatDate = (date) => {
     if (!date) return "-";
@@ -139,6 +152,29 @@ function ViewLedger() {
             {/* <FormLabel fontSize="13px"> Search Ledger </FormLabel> */}
             <Input placeholder="Search by ledger name" value={search} onChange={(e) => setSearch(e.target.value)} bg="white" />
           </FormControl>
+
+          <FormControl maxW="240px">
+            <Select
+              placeholder="All groups"
+              value={groupFilter}
+              onChange={(e) => { setGroupFilter(e.target.value); setSubGroupFilter(""); setCurrentPage(1); }}
+              bg="white"
+            >
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>{g.group_name}</option>
+              ))}
+            </Select>
+          </FormControl>
+
+          <Box maxW="240px" w="100%">
+            <SubGroupSelect
+              mode="filter"
+              showLabel={false}
+              groupId={groupFilter}
+              value={subGroupFilter}
+              onChange={(v) => { setSubGroupFilter(v); setCurrentPage(1); }}
+            />
+          </Box>
 
           <Text
             fontSize="14px"
@@ -200,6 +236,9 @@ function ViewLedger() {
                         {/* Group */}
                         <Td>
                           <Badge colorScheme="blue" className="ledger_badge"> {item?.group?.name || "-"} </Badge>
+                          {item?.sub_group?.name && (
+                            <Text fontSize="11px" color="gray.600" mt={1}>{item.sub_group.name}</Text>
+                          )}
                         </Td>
 
                         {/* Balance Type */}

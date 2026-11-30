@@ -45,6 +45,7 @@ import ESignSuccess from "../components/redirection-pages/esign-success";
 import ESignError from "../components/redirection-pages/esign-error";
 import EmpAttendanceLayout from "../components/layout/Reports/EmpAttendaneLayout";
 import ViewDistributorLayout from "../components/layout/Reports/ViewDistributorLayout";
+
 import SchedulingAlertsReportLayout from "../components/layout/Reports/Scheduling&AlertReportLayout";
 import PartyTransactionReportLayout from '../components/layout/Reports/PartyTransactionReportLayout';
 import GetEmployeeExpenseReportLayout from '../components/layout/Reports/GetEmployeeExpenseReportLayout';
@@ -133,6 +134,7 @@ import BpReports from "../pages/BusinessPlan/BpReports";
 import BpSettings from "../pages/BusinessPlan/BpSettings";
 import BpTargetSheets from "../pages/BusinessPlan/BpTargetSheets";
 import BpTargetSheetView from "../pages/BusinessPlan/BpTargetSheetView";
+// Advance Booking (ABS)
 import AbsLayout from "../components/layout/AdvanceBooking/AbsLayout";
 import AbsDashboard from "../pages/AdvanceBooking/AbsDashboard";
 import AbsBookings from "../pages/AdvanceBooking/AbsBookings";
@@ -163,6 +165,10 @@ import BeatLayout from "../components/layout/MiscActions/BeatHIstoryLayout";
 import AssignPermissionsLayout from "../components/layout/HRMaster/AssignPermissionsLayout";
 import PermissionGate from "../routes/PermissionGate";
 import PermissionManagementLayout from "../components/layout/HRMaster/PermissionManagementLayout";
+import LeaveRequestsLayout from "../components/layout/HRMaster/LeaveRequestsLayout";
+import AgreementRequestsLayout from "../components/layout/DistributorLayout/AgreementRequestsLayout"; // NEW
+import ApprovedDistributorsLayout from "../components/layout/DistributorLayout/ApprovedDistributorsLayout"; // NEW
+import SubGroupsLayout from "../components/layout/AccountingMasterLayout/SubGroupsLayout";
 import BusinessPlanLayout from "../components/layout/BusinessPlan/BusinessPlanLayout";
 
 
@@ -179,6 +185,7 @@ function App() {
         <Route path="/hr-mgmt/change-password" element={<ChangePasswordLayout />} />
         <Route path="/hr-mgmt/assign-permissions/:userId" element={<AssignPermissionsLayout />} />
         <Route path="/hr-mgmt/permission-management" element={<PermissionManagementLayout />} />
+        <Route path="/hr-mgmt/leave-requests" element={<LeaveRequestsLayout />} />
         <Route path="/hr-mgmt/dept/add-department" element={<DepartmentLayout />} />
         <Route path="/hr-mgmt/roles/add-job-role" element={<JobRoleLayout />} />
         <Route path="/hr-mgmt/view-employee-list" element={<EmployeeListLayout />} />
@@ -201,12 +208,15 @@ function App() {
 
         <Route path='/accounting-master/create-group' element={<CreateGroupLayout />} />
         <Route path='/accounting-master/view-group' element={<ViewGroupLayout />} />
+        <Route path='/accounting-master/sub-groups' element={<SubGroupsLayout />} />
         <Route path='/accounting-master/edit-group/:id' element={<CreateGroupLayout />} />
         <Route path='/accounting-master/create-ledger' element={<CreateLedgerLayout />} />
         <Route path='/distributor/distributorlist' element={<Distributors />} />
         <Route path='/distributor/distributorlist/edit-distributor/:id' element={<EditDistributorLayout />} />
         <Route path='/distributor/distributorlist/view-distributor/:id' element={<ViewDistributorLayout />} />
         <Route path='/distributor/onboarding-ledger' element={<ONBordingdistributoragreement />} />
+        <Route path='/distributor/agreement-requests' element={<AgreementRequestsLayout />} />
+        <Route path='/distributor/approved-distributors' element={<ApprovedDistributorsLayout />} />
         <Route path='/accounting-master/view-ledger' element={<ViewLedgerLayout />} />
         <Route path='/accounting-master/create-voucher' element={<CreateVoucherLayout />} />
         <Route path='/accounting-master/view-voucher' element={<ViewVoucherLayout />} />

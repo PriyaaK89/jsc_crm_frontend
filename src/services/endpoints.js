@@ -392,5 +392,27 @@ export const API_ENDPOINTS = {
   permissions_for_user: (id) => `permissions/users/${id}`,
   permissions_admin_users: "permissions/super-admin/users",
   permissions_admin_user: (id) => `permissions/super-admin/users/${id}`,
+
+  // Visit verification (VERIFY_VISIT)
+  visit_verification: (id) => `visits/${id}/verification`,
+  visit_verification_history: (id) => `visits/${id}/verification-history`,
+
+  // Leave requests (VIEW_LEAVE_REQUEST / APPROVE_LEAVE_REQUEST)
+  leave_requests: "leave-requests",
+  leave_request: (id) => `leave-requests/${id}`,
+  leave_request_approve: (id) => `leave-requests/${id}/approve`,
+  leave_request_reject: (id) => `leave-requests/${id}/reject`,
+
+  // NEW — distributor agreement requests
+  agreement_requests: "distributor-agreement-requests",
+  agreement_request: (id) => `distributor-agreement-requests/${id}`,
+  agreement_request_approve: (id) => `distributor-agreement-requests/${id}/approve`,
+  agreement_request_reject: (id) => `distributor-agreement-requests/${id}/reject`,
+  agreement_status_of_distributor: (id) => `distributor-agreement-requests/distributor/${id}`,
+  approved_distributors: "approved-distributors",
+
+  // Ledger sub-groups (one level under an account group)
+  account_sub_groups: "account-sub-groups",
+  account_sub_group: (id) => `account-sub-groups/${id}`,
 };
 // 

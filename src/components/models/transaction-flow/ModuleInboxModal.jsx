@@ -1,7 +1,7 @@
-// ABS (Advance Booking), Business Plan and Additional Discount notifications of the dashboard bell.
+// ABS (Advance Booking), Business Plan, Additional Discount and Leave notifications of the dashboard bell.
 // Both modules write to beat_notifications (the table the APK bell reads); this modal lists the
 // logged-in user's own rows of one category through the existing endpoint
-//   GET   /beat-plan/notifications?category=ABS|BP|ADR&page&limit
+//   GET   /beat-plan/notifications?category=ABS|BP|ADR|LEAVE&page&limit
 //   PATCH /beat-plan/notifications/:id/read
 //   PATCH /beat-plan/notifications/read-all?category=
 // The server returns only the caller's notifications (user_id), so nobody sees another
@@ -43,6 +43,7 @@ export const INBOX_CATEGORIES = {
     },
     actionTypes: ["BP_SHEET_SUBMITTED", "BP_PLAN_SUBMITTED", "BP_SHEET_REVISION_REQUESTED"],
   },
+  // the bell already shows an "Additional Discount" button (NotificationBtn); this is its inbox
   ADR: {
     title: "Additional Discount Notifications",
     empty: "No additional discount notifications",
@@ -54,13 +55,36 @@ export const INBOX_CATEGORIES = {
     // the ones that ask the reader to act (adrConstants.ACTION_NOTIFY)
     actionTypes: ["ADR_SUBMITTED", "ADR_FINAL_PENDING", "ADR_CLARIFICATION_REPLIED", "ADR_CLARIFICATION"],
   },
+  // leave requests: approvers get LEAVE_SUBMITTED, the employee LEAVE_APPROVED / LEAVE_REJECTED
+  LEAVE: {
+    title: "Leave Request Notifications",
+    empty: "No leave notifications",
+    emptyHint: "New leave requests to approve and leave decisions appear here.",
+    gradient: "linear(to-r, purple.600, purple.400)",
+    accent: "purple",
+    // ref_id = leave request id; the page opens that request
+    route: (n) => (n.ref_id ? `/hr-mgmt/leave-requests?id=${n.ref_id}` : "/hr-mgmt/leave-requests"),
+    actionTypes: ["LEAVE_SUBMITTED"],
+  },
+  // NEW — distributor agreement requests: approvers get AGR_SUBMITTED,
+  // the employee AGR_APPROVED / AGR_REJECTED
+  AGR: {
+    title: "Agreement Request Notifications",
+    empty: "No agreement notifications",
+    emptyHint: "Distributor agreement requests to approve and their decisions appear here.",
+    gradient: "linear(to-r, teal.600, teal.400)",
+    accent: "teal",
+    // ref_id = agreement request id; the page opens that request
+    route: (n) => (n.ref_id ? `/distributor/agreement-requests?id=${n.ref_id}` : "/distributor/agreement-requests"),
+    actionTypes: ["AGR_SUBMITTED"],
+  },
 };
 
 const PAGE_SIZE = 30;
 
 const typeLabel = (type) =>
   String(type || "")
-    .replace(/^(ABS|BP|ADR)_/, "")
+    .replace(/^(ABS|BP|ADR|LEAVE|AGR)_/, "")
     .replaceAll("_", " ")
     .toLowerCase();
 

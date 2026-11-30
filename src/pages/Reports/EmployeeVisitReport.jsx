@@ -17,10 +17,15 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import Pagination from "../../Pagination/Pagination";
 import useUsersapi from "../../Apis/GetUsersapi";
 import { Link } from "react-router-dom";
+import { usePermissions } from "../../context/PermissionContext";
+import VisitVerificationModal, { VerificationBadge } from "../../components/VisitVerification/VisitVerificationModal";
 
 function EmployeeVisitReport() {
 
   const { users } = useUsersapi();
+  const { can } = usePermissions();
+  const canVerify = can(["VERIFY_VISIT"]);
+  const [verifyVisit, setVerifyVisit] = useState(null); // visit open in the verification modal
   const [visits, setVisits] = useState([]);
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [search, setSearch] = useState("");
@@ -40,6 +45,7 @@ function EmployeeVisitReport() {
     from_date: "",
     to_date: "",
     visit_type: "",
+    verification_status: "",
   });
   const [pagination, setPagination] = useState({
     page: 1,
@@ -98,6 +104,7 @@ const columns = [
   { label: "comment", key: "comment" },
   { label: "Reminder Date", key: "reminder_date" },
   { label: "Visit Date", key: "created_at" },
+  { label: "Verification", key: "verification_status" },
   { label: "Customer Name", key: "customer_name" },
   { label: "Firm Name", key: "firm_name" },
   { label: "Firm Address", key: "firm_address" },
@@ -121,6 +128,7 @@ const columns = [
           to_date: filters.to_date || null,
           limit: pagination?.limit,
           user_id: filters.user_id || null,
+          verification_status: filters.verification_status || null,
         },
       });
       if (res.status === 200) {
@@ -147,12 +155,12 @@ const columns = [
   // On Load
   useEffect(() => {
     setPagination(prev => ({ ...prev, page: 1 }));
-  }, [debouncedSearch, filters.from_date, filters.to_date,]);
+  }, [debouncedSearch, filters.from_date, filters.to_date, filters.verification_status]);
 
 
   useEffect(() => {
     fetchVisits();
-  }, [pagination.page, pagination.limit, debouncedSearch, filters.user_id, filters.from_date, filters.to_date, filters.visit_type]);
+  }, [pagination.page, pagination.limit, debouncedSearch, filters.user_id, filters.from_date, filters.to_date, filters.visit_type, filters.verification_status]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -174,6 +182,7 @@ const columns = [
     "Visit Purpose": "160px",
     "Reminder Date": "160px",
     "Visit Date": "150px",
+    "Verification": "170px",
     "Customer Name": "190px",
     "Firm Name": "200px",
     "Firm Address": "350px",
@@ -194,6 +203,7 @@ const columns = [
       from_date: "",
       to_date: "",
       visit_type: "",
+      verification_status: "",
     });
 
     setPagination((prev) => ({
@@ -229,7 +239,7 @@ const columns = [
     <Box >
 
       {/*  Filters */}
-      <SimpleGrid columns={{ base: 1, md: 5 }} spacing={5} alignItems="end">
+      <SimpleGrid columns={{ base: 1, md: 6 }} spacing={5} alignItems="end">
         <FormControl>
           <FormLabel>Select Employee</FormLabel>
           <Select
@@ -290,6 +300,19 @@ const columns = [
             placeholder="Select To Date"
           />
         </FormControl>
+        <FormControl>
+          <FormLabel>Verification</FormLabel>
+          <Select
+            value={filters.verification_status}
+            onChange={(e) => setFilters((p) => ({ ...p, verification_status: e.target.value }))}
+          >
+            <option value="">All</option>
+            <option value="PENDING">Pending</option>
+            <option value="VERIFIED">Verified</option>
+            <option value="NOT_VERIFIED">Not Verified</option>
+          </Select>
+        </FormControl>
+
         <HStack mt={2} justifyContent="end"> <Button onClick={handleRefresh} leftIcon={<RepeatIcon />} fontSize="14px">Reset</Button> </HStack>
 
       </SimpleGrid>
@@ -398,6 +421,15 @@ const columns = [
                         </Td>
                         <Td>{formatDate(item.reminder_date)}</Td>
                         <Td> {formatDate(item.created_at)}</Td>
+                        <Td>
+                          <Flex align="center" gap={2}>
+                            <VerificationBadge status={item.verification_status} />
+                            <Button size="xs" variant="outline" colorScheme={canVerify ? "blue" : "gray"}
+                              onClick={() => setVerifyVisit(item)}>
+                              {canVerify ? "Verify" : "History"}
+                            </Button>
+                          </Flex>
+                        </Td>
                         <Td>{item.customer_name}</Td>
                         <Td>{item.firm_name}</Td>
                         <Td>{item.firm_address}</Td>
@@ -445,6 +477,17 @@ const columns = [
             page: 1,
           }));
         }}
+      />
+
+      {/* visit verification (Verified / Not Verified + audit trail) */}
+      <VisitVerificationModal
+        isOpen={!!verifyVisit}
+        visit={verifyVisit}
+        canVerify={canVerify}
+        onClose={() => setVerifyVisit(null)}
+        onUpdated={(updated) =>
+          setVisits((prev) => prev.map((v) => (v.id === updated.id ? { ...v, ...updated } : v)))
+        }
       />
 
       {/* model for comment  */}

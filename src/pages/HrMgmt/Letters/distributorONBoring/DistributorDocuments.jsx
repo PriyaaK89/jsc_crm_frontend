@@ -29,6 +29,10 @@ function DistributorDocuments({ onChange, formData, onSendData }) {
     shop_image: [],
     cheque_photo: [],
     partnership_deed: null,
+    // NEW — firm-type documents (mandatory, checked by the server too)
+    proprietorship_deed: null,
+    moa: null,
+    commencement_certificate: null,
     mai_letter: null,
     pan_photo: null,
     aadhar_front: null,
@@ -147,9 +151,31 @@ function DistributorDocuments({ onChange, formData, onSendData }) {
         </FormControl>
 
         {/* CONDITIONAL */}
+        {/* NEW — Proprietorship Deed (mandatory for a proprietorship) */}
+        {formData?.firm_type === "proprietorship" && (
+          <FormControl isRequired>
+            <FormLabel>Proprietorship Deed</FormLabel>
+            <Input type="file" accept="image/*,application/pdf" onChange={(e) => handleSingleUpload(e, "proprietorship_deed")} />
+          </FormControl>
+        )}
+
+        {/* NEW — MOA + Commencement Certificate (mandatory for Private Limited / Limited) */}
+        {(formData?.firm_type === "private_limited" || formData?.firm_type === "limited") && (
+          <>
+            <FormControl isRequired>
+              <FormLabel>MOA (Memorandum of Association)</FormLabel>
+              <Input type="file" accept="image/*,application/pdf" onChange={(e) => handleSingleUpload(e, "moa")} />
+            </FormControl>
+            <FormControl isRequired>
+              <FormLabel>Commencement Certificate (CC)</FormLabel>
+              <Input type="file" accept="image/*,application/pdf" onChange={(e) => handleSingleUpload(e, "commencement_certificate")} />
+            </FormControl>
+          </>
+        )}
+
         {formData?.firm_type === "partnership" && (
           <>
-            <FormControl>
+            <FormControl isRequired>
               <FormLabel>Partnership Deed</FormLabel>
               <Input type="file" onChange={(e) => handleSingleUpload(e, "partnership_deed")} />
             </FormControl>

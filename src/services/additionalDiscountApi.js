@@ -37,6 +37,9 @@ export const adrApi = {
   parties: async (search = "") => data(await API.get(`${BASE}/parties`, { params: clean({ search }) })),
   products: async (search = "") => data(await API.get(`${BASE}/products`, { params: clean({ search }) })),
   calculate: async (body) => data(await API.post(`${BASE}/calculate`, body)),
+  // NEW — own Sales Orders of the party still in approval (linkable to an ADR)
+  eligibleOrders: async (partyLedgerId) =>
+    data(await API.get(`${BASE}/eligible-orders`, { params: { party_ledger_id: id(partyLedgerId, "party") } })),
 
   // requests
   list: async (params) => list(await API.get(`${BASE}/requests`, { params: clean(params) })),

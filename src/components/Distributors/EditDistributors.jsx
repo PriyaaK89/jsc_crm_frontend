@@ -681,7 +681,27 @@ function DistributorAgreement() {
   };
 
 
+  // NEW — agreement request status of this distributor; the letter can be generated
+  // only after final approval (the server refuses /upload-agreement otherwise)
+  const [agreementStatus, setAgreementStatus] = useState("LOADING");
+  useEffect(() => {
+    if (!id) return;
+    API.get(API_ENDPOINTS.agreement_status_of_distributor(id))
+      .then((res) => setAgreementStatus(res?.data?.data?.status || "NOT_REQUESTED"))
+      .catch(() => setAgreementStatus("UNKNOWN"));
+  }, [id]);
+  const agreementApproved = agreementStatus === "APPROVED";
+
   const handleGenerateAgreement = () => {
+    if (!agreementApproved) {
+      toast({
+        title: "Agreement not approved",
+        description: "The agreement letter can be generated only after the agreement request is approved.",
+        status: "warning",
+        duration: 3000,
+      });
+      return;
+    }
     if (!formData.customer_name || !formData.firm_name || !formData.gst_number) {
       toast({
         title: "Missing Required Fields",
@@ -1473,9 +1493,16 @@ function DistributorAgreement() {
           colorScheme="green"
           mt={6}
           onClick={handleGenerateAgreement}
+          isDisabled={!agreementApproved}
+          title={agreementApproved ? "" : `Agreement request: ${agreementStatus.replace("_", " ")}`}
         >
           Genrate distributor  Aggrement Letter
         </Button>
+        {!agreementApproved && agreementStatus !== "LOADING" && (
+          <Text mt={2} fontSize="sm" color="gray.600">
+            Agreement request status: {agreementStatus.replace("_", " ")}. The letter is available after final approval.
+          </Text>
+        )}
       </Box>
     </>
   );

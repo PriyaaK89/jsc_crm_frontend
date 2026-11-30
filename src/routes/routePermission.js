@@ -53,6 +53,7 @@ export const ROUTE_PERMISSIONS = [
   ["/hr-mgmt/change-password", ["UPDATE_USER", "CREATE_USER"]],
   ["/hr-mgmt/assign-permissions/:userId", ["MANAGE_USER_PERMISSIONS"]],
   ["/hr-mgmt/permission-management", [SUPER_ADMIN_ONLY]],
+  ["/hr-mgmt/leave-requests", ["VIEW_LEAVE_REQUEST", "APPROVE_LEAVE_REQUEST"]],
   ["/hr-mgmt/dept/add-department", ["CREATE_DEPARTMENT"]],
   ["/hr-mgmt/roles/add-job-role", ["CREATE_JOB_ROLE"]],
   ["/hr-mgmt/view-employee-list", ["VIEW_USER"]],
@@ -72,6 +73,7 @@ export const ROUTE_PERMISSIONS = [
 
   ["/accounting-master/create-group", ["CREATE_ACCOUNT_GROUP"]],
   ["/accounting-master/view-group", ["VIEW_ACCOUNT_GROUP"]],
+  ["/accounting-master/sub-groups", ["VIEW_ACCOUNT_GROUP", "CREATE_ACCOUNT_GROUP", "UPDATE_ACCOUNT_GROUP", "DELETE_ACCOUNT_GROUP"]],
   ["/accounting-master/edit-group/:id", ["UPDATE_ACCOUNT_GROUP"]],
   ["/accounting-master/create-ledger", ["CREATE_LEDGER"]],
   ["/accounting-master/view-ledger", ["VIEW_LEDGER"]],
@@ -86,6 +88,9 @@ export const ROUTE_PERMISSIONS = [
   ["/distributor/distributorlist/edit-distributor/:id", ["UPDATE_DISTRIBUTOR"]],
   ["/distributor/distributorlist/view-distributor/:id", ["VIEW_DISTRIBUTOR"]],
   ["/distributor/onboarding-ledger", ["CREATE_DISTRIBUTOR", "CREATE_LEDGER"]],
+  // NEW — agreement approval workflow (the server checks the same permissions)
+  ["/distributor/agreement-requests", ["APPROVE_DISTRIBUTOR_AGREEMENT", "VIEW_DISTRIBUTOR_AGREEMENT", "VIEW_DISTRIBUTOR"]],
+  ["/distributor/approved-distributors", ["APPROVE_DISTRIBUTOR_AGREEMENT", "VIEW_DISTRIBUTOR_AGREEMENT", "VIEW_DISTRIBUTOR"]],
 
   ["/print/mgmt/shipping_lable_printer", PRINT],
   ["/print/mgmt/truthful_labelprint", PRINT],

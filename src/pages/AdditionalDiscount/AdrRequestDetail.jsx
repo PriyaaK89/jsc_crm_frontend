@@ -10,9 +10,12 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   AdrBadge, ApprovalStages, AttachmentList, ErrorBox, InfoGrid, ItemsTable, Loading, PageTitle, Section, Timeline,
   UsageTable, adrApi, fmtDate, fmtDateTime, label, rs, useAdrMe, useAdrToast, useCommentPrompt, useConfirm, useLoad,
+  LinkedOrderBox,
 } from "./adrShared";
 
-export const RequestSummary = ({ r }) => (
+// linkedOrder (NEW): data.linked_order of the detail API — the real Sales Order of this ADR
+export const RequestSummary = ({ r, linkedOrder = null }) => (
+  <>
   <InfoGrid
     items={[
       ["Party", `${r.party_name}${r.party_state ? ` · ${r.party_state}` : ""}`],
@@ -37,6 +40,13 @@ export const RequestSummary = ({ r }) => (
       ["Cancelled", r.cancelled_at ? `${r.cancelled_by_name} · ${fmtDateTime(r.cancelled_at)}${r.cancel_reason ? ` — ${r.cancel_reason}` : ""}` : undefined],
     ]}
   />
+  {linkedOrder && (
+    <Box mt={3} maxW="520px">
+      <Text fontSize="xs" color="gray.500" mb={1}>Linked Sales Order</Text>
+      <LinkedOrderBox order={linkedOrder} />
+    </Box>
+  )}
+  </>
 );
 
 const ReplyModal = ({ isOpen, onClose, onSend, sending, question }) => {
@@ -71,8 +81,8 @@ const AdrRequestDetail = () => {
   const navigate = useNavigate();
   const notify = useAdrToast();
   const { refresh } = useAdrMe();
-  const [confirm, confirmDialog] = useConfirm();
-  const [ask, askDialog] = useCommentPrompt();
+  const { confirm, dialog: confirmDialog } = useConfirm();
+  const { ask, dialog: askDialog } = useCommentPrompt();
   const fileRef = useRef();
   const [replyOpen, setReplyOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -167,7 +177,7 @@ const AdrRequestDetail = () => {
       )}
 
       <Section title="Summary" right={<Button size="xs" variant="link" onClick={() => navigate(`/additional-discount/party-history?party=${r.party_ledger_id}`)}>Party discount history →</Button>}>
-        <RequestSummary r={r} />
+        <RequestSummary r={r} linkedOrder={data.linked_order} />
         {r.justification && <Box mt={3}><Text fontSize="xs" color="gray.500">Justification</Text><Text fontSize="sm" whiteSpace="pre-wrap">{r.justification}</Text></Box>}
         {r.final_remarks && r.status !== "REJECTED" && <Box mt={3}><Text fontSize="xs" color="gray.500">Final approver's remarks</Text><Text fontSize="sm">{r.final_remarks}</Text></Box>}
       </Section>

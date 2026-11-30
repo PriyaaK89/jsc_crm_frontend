@@ -41,7 +41,7 @@ const EmpAttendance = () => {
   const [selectedDate, setSelectedDate] = useState(null);
 
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const headers = ["S.No", "Employee Id", "Name", "Date", "Login", "Logout", "Hours", "Status", "Attendance Unit", "Odometer Reading", "Day Over Odometer", "Travel Mode", "Total KM", "Visit location", "Work Type", "Leave Reason", "Vehicle  Type", "Action",]
+  const headers = ["S.No", "Employee Id", "Name", "Date", "Login", "Logout", "Hours", "Status", "Attendance Unit", "Odometer Reading", "Day Over Odometer", "Travel Mode", "Total KM", "Visit location / Beat", "Work Type", "Leave Reason", "Vehicle  Type", "Action",]
   const widthMap = {
 
   }
@@ -462,7 +462,14 @@ const EmpAttendance = () => {
                             ? item.day_over_odometer_reading - item.odometer_reading
                             : "-"}
                         </Td>
-                        <Td>{item.visit_location || "-"}</Td>
+                        {/* CHANGED — the beat chosen at attendance (planned / assigned) is shown */}
+                        <Td>
+                          {item.beat_name
+                            ? `${item.beat_name}${
+                                item.beat_scope === "PLAN" ? " (Planned beat)" : item.beat_scope === "ASSIGNED" ? " (Assigned beat)" : ""
+                              }`
+                            : item.visit_location || "-"}
+                        </Td>
                         <Td>{item.work_type || "-"}</Td>
                         <Td>{item.leave_reason || "-"}</Td>
                         <Td>{item.vehicle_type || "-"}</Td>

@@ -65,7 +65,7 @@ const AdrDecision = ({ mode }) => {
   const navigate = useNavigate();
   const notify = useAdrToast();
   const { refresh } = useAdrMe();
-  const [confirm, dialog] = useConfirm();
+  const { confirm, dialog } = useConfirm();
   const { data, loading, error, reload } = useLoad(() => adrApi.detail(id), [id]);
   const [remarks, setRemarks] = useState("");
   const [lines, setLines] = useState({});
@@ -169,7 +169,7 @@ const AdrDecision = ({ mode }) => {
         {mode === "final" ? <Box p={3} bg="green.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Will be approved</Text><Text fontWeight="800" color="green.700">{rs(preview.approved)}</Text></Box> : <Box p={3} bg="gray.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Credit review</Text><Text fontWeight="800">{r.credit_review_done ? "Done" : "Not recorded"}</Text></Box>}
       </SimpleGrid>
 
-      <Section title="Request"><RequestSummary r={r} />{r.justification && <Box mt={3}><Text fontSize="xs" color="gray.500">Justification</Text><Text fontSize="sm" whiteSpace="pre-wrap">{r.justification}</Text></Box>}</Section>
+      <Section title="Request"><RequestSummary r={r} linkedOrder={data.linked_order} />{r.justification && <Box mt={3}><Text fontSize="xs" color="gray.500">Justification</Text><Text fontSize="sm" whiteSpace="pre-wrap">{r.justification}</Text></Box>}</Section>
 
       {mode === "final" && allowed ? (
         <Section title="Decision per product">

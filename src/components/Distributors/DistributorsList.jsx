@@ -21,6 +21,8 @@ import {
   useDisclosure,
   IconButton,
   Select,
+  Tooltip,
+  Badge,
 } from "@chakra-ui/react";
 import { GoHomeFill } from "react-icons/go";
 import { Link } from "react-router-dom";
@@ -40,6 +42,19 @@ import { useNavigate } from "react-router-dom";
 import { FiEdit2 } from "react-icons/fi";
 import { FiTrash2 } from "react-icons/fi";
 import { usePermissions } from "../../context/PermissionContext";
+import { FiMapPin } from "react-icons/fi";
+
+// GPS captured at onboarding (APK). Returns { lat, lng } only for a usable point.
+const distributorPoint = (item) => {
+  const lat = Number(item?.latitude);
+  const lng = Number(item?.longitude);
+  if (item?.latitude === null || item?.latitude === undefined || item?.latitude === "") return null;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat === 0 && lng === 0)) return null;
+  return { lat, lng };
+};
+const openInGoogleMaps = ({ lat, lng }) =>
+  window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, "_blank", "noopener,noreferrer");
 
 const DistributorsList = () => {
   const { can } = usePermissions();
@@ -111,6 +126,7 @@ const DistributorsList = () => {
     "Customer Name",
     "Firm Name",
     "view Dist.",
+    "Location",
     "GST No",
     // "GST Type",
     "Firm Type",
@@ -420,6 +436,28 @@ const DistributorsList = () => {
                         navigate(`/distributor/distributorlist/view-distributor/${item?.id}`);
                       }}
                     /></Td>
+                    <Td>
+                      {(() => {
+                        const point = distributorPoint(item);
+                        return point ? (
+                          <Tooltip label={`Open in Google Maps (${point.lat.toFixed(6)}, ${point.lng.toFixed(6)})`}>
+                            <IconButton
+                              icon={<FiMapPin />}
+                              size="md"
+                              variant="ghost"
+                              color="green.600"
+                              _hover={{ bg: "green.50" }}
+                              aria-label="Open distributor location in Google Maps"
+                              onClick={() => openInGoogleMaps(point)}
+                            />
+                          </Tooltip>
+                        ) : (
+                          <Tooltip label="Location not captured">
+                            <Text as="span" color="gray.400" fontSize="12px">Not captured</Text>
+                          </Tooltip>
+                        );
+                      })()}
+                    </Td>
                     <Td>{item?.gst_number || "-"}</Td>
                     {/* <Td>{item?.gst_type || "-"}</Td> */}
                     <Td>{item?.firm_type || "-"}</Td>
@@ -472,15 +510,36 @@ const DistributorsList = () => {
                       </Button>
                     </Td>
                     <Td>
-                      <Button
-                        colorScheme="yellow"
-                        size="xs"
-                        onClick={() =>
-                          handleGenerateAgreement(item?.id, item?.firm_name)
-                        }
-                      >
-                        Verify Agreement
-                      </Button>
+                      {/* CHANGED — agreement request status; the agreement actions are
+                          available only after final approval (the server checks too) */}
+                      <HStack spacing={2}>
+                        <Badge
+                          colorScheme={
+                            { APPROVED: "green", PENDING: "orange", REJECTED: "red" }[item?.agreement_request_status] || "gray"
+                          }
+                        >
+                          {(item?.agreement_request_status || "NOT_REQUESTED").replace("_", " ")}
+                        </Badge>
+                        <Tooltip
+                          label={
+                            item?.agreement_request_status === "APPROVED"
+                              ? ""
+                              : "Available after the agreement request is approved"
+                          }
+                          isDisabled={item?.agreement_request_status === "APPROVED"}
+                        >
+                          <Button
+                            colorScheme="yellow"
+                            size="xs"
+                            isDisabled={item?.agreement_request_status !== "APPROVED"}
+                            onClick={() =>
+                              handleGenerateAgreement(item?.id, item?.firm_name)
+                            }
+                          >
+                            Verify Agreement
+                          </Button>
+                        </Tooltip>
+                      </HStack>
                     </Td>
 
                     <Td>

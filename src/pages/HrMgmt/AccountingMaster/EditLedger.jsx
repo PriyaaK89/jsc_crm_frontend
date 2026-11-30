@@ -6,6 +6,7 @@ import API from "../../../services/api";
 import { API_ENDPOINTS } from "../../../services/endpoints";
 import { GROUP_CONFIG, DEFAULT_GROUP_CONFIG } from "../../HrMgmt/AccountingMaster/LedgerGroupConfig";
 import { FiCheckCircle } from "react-icons/fi";
+import SubGroupSelect from "../../../components/Accountingmastercomponents/SubGroupSelect";
 
 const TABS = [
     { id: "basic", label: "Basic Info", icon: "📋" },
@@ -87,8 +88,15 @@ function BasicInfoTab({ ledger, onChange, errors, config, employees, onVerifyGst
                         <Input value={val(ledger.ledger_name)} onChange={(e) => onChange("ledger_name", e.target.value)} placeholder="Enter ledger name" size="sm" borderRadius="lg" />
                     </Field>
                     <Field label="Group ID" required error={errors.group_id}>
-                        <Input value={val(ledger.group_id)} onChange={(e) => onChange("group_id", e.target.value)} placeholder="Group ID" size="sm" borderRadius="lg" />
+                        <Input value={val(ledger.group_id)} onChange={(e) => { onChange("group_id", e.target.value); onChange("sub_group_id", ""); }} placeholder="Group ID" size="sm" borderRadius="lg" />
                     </Field>
+                    {/* Sub-group (optional) – only the sub-groups of this ledger's group */}
+                    <SubGroupSelect
+                        groupId={ledger.group_id}
+                        value={ledger.sub_group_id}
+                        onChange={(v) => onChange("sub_group_id", v)}
+                        size="sm"
+                    />
                     {/* FIX: was a free-text Input bound to employee_under_name (never sent to backend) */}
                     <Field label="Employee Under">
                         <Select
@@ -505,6 +513,7 @@ const EditLedger = () => {
     const [ledger, setLedger] = useState({
         ledger_name: "",
         group_id: "",
+        sub_group_id: "",
         employee_under: "", // FIX: was employee_under_name
         opening_balance: 0,
         balance_type: "Dr",
@@ -599,6 +608,7 @@ const EditLedger = () => {
             setLedger({
                 ledger_name: val(d.ledger_name),
                 group_id: val(d.group_id),
+                sub_group_id: d.sub_group_id ? String(d.sub_group_id) : "",
                 employee_under: val(d.employee_under), // FIX: id, not name
                 opening_balance: val(d.opening_balance, 0),
                 balance_type: val(d.balance_type, "Dr"),
@@ -811,6 +821,7 @@ gst_status: val(d.gst_status),
                 ledger: {
                     ...ledger,
                     employee_under: ledger.employee_under || null, // FIX: correct key now sent
+                    sub_group_id: ledger.sub_group_id ? Number(ledger.sub_group_id) : null,
                     opening_balance: Number(ledger.opening_balance) || 0,
                     default_credit_period: Number(ledger.default_credit_period) || 0,
                     credit_limit: Number(ledger.credit_limit) || 0,

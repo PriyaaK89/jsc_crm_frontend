@@ -106,6 +106,7 @@ import {
   MdQuestionAnswer,
   MdHistory,
   MdDataUsage,
+  MdEventBusy,
 } from "react-icons/md";
 import logo from '../../assets/images/jamidaralogo_adminpannel.jpeg'
 import { useState, useContext, useEffect, memo } from "react";
@@ -231,6 +232,7 @@ const Newsidebar = () => {
         { label: "Upload Salary Slip", path: '/hr-mgmt/upload-emp-salary', icon: MdDescription, },
         { label: "Change Password", path: "/hr-mgmt/change-password", icon: MdLockOutline },
         { label: "Permission Management", path: "/hr-mgmt/permission-management", icon: BsPass },
+        { label: "Leave Requests", path: "/hr-mgmt/leave-requests", icon: MdEventBusy },
         { label: "Holiday Calendar", path: "/hr-mgmt/holiday-calendar", icon: MdEvent },
         { label: "Calendar List", path: "/hr-mgmt/yearly-holiday-calendar-list", icon: MdEventNote },
         { label: "Employee Penalty", path: "/misc/emp-penalty", icon: MdGavel },
@@ -263,6 +265,9 @@ const Newsidebar = () => {
       children: [
         { label: "ON Boarding Ledger", path: "/distributor/onboarding-ledger", icon: MdMenuBook },
         { label: "Distributor List", path: "/distributor/distributorlist", icon: MdStorefront },
+        // NEW — agreement approval workflow
+        { label: "Agreement Requests", path: "/distributor/agreement-requests", icon: MdTaskAlt },
+        { label: "Approved Distributors", path: "/distributor/approved-distributors", icon: MdAssignmentTurnedIn },
       ],
 
     },
@@ -273,6 +278,7 @@ const Newsidebar = () => {
       children: [
         { label: "Create Group", path: "/accounting-master/create-group", icon: MdCreateNewFolder },
         { label: "View Group", path: "/accounting-master/view-group", icon: MdFolderOpen },
+        { label: "Ledger Sub-Groups", path: "/accounting-master/sub-groups", icon: MdAccountTree },
         { label: "Create Ledger", path: "/accounting-master/create-ledger", icon: MdNoteAdd },
         { label: "View Ledger", path: "/accounting-master/view-ledger", icon: MdLibraryBooks },
         { label: "Create Voucher", path: "/accounting-master/create-voucher", icon: MdPostAdd },

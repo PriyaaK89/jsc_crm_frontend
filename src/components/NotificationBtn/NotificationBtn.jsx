@@ -65,7 +65,7 @@ const NotificationBtn = () => {
   const [counts, setCounts] = useState({
     sales: 0, purchase: 0, payment: 0, receipt: 0,
     credit_note: 0, debit_note: 0, alert: 0,  demo: 0,
-    abs: 0, bp: 0, adr: 0,
+    abs: 0, bp: 0, adr: 0, leave: 0,
   });
   const { can, adr } = usePermissions();
   // ABS / Business Plan / Additional Discount inbox (beat_notifications): "ABS" | "BP" | "ADR" | null
@@ -112,7 +112,14 @@ const NotificationBtn = () => {
     try {
       const res = await API.get(API_ENDPOINTS.beat_notifications_unread_count);
       const by = res.data?.data?.by_category || {};
-      setCounts((prev) => ({ ...prev, abs: Number(by.ABS) || 0, bp: Number(by.BP) || 0, adr: Number(by.ADR) || 0 }));
+      setCounts((prev) => ({
+        ...prev,
+        abs: Number(by.ABS) || 0,
+        bp: Number(by.BP) || 0,
+        adr: Number(by.ADR) || 0,
+        leave: Number(by.LEAVE) || 0,
+        agr: Number(by.AGR) || 0, // NEW — distributor agreement requests
+      }));
     } catch (err) {
       console.log(err);
     }
@@ -166,6 +173,14 @@ const NotificationBtn = () => {
     // Additional Discount: an RSM has no permission code, so /additional-discount/me decides
     ...(counts.adr > 0 || adr?.can_open_module
       ? [{ label: "Additional Discount", count: counts.adr, inbox: "ADR" }]
+      : []),
+    // Leave requests: approvers, or anybody with an unread leave notification (e.g. a decision)
+    ...(counts.leave > 0 || can(["VIEW_LEAVE_REQUEST", "APPROVE_LEAVE_REQUEST"])
+      ? [{ label: "Leave Requests", count: counts.leave, inbox: "LEAVE" }]
+      : []),
+    // NEW — distributor agreement requests: approvers, or anybody with an unread one
+    ...(counts.agr > 0 || can(["APPROVE_DISTRIBUTOR_AGREEMENT"])
+      ? [{ label: "Agreement Requests", count: counts.agr || 0, inbox: "AGR" }]
       : []),
     { label: "E-Way Bill" },
     { label: "Whatsapp" },

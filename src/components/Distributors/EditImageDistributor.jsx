@@ -22,7 +22,7 @@ import {
 } from "@chakra-ui/react";
 import { BsCloudUpload } from "react-icons/bs";
 
-function DistributorDocuments({ onChange, onSendData, existingDocs }) {
+function DistributorDocuments({ onChange, onSendData, existingDocs, formData }) {
   const shopModal = useDisclosure();
   const chequeModal = useDisclosure();
 
@@ -38,6 +38,11 @@ function DistributorDocuments({ onChange, onSendData, existingDocs }) {
     pesticide_license: null,
     bank_diary: null,
     letter_head: null, 
+    // NEW — firm-type documents (view / replace)
+    partnership_deed: null,
+    proprietorship_deed: null,
+    moa: null,
+    commencement_certificate: null,
   });
 
   const [shopPreview, setShopPreview] = useState([]);
@@ -80,6 +85,11 @@ function DistributorDocuments({ onChange, onSendData, existingDocs }) {
       fertilizer_license: existingDocs.fertilizer_license || null,
       pesticide_license: existingDocs.pesticide_license || null,
       bank_diary: existingDocs.bank_diary || null,
+      // NEW — firm-type documents
+      partnership_deed: existingDocs.partnership_deed || null,
+      proprietorship_deed: existingDocs.proprietorship_deed || null,
+      moa: existingDocs.moa || null,
+      commencement_certificate: existingDocs.commencement_certificate || null,
     });
   }
 }, [existingDocs]);
@@ -288,6 +298,21 @@ const UploadBox = ({ label, field, multiple = false }) => {
         <UploadBox label="Aadhar Front" field="aadhar_front" />
         <UploadBox label="Aadhar Back" field="aadhar_back" />
         <UploadBox label="GST File" field="gst_file" />
+
+        {/* NEW — firm-type documents: the ones of the selected firm type, plus any
+            already uploaded (so nothing stored is hidden) */}
+        {(formData?.firm_type === "proprietorship" || docs.proprietorship_deed) && (
+          <UploadBox label="Proprietorship Deed" field="proprietorship_deed" />
+        )}
+        {(formData?.firm_type === "partnership" || docs.partnership_deed) && (
+          <UploadBox label="Partnership Deed" field="partnership_deed" />
+        )}
+        {(["private_limited", "limited"].includes(formData?.firm_type) || docs.moa) && (
+          <UploadBox label="MOA (Memorandum of Association)" field="moa" />
+        )}
+        {(["private_limited", "limited"].includes(formData?.firm_type) || docs.commencement_certificate) && (
+          <UploadBox label="Commencement Certificate (CC)" field="commencement_certificate" />
+        )}
       </SimpleGrid>
 
       {/* SHOP MODAL */}

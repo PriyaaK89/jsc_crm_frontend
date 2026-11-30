@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Box, Button, Card, CardBody, Divider, Flex, FormControl, FormLabel, Grid, GridItem, Heading, Input, Select, VStack, Switch, useToast, Breadcrumb, HStack, BreadcrumbItem, BreadcrumbLink, useDisclosure, InputGroup, InputLeftElement, Badge, InputRightElement, Tooltip, IconButton, } from "@chakra-ui/react";
 import { GROUP_CONFIG } from "../AccountingMaster/LedgerGroupConfig";
+import SubGroupSelect from "../../../components/Accountingmastercomponents/SubGroupSelect";
 import API from "../../../services/api";
 import { API_ENDPOINTS } from "../../../services/endpoints";
 import { Link } from "react-router-dom";
@@ -30,6 +31,7 @@ const initialFormData = {
   ledger_name: "",
   group_id: "",        // integer id – set by handleGroupChange
   group_under: "",     // display name – used for GROUP_CONFIG lookup only
+  sub_group_id: "",    // optional sub-group of that group (account_sub_groups.id)
 
   employee_under: "",
 
@@ -380,6 +382,7 @@ const CreateLedger = () => {
       ...prev,
       group_under: selectedName,
       group_id: selectedGroup ? selectedGroup.id : "",
+      sub_group_id: "", // a sub-group always belongs to one group
     }));
   };
 
@@ -432,6 +435,7 @@ const CreateLedger = () => {
       // Basic
       ledger_name: f.ledger_name.trim(),
       group_id: Number(f.group_id),
+      sub_group_id: f.sub_group_id ? Number(f.sub_group_id) : null,
       employee_under: f.employee_under || null,
 
       // Opening balance
@@ -727,6 +731,16 @@ const CreateLedger = () => {
                   ))}
                 </Select>
               </FormControl>
+            </GridItem>
+
+            {/* Sub-group (optional) – only the sub-groups of the selected group */}
+            <GridItem>
+              <SubGroupSelect
+                groupId={formData.group_id}
+                groupName={formData.group_under}
+                value={formData.sub_group_id}
+                onChange={(v) => setFormData((prev) => ({ ...prev, sub_group_id: v }))}
+              />
             </GridItem>
 
             <GridItem>

@@ -495,12 +495,32 @@ function DistributorAgreementPage() {
   };
   // -------------------------------------handle submit----------------------------------------------------
 
+  // NEW — firm-type documents that must be uploaded (the server checks the same)
+  const FIRM_DOCS = {
+    proprietorship: [["proprietorship_deed", "Proprietorship Deed"]],
+    partnership: [["partnership_deed", "Partnership Deed"]],
+    private_limited: [["moa", "MOA"], ["commencement_certificate", "Commencement Certificate (CC)"]],
+    limited: [["moa", "MOA"], ["commencement_certificate", "Commencement Certificate (CC)"]],
+  };
+
   const handleformSubmit = async () => {
     if (!validateForm()) {
       toast({
         description: "Please fix validation errors",
         status: "error",
         duration: 2000,
+      });
+      return;
+    }
+    // NEW — mandatory firm documents
+    const missingDocs = (FIRM_DOCS[formData.firm_type] || []).filter(
+      ([field]) => !formData.documents?.[field],
+    );
+    if (missingDocs.length) {
+      toast({
+        description: `Please upload ${missingDocs.map(([, label]) => label).join(" and ")}`,
+        status: "error",
+        duration: 3000,
       });
       return;
     }
@@ -602,6 +622,12 @@ function DistributorAgreementPage() {
           formDataToSend.append("partnership_deed", docs.partnership_deed);
         if (docs.mai_letter)
           formDataToSend.append("mai_letter", docs.mai_letter);
+        // NEW — firm-type documents
+        if (docs.proprietorship_deed)
+          formDataToSend.append("proprietorship_deed", docs.proprietorship_deed);
+        if (docs.moa) formDataToSend.append("moa", docs.moa);
+        if (docs.commencement_certificate)
+          formDataToSend.append("commencement_certificate", docs.commencement_certificate);
       }
 
       console.log("Before API Call");
@@ -628,11 +654,28 @@ function DistributorAgreementPage() {
           duration: 3000,
         });
 
-        handleGenerateAgreement();
-        console.log(handleGenerateAgreement(), "handleGenerateAgreement");
+        // CHANGED — the agreement letter is no longer generated right after creation:
+        // the employee submits an Agreement Request, and after final approval the letter
+        // is generated from Approved Distributors (the server enforces this).
+        toast({
+          title: "Next step: agreement request",
+          description:
+            "Submit an Agreement Request for this distributor. The agreement letter can be generated after it is approved.",
+          status: "info",
+          duration: 6000,
+          isClosable: true,
+        });
       }
     } catch (error) {
       console.error(error);
+      // NEW — show the server's message (duplicate Mobile + GST, missing documents, ...)
+      toast({
+        title: "Could not create distributor",
+        description: error?.response?.data?.message || error?.message || "Something went wrong",
+        status: "error",
+        duration: 5000,
+        isClosable: true,
+      });
     } finally {
       setLoading(false);
       isSubmitting.current = false;
@@ -950,7 +993,9 @@ function DistributorAgreementPage() {
                 <option value="">Select</option>
                 <option value="proprietorship">Proprietorship</option>
                 <option value="partnership">Partnership</option>
-                <option value="partnership">Private Limited</option>
+                {/* CHANGED — was value="partnership"; Limited added (same firm types as the APK) */}
+                <option value="private_limited">Private Limited</option>
+                <option value="limited">Limited</option>
               </Select>
               {errors.firm_type && (
                 <Text color="red.500" fontSize="sm">
@@ -1684,10 +1729,14 @@ function DistributorAgreementPage() {
             Download Letter
           </Button>
 
+          {/* CHANGED — disabled: a new distributor has no approved agreement request yet.
+              After approval the letter is generated from Approved Distributors. */}
           <Button
             ml={5}
             colorScheme="green"
             mt={6}
+            isDisabled
+            title="Available from Approved Distributors after the agreement request is approved"
             onClick={handleGenerateAgreement}>
             Genrate distributor Aggrement Letter
           </Button>

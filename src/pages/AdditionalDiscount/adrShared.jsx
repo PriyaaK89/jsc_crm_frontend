@@ -15,6 +15,39 @@ export {
 } from "../BusinessPlan/bpShared";
 export { adrApi, apiError };
 
+// NEW — order link types that need a real Sales Order (server: form-data linkable_order_types)
+export const LINKABLE_ORDER_TYPES = ["SALES_ORDER", "EXISTING_ORDER"];
+
+// NEW — one Sales Order (linked to an ADR, or a choice in the picker)
+export const LinkedOrderBox = ({ order, selected = false, onSelect = null }) => {
+  if (!order) return null;
+  const code = String(order.stage_code || "");
+  const color = code.startsWith("PENDING") ? "orange.600" : code === "APPROVED" ? "green.600" : "red.500";
+  return (
+    <Box
+      border="1px solid"
+      borderColor={selected ? "green.400" : "gray.200"}
+      bg={selected ? "green.50" : "white"}
+      borderRadius="10px"
+      px={3}
+      py={2}
+      mb={2}
+      cursor={onSelect ? "pointer" : "default"}
+      onClick={onSelect || undefined}
+    >
+      <Flex justify="space-between" gap={3} wrap="wrap">
+        <HStack spacing={2}>
+          {onSelect && <input type="radio" readOnly checked={selected} aria-label={`Select ${order.order_no}`} />}
+          <Text fontWeight="800" fontSize="sm">{order.order_no}</Text>
+        </HStack>
+        <Text fontWeight="800" fontSize="sm">{`₹${(Number(order.amount) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</Text>
+      </Flex>
+      <Text fontSize="xs" color="gray.600">{[order.party_name, order.order_date].filter(Boolean).join(" · ")}</Text>
+      <Text fontSize="xs" fontWeight="700" color={color}>{order.stage_label}</Text>
+    </Box>
+  );
+};
+
 // ₹ with paise (discounts are small amounts per unit)
 export const rs = (v) =>
   `₹${(Number(v) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

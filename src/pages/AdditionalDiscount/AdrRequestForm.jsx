@@ -10,6 +10,7 @@ import { CloseIcon } from "@chakra-ui/icons";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   AttachmentList, ErrorBox, Loading, PageTitle, Section, adrApi, apiError, label, rs, useAdrMe, useAdrToast,
+  LINKABLE_ORDER_TYPES, LinkedOrderBox,
 } from "./adrShared";
 
 const STEPS = ["Party", "Products", "Reason", "Payment & order", "Documents", "Review"];
@@ -32,7 +33,14 @@ const AdrRequestForm = () => {
     party_ledger_id: "", reason_id: "", reason_text: "", justification: "",
     competitor_name: "", competitor_price: "", competitor_note: "",
     payment_terms: "", payment_note: "", order_link_type: "", order_reference: "",
+    linked_approval_id: null,
   });
+  // NEW — Sales Order picker (Sales Order / Existing Order)
+  const [eligible, setEligible] = useState([]);
+  const [eligibleLoading, setEligibleLoading] = useState(false);
+  const [eligibleError, setEligibleError] = useState(null);
+  const [storedLink, setStoredLink] = useState(null); // linked order of the request being edited
+  const [eligibleTick, setEligibleTick] = useState(0);
   const [lines, setLines] = useState([emptyLine()]);
   const [calc, setCalc] = useState(null);
   const [calcError, setCalcError] = useState(null);
@@ -63,7 +71,9 @@ const AdrRequestForm = () => {
             justification: r.justification || "", competitor_name: r.competitor_name || "", competitor_price: r.competitor_price ?? "",
             competitor_note: r.competitor_note || "", payment_terms: r.payment_terms || "", payment_note: r.payment_note || "",
             order_link_type: r.order_link_type || "", order_reference: r.order_reference || "",
+            linked_approval_id: r.linked_approval_id || null,
           });
+          setStoredLink(d.linked_order || null);
           setParties([{ id: r.party_ledger_id, ledger_name: r.party_name, state: r.party_state }]);
           setLines(d.items.map((i) => ({ key: String(i.id), stock_item_id: String(i.stock_item_id), qty: String(i.requested_qty), discount_type: i.discount_type, discount_value: String(i.requested_value) })));
           setStep(1);
@@ -113,6 +123,38 @@ const AdrRequestForm = () => {
   }, [filled, header.party_ledger_id, editId]);
 
   const setH = (k, v) => setHeader((h) => ({ ...h, [k]: v }));
+  const linkableTypes = form && Array.isArray(form.linkable_order_types) && form.linkable_order_types.length ? form.linkable_order_types : LINKABLE_ORDER_TYPES;
+  const needsOrder = !!header.order_link_type && linkableTypes.includes(header.order_link_type);
+
+  // NEW — eligible Sales Orders of the chosen party (reloaded when the party / link type changes)
+  useEffect(() => {
+    if (!needsOrder || !header.party_ledger_id) {
+      setEligible([]);
+      setEligibleError(null);
+      return undefined;
+    }
+    let alive = true;
+    setEligibleLoading(true);
+    setEligibleError(null);
+    adrApi
+      .eligibleOrders(header.party_ledger_id)
+      .then((rows) => {
+        if (!alive) return;
+        const list = Array.isArray(rows) ? rows : [];
+        setEligible(list);
+        // a stored selection that is no longer eligible is dropped (the server would refuse it)
+        setHeader((h) => (h.linked_approval_id && !list.some((o) => Number(o.approval_id) === Number(h.linked_approval_id)) ? { ...h, linked_approval_id: null } : h));
+      })
+      .catch((err) => {
+        if (!alive) return;
+        setEligible([]);
+        setEligibleError(apiError(err, "Could not load the Sales Orders"));
+      })
+      .finally(() => alive && setEligibleLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, [needsOrder, header.party_ledger_id, eligibleTick]);
   const setLine = (key, k, v) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, [k]: v } : l)));
   const party = parties.find((p) => String(p.id) === String(header.party_ledger_id));
   const reasons = form ? form.reasons : [];
@@ -126,6 +168,7 @@ const AdrRequestForm = () => {
     if (s >= 2 && !header.reason_id && !header.reason_text.trim()) return "Choose the reason";
     if (s >= 2 && isOther && !header.reason_text.trim()) return "Write the reason";
     if (s >= 2 && header.justification.trim().length < 10) return "Write a justification (at least 10 characters)";
+    if (s >= 3 && needsOrder && !header.linked_approval_id) return "Select the Sales Order to link to this request";
     if (s >= 4 && form && form.settings.require_attachment && !files.length && !(existing && existing.attachments.length)) return "Attach at least one supporting document";
     return null;
   };
@@ -146,7 +189,8 @@ const AdrRequestForm = () => {
     payment_terms: header.payment_terms || null,
     payment_note: header.payment_note.trim() || null,
     order_link_type: header.order_link_type || null,
-    order_reference: header.order_reference.trim() || null,
+    order_reference: needsOrder ? null : header.order_reference.trim() || null,
+    linked_approval_id: needsOrder ? header.linked_approval_id : null,
     items: filled,
   });
 
@@ -368,8 +412,38 @@ const AdrRequestForm = () => {
                 {form.order_link_types.map((p) => <option key={p} value={p}>{label(p)}</option>)}
               </Select>
             </FormControl>
-            <FormControl><FormLabel fontSize="sm">Order reference</FormLabel><Input size="sm" value={header.order_reference} onChange={(e) => setH("order_reference", e.target.value)} /></FormControl>
+            {!needsOrder && (
+              <FormControl><FormLabel fontSize="sm">Order reference</FormLabel><Input size="sm" value={header.order_reference} onChange={(e) => setH("order_reference", e.target.value)} /></FormControl>
+            )}
           </SimpleGrid>
+          {needsOrder && (
+            <Box mt={4}>
+              <Flex justify="space-between" align="center" mb={1}>
+                <Text fontSize="sm" fontWeight="700">Select the Sales Order</Text>
+                <Button size="xs" variant="ghost" onClick={() => setEligibleTick((t) => t + 1)} isLoading={eligibleLoading}>Refresh</Button>
+              </Flex>
+              <Text fontSize="xs" color="gray.500" mb={2}>
+                Your own orders of this party that are still in approval (not returned, rejected or approved by the Senior Accountant).
+              </Text>
+              {storedLink && !eligibleLoading && !eligible.some((o) => Number(o.approval_id) === Number(storedLink.approval_id)) && (
+                <Alert status="warning" borderRadius="8px" mb={2} fontSize="sm"><AlertIcon />The linked order {storedLink.order_no} is no longer eligible ({storedLink.stage_label}). Select another order.</Alert>
+              )}
+              {eligibleError && <Alert status="error" borderRadius="8px" mb={2} fontSize="sm"><AlertIcon />{eligibleError}</Alert>}
+              {!eligibleLoading && !eligibleError && eligible.length === 0 && (
+                <Text fontSize="sm" color="gray.500">No eligible Sales Order for this party. Choose another order link, or create the Sales Order first.</Text>
+              )}
+              <Box maxW="560px">
+                {eligible.map((o) => (
+                  <LinkedOrderBox
+                    key={o.approval_id}
+                    order={o}
+                    selected={Number(header.linked_approval_id) === Number(o.approval_id)}
+                    onSelect={() => setH("linked_approval_id", o.approval_id)}
+                  />
+                ))}
+              </Box>
+            </Box>
+          )}
           <Text fontSize="xs" color="gray.500" mt={3}>These fields help the approvers. They never change the routing or the amounts.</Text>
         </Section>
       )}
@@ -393,6 +467,11 @@ const AdrRequestForm = () => {
         <Section title="6. Review and submit">
           <SimpleGrid columns={{ base: 1, md: 2 }} spacing={3} mb={4}>
             <Box><Text fontSize="xs" color="gray.500">Party</Text><Text fontWeight="700">{party ? party.ledger_name : "—"}</Text></Box>
+            <Box><Text fontSize="xs" color="gray.500">Order link</Text><Text fontWeight="700">{
+              needsOrder
+                ? [label(header.order_link_type), (eligible.find((o) => Number(o.approval_id) === Number(header.linked_approval_id)) || {}).order_no].filter(Boolean).join(" · ")
+                : [label(header.order_link_type), header.order_reference.trim()].filter(Boolean).join(" · ") || "—"
+            }</Text></Box>
             <Box><Text fontSize="xs" color="gray.500">Reason</Text><Text fontWeight="700">{isOther ? header.reason_text : (reasons.find((r) => String(r.id) === String(header.reason_id)) || {}).reason || header.reason_text}</Text></Box>
             <Box gridColumn={{ md: "span 2" }}><Text fontSize="xs" color="gray.500">Justification</Text><Text fontSize="sm" whiteSpace="pre-wrap">{header.justification}</Text></Box>
           </SimpleGrid>

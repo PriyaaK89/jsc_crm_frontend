@@ -175,6 +175,10 @@ export const API_ENDPOINTS = {
   GET_MONTHLY_SALARY_REPORT: "get-monthly-salary",
   GET_SALARY_MONTHS: "salary-months",
   REASSIGN_LEDGER: "reassign-ledger",
+  // NEW — several employees per ledger
+  LEDGER_EMPLOYEES: (ledgerId) => `ledger-employees/${ledgerId}`,
+  LEDGER_EMPLOYEE: (ledgerId, userId) => `ledger-employees/${ledgerId}/${userId}`,
+  LEDGER_EMPLOYEE_PRIMARY: (ledgerId) => `ledger-employees/${ledgerId}/primary`,
 
   GET_ASSIGNED_RETAILER_LIST: "getRetailerlist",
   CREATE_RETAILER: "create-retailer",
@@ -414,5 +418,7 @@ export const API_ENDPOINTS = {
   // Ledger sub-groups (one level under an account group)
   account_sub_groups: "account-sub-groups",
   account_sub_group: (id) => `account-sub-groups/${id}`,
+
+  admin_mark_day_over: "/admin-mark-day-over",
 };
 // 

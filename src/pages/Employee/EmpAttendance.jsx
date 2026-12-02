@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Box, Button, Select, Text, SimpleGrid, FormControl, FormLabel, Table, Thead, Tbody, Tr, Th, Td, Card, CardHeader, CardBody, Heading, Spinner, Input, Flex, Img, useDisclosure, Breadcrumb, BreadcrumbItem, BreadcrumbLink, HStack, TableContainer, } from "@chakra-ui/react";
+import { Box, Button, Select, Text, SimpleGrid, FormControl, FormLabel, Table, Thead, Tbody, Tr, Th, Td, Card, CardHeader, CardBody, Heading, Spinner, Input, Flex, Img, useDisclosure, Breadcrumb, BreadcrumbItem, BreadcrumbLink, HStack, TableContainer, useToast, Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton, ModalBody, Textarea, ModalFooter, Tooltip, } from "@chakra-ui/react";
+
 import { Badge } from "@chakra-ui/react";
 import { useMemo } from "react";
 import { InputGroup, InputRightElement } from "@chakra-ui/react";
-import { CheckCircleIcon, RepeatIcon, SmallCloseIcon, TimeIcon } from "@chakra-ui/icons";
+import { CheckCircleIcon, CheckIcon, RepeatIcon, SmallCloseIcon, TimeIcon } from "@chakra-ui/icons";
 import { Link } from "react-router-dom";
 import { SearchIcon } from "@chakra-ui/icons";
 import API from "../../services/api";
@@ -41,6 +42,47 @@ const EmpAttendance = () => {
   const [selectedDate, setSelectedDate] = useState(null);
 
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const toast = useToast();
+  const dayOverModal = useDisclosure();
+  const [dayOverTarget, setDayOverTarget] = useState(null);
+  const [dayOverRemark, setDayOverRemark] = useState("");
+  const [dayOverSaving, setDayOverSaving] = useState(false);
+
+  // Show the button only where it makes sense
+  const canMarkFullDay = (item) => {
+    if (["leave", "holiday"].includes(item.status)) return false;
+    if (["leave", "holiday", "week_off", "WEEK_OFF"].includes(item.attendance_unit)) return false;
+    if (item.status === "day_over" && item.attendance_unit === "full") return false;
+    return true; // present (no day over yet) or day over with half/absent
+  };
+
+  const openDayOverModal = (item) => {
+    setDayOverTarget(item);
+    setDayOverRemark("");
+    dayOverModal.onOpen();
+  };
+
+  const handleMarkFullDay = async () => {
+    if (!dayOverTarget) return;
+    setDayOverSaving(true);
+    try {
+      const res = await API.post(API_ENDPOINTS.admin_mark_day_over, {
+        employee_id: dayOverTarget.employee_id,
+        attendance_date: String(dayOverTarget.attendance_date).split("T")[0],
+        remark: dayOverRemark.trim() || null,
+      });
+      toast({ title: res.data?.message || "Marked as Full Day", status: "success", duration: 3000, isClosable: true });
+      dayOverModal.onClose();
+      fetchAttendance();
+    } catch (err) {
+      toast({
+        title: err?.response?.data?.message || "Something went wrong",
+        status: "error", duration: 4000, isClosable: true,
+      });
+    } finally {
+      setDayOverSaving(false);
+    }
+  };
   const headers = ["S.No", "Employee Id", "Name", "Date", "Login", "Logout", "Hours", "Status", "Attendance Unit", "Odometer Reading", "Day Over Odometer", "Travel Mode", "Total KM", "Visit location / Beat", "Work Type", "Leave Reason", "Vehicle  Type", "Action",]
   const widthMap = {
 
@@ -102,6 +144,7 @@ const EmpAttendance = () => {
     };
   }, [debouncedSearch, filters]);
 
+  // Single effect: refetches on page / limit / search / filter changes
   useEffect(() => {
     fetchAttendance();
   }, [
@@ -186,14 +229,8 @@ const EmpAttendance = () => {
       ...prev,
       page: 1,
     }));
-
-    //  call with fresh values
-    fetchAttendance(1, resetFilters, "");
+    // No manual fetch here: the effect above refetches once the state updates
   };
-  // ---------------------pafter pagination=----------------------
-  useEffect(() => {
-    fetchAttendance(pagination.page);
-  }, [pagination.page, pagination.limit]);
 
   return (
     <>
@@ -203,6 +240,32 @@ const EmpAttendance = () => {
         selectedUserId={selectedUserId}
         selectedDate={selectedDate}
       />
+      <Modal isOpen={dayOverModal.isOpen} onClose={dayOverModal.onClose} isCentered>
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader fontSize="16px">Mark Day Over (Full Day)</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <Text fontSize="14px" mb={3}>
+              Mark <b>{dayOverTarget?.employee_name}</b> as <b>Full Day</b> for{" "}
+              <b>{dayOverTarget ? formatDate(dayOverTarget.attendance_date) : ""}</b>?
+              Full basic salary will be paid for this day.
+            </Text>
+            <Textarea
+              placeholder="Remark (optional)"
+              value={dayOverRemark}
+              onChange={(e) => setDayOverRemark(e.target.value)}
+              maxLength={255}
+            />
+          </ModalBody>
+          <ModalFooter gap={2}>
+            <Button variant="ghost" onClick={dayOverModal.onClose}>Cancel</Button>
+            <Button colorScheme="green" onClick={handleMarkFullDay} isLoading={dayOverSaving}>
+              Confirm Full Day
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
 
       <Box
         bg="white"
@@ -354,7 +417,7 @@ const EmpAttendance = () => {
                 <Tbody>
                   {attendance.length === 0 ? (
                     <Tr>
-                      <Td colSpan={10} textAlign="center" py={6}>
+                      <Td colSpan={headers.length} textAlign="center" py={6}>
                         <Text fontSize="md" color="gray.500">
                           No Data Found
                         </Text>
@@ -362,7 +425,7 @@ const EmpAttendance = () => {
                     </Tr>
                   ) : (
                     memoizedData.map((item, index) => (
-                      <Tr key={index}>
+                      <Tr key={`${item.employee_id}-${item.attendance_date}`}>
                         <Td>{(pagination.page - 1) * pagination.limit + index + 1}</Td>
                         <Td>CRM-{item.employee_id}</Td>
                         <Td>{item.employee_name}</Td>
@@ -404,7 +467,7 @@ const EmpAttendance = () => {
                           )}
                           {item.attendance_unit === "absent" && (
                             <Badge
-                              colorScheme="green"
+                              colorScheme="red"
                               px={3}
                               py={1}
                               borderRadius="full"
@@ -443,7 +506,7 @@ const EmpAttendance = () => {
                             </Badge>
                           )}
 
-                          {item.attendance_unit === "WEEK_OFF" && (
+                          {["WEEK_OFF", "week_off"].includes(item.attendance_unit) && (
                             <Badge
                               colorScheme="purple"
                               px={3}
@@ -451,6 +514,17 @@ const EmpAttendance = () => {
                               borderRadius="full"
                             >
                               <Text fontSize="11px">Week Off</Text>
+                            </Badge>
+                          )}
+
+                          {item.attendance_unit === "holiday" && (
+                            <Badge
+                              colorScheme="blue"
+                              px={3}
+                              py={1}
+                              borderRadius="full"
+                            >
+                              <Text fontSize="11px">Holiday</Text>
                             </Badge>
                           )}
                         </Td>
@@ -465,21 +539,31 @@ const EmpAttendance = () => {
                         {/* CHANGED — the beat chosen at attendance (planned / assigned) is shown */}
                         <Td>
                           {item.beat_name
-                            ? `${item.beat_name}${
-                                item.beat_scope === "PLAN" ? " (Planned beat)" : item.beat_scope === "ASSIGNED" ? " (Assigned beat)" : ""
-                              }`
+                            ? `${item.beat_name}${item.beat_scope === "PLAN" ? " (Planned beat)" : item.beat_scope === "ASSIGNED" ? " (Assigned beat)" : ""
+                            }`
                             : item.visit_location || "-"}
                         </Td>
                         <Td>{item.work_type || "-"}</Td>
                         <Td>{item.leave_reason || "-"}</Td>
                         <Td>{item.vehicle_type || "-"}</Td>
 
+
                         <Td>
-                          <Button size="md" color="purple.600" bg="white" border="1px solid blue"
-                            onClick={() =>
-                              handleImage(item.employee_id, item.attendance_date,)}>
-                            <FaRegEye />
-                          </Button>
+                          <HStack spacing={2}>
+                            <Button size="md" color="purple.600" bg="white" border="1px solid blue"
+                              onClick={() => handleImage(item.employee_id, item.attendance_date)}>
+                              <FaRegEye />
+                            </Button>
+
+                            {canMarkFullDay(item) && (
+                              <Tooltip label="Mark Day Over (Full Day)">
+                                <Button size="sm" colorScheme="green" leftIcon={<CheckIcon />}
+                                  onClick={() => openDayOverModal(item)}>
+                                  Day Over
+                                </Button>
+                              </Tooltip>
+                            )}
+                          </HStack>
                         </Td>
                       </Tr>
                     ))

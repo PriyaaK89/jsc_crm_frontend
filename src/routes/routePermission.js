@@ -78,7 +78,7 @@ export const ROUTE_PERMISSIONS = [
   ["/accounting-master/create-ledger", ["CREATE_LEDGER"]],
   ["/accounting-master/view-ledger", ["VIEW_LEDGER"]],
   ["/accounting-master/edit-ledger/:id", ["UPDATE_LEDGER"]],
-  ["/accounting-master/edit-ledger-assignment", ["UPDATE_LEDGER"]],
+  ["/accounting-master/edit-ledger-assignment", ["UPDATE_LEDGER", "MANAGE_LEDGER_EMPLOYEES"]],
   ["/accounting-master/create-voucher", ["CREATE_VOUCHER"]],
   ["/accounting-master/view-voucher", ["VIEW_VOUCHER"]],
   ["/accounting-master/edit-voucher/:id", ["UPDATE_VOUCHER"]],

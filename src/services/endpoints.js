@@ -420,5 +420,16 @@ export const API_ENDPOINTS = {
   account_sub_group: (id) => `account-sub-groups/${id}`,
 
   admin_mark_day_over: "/admin-mark-day-over",
+
+  // NEW (careers) — Career & Recruitment (Recruitment permissions; see services/careersApi.js)
+  careers_meta: "careers/meta",
+  careers_jobs: "careers/jobs",
+  careers_job: (id) => `careers/jobs/${id}`,
+  careers_job_status: (id) => `careers/jobs/${id}/status`,
+  careers_job_applications: (id) => `careers/jobs/${id}/applications`,
+  careers_applications: "careers/applications",
+  careers_application: (id) => `careers/applications/${id}`,
+  careers_application_status: (id) => `careers/applications/${id}/status`,
+  careers_application_resume: (id) => `careers/applications/${id}/resume`,
 };
 // 

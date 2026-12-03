@@ -166,6 +166,8 @@ import AssignPermissionsLayout from "../components/layout/HRMaster/AssignPermiss
 import PermissionGate from "../routes/PermissionGate";
 import PermissionManagementLayout from "../components/layout/HRMaster/PermissionManagementLayout";
 import LeaveRequestsLayout from "../components/layout/HRMaster/LeaveRequestsLayout";
+import JobOpeningsLayout from "../components/layout/Careers/JobOpeningsLayout"; // NEW (careers)
+import CandidateApplicationsLayout from "../components/layout/Careers/CandidateApplicationsLayout"; // NEW (careers)
 import AgreementRequestsLayout from "../components/layout/DistributorLayout/AgreementRequestsLayout"; // NEW
 import ApprovedDistributorsLayout from "../components/layout/DistributorLayout/ApprovedDistributorsLayout"; // NEW
 import SubGroupsLayout from "../components/layout/AccountingMasterLayout/SubGroupsLayout";
@@ -186,6 +188,8 @@ function App() {
         <Route path="/hr-mgmt/assign-permissions/:userId" element={<AssignPermissionsLayout />} />
         <Route path="/hr-mgmt/permission-management" element={<PermissionManagementLayout />} />
         <Route path="/hr-mgmt/leave-requests" element={<LeaveRequestsLayout />} />
+        <Route path="/hr-mgmt/careers/jobs" element={<JobOpeningsLayout />} />
+        <Route path="/hr-mgmt/careers/applications" element={<CandidateApplicationsLayout />} />
         <Route path="/hr-mgmt/dept/add-department" element={<DepartmentLayout />} />
         <Route path="/hr-mgmt/roles/add-job-role" element={<JobRoleLayout />} />
         <Route path="/hr-mgmt/view-employee-list" element={<EmployeeListLayout />} />

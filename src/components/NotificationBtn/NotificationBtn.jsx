@@ -119,6 +119,7 @@ const NotificationBtn = () => {
         adr: Number(by.ADR) || 0,
         leave: Number(by.LEAVE) || 0,
         agr: Number(by.AGR) || 0, // NEW — distributor agreement requests
+        career: Number(by.CAREER) || 0, // NEW (careers) — new job applications
       }));
     } catch (err) {
       console.log(err);
@@ -181,6 +182,10 @@ const NotificationBtn = () => {
     // NEW — distributor agreement requests: approvers, or anybody with an unread one
     ...(counts.agr > 0 || can(["APPROVE_DISTRIBUTOR_AGREEMENT"])
       ? [{ label: "Agreement Requests", count: counts.agr || 0, inbox: "AGR" }]
+      : []),
+    // NEW (careers) — new job applications: VIEW_JOB_APPLICATIONS holders (admins pass can()), or anybody with an unread one
+    ...(counts.career > 0 || can(["VIEW_JOB_APPLICATIONS"])
+      ? [{ label: "Recruitment", count: counts.career || 0, inbox: "CAREER" }]
       : []),
     { label: "E-Way Bill" },
     { label: "Whatsapp" },

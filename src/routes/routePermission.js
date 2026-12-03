@@ -54,6 +54,9 @@ export const ROUTE_PERMISSIONS = [
   ["/hr-mgmt/assign-permissions/:userId", ["MANAGE_USER_PERMISSIONS"]],
   ["/hr-mgmt/permission-management", [SUPER_ADMIN_ONLY]],
   ["/hr-mgmt/leave-requests", ["VIEW_LEAVE_REQUEST", "APPROVE_LEAVE_REQUEST"]],
+  // NEW (careers) — Career & Recruitment
+  ["/hr-mgmt/careers/jobs", ["VIEW_JOB_OPENINGS", "MANAGE_JOB_OPENINGS", "DELETE_JOB_OPENINGS"]],
+  ["/hr-mgmt/careers/applications", ["VIEW_JOB_APPLICATIONS"]],
   ["/hr-mgmt/dept/add-department", ["CREATE_DEPARTMENT"]],
   ["/hr-mgmt/roles/add-job-role", ["CREATE_JOB_ROLE"]],
   ["/hr-mgmt/view-employee-list", ["VIEW_USER"]],

@@ -78,13 +78,25 @@ export const INBOX_CATEGORIES = {
     route: (n) => (n.ref_id ? `/distributor/agreement-requests?id=${n.ref_id}` : "/distributor/agreement-requests"),
     actionTypes: ["AGR_SUBMITTED"],
   },
+  // NEW (careers) — a candidate applied on the website (job or General Application);
+  // sent to VIEW_JOB_APPLICATIONS holders and Admin / Super Admin
+  CAREER: {
+    title: "Recruitment Notifications",
+    empty: "No recruitment notifications",
+    emptyHint: "New job applications from the website appear here.",
+    gradient: "linear(to-r, blue.700, blue.500)",
+    accent: "blue",
+    // ref_id = application id; the page opens that application
+    route: (n) => (n.ref_id ? `/hr-mgmt/careers/applications?id=${n.ref_id}` : "/hr-mgmt/careers/applications"),
+    actionTypes: ["CAREER_APPLICATION_NEW"],
+  },
 };
 
 const PAGE_SIZE = 30;
 
 const typeLabel = (type) =>
   String(type || "")
-    .replace(/^(ABS|BP|ADR|LEAVE|AGR)_/, "")
+    .replace(/^(ABS|BP|ADR|LEAVE|AGR|CAREER)_/, "")
     .replaceAll("_", " ")
     .toLowerCase();
 

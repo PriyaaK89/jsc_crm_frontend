@@ -231,6 +231,8 @@ const MobileTopbar = () => {
         { label: "Change Password", path: "/hr-mgmt/change-password", icon: MdLockOutline },
         { label: "Permission Management", path: "/hr-mgmt/permission-management", icon: BsPass },
         { label: "Leave Requests", path: "/hr-mgmt/leave-requests", icon: MdEventBusy },
+        { label: "Job Openings", path: "/hr-mgmt/careers/jobs", icon: MdWorkOutline }, // NEW (careers)
+        { label: "Candidate Applications", path: "/hr-mgmt/careers/applications", icon: MdAssignmentInd }, // NEW (careers)
         { label: "Holiday Calendar", path: "/hr-mgmt/holiday-calendar", icon: MdEvent },
         { label: "Calendar List", path: "/hr-mgmt/yearly-holiday-calendar-list", icon: MdEventNote },
         { label: "Employee Penalty", path: "/misc/emp-penalty", icon: MdGavel },

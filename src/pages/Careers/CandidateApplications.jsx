@@ -174,12 +174,12 @@ const CandidateApplications = () => {
           <Table size="sm">
             <Thead bg="#F8FAFC">
               <Tr>
-                <Th>S.No</Th><Th>Candidate</Th><Th>Applied For</Th><Th>Applied On</Th><Th>Status</Th><Th>Resume</Th><Th>Action</Th>
+                <Th>S.No</Th><Th>Candidate</Th><Th>Applied For</Th><Th>Qualification / Experience</Th><Th>CTC</Th><Th>Applied On</Th><Th>Status</Th><Th>Resume</Th><Th>Action</Th>
               </Tr>
             </Thead>
             <Tbody>
               {items.length === 0 ? (
-                <Tr><Td colSpan={7} textAlign="center" py={6} color="gray.500">No applications</Td></Tr>
+                <Tr><Td colSpan={9} textAlign="center" py={6} color="gray.500">No applications</Td></Tr>
               ) : (
                 items.map((a, i) => (
                   <Tr key={a.id} bg={a.status === "NEW" ? "blue.50" : undefined}>
@@ -196,6 +196,17 @@ const CandidateApplications = () => {
                           {a.job_is_deleted && <Badge ml={1} colorScheme="red" variant="outline">removed</Badge>}
                         </>
                       )}
+                    </Td>
+                    <Td maxW="200px" whiteSpace="normal" fontSize="12px">
+                      <Text fontWeight="600">{a.highest_qualification || "-"}</Text>
+                      <Text color="gray.500">
+                        {(a.profile_type === "MARKETING" ? a.field_experience : a.total_experience) || "-"}
+                      </Text>
+                      {a.working_area && <Text color="gray.500">{a.working_area}</Text>}
+                    </Td>
+                    <Td maxW="170px" whiteSpace="normal" fontSize="12px">
+                      <Text>Current: {a.current_ctc || "-"}</Text>
+                      <Text>Expected: {a.expected_ctc || "-"}</Text>
                     </Td>
                     <Td>{fmtDateTime(a.created_at)}</Td>
                     <Td>

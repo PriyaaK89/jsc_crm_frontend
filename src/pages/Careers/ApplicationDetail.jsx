@@ -14,6 +14,9 @@ import {
   APP_STATUS_COLOR, blobErrorText, careersApi, errorText, fmtDate, fmtDateTime, fmtSize,
 } from "../../services/careersApi";
 
+// long answers take the full width
+const LONG_FIELDS = ["address", "skills", "crops_products", "reason_for_leaving"];
+
 const Row = ({ label, children }) => (
   <Flex gap={2} fontSize="14px" align="baseline">
     <Text color="gray.500" minW="110px" fontSize="13px">{label}</Text>
@@ -161,6 +164,29 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
                   {app.job?.application_deadline && <Row label="Job deadline">{fmtDate(app.job.application_deadline)}</Row>}
                   {app.remarks && <Row label="Latest remark">{app.remarks}</Row>}
                 </VStack>
+              </Box>
+
+              <Box>
+                <Flex align="center" gap={2} mb={2}>
+                  <Text fontWeight="600">Candidate details</Text>
+                  {app.profile_type && (
+                    <Badge colorScheme={app.profile_type === "MARKETING" ? "green" : "gray"}>
+                      {app.profile_type === "MARKETING" ? "Marketing form" : "General form"}
+                    </Badge>
+                  )}
+                </Flex>
+                {app.details?.length ? (
+                  <SimpleGrid columns={{ base: 1, md: 2 }} spacing={3} p={3} border="1px solid #EDF2F7" borderRadius="md">
+                    {app.details.map((f) => (
+                      <Box key={f.key} gridColumn={LONG_FIELDS.includes(f.key) ? "1 / -1" : undefined}>
+                        <Text fontSize="12px" color="gray.500">{f.label}</Text>
+                        <Text fontSize="14px" whiteSpace="pre-wrap" wordBreak="break-word">{f.value}</Text>
+                      </Box>
+                    ))}
+                  </SimpleGrid>
+                ) : (
+                  <Text fontSize="13px" color="gray.500">No additional details for this application.</Text>
+                )}
               </Box>
 
               <Box>

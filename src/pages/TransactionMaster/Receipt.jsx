@@ -22,10 +22,16 @@ const emptyEntry = () => ({
     bill_references: [],
     maintain_bill_by_bill: 0,
 });
-
+const getTodayDate = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`; // format required by <input type="date">
+};
 const emptyForm = () => ({
     voucher_no: "",
-    receipt_date: "",
+    receipt_date: getTodayDate(),
     account_ledger_id: "",
     employee_under_id: "",
     current_balance: 0,
@@ -34,6 +40,8 @@ const emptyForm = () => ({
     attachment: null,
     entries: [emptyEntry()],
 });
+
+
 
 // ─── component ────────────────────────────────────────────────────────────────
 

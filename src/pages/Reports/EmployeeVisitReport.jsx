@@ -104,7 +104,6 @@ const columns = [
   { label: "comment", key: "comment" },
   { label: "Reminder Date", key: "reminder_date" },
   { label: "Visit Date", key: "created_at" },
-  { label: "Verification", key: "verification_status" },
   { label: "Customer Name", key: "customer_name" },
   { label: "Firm Name", key: "firm_name" },
   { label: "Firm Address", key: "firm_address" },
@@ -114,6 +113,7 @@ const columns = [
   { label: "District", key: "district" },
   { label: "pincode.", key: "pincode" },
   { label: "Image", key: null },
+  { label: "Verification", key: "verification_status" },
 ];
   //  Fetch API
   // const fetchVisits = async (targetPage = pagination.page) => {
@@ -421,15 +421,7 @@ const columns = [
                         </Td>
                         <Td>{formatDate(item.reminder_date)}</Td>
                         <Td> {formatDate(item.created_at)}</Td>
-                        <Td>
-                          <Flex align="center" gap={2}>
-                            <VerificationBadge status={item.verification_status} />
-                            <Button size="xs" variant="outline" colorScheme={canVerify ? "blue" : "gray"}
-                              onClick={() => setVerifyVisit(item)}>
-                              {canVerify ? "Verify" : "History"}
-                            </Button>
-                          </Flex>
-                        </Td>
+                        
                         <Td>{item.customer_name}</Td>
                         <Td>{item.firm_name}</Td>
                         <Td>{item.firm_address}</Td>
@@ -449,6 +441,15 @@ const columns = [
                           ) : (
                             "-"
                           )}
+                        </Td>
+                        <Td>
+                          <Flex align="center" gap={2}>
+                            <VerificationBadge status={item.verification_status} />
+                            <Button size="xs" variant="outline" colorScheme={canVerify ? "blue" : "gray"}
+                              onClick={() => setVerifyVisit(item)}>
+                              {canVerify ? "Verify" : "History"}
+                            </Button>
+                          </Flex>
                         </Td>
                       </Tr>
                     ))

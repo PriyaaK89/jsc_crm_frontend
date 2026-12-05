@@ -4,7 +4,7 @@ import {
   Textarea, Table, Thead, Tbody, Tr, Th, Td, Button, Flex,
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton,
   ModalBody, ModalFooter, Badge, Spinner, useToast, HStack, Image,
-  Tag, useDisclosure,
+  Tag, useDisclosure, IconButton,
 } from "@chakra-ui/react";
 import { useParams, useNavigate } from "react-router-dom";
 import API from "../../services/api";
@@ -12,6 +12,35 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import useUsersapi from "../../Apis/GetUsersapi";
 import { AuthContext } from "../../context/AuthContext";
 import WhatsappMessageModal from "../../components/models/whatsappnotification/WhatsappMessageModal";
+
+// ── attachment helpers ──────────────────────────────────────────────────────
+
+const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "svg"];
+
+// File name from a URL or path, without query string / hash
+const getFileName = (value) => {
+  if (!value || typeof value !== "string") return "";
+  const clean = value.split("?")[0].split("#")[0];
+  const name = clean.split(/[\\/]/).pop() || "";
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+};
+
+const getFileExtension = (fileName) => {
+  const parts = String(fileName || "").split(".");
+  return parts.length > 1 ? parts.pop().toLowerCase() : "";
+};
+
+const EyeIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
 
 const ReceiptApproval = () => {
   const { approvalId } = useParams();
@@ -46,6 +75,10 @@ const ReceiptApproval = () => {
   const { isOpen: isWhatsappModalOpen, onOpen: onWhatsappModalOpen, onClose: onWhatsappModalClose, } = useDisclosure();
   const [sendingWhatsapp, setSendingWhatsapp] = useState(false);
   const [approvedReceiptId, setApprovedReceiptId] = useState(null);
+
+  // attachment preview / download
+  const { isOpen: isPreviewOpen, onOpen: onPreviewOpen, onClose: onPreviewClose } = useDisclosure();
+  const [downloading, setDownloading] = useState(false);
 
   // ── boot ─────────────────────────────────────────────────────────────────
 
@@ -125,6 +158,7 @@ const ReceiptApproval = () => {
           attachmentUrl: payload.attachmentUrl || null,
           entries: (payload.entries || []).map((e) => ({
             ledger_id: e.ledger_id || "",
+            employee_under_id: e.employee_under_id,
             current_balance: 0,
             maintain_bill_by_bill: 0,
             amount: e.amount ?? "",
@@ -338,21 +372,6 @@ const ReceiptApproval = () => {
     });
   };
 
-  // const handleBillReferenceChange = (rowIndex, field, value) => {
-  //   setBillReferenceData((prev) => {
-  //     const updated = [...prev];
-  //     updated[rowIndex] = { ...updated[rowIndex], [field]: value };
-  //     if (field === "reference_amount") {
-  //       const total = updated.reduce((sum, r) => sum + Number(r.reference_amount || 0), 0);
-  //       setFormData((prevForm) => {
-  //         const entries = [...prevForm.entries];
-  //         entries[selectedEntryIndex] = { ...entries[selectedEntryIndex], amount: total };
-  //         return { ...prevForm, entries };
-  //       });
-  //     }
-  //     return updated;
-  //   });
-  // };
   const handleBillReferenceChange = (rowIndex, field, value) => {
     const outsideAmount = formData.entries[selectedEntryIndex]?.amount || 0;
     setBillReferenceData((prev) => {
@@ -364,6 +383,7 @@ const ReceiptApproval = () => {
       return updated;
     });
   };
+
   const addBillRow = () => {
     const outsideAmount = formData.entries[selectedEntryIndex]?.amount || 0;
     setBillReferenceData((prev) =>
@@ -380,49 +400,6 @@ const ReceiptApproval = () => {
       applyWaterfallAllocation(prev.filter((_, i) => i !== rowIndex), outsideAmount)
     );
   };
-  // const addBillRow = () => {
-  //   setBillReferenceData((prev) => [
-  //     ...prev,
-  //     {
-  //       reference_type: "ON ACCOUNT",
-  //       reference_no: "",
-  //       sales_bill_reference_id: null,
-  //       reference_amount: 0,
-  //       due_date: "",
-  //       dr_cr: "Cr",
-  //     },
-  //   ]);
-  // };
-
-  // const removeBillRow = (rowIndex) => {
-  //   setBillReferenceData((prev) => {
-  //     const updated = prev.filter((_, i) => i !== rowIndex);
-  //     const total = updated.reduce((sum, r) => sum + Number(r.reference_amount || 0), 0);
-  //     setFormData((prevForm) => {
-  //       const entries = [...prevForm.entries];
-  //       entries[selectedEntryIndex] = { ...entries[selectedEntryIndex], amount: total };
-  //       return { ...prevForm, entries };
-  //     });
-  //     return updated;
-  //   });
-  // };
-
-  // const saveBillAllocation = () => {
-  //   const totalAllocated = billReferenceData.reduce(
-  //     (sum, r) => sum + Number(r.reference_amount || 0),
-  //     0
-  //   );
-  //   setFormData((prev) => {
-  //     const entries = [...prev.entries];
-  //     entries[selectedEntryIndex] = {
-  //       ...entries[selectedEntryIndex],
-  //       amount: totalAllocated,
-  //       bill_references: billReferenceData,
-  //     };
-  //     return { ...prev, entries };
-  //   });
-  //   setBillModal(false);
-  // };
 
   const saveBillAllocation = () => {
     setFormData((prev) => {
@@ -463,6 +440,48 @@ const ReceiptApproval = () => {
       })),
     })),
   });
+
+  // ── attachment download ──────────────────────────────────────────────────
+
+  const handleDownloadAttachment = async () => {
+    const url = formData?.attachmentUrl;
+    if (!url) return;
+    const fileName =
+      getFileName(url) || getFileName(formData.attachment) || `receipt-attachment-${approvalId}`;
+
+    setDownloading(true);
+    try {
+      // Fetch as blob so the browser saves the file even when it is on another domain/port
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Server responded with ${response.status}`);
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
+    } catch (err) {
+      console.error("Attachment download error", err);
+      toast({
+        title: "Direct download failed",
+        description: "Use 'Open in new tab' and save the file from there.",
+        status: "warning",
+        duration: 4000,
+        isClosable: true,
+      });
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const handleOpenAttachment = () => {
+    if (!formData?.attachmentUrl) return;
+    window.open(formData.attachmentUrl, "_blank", "noopener,noreferrer");
+  };
 
   // ── actions ────────────────────────────────────────────────────────────
 
@@ -652,6 +671,15 @@ const ReceiptApproval = () => {
       : null;
   const isSaveDisabled = billModalError !== null || billReferenceData.length === 0;
 
+  // attachment type
+  const attachmentName =
+    getFileName(formData.attachmentUrl) || getFileName(formData.attachment) || "Attachment";
+  const attachmentExt =
+    getFileExtension(getFileName(formData.attachmentUrl)) ||
+    getFileExtension(getFileName(formData.attachment));
+  const isImageAttachment = IMAGE_EXTENSIONS.includes(attachmentExt);
+  const isPdfAttachment = attachmentExt === "pdf";
+
   return (
     <>
       <WhatsappMessageModal
@@ -732,7 +760,7 @@ const ReceiptApproval = () => {
               <FormLabel>Employee Under</FormLabel>
               <Select
                 {...inputStyle}
-                value={formData.employee_under_id}
+                value={formData.employee_under_id || ""}
                 onChange={(e) => handleFieldChange("employee_under_id", e.target.value)}
                 placeholder="--Please Select--"
               >
@@ -884,13 +912,72 @@ const ReceiptApproval = () => {
         {formData.attachmentUrl && (
           <Box mb={5}>
             <FormLabel>Uploaded Document</FormLabel>
-            <Image
-              src={formData.attachmentUrl}
-              alt="Receipt attachment"
-              maxH="200px"
-              borderRadius="8px"
-              border="1px solid #ddd"
-            />
+
+            {isImageAttachment ? (
+              <Box position="relative" display="inline-block" maxW="100%">
+                <Image
+                  src={formData.attachmentUrl}
+                  alt="Receipt attachment"
+                  maxH="200px"
+                  minW="80px"
+                  minH="60px"
+                  borderRadius="8px"
+                  border="1px solid #ddd"
+                  cursor="zoom-in"
+                  onClick={onPreviewOpen}
+                />
+                <IconButton
+                  position="absolute"
+                  top="8px"
+                  right="8px"
+                  size="sm"
+                  isRound
+                  bg="blackAlpha.700"
+                  color="white"
+                  _hover={{ bg: "#237086" }}
+                  aria-label="View document"
+                  title="View document"
+                  icon={<EyeIcon />}
+                  onClick={onPreviewOpen}
+                />
+              </Box>
+            ) : (
+              <Flex
+                align="center"
+                justify="space-between"
+                wrap="wrap"
+                gap={3}
+                p={3}
+                border="1px solid #c8d0d8"
+                borderRadius="8px"
+                bg="#f0f4f0"
+              >
+                <HStack spacing={3} minW={0}>
+                  <Badge colorScheme={isPdfAttachment ? "red" : "blue"} px={2} py={1}>
+                    {attachmentExt || "file"}
+                  </Badge>
+                  <Text fontSize="14px" color="#333" wordBreak="break-all">
+                    {attachmentName}
+                  </Text>
+                </HStack>
+                <HStack spacing={3}>
+                  <Button size="sm" variant="outline" colorScheme="blue" bg="white" onClick={handleOpenAttachment}>
+                    Open in new tab
+                  </Button>
+                  <Button
+                    size="sm"
+                    bg="#237086"
+                    color="white"
+                    _hover={{ bg: "#1B5A6B" }}
+                    onClick={handleDownloadAttachment}
+                    isLoading={downloading}
+                    loadingText="Downloading…"
+                  >
+                    Download
+                  </Button>
+                </HStack>
+              </Flex>
+            )}
           </Box>
         )}
 
@@ -963,6 +1050,45 @@ const ReceiptApproval = () => {
           </Button>
         </Flex>
 
+        {/* ── IMAGE PREVIEW MODAL ── */}
+        <Modal isOpen={isPreviewOpen} onClose={onPreviewClose} size="6xl" isCentered>
+          <ModalOverlay bg="blackAlpha.700" />
+          <ModalContent borderRadius="12px" mx={4}>
+            <ModalHeader bg="#b0d1cf" borderRadius="12px 12px 0px 0px" fontSize="16px" pr={12}>
+              {/* <Text noOfLines={1}>{attachmentName}</Text> */}
+              <Text>View Image</Text>
+            </ModalHeader>
+            <ModalCloseButton />
+            <ModalBody p={4}>
+              <Flex justify="center" align="center" bg="gray.50" borderRadius="8px">
+                <Image
+                  src={formData.attachmentUrl || undefined}
+                  alt="Receipt attachment large view"
+                  maxW="100%"
+                  maxH="75vh"
+                  objectFit="contain"
+                />
+              </Flex>
+            </ModalBody>
+            <ModalFooter gap={3}>
+              <Button variant="outline" onClick={onPreviewClose}>Close</Button>
+              <Button variant="outline" colorScheme="blue" onClick={handleOpenAttachment}>
+                Open in new tab
+              </Button>
+              <Button
+                bg="#237086"
+                color="white"
+                _hover={{ bg: "#1B5A6B" }}
+                onClick={handleDownloadAttachment}
+                isLoading={downloading}
+                loadingText="Downloading…"
+              >
+                Download
+              </Button>
+            </ModalFooter>
+          </ModalContent>
+        </Modal>
+
         {/* ── BILL MODAL ── */}
         <Modal isOpen={billModal} onClose={() => setBillModal(false)} size="5xl" scrollBehavior="inside">
           <ModalOverlay />
@@ -987,153 +1113,150 @@ const ReceiptApproval = () => {
                   <Spinner size="lg" />
                 </Flex>
               ) : (
-               <>
-                < Flex gap={6} mb={4} p={3} bg="gray.50" borderRadius="md" fontSize="sm">
-              <Box>
-                <Text color="gray.500">Entry Amount</Text>
-                <Text fontWeight="semibold">{entryAmount.toFixed(2)}</Text>
-              </Box>
-              <Box>
-                <Text color="gray.500">Allocated</Text>
-                <Text fontWeight="semibold">{billModalTotal.toFixed(2)}</Text>
-              </Box>
-              <Box>
-                <Text color="gray.500">Difference</Text>
-                <Text
-                  fontWeight="semibold"
-                  color={billDiff === 0 ? "green.600" : billDiff < 0 ? "red.600" : "orange.600"}
-                >
-                  {billDiff.toFixed(2)}
-                </Text>
-              </Box>
-            </Flex>
-            <Table size="sm" variant="simple" borderRadius="8px" border="1px solid grey">
-              <Thead bg="gray.100" borderRadius="8px 8px 0px 0px">
-                <Tr>
-                  <Th {...thStyle}>Type of Ref</Th>
-                  <Th {...thStyle}>Reference No</Th>
-                  <Th {...thStyle}>Due Date</Th>
-                  <Th {...thStyle} isNumeric>Amount</Th>
-                  <Th {...thStyle}>Dr/Cr</Th>
-                  <Th {...thStyle}>Delete</Th>
-                  <Th {...thStyle}>Add</Th>
-                </Tr>
-              </Thead>
-              <Tbody>
-                {billReferenceData.map((bill, rowIndex) => (
-                  <Tr key={rowIndex}>
-                    <Td minW="130px">
-                      <Select
-                       
-                        value={bill.reference_type}
-                        onChange={(e) => handleBillReferenceChange(rowIndex, "reference_type", e.target.value)} >
-                        <option value="AGST REF">Agst Ref</option>
-                        <option value="ADVANCE">Advance</option>
-                        <option value="ON ACCOUNT">On Account</option>
-                      </Select>
-                    </Td>
-                    <Td minW="200px">
-                      {bill.reference_type === "AGST REF" ? (
-                        <Select
-                          
-                          value={bill.reference_no}
-                          onChange={(e) => handleAgstRefSelect(rowIndex, e.target.value)} >
-                          <option value="">-- Select --</option>
-                          {pendingBills.map((pb) => (
-                            <option key={pb.id} value={pb.reference_no}>
-                              {pb.reference_no} — {pb.pending_amount} Cr
-                            </option>
-                          ))}
-                        </Select>
-                      ) : (
-                        <Input
-                        
-                          value={bill.reference_no}
-                          onChange={(e) => handleBillReferenceChange(rowIndex, "reference_no", e.target.value)} />
-                      )}
-                    </Td>
-                    <Td>
-                      <Input
-                        type="date"
-                        value={bill.due_date || ""}
-                        onChange={(e) => handleBillReferenceChange(rowIndex, "due_date", e.target.value)} />
-                    </Td>
-                    <Td>
-                      <Input  type="number" min={0}
-                        value={bill.reference_amount}
-                        isReadOnly={bill.reference_type === "AGST REF"}
-                        bg={bill.reference_type === "AGST REF" ? "gray.50" : "white"}
-                        onChange={(e) => handleBillReferenceChange(rowIndex, "reference_amount", e.target.value)}
-                        w="100px" />
-                    </Td>
-                    <Td>
-                      <Input  {...readonlyInputStyle} value={bill.dr_cr || "Cr"} readOnly w="50px" />
-                    </Td>
-                    <Td textAlign="center">
-                      <Button size="xs" colorScheme="red" onClick={() => removeBillRow(rowIndex)}> ✕ </Button>
-                    </Td>
-                    <Td textAlign="center">
-                      {rowIndex === billReferenceData.length - 1 && (
-                        <Button size="xs" colorScheme="green" onClick={addBillRow}> + </Button>
-                      )}
-                    </Td>
-                  </Tr>
-                ))}
-              </Tbody>
-            </Table>
-            </>
+                <>
+                  <Flex gap={6} mb={4} p={3} bg="gray.50" borderRadius="md" fontSize="sm">
+                    <Box>
+                      <Text color="gray.500">Entry Amount</Text>
+                      <Text fontWeight="semibold">{entryAmount.toFixed(2)}</Text>
+                    </Box>
+                    <Box>
+                      <Text color="gray.500">Allocated</Text>
+                      <Text fontWeight="semibold">{billModalTotal.toFixed(2)}</Text>
+                    </Box>
+                    <Box>
+                      <Text color="gray.500">Difference</Text>
+                      <Text
+                        fontWeight="semibold"
+                        color={billDiff === 0 ? "green.600" : billDiff < 0 ? "red.600" : "orange.600"}
+                      >
+                        {billDiff.toFixed(2)}
+                      </Text>
+                    </Box>
+                  </Flex>
+                  <Table size="sm" variant="simple" borderRadius="8px" border="1px solid grey">
+                    <Thead bg="gray.100" borderRadius="8px 8px 0px 0px">
+                      <Tr>
+                        <Th {...thStyle}>Type of Ref</Th>
+                        <Th {...thStyle}>Reference No</Th>
+                        <Th {...thStyle}>Due Date</Th>
+                        <Th {...thStyle} isNumeric>Amount</Th>
+                        <Th {...thStyle}>Dr/Cr</Th>
+                        <Th {...thStyle}>Delete</Th>
+                        <Th {...thStyle}>Add</Th>
+                      </Tr>
+                    </Thead>
+                    <Tbody>
+                      {billReferenceData.map((bill, rowIndex) => (
+                        <Tr key={rowIndex}>
+                          <Td minW="130px">
+                            <Select
+                              value={bill.reference_type}
+                              onChange={(e) => handleBillReferenceChange(rowIndex, "reference_type", e.target.value)} >
+                              <option value="AGST REF">Agst Ref</option>
+                              <option value="ADVANCE">Advance</option>
+                              <option value="ON ACCOUNT">On Account</option>
+                            </Select>
+                          </Td>
+                          <Td minW="200px">
+                            {bill.reference_type === "AGST REF" ? (
+                              <Select
+                                value={bill.reference_no}
+                                onChange={(e) => handleAgstRefSelect(rowIndex, e.target.value)} >
+                                <option value="">-- Select --</option>
+                                {pendingBills.map((pb) => (
+                                  <option key={pb.id} value={pb.reference_no}>
+                                    {pb.reference_no} — {pb.pending_amount} Cr
+                                  </option>
+                                ))}
+                              </Select>
+                            ) : (
+                              <Input
+                                value={bill.reference_no}
+                                onChange={(e) => handleBillReferenceChange(rowIndex, "reference_no", e.target.value)} />
+                            )}
+                          </Td>
+                          <Td>
+                            <Input
+                              type="date"
+                              value={bill.due_date || ""}
+                              onChange={(e) => handleBillReferenceChange(rowIndex, "due_date", e.target.value)} />
+                          </Td>
+                          <Td>
+                            <Input type="number" min={0}
+                              value={bill.reference_amount}
+                              isReadOnly={bill.reference_type === "AGST REF"}
+                              bg={bill.reference_type === "AGST REF" ? "gray.50" : "white"}
+                              onChange={(e) => handleBillReferenceChange(rowIndex, "reference_amount", e.target.value)}
+                              w="100px" />
+                          </Td>
+                          <Td>
+                            <Input {...readonlyInputStyle} value={bill.dr_cr || "Cr"} readOnly w="50px" />
+                          </Td>
+                          <Td textAlign="center">
+                            <Button size="xs" colorScheme="red" onClick={() => removeBillRow(rowIndex)}> ✕ </Button>
+                          </Td>
+                          <Td textAlign="center">
+                            {rowIndex === billReferenceData.length - 1 && (
+                              <Button size="xs" colorScheme="green" onClick={addBillRow}> + </Button>
+                            )}
+                          </Td>
+                        </Tr>
+                      ))}
+                    </Tbody>
+                  </Table>
+                </>
               )}
-          </ModalBody>
-          <ModalFooter gap={3} flexDirection="column" alignItems="stretch">
-            {billModalError && (
-              <Text color="red.500" fontSize="sm" mb={2} textAlign="right">{billModalError}</Text>
-            )}
-            <Flex justify="flex-end" gap={3}>
-              <Button variant="outline" onClick={() => setBillModal(false)}>Cancel</Button>
-              <Button colorScheme="blue" onClick={saveBillAllocation} isDisabled={isSaveDisabled}>Save</Button>
-            </Flex>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+            </ModalBody>
+            <ModalFooter gap={3} flexDirection="column" alignItems="stretch">
+              {billModalError && (
+                <Text color="red.500" fontSize="sm" mb={2} textAlign="right">{billModalError}</Text>
+              )}
+              <Flex justify="flex-end" gap={3}>
+                <Button variant="outline" onClick={() => setBillModal(false)}>Cancel</Button>
+                <Button colorScheme="blue" onClick={saveBillAllocation} isDisabled={isSaveDisabled}>Save</Button>
+              </Flex>
+            </ModalFooter>
+          </ModalContent>
+        </Modal>
 
-      {/* ── REJECT / RETURN REASON MODAL ── */}
-      <Modal isOpen={!!reasonModal} onClose={() => setReasonModal(null)}>
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader bg="#e4eced" borderBottom="2px solid #c0d4c8" fontSize="13px" fontWeight="700" color="#c57e14" pl={3}>
-            {reasonModal === "REJECT" ? "Reject Receipt Request" : "Return Receipt Request"}
-          </ModalHeader>
-          <ModalCloseButton top={0} right={0} />
-          <ModalBody>
-            <FormControl mb={4} isRequired>
-              <FormLabel>Reason</FormLabel>
-              <Textarea value={reason} onChange={(e) => setReason(e.target.value)} />
-            </FormControl>
-
-            {reasonModal === "RETURN" && (
-              <FormControl isRequired>
-                <FormLabel>Return Image</FormLabel>
-                <Input type="file" accept=".jpg,.jpeg,.png,.pdf"
-                  onChange={(e) => setReturnImage(e.target.files[0] || null)} />
+        {/* ── REJECT / RETURN REASON MODAL ── */}
+        <Modal isOpen={!!reasonModal} onClose={() => setReasonModal(null)}>
+          <ModalOverlay />
+          <ModalContent>
+            <ModalHeader bg="#e4eced" borderBottom="2px solid #c0d4c8" fontSize="13px" fontWeight="700" color="#c57e14" pl={3}>
+              {reasonModal === "REJECT" ? "Reject Receipt Request" : "Return Receipt Request"}
+            </ModalHeader>
+            <ModalCloseButton top={0} right={0} />
+            <ModalBody>
+              <FormControl mb={4} isRequired>
+                <FormLabel>Reason</FormLabel>
+                <Textarea value={reason} onChange={(e) => setReason(e.target.value)} />
               </FormControl>
-            )}
-          </ModalBody>
-          <ModalFooter gap={3}>
-            <Button variant="ghost" colorScheme="gray"
-              size="sm" border="1px solid grey" onClick={() => setReasonModal(null)}>
-              Cancel
-            </Button>
-            <Button variant="outline"
-              height="38px" borderRadius="13px" size="sm" px={6}
-              colorScheme={reasonModal === "REJECT" ? "red" : "orange"}
-              onClick={reasonModal === "REJECT" ? handleReject : handleReturn}
-              isLoading={actionLoading} >
-              Confirm {reasonModal === "REJECT" ? "Reject" : "Return"}
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
-    </Box >
+
+              {reasonModal === "RETURN" && (
+                <FormControl isRequired>
+                  <FormLabel>Return Image</FormLabel>
+                  <Input type="file" accept=".jpg,.jpeg,.png,.pdf"
+                    onChange={(e) => setReturnImage(e.target.files[0] || null)} />
+                </FormControl>
+              )}
+            </ModalBody>
+            <ModalFooter gap={3}>
+              <Button variant="ghost" colorScheme="gray"
+                size="sm" border="1px solid grey" onClick={() => setReasonModal(null)}>
+                Cancel
+              </Button>
+              <Button variant="outline"
+                height="38px" borderRadius="13px" size="sm" px={6}
+                colorScheme={reasonModal === "REJECT" ? "red" : "orange"}
+                onClick={reasonModal === "REJECT" ? handleReject : handleReturn}
+                isLoading={actionLoading} >
+                Confirm {reasonModal === "REJECT" ? "Reject" : "Return"}
+              </Button>
+            </ModalFooter>
+          </ModalContent>
+        </Modal>
+      </Box>
     </>
   );
 };

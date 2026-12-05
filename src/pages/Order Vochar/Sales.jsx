@@ -16,6 +16,7 @@ import {
 } from "../../Apis/commanApi";
 import SalesOrderPreviewModal from "./modals/SalesOrderPreview";
 import WhatsappMessageModal from "../../components/models/whatsappnotification/WhatsappMessageModal";
+import PreviewOptionsModal from "./modals/PreviewOptionsModal";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const round2 = (num) => Math.round((Number(num || 0) + Number.EPSILON) * 100) / 100;
@@ -110,6 +111,8 @@ const Sales = () => {
   const [errors, setErrors] = useState({});
 
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewOptionsOpen, setPreviewOptionsOpen] = useState(false);
+const [ruleOptions, setRuleOptions] = useState({ language: "en", showAdditional: false });
   const {
   isOpen: isWhatsappModalOpen,
   onOpen: onWhatsappModalOpen,
@@ -1747,7 +1750,7 @@ const handleSkipWhatsapp = () => {
             >
               Accept 
             </Button>
-            <Button color="white" bg="green.600" _hover={{ bg: "green.700" }} fontSize="12px" fontWeight="500" borderRadius="13px" onClick={() => setPreviewOpen(true)}>Download Bill</Button>
+            <Button color="white" bg="green.600" _hover={{ bg: "green.700" }} fontSize="12px" fontWeight="500" borderRadius="13px" onClick={() => setPreviewOptionsOpen(true)}>Download Bill</Button>
           </>
         )}
       </Flex>
@@ -2091,14 +2094,27 @@ const handleSkipWhatsapp = () => {
         </ModalContent>
       </Modal>
 
-      <SalesOrderPreviewModal
-        isOpen={previewOpen}
-        onClose={() => setPreviewOpen(false)}
-        approval={approval}
-        formData={formData}
-        items={items}
-        dispatchData={dispatchData}
-        extraLedgers={extraLedgers} />
+     <PreviewOptionsModal
+  isOpen={previewOptionsOpen}
+  onClose={() => setPreviewOptionsOpen(false)}
+  onContinue={(options) => {
+    setRuleOptions(options);
+    setPreviewOptionsOpen(false);
+    setPreviewOpen(true);
+  }}
+/>
+
+<SalesOrderPreviewModal
+  isOpen={previewOpen}
+  onClose={() => setPreviewOpen(false)}
+  approval={approval}
+  formData={formData}
+  items={items}
+  dispatchData={dispatchData}
+  extraLedgers={extraLedgers}
+  rulesLanguage={ruleOptions.language}
+  showAdditionalRules={ruleOptions.showAdditional}
+/>
     </Box>
     </>
   );

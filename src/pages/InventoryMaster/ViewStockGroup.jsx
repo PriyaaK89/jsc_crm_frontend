@@ -57,9 +57,7 @@ const ViewStockGroup = () => {
     "S No",
     "Name",
     "Parent",
-    "Add Quantity",
-    "GST Enabled",
-    "Overdue Limit",
+    "Hide From Marketing",
     "Actions",
   ];
 
@@ -75,7 +73,8 @@ const ViewStockGroup = () => {
       if (res.status === 200) {
         const data = res?.data?.data || [];
 
-        setStockGroups(data);
+        // skip the "Primary" placeholder (id: null) if the API sends it
+        setStockGroups(data.filter((group) => group.id !== null));
         // setSelectedId(data?.id);
         // setTotalItems(res?.data?.pagination?.total || 0);
         // setTotalPages(
@@ -96,6 +95,11 @@ const ViewStockGroup = () => {
     fetchStockGroups();
   }, []);
 
+
+  // parent id -> parent name
+  const groupNames = Object.fromEntries(
+    stockGroups.map((group) => [group.id, group.name])
+  );
 
   // hnadle model open 
   const handleDelete = (id) => {
@@ -163,7 +167,7 @@ const ViewStockGroup = () => {
           variant="striped"
           colorScheme="gray"
           size="sm"
-          minW="1200px"
+          minW="600px"
           borderRadius="md"
             className="productsTable"
                 tableLayout="fixed"
@@ -213,13 +217,13 @@ const ViewStockGroup = () => {
 
                   <Td>{item?.name || "-"}</Td>
 
-                  <Td>{item?.parent_id ?? "Primary"}</Td>
+                  <Td>
+                    {item?.parent_id == null
+                      ? "Primary"
+                      : groupNames[item.parent_id] || "-"}
+                  </Td>
 
-                  <Td>{item?.add_quantity == 1 ? "Yes" : "No"}</Td>
-
-                  <Td>{item?.gst_enabled == 1 ? "Yes" : "No"}</Td>
-
-                  <Td>{item?.overdue_limit}</Td>
+                  <Td>{Number(item?.hide_from_marketing) === 1 ? "Yes" : "No"}</Td>
 
                   <Td>
                     <Flex gap="8px">

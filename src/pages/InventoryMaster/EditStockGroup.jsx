@@ -33,9 +33,6 @@ const EditStockGroup = () => {
   const [formData, setFormData] = useState({
     name: "",
     parent_id: "",
-    add_quantity: "",
-    gst_enabled: "",
-    overdue_limit: 300,
     hide_from_marketing: 0,
   });
 
@@ -52,9 +49,6 @@ const EditStockGroup = () => {
         setFormData({
           name: data?.name || "",
           parent_id: data?.parent_id ?? "",
-          add_quantity: String(data?.add_quantity ?? ""),
-          gst_enabled: String(data?.gst_enabled ?? ""),
-          overdue_limit: data?.overdue_limit || 300,
           hide_from_marketing: Number(data?.hide_from_marketing) === 1 ? 1 : 0,
         });
       }
@@ -93,7 +87,6 @@ const EditStockGroup = () => {
       const payload = {
         ...formData,
         parent_id: formData.parent_id || null,
-        overdue_limit: formData.overdue_limit || 300,
         hide_from_marketing: formData.hide_from_marketing ? 1 : 0,
       };
 
@@ -175,40 +168,6 @@ const EditStockGroup = () => {
               >
                 <option value="">Primary</option>
               </Select>
-            </FormControl>
-
-            <FormControl isRequired>
-              <FormLabel>Add Quantity</FormLabel>
-              <Select
-                name="add_quantity"
-                value={formData.add_quantity}
-                onChange={handleChange}
-              >
-                <option value="1">Yes</option>
-                <option value="0">No</option>
-              </Select>
-            </FormControl>
-
-            <FormControl isRequired>
-              <FormLabel>GST Enabled</FormLabel>
-              <Select
-                name="gst_enabled"
-                value={formData.gst_enabled}
-                onChange={handleChange}
-              >
-                <option value="1">Yes</option>
-                <option value="0">No</option>
-              </Select>
-            </FormControl>
-
-            <FormControl isRequired>
-              <FormLabel>Override Limit</FormLabel>
-              <Input
-                type="number"
-                name="overdue_limit"
-                value={formData.overdue_limit}
-                onChange={handleChange}
-              />
             </FormControl>
 
             <Checkbox

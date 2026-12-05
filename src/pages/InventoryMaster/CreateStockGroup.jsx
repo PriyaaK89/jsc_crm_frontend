@@ -5,19 +5,18 @@ import { Link } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 
+const INITIAL_FORM = {
+  name: "",
+  parent_id: "",
+  hide_from_marketing: 0,
+};
+
 const CreateStockGroup = () => {
 
   const toast = useToast();
   const [loading, setLoading] = useState(false);
 
-  const [formData, setFormData] = useState({
-    name: "",
-    parent_id: "",
-    add_quantity: "",
-    gst_enabled: "",
-    overdue_limit: 300,
-    hide_from_marketing: 0,
-  });
+  const [formData, setFormData] = useState(INITIAL_FORM);
 
   // handle change
   const handleChange = (e) => {
@@ -38,7 +37,6 @@ const CreateStockGroup = () => {
       const payload = {
         ...formData,
         parent_id: formData.parent_id === "null" ? null : formData.parent_id,
-        overdue_limit: formData.overdue_limit || 300,
         hide_from_marketing: formData.hide_from_marketing ? 1 : 0,
       };
 
@@ -55,14 +53,7 @@ const CreateStockGroup = () => {
         });
 
         // optional: reset form
-        setFormData({
-          name: "",
-          parent_id: "",
-          add_quantity: "",
-          gst_enabled: "",
-          overdue_limit: 300,
-          hide_from_marketing: 0,
-        });
+        setFormData(INITIAL_FORM);
       }
 
     } catch (error) {
@@ -127,42 +118,6 @@ const CreateStockGroup = () => {
               >
                 <option value="null">Primary</option>
               </Select>
-            </FormControl>
-
-            <FormControl isRequired>
-              <FormLabel>Add Quantity</FormLabel>
-              <Select
-                name="add_quantity"
-                value={formData.add_quantity}
-                onChange={handleChange}
-                placeholder="Select"
-              >
-                <option value="1">Yes</option>
-                <option value="0">No</option>
-              </Select>
-            </FormControl>
-
-            <FormControl isRequired>
-              <FormLabel>GST Enabled</FormLabel>
-              <Select
-                name="gst_enabled"
-                value={formData.gst_enabled}
-                onChange={handleChange}
-                placeholder="Select"
-              >
-                <option value="1">Yes</option>
-                <option value="0">No</option>
-              </Select>
-            </FormControl>
-
-            <FormControl isRequired>
-              <FormLabel>Override Limit</FormLabel>
-              <Input
-                type="number"
-                name="overdue_limit"
-                value={formData.overdue_limit}
-                onChange={handleChange}
-              />
             </FormControl>
 
             <Checkbox

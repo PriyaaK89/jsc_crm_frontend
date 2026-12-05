@@ -7,6 +7,7 @@ import {
 } from "@chakra-ui/react";
 import stamp_img from "../../../assets/images/stamp_jsc.png";
 import jamidara_seeds_logo from "../../../assets/images/jsc_logo_.png";
+import { RULES_TITLE, getRules } from "./salesOrderRules";
 
 const safeParseJSON = (value, fallback) => {
   if (!value) return fallback;
@@ -49,6 +50,8 @@ const SalesOrderPreviewModal = ({
   items,          // ← live items array from Sales.jsx
   dispatchData,   // ← live dispatch fields from Sales.jsx
   extraLedgers,   // ← live extra ledgers from Sales.jsx
+  rulesLanguage = "en",
+  showAdditionalRules = false,
 }) => {
   const printRef = useRef();
   const [downloading, setDownloading] = useState(false);
@@ -59,33 +62,33 @@ const SalesOrderPreviewModal = ({
 
   // ── Use live formData if passed, else fall back to payload_json ──
   // This means whatever the approver has typed is shown in preview
-  const transportName    = formData?.transportName    || cleanQuoted(payload.transport_name);
-  const ewayNumber       = formData?.ewayNumber       || cleanQuoted(payload.eway_number);
-  const transporterGst   = formData?.transporterGst   || cleanQuoted(payload.transporter_gst);
-  const deliveryPlace    = formData?.deliveryPlace    || cleanQuoted(payload.delivery_place);
-  const narration        = formData?.narration        || cleanQuoted(payload.narration);
-  const salesLedgerId    = formData?.salesLedgerId    || payload.sales_ledger_id || "";
-  const voucherNo        = formData?.salesNo          || cleanQuoted(payload.voucher_no);
-  const orderDate        = formData?.date             || (approval.created_at
+  const transportName = formData?.transportName || cleanQuoted(payload.transport_name);
+  const ewayNumber = formData?.ewayNumber || cleanQuoted(payload.eway_number);
+  const transporterGst = formData?.transporterGst || cleanQuoted(payload.transporter_gst);
+  const deliveryPlace = formData?.deliveryPlace || cleanQuoted(payload.delivery_place);
+  const narration = formData?.narration || cleanQuoted(payload.narration);
+  const salesLedgerId = formData?.salesLedgerId || payload.sales_ledger_id || "";
+  const voucherNo = formData?.salesNo || cleanQuoted(payload.voucher_no);
+  const orderDate = formData?.date || (approval.created_at
     ? new Date(approval.created_at).toLocaleDateString("en-GB") : "-");
 
   // Consignee
-  const isConsignee      = (formData?.isConsignee === "Yes") || payload.is_consignee === "1";
-  const dealerName       = formData?.dealerName       || cleanQuoted(payload.dealer_name);
-  const proprietorName   = formData?.proprietorName   || cleanQuoted(payload.proprietor_name);
+  const isConsignee = (formData?.isConsignee === "Yes") || payload.is_consignee === "1";
+  const dealerName = formData?.dealerName || cleanQuoted(payload.dealer_name);
+  const proprietorName = formData?.proprietorName || cleanQuoted(payload.proprietor_name);
   const consigneeContact = formData?.consigneeContactNo || cleanQuoted(payload.consignee_contact_no);
   const consigneeAddress = formData?.consigneeAddress || cleanQuoted(payload.consignee_address);
-  const consigneeGstn    = formData?.consigneeGstnNo  || cleanQuoted(payload.consignee_gstn_no);
+  const consigneeGstn = formData?.consigneeGstnNo || cleanQuoted(payload.consignee_gstn_no);
 
   // Dispatch fields (filled by DISPATCHER / SENIOR)
-  const vehicleNo   = dispatchData?.vehicleNo   || cleanQuoted(payload.vehicle_no);
+  const vehicleNo = dispatchData?.vehicleNo || cleanQuoted(payload.vehicle_no);
   const destination = dispatchData?.destination || cleanQuoted(payload.destination);
   const dispatchDocNo = dispatchData?.dispatchDocNo || cleanQuoted(payload.dispatch_doc_no);
-  const billTNo     = dispatchData?.billTNo     || cleanQuoted(payload.bill_t_no);
+  const billTNo = dispatchData?.billTNo || cleanQuoted(payload.bill_t_no);
   const transportFreight = dispatchData?.transportFreight ?? payload.transport_freight ?? "0";
-  const localFreight     = dispatchData?.localFreight     ?? payload.local_freight     ?? "0";
-  const loadFreight      = dispatchData?.loadFreight      ?? payload.load_freight      ?? "0";
-  const unloadFreight    = dispatchData?.unloadFreight    ?? payload.unload_freight    ?? "0";
+  const localFreight = dispatchData?.localFreight ?? payload.local_freight ?? "0";
+  const loadFreight = dispatchData?.loadFreight ?? payload.load_freight ?? "0";
+  const unloadFreight = dispatchData?.unloadFreight ?? payload.unload_freight ?? "0";
 
   // ── Items: use live items array if passed, else parse from payload ──
   const liveItems = (items && items.length > 0)
@@ -101,22 +104,22 @@ const SalesOrderPreviewModal = ({
   const hasIGST = liveItems.some(i => parseFloat(i.igst_percent || 0) > 0);
 
   // ── Totals — always calculated from percent × amount ──
-  const totalQty    = liveItems.reduce((s, i) => s + parseFloat(i.billed_qty || 0), 0);
+  const totalQty = liveItems.reduce((s, i) => s + parseFloat(i.billed_qty || 0), 0);
   const totalAmount = liveItems.reduce((s, i) => s + parseFloat(i.amount || 0), 0);
 
   const totalIgst = hasIGST
     ? liveItems.reduce((s, i) =>
-        s + (parseFloat(i.amount || 0) * parseFloat(i.igst_percent || 0)) / 100, 0)
+      s + (parseFloat(i.amount || 0) * parseFloat(i.igst_percent || 0)) / 100, 0)
     : 0;
 
   const totalCgst = !hasIGST
     ? liveItems.reduce((s, i) =>
-        s + (parseFloat(i.amount || 0) * parseFloat(i.cgst_percent || 0)) / 100, 0)
+      s + (parseFloat(i.amount || 0) * parseFloat(i.cgst_percent || 0)) / 100, 0)
     : 0;
 
   const totalSgst = !hasIGST
     ? liveItems.reduce((s, i) =>
-        s + (parseFloat(i.amount || 0) * parseFloat(i.sgst_percent || 0)) / 100, 0)
+      s + (parseFloat(i.amount || 0) * parseFloat(i.sgst_percent || 0)) / 100, 0)
     : 0;
 
   const totalTax = hasIGST ? totalIgst : (totalCgst + totalSgst);
@@ -138,12 +141,14 @@ const SalesOrderPreviewModal = ({
     try {
       setDownloading(true);
       const html2pdf = (await import("html2pdf.js")).default;
+      await document.fonts.ready;
       await html2pdf().set({
         margin: 5,
         filename: `Sales_Order_Preview_${approval.id}.pdf`,
         image: { type: "jpeg", quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["css", "legacy"], avoid: ".rule-line" },
       }).from(printRef.current).save();
     } catch (err) {
       console.error("PDF error:", err);
@@ -265,11 +270,11 @@ const SalesOrderPreviewModal = ({
                 <Text fontWeight="700" mb={1} fontSize="10px">Dispatch Details:</Text>
                 <HStack gap={6} flexWrap="wrap">
                   {dispatchDocNo && <Text>Dispatch Doc No.: {dispatchDocNo}</Text>}
-                  {billTNo       && <Text>Bill-T No.: {billTNo}</Text>}
+                  {billTNo && <Text>Bill-T No.: {billTNo}</Text>}
                   {Number(transportFreight) > 0 && <Text>Transport Freight: ₹{transportFreight}</Text>}
-                  {Number(localFreight) > 0     && <Text>Local Freight: ₹{localFreight}</Text>}
-                  {Number(loadFreight) > 0      && <Text>Load Freight: ₹{loadFreight}</Text>}
-                  {Number(unloadFreight) > 0    && <Text>Unload Freight: ₹{unloadFreight}</Text>}
+                  {Number(localFreight) > 0 && <Text>Local Freight: ₹{localFreight}</Text>}
+                  {Number(loadFreight) > 0 && <Text>Load Freight: ₹{loadFreight}</Text>}
+                  {Number(unloadFreight) > 0 && <Text>Unload Freight: ₹{unloadFreight}</Text>}
                 </HStack>
               </Box>
             )}
@@ -285,9 +290,9 @@ const SalesOrderPreviewModal = ({
                   <Tr borderTop="1px solid #4e4e4e" borderBottom="1px solid #4e4e4e">
                     {["S.N.", "Item Name", "HSN Code", "Quantity", "Price",
                       "Unit", "Case/Bag", "Amount", "GST %", "Tax Amount"].map(h => (
-                      <Th key={h} fontSize="10px"
-                        borderRight="1px solid #ddd" borderLeft="1px solid #ddd">{h}</Th>
-                    ))}
+                        <Th key={h} fontSize="10px"
+                          borderRight="1px solid #ddd" borderLeft="1px solid #ddd">{h}</Th>
+                      ))}
                   </Tr>
                 </Thead>
                 <Tbody>
@@ -295,9 +300,9 @@ const SalesOrderPreviewModal = ({
                     const igstPct = parseFloat(item.igst_percent || 0);
                     const cgstPct = parseFloat(item.cgst_percent || 0);
                     const sgstPct = parseFloat(item.sgst_percent || 0);
-                    const amt     = parseFloat(item.amount || 0);
-                    const taxPct  = hasIGST ? igstPct : (cgstPct + sgstPct);
-                    const taxAmt  = hasIGST
+                    const amt = parseFloat(item.amount || 0);
+                    const taxPct = hasIGST ? igstPct : (cgstPct + sgstPct);
+                    const taxAmt = hasIGST
                       ? (amt * igstPct) / 100
                       : (amt * (cgstPct + sgstPct)) / 100;
 
@@ -474,22 +479,21 @@ const SalesOrderPreviewModal = ({
             </Box>
 
             {/* Rules & Regulations */}
-            <Box border="1px solid #000" mt={3} p={1} fontSize="8px">
+
+            <Box
+              border="1px solid #000" mt={3} p={1}
+              fontSize={rulesLanguage === "hi" ? "9px" : "8px"}
+              fontFamily={rulesLanguage === "hi"
+                ? "'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', sans-serif"
+                : "serif"}
+              letterSpacing="normal"
+              lang={rulesLanguage}
+            >
               <Text fontWeight="bold" textDecoration="underline" mb={1}>
-                Rules & Regulations
+                {RULES_TITLE[rulesLanguage]}
               </Text>
-              {[
-                "All cash discount plans and other plans shall be valid as per the rules and conditions of the company.",
-                "If any goods packet is received by the distributor, it will have to be reported to the company within three days of receipt of the goods, after which the complaint will not be valid.",
-                "The freight fare for the goods will be paid by the company only for the price marked on the Bill-T.",
-                "Transport fare will be paid by the company to the distributor only after the borrowing time of the bill is paid within 45 days.",
-                "Company has full rights to do changes in the value of any product & schemes at any time.",
-                "Distributor has to send the notice to the company within 7 days if any complaint regarding the product or anything, otherwise it will be discarded.",
-                "Goods once sold will not be taken back.",
-                "Interest @24% P.A. will be charged on late payment after 45 Days.",
-                "Supercash bill payment is mandatory within 7 days from bill date! If bill is not paid within the time period, the bill automatically will be converted to regular price.",
-              ].map((rule, i) => (
-                <Text key={i} mt="1px">❖ {rule}</Text>
+              {getRules(rulesLanguage, showAdditionalRules).map((rule, i) => (
+                <Text key={i} className="rule-line" mt="1px">❖ {rule}</Text>
               ))}
             </Box>
 

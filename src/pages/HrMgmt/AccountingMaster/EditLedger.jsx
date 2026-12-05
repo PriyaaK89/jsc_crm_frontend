@@ -8,6 +8,9 @@ import { GROUP_CONFIG, DEFAULT_GROUP_CONFIG } from "../../HrMgmt/AccountingMaste
 import { FiCheckCircle } from "react-icons/fi";
 import SubGroupSelect from "../../../components/Accountingmastercomponents/SubGroupSelect";
 
+// IMPORTANT: set this to the same "group list" endpoint your project uses
+const GROUP_LIST_ENDPOINT = API_ENDPOINTS.get_account_group_list;
+
 const TABS = [
     { id: "basic", label: "Basic Info", icon: "📋" },
     { id: "bank", label: "Bank Details", icon: "🏦" },
@@ -79,7 +82,10 @@ function Field({ label, required, error, children }) {
 
 // ─── Tab: Basic Info ──────────────────────────────────────────────────────────
 // FIX: added `employees` prop, employee_under is now a Select bound to id
-function BasicInfoTab({ ledger, onChange, errors, config, employees, onVerifyGst, gstVerifying }) {
+function BasicInfoTab({ ledger, onChange, errors, config, employees, groups, groupName, onGroupChange, onVerifyGst, gstVerifying }) {
+    // keeps the saved group visible even if the list is still loading or doesn't contain it
+    const hasCurrentGroup = groups.some((g) => g.id === String(ledger.group_id));
+
     return (
         <>
             <SectionCard>
@@ -87,8 +93,21 @@ function BasicInfoTab({ ledger, onChange, errors, config, employees, onVerifyGst
                     <Field label="Ledger Name" required error={errors.ledger_name}>
                         <Input value={val(ledger.ledger_name)} onChange={(e) => onChange("ledger_name", e.target.value)} placeholder="Enter ledger name" size="sm" borderRadius="lg" />
                     </Field>
-                    <Field label="Group ID" required error={errors.group_id}>
-                        <Input value={val(ledger.group_id)} onChange={(e) => { onChange("group_id", e.target.value); onChange("sub_group_id", ""); }} placeholder="Group ID" size="sm" borderRadius="lg" />
+                    <Field label="Under (Group)" required error={errors.group_id}>
+                        <Select
+                            value={String(val(ledger.group_id))}
+                            onChange={(e) => onGroupChange(e.target.value)}
+                            placeholder="Select Group"
+                            size="sm"
+                            borderRadius="lg"
+                        >
+                            {!hasCurrentGroup && ledger.group_id && (
+                                <option value={ledger.group_id}>{groupName || `Group #${ledger.group_id}`}</option>
+                            )}
+                            {groups.map((g) => (
+                                <option key={g.id} value={g.id}>{g.name}</option>
+                            ))}
+                        </Select>
                     </Field>
                     {/* Sub-group (optional) – only the sub-groups of this ledger's group */}
                     <SubGroupSelect
@@ -142,8 +161,8 @@ function BasicInfoTab({ ledger, onChange, errors, config, employees, onVerifyGst
                                             colorScheme={
                                                 ledger.gst_status === "active" ? "green"
                                                     : ledger.gst_status === "suspended" ? "red"
-                                                    : ledger.gst_status === "cancelled" ? "orange"
-                                                    : "gray"
+                                                        : ledger.gst_status === "cancelled" ? "orange"
+                                                            : "gray"
                                             }
                                             fontSize="0.65em" px={2} py={0.5} borderRadius="full"
                                         >
@@ -315,7 +334,7 @@ function InterestTab({ slabs, onChange, interestEnabled }) {
                             <Input type="number" value={numVal(slab.grace_period)} onChange={(e) => onChange(idx, "grace_period", e.target.value)} size="sm" borderRadius="lg" bg="white" />
                         </Field>
                         <Field label="Security Amount">
-                            <Input type="number" value={numVal(slab.security_amount)} onChange={(e) => onChange(idx, "security_amount", e.target.value)} size="sm" borderRadius="lg" bg={slab.security_enabled ? "white" : "gray.100"} isDisabled={!slab.security_enabled}/>
+                            <Input type="number" value={numVal(slab.security_amount)} onChange={(e) => onChange(idx, "security_amount", e.target.value)} size="sm" borderRadius="lg" bg={slab.security_enabled ? "white" : "gray.100"} isDisabled={!slab.security_enabled} />
                         </Field>
                     </SimpleGrid>
 
@@ -325,11 +344,13 @@ function InterestTab({ slabs, onChange, interestEnabled }) {
                         <Toggle id={`amount_added_${idx}`} checked={slab.amount_added} onChange={(v) => onChange(idx, "amount_added", v)} label="For Amount Added" />
                         <Toggle id={`amount_deducted_${idx}`} checked={slab.amount_deducted} onChange={(v) => onChange(idx, "amount_deducted", v)} label="For Amount Deducted" />
                         <Toggle id={`calc_txn_${idx}`} checked={slab.calculate_transaction_by_transaction} onChange={(v) => onChange(idx, "calculate_transaction_by_transaction", v)} label="Calc. Txn-by-Txn" />
-                        <Toggle id={`security_enabled_${idx}`} checked={slab.security_enabled} 
-                        // onChange={(v) => onChange(idx, "security_enabled", v)}
-                         onChange={(v) => { onChange(idx, "security_enabled", v);
-                         if (!v) onChange(idx, "security_amount", 0); }}
-                         label="Security Enabled" />
+                        <Toggle id={`security_enabled_${idx}`} checked={slab.security_enabled}
+                            // onChange={(v) => onChange(idx, "security_enabled", v)}
+                            onChange={(v) => {
+                                onChange(idx, "security_enabled", v);
+                                if (!v) onChange(idx, "security_amount", 0);
+                            }}
+                            label="Security Enabled" />
                     </SimpleGrid>
                 </Box>
             ))}
@@ -433,7 +454,7 @@ function CrmTab({ crm, onChange }) {
                     <Field label="Contact">
                         <Input size="sm" borderRadius="lg" value={val(crm.responsible_person_contact)} onChange={(e) => onChange("responsible_person_contact", e.target.value)} />
                     </Field>
-                    <Box gridColumn="span 2">
+                    <Box gridColumn={{ base: "auto", md: "span 2" }}>
                         <Field label="Address">
                             <Input size="sm" borderRadius="lg" value={val(crm.responsible_person_address)} onChange={(e) => onChange("responsible_person_address", e.target.value)} />
                         </Field>
@@ -494,6 +515,7 @@ const EditLedger = () => {
     const toast = useToast();
 
     const [groupName, setGroupName] = useState("");
+    const [groups, setGroups] = useState([]);
     const [activeTab, setActiveTab] = useState("basic");
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -502,13 +524,13 @@ const EditLedger = () => {
     const [gstVerifying, setGstVerifying] = useState(false);
 
     const toIsoDate = (ddmmyyyy) => {
-  if (!ddmmyyyy || typeof ddmmyyyy !== "string") return null;
-  const parts = ddmmyyyy.split("/");
-  if (parts.length !== 3) return null;
-  const [dd, mm, yyyy] = parts;
-  if (dd.length !== 2 || mm.length !== 2 || yyyy.length !== 4) return null;
-  return `${yyyy}-${mm}-${dd}`;
-};
+        if (!ddmmyyyy || typeof ddmmyyyy !== "string") return null;
+        const parts = ddmmyyyy.split("/");
+        if (parts.length !== 3) return null;
+        const [dd, mm, yyyy] = parts;
+        if (dd.length !== 2 || mm.length !== 2 || yyyy.length !== 4) return null;
+        return `${yyyy}-${mm}-${dd}`;
+    };
 
     const [ledger, setLedger] = useState({
         ledger_name: "",
@@ -525,8 +547,8 @@ const EditLedger = () => {
         pincode: "",
         pan_no: "",
         gst_no: "",
-        gst_verified: 0,     
-    gst_status: "",
+        gst_verified: 0,
+        gst_status: "",
         maintain_bill_by_bill: 0,
         default_credit_period: 0,
         check_credit_days: 0,
@@ -572,7 +594,7 @@ const EditLedger = () => {
 
     const activeConfig = GROUP_CONFIG[groupName] || DEFAULT_GROUP_CONFIG;
 
-     const visibleTabs = TABS.filter((tab) => {
+    const visibleTabs = TABS.filter((tab) => {
         if (tab.id === "bank") return activeConfig.showBankDetails;
         if (tab.id === "interest") return activeConfig.showInterest;
         return true;
@@ -597,6 +619,31 @@ const EditLedger = () => {
         fetchEmployees();
     }, []);
 
+    // Group list for the "Under (Group)" dropdown
+    useEffect(() => {
+        const fetchGroups = async () => {
+            if (!GROUP_LIST_ENDPOINT) {
+                console.error("fetchGroups: GROUP_LIST_ENDPOINT is undefined. Set it at the top of EditLedger.jsx");
+                showToast("error", "Group list endpoint is not configured.");
+                return;
+            }
+            try {
+                const res = await API.get(GROUP_LIST_ENDPOINT);
+                const list = Array.isArray(res?.data?.data) ? res.data.data : Array.isArray(res?.data) ? res.data : [];
+                setGroups(
+                    list.map((g) => ({
+                        id: String(g.id ?? g.group_id),
+                        name: g.group_name ?? g.name,
+                    }))
+                );
+            } catch (err) {
+                console.error("fetchGroups:", err);
+                showToast("error", "Failed to load groups.");
+            }
+        };
+        fetchGroups();
+    }, [showToast]);
+
     const fetchLedger = useCallback(async () => {
         setLoading(true);
         try {
@@ -607,7 +654,7 @@ const EditLedger = () => {
 
             setLedger({
                 ledger_name: val(d.ledger_name),
-                group_id: val(d.group_id),
+                group_id: d.group_id ? String(d.group_id) : "",
                 sub_group_id: d.sub_group_id ? String(d.sub_group_id) : "",
                 employee_under: val(d.employee_under), // FIX: id, not name
                 opening_balance: val(d.opening_balance, 0),
@@ -620,8 +667,8 @@ const EditLedger = () => {
                 pincode: val(d.pincode),
                 pan_no: val(d.pan_no),
                 gst_no: val(d.gst_no),
-                gst_verified: val(d.gst_verified, 0), 
-gst_status: val(d.gst_status),  
+                gst_verified: val(d.gst_verified, 0),
+                gst_status: val(d.gst_status),
                 maintain_bill_by_bill: val(d.maintain_bill_by_bill, 0),
                 default_credit_period: val(d.default_credit_period, 0),
                 check_credit_days: val(d.check_credit_days, 0),
@@ -723,13 +770,29 @@ gst_status: val(d.gst_status),
     useEffect(() => { fetchLedger(); }, [fetchLedger]);
 
     const handleLedgerChange = (key, value) => {
-         if (key === "gst_no") {
-        setLedger((prev) => ({ ...prev, gst_no: value, gst_verified: 0, gst_status: "" }));
-        if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
-        return;
-    }
+        if (key === "gst_no") {
+            setLedger((prev) => ({ ...prev, gst_no: value, gst_verified: 0, gst_status: "" }));
+            if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+            return;
+        }
         setLedger((prev) => ({ ...prev, [key]: value }));
         if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+    };
+
+    // Changing the group also resets the sub-group and updates which fields/tabs are visible
+    const handleGroupChange = (groupId) => {
+        const selected = groups.find((g) => g.id === groupId);
+        const name = selected?.name || "";
+        const config = GROUP_CONFIG[name] || DEFAULT_GROUP_CONFIG;
+
+        setGroupName(name);
+        setLedger((prev) => ({
+            ...prev,
+            group_id: groupId,
+            sub_group_id: "",
+            activate_interest_calculation: config.showInterest ? prev.activate_interest_calculation : 0,
+        }));
+        if (errors.group_id) setErrors((e) => ({ ...e, group_id: undefined }));
     };
 
     const handleBankChange = (key, value) => setBank((prev) => ({ ...prev, [key]: value }));
@@ -752,54 +815,54 @@ gst_status: val(d.gst_status),
     };
 
     const handleGstVerification = async () => {
-    if (!ledger.gst_no) {
-        showToast("error", "Enter a GST number");
-        return;
-    }
-    try {
-        setGstVerifying(true);
-        const res = await API.post(API_ENDPOINTS.Gst_verify, { gst_number: ledger.gst_no });
-        const data = res?.data;
-
-        if (!data?.success) {
-            showToast("error", data?.message || "GST verification failed");
+        if (!ledger.gst_no) {
+            showToast("error", "Enter a GST number");
             return;
         }
+        try {
+            setGstVerifying(true);
+            const res = await API.post(API_ENDPOINTS.Gst_verify, { gst_number: ledger.gst_no });
+            const data = res?.data;
 
-        const status = (data.status || "unknown").toLowerCase();
+            if (!data?.success) {
+                showToast("error", data?.message || "GST verification failed");
+                return;
+            }
 
-        setLedger((prev) => ({
-            ...prev,
-            gst_verified: data.isVerified ? 1 : 0,
-            gst_status: status,
-            state: data.address?.state || prev.state,
-            pincode: data.address?.pincode || prev.pincode,
-            country: "India",
-        }));
+            const status = (data.status || "unknown").toLowerCase();
 
-        // optional: auto-fill Party Details tab too, same as CreateLedger
-        setCrm((prev) => ({
-            ...prev,
-            firm_name: data.business_name || data.legal_name || prev.firm_name,
-            customer_name: data.legal_name || prev.customer_name,
-            address: [data.address?.building, data.address?.street, data.address?.location]
-                .filter(Boolean)
-                .join(", "),
-            district: data.address?.district || prev.district,
-            state: data.address?.state || prev.state,
-            pincode: data.address?.pincode || prev.pincode,
-            firm_since: toIsoDate(data.reg_date) || prev.firm_since,
-        }));
+            setLedger((prev) => ({
+                ...prev,
+                gst_verified: data.isVerified ? 1 : 0,
+                gst_status: status,
+                state: data.address?.state || prev.state,
+                pincode: data.address?.pincode || prev.pincode,
+                country: "India",
+            }));
 
-        showToast(data.isVerified ? "success" : "error", `GST ${status.toUpperCase()}`);
-    } catch (err) {
-        console.error("GST verify error:", err);
-        setLedger((prev) => ({ ...prev, gst_verified: 0, gst_status: "error" }));
-        showToast("error", "GST verification failed");
-    } finally {
-        setGstVerifying(false);
-    }
-};
+            // optional: auto-fill Party Details tab too, same as CreateLedger
+            setCrm((prev) => ({
+                ...prev,
+                firm_name: data.business_name || data.legal_name || prev.firm_name,
+                customer_name: data.legal_name || prev.customer_name,
+                address: [data.address?.building, data.address?.street, data.address?.location]
+                    .filter(Boolean)
+                    .join(", "),
+                district: data.address?.district || prev.district,
+                state: data.address?.state || prev.state,
+                pincode: data.address?.pincode || prev.pincode,
+                firm_since: toIsoDate(data.reg_date) || prev.firm_since,
+            }));
+
+            showToast(data.isVerified ? "success" : "error", `GST ${status.toUpperCase()}`);
+        } catch (err) {
+            console.error("GST verify error:", err);
+            setLedger((prev) => ({ ...prev, gst_verified: 0, gst_status: "error" }));
+            showToast("error", "GST verification failed");
+        } finally {
+            setGstVerifying(false);
+        }
+    };
 
     const handleUpdate = async () => {
         if (!validate()) {
@@ -820,6 +883,7 @@ gst_status: val(d.gst_status),
             const payload = {
                 ledger: {
                     ...ledger,
+                    group_id: Number(ledger.group_id),
                     employee_under: ledger.employee_under || null, // FIX: correct key now sent
                     sub_group_id: ledger.sub_group_id ? Number(ledger.sub_group_id) : null,
                     opening_balance: Number(ledger.opening_balance) || 0,
@@ -848,10 +912,10 @@ gst_status: val(d.gst_status),
 
             await API.put(`${API_ENDPOINTS.update_ledger}/${id}`, payload);
             showToast("success", "Ledger updated successfully!");
-            setTimeout(()=>{
+            setTimeout(() => {
                 navigate("/accounting-master/view-ledger")
-            },1000)
-            
+            }, 1000)
+
         } catch (error) {
             console.error("Update ledger error:", error);
             const msg = error?.response?.data?.message || "Failed to update ledger.";
@@ -861,7 +925,7 @@ gst_status: val(d.gst_status),
         }
     };
 
-  
+
     const tabIndex = visibleTabs.findIndex((t) => t.id === activeTab);
 
 
@@ -880,7 +944,7 @@ gst_status: val(d.gst_status),
                             <BreadcrumbLink isCurrentPage color="#8B8D97" fontSize="13px"> Edit Ledger </BreadcrumbLink>
                         </BreadcrumbItem>
                     </Breadcrumb>
-                    <Heading size="md" color="#1A202C"> Edit Ledger</Heading>
+                    <Heading size="md" mt="16px" color="#1A202C"> Edit Ledger</Heading>
                 </Box>
             </Flex>
 
@@ -890,39 +954,40 @@ gst_status: val(d.gst_status),
                     <Text fontSize="sm" color="gray.500">Loading ledger details…</Text>
                 </Center>
             ) : (
-                <Box maxW="1000px" mx="auto" px={{ base: 4, md: 6 }} py={6}>
+                <Box  px={{ base: 2, md: 3 }} py={3}>
                     <Tabs index={tabIndex} onChange={(i) => setActiveTab(visibleTabs[i].id)} variant="enclosed" colorScheme="blue" isLazy>
-    <TabList bg="white" borderRadius="xl" border="1px solid" borderColor="gray.200" p={1} mb={5} boxShadow="sm" overflowX="auto" gap={2}>
-        {visibleTabs.map((tab) => (
-            <Tab key={tab.id} borderRadius="lg" fontSize="sm" fontWeight="500" _selected={{ bg: "blue.500", color: "white", fontWeight: "600" }} _hover={{ bg: "gray.100" }} px={4} py={2}>
-                <HStack spacing={1.5}>
-                    <Text>{tab.icon}</Text>
-                    <Text>{tab.label}</Text>
-                </HStack>
-            </Tab>
-        ))}
-    </TabList>
+                        <TabList bg="white" borderRadius="xl" border="1px solid" borderColor="gray.200" p={1} mb={5} boxShadow="sm" overflowX="auto" gap={2}>
+                            {visibleTabs.map((tab) => (
+                                <Tab key={tab.id} borderRadius="lg" fontSize="sm" fontWeight="500" _selected={{ bg: "blue.500", color: "white", fontWeight: "600" }} _hover={{ bg: "gray.100" }} px={4} py={2}>
+                                    <HStack spacing={1.5}>
+                                        <Text>{tab.icon}</Text>
+                                        <Text>{tab.label}</Text>
+                                    </HStack>
+                                </Tab>
+                            ))}
+                        </TabList>
 
-    <TabPanels>
-        {visibleTabs.map((tab) => (
-            <TabPanel key={tab.id} p={0}>
-                {tab.id === "basic" && (
-                    <BasicInfoTab ledger={ledger} onChange={handleLedgerChange} errors={errors} config={activeConfig} employees={employees}  onVerifyGst={handleGstVerification}
-        gstVerifying={gstVerifying}/>
-                )}
-                {tab.id === "bank" && (
-                    <BankTab bank={bank} onChange={handleBankChange} />
-                )}
-                {tab.id === "interest" && (
-                    <InterestTab slabs={interestSlabs} onChange={handleSlabChange} interestEnabled={!!ledger.activate_interest_calculation} />
-                )}
-                {tab.id === "crm" && (
-                    <CrmTab crm={crm} onChange={handleCrmChange} />
-                )}
-            </TabPanel>
-        ))}
-    </TabPanels>
-</Tabs>
+                        <TabPanels>
+                            {visibleTabs.map((tab) => (
+                                <TabPanel key={tab.id} p={0}>
+                                    {tab.id === "basic" && (
+                                        <BasicInfoTab ledger={ledger} onChange={handleLedgerChange} errors={errors} config={activeConfig} employees={employees}
+                                            groups={groups} groupName={groupName} onGroupChange={handleGroupChange}
+                                            onVerifyGst={handleGstVerification} gstVerifying={gstVerifying} />
+                                    )}
+                                    {tab.id === "bank" && (
+                                        <BankTab bank={bank} onChange={handleBankChange} />
+                                    )}
+                                    {tab.id === "interest" && (
+                                        <InterestTab slabs={interestSlabs} onChange={handleSlabChange} interestEnabled={!!ledger.activate_interest_calculation} />
+                                    )}
+                                    {tab.id === "crm" && (
+                                        <CrmTab crm={crm} onChange={handleCrmChange} />
+                                    )}
+                                </TabPanel>
+                            ))}
+                        </TabPanels>
+                    </Tabs>
                 </Box>
             )}
             <HStack justifyContent="end">

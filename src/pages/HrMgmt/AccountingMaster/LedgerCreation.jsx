@@ -142,6 +142,22 @@ const useGeoList = (endpoint, params, enabled) => {
 
 const normalizeName = (v) => String(v || "").trim().toLowerCase();
 
+// GST "business_type" → Party Details "firm_type" option value
+const mapFirmType = (businessType) => {
+  const t = normalizeName(businessType);
+  if (t.includes("proprietor")) return "proprietor";
+  if (t.includes("partner")) return "partner";
+  return "";
+};
+
+// PAN is embedded in a GSTIN (characters 3–12). Returns "" if it isn't a valid PAN.
+const panFromGstin = (gstin) => {
+  const g = String(gstin || "").trim().toUpperCase();
+  if (g.length < 12) return "";
+  const pan = g.substring(2, 12);
+  return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan) ? pan : "";
+};
+
 const CreateLedger = () => {
   const toast = useToast();
   const [groups, setGroups] = useState([]);
@@ -161,7 +177,7 @@ const CreateLedger = () => {
   const [gstVerifying, setGstVerifying] = useState(false);
   const [gstVerified, setGstVerified] = useState(false);
 
-    // ---------- Geography (area mapping for collection targets) ----------
+  // ---------- Geography (area mapping for collection targets) ----------
   const [geo, setGeo] = useState(EMPTY_GEO);
 
   const geoStates = useGeoList(API_ENDPOINTS.GEO_STATES, undefined, true);
@@ -226,13 +242,13 @@ const CreateLedger = () => {
 
 
   const toIsoDate = (ddmmyyyy) => {
-  if (!ddmmyyyy || typeof ddmmyyyy !== "string") return null;
-  const parts = ddmmyyyy.split("/");
-  if (parts.length !== 3) return null;
-  const [dd, mm, yyyy] = parts;
-  if (dd.length !== 2 || mm.length !== 2 || yyyy.length !== 4) return null;
-  return `${yyyy}-${mm}-${dd}`;
-};
+    if (!ddmmyyyy || typeof ddmmyyyy !== "string") return null;
+    const parts = ddmmyyyy.split("/");
+    if (parts.length !== 3) return null;
+    const [dd, mm, yyyy] = parts;
+    if (dd.length !== 2 || mm.length !== 2 || yyyy.length !== 4) return null;
+    return `${yyyy}-${mm}-${dd}`;
+  };
 
   useEffect(() => {
     fetchGroups();
@@ -283,33 +299,47 @@ const CreateLedger = () => {
       }
 
       const status = (data.status || "unknown").toLowerCase();
-      setGstStatus(status);          // used for the badge
-      setGstVerified(data.isVerified); // true/false, used in payload
+      setGstStatus(status);            // used for the badge
+      setGstVerified(!!data.isVerified); // true/false, used in payload
 
-      // ---- auto-fill mailing/address (top-level) ----
+      const businessName = data.business_name || data.legal_name || "";
+      const panNo = panFromGstin(data.gst_number || formData.gst_no);
+      const addressLine = [data.address?.building, data.address?.street, data.address?.location]
+        .filter(Boolean)
+        .join(", ");
+
+      // ---- auto-fill ledger basics + mailing (top-level) + Party Details (crm_details) ----
       setFormData((prev) => ({
         ...prev,
+
+        // Ledger basics
+        ledger_name: businessName || prev.ledger_name,
+
+        // Mailing
+        mailing_name: businessName || prev.mailing_name,
         state: data.address?.state || prev.state,
         pincode: data.address?.pincode || prev.pincode,
         country: "India",
 
-        // ---- auto-fill Party Details (crm_details) ----
+        // Tax (PAN is part of the GSTIN)
+        pan_no: panNo || prev.pan_no,
+
+        // Party Details
         crm_details: {
           ...prev.crm_details,
-          firm_name: data.business_name || data.legal_name || prev.crm_details.firm_name,
+          firm_name: businessName || prev.crm_details.firm_name,
           customer_name: data.legal_name || prev.crm_details.customer_name,
-          address: [data.address?.building, data.address?.street, data.address?.location]
-            .filter(Boolean)
-            .join(", "),
+          firm_type: mapFirmType(data.business_type) || prev.crm_details.firm_type,
+          firm_pan: panNo || prev.crm_details.firm_pan,
+          address: addressLine || prev.crm_details.address,
           district: data.address?.district || prev.crm_details.district,
           state: data.address?.state || prev.crm_details.state,
           pincode: data.address?.pincode || prev.crm_details.pincode,
-          // firm_since: data.reg_date || prev.crm_details.firm_since,
-           firm_since: toIsoDate(data.reg_date) || prev.crm_details.firm_since,   
+          firm_since: toIsoDate(data.reg_date) || prev.crm_details.firm_since,
         },
       }));
 
-            await applyGstGeo(data.address?.state, data.address?.district);
+      await applyGstGeo(data.address?.state, data.address?.district);
       toast({
         title: "GST Verification",
         description: `GST ${status.toUpperCase()}${data.isVerified ? "" : " (not active)"}`,
@@ -366,8 +396,11 @@ const CreateLedger = () => {
 
   // Generic flat-field handler
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    let { value } = e.target;
     if (name === "gst_no") {
+      value = String(value || "").toUpperCase().trim();
+      // GSTIN changed -> previous verification no longer applies
       setGstStatus("");
       setGstVerified(false);
     }
@@ -450,7 +483,7 @@ const CreateLedger = () => {
       state: f.state || null,
       pincode: f.pincode || null,
 
-            // Area mapping (used for area-wise collection targets)
+      // Area mapping (used for area-wise collection targets)
       geo: {
         state_id: geo.state_id ? Number(geo.state_id) : null,
         district_id: geo.district_id ? Number(geo.district_id) : null,
@@ -459,11 +492,12 @@ const CreateLedger = () => {
       },
 
       // Tax
-
       pan_no: currentConfig.showPan ? (f.pan_no || null) : null,
-      gst_no: currentConfig.showTax ? (f.gst_no || null) : null,
-      gst_verified: currentConfig.showTax ? (gstVerified ? 1 : 0) : 0,
-      gst_status: currentConfig.showTax ? (gstStatus || null) : null,
+
+      // GSTIN is always shown at the top of the form (optional) – always sent, not group-dependent
+      gst_no: f.gst_no || null,
+      gst_verified: f.gst_no && gstVerified ? 1 : 0,
+      gst_status: f.gst_no ? (gstStatus || null) : null,
 
       // Bill-by-bill (only when section visible, else send neutral defaults)
       maintain_bill_by_bill: currentConfig.showBillByBill ? toBool(f.maintain_bill_by_bill) : 0,
@@ -598,6 +632,17 @@ const CreateLedger = () => {
       return;
     }
 
+    // GSTIN is optional, but if entered it must be 15 characters
+    if (formData.gst_no && formData.gst_no.length !== 15) {
+      toast({
+        title: "GSTIN must be 15 characters",
+        status: "warning",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
     if (formData.group_under === "Sundry Debtors" && !geo.tehsil_id) {
       toast({ title: "Please select State, District and Tehsil for this customer", status: "warning", duration: 3000, isClosable: true });
       return;
@@ -621,7 +666,7 @@ const CreateLedger = () => {
       // Reset form to initial state after successful submission
 
       setFormData(initialFormData);
-       setGeo(EMPTY_GEO);
+      setGeo(EMPTY_GEO);
       setGstStatus("");
       setGstVerified(false);
 
@@ -700,6 +745,51 @@ const CreateLedger = () => {
 
         <VStack spacing={6} align="stretch">
           <Grid templateColumns="repeat(2, 1fr)" gap={4}>
+
+            {/* GSTIN – always visible at the top, optional. Verify to auto-fill the form. */}
+            <GridItem>
+              <FormControl>
+                <FormLabel>GSTIN/UN</FormLabel>
+                <InputGroup>
+                  {gstStatus && (
+                    <InputLeftElement width="auto" ml={2}>
+                      <Badge
+                        colorScheme={
+                          gstStatus === "active" ? "green"
+                            : gstStatus === "suspended" ? "red"
+                              : gstStatus === "cancelled" ? "orange"
+                                : "gray"
+                        }
+                        fontSize="0.7em" px={2} py={0.5} borderRadius="full"
+                      >
+                        {gstStatus.toUpperCase()}
+                      </Badge>
+                    </InputLeftElement>
+                  )}
+                  <Input
+                    maxLength={40}
+                    name="gst_no"
+                    value={formData.gst_no}
+                    onChange={handleChange}
+                    placeholder="Enter GSTIN to auto-fill details"
+                    pl={gstStatus ? "90px" : "12px"}
+                  />
+                  <InputRightElement>
+                    <Tooltip label="Verify GST">
+                      <IconButton
+                        size="sm"
+                        colorScheme="blue"
+                        icon={<FiCheckCircle />}
+                        isLoading={gstVerifying}
+                        isDisabled={!formData.gst_no || formData.gst_no.length !== 15}
+                        onClick={handleGstVerification}
+                        aria-label="Verify GST"
+                      />
+                    </Tooltip>
+                  </InputRightElement>
+                </InputGroup>
+              </FormControl>
+            </GridItem>
 
             <GridItem>
               <FormControl isRequired>
@@ -1193,63 +1283,19 @@ const CreateLedger = () => {
 
 
           {/* ============================================================ */}
-          {/* 8. TAX REGISTRATION DETAILS                                   */}
+          {/* 8. TAX REGISTRATION DETAILS (PAN only – GSTIN moved to top)   */}
           {/* ============================================================ */}
-          {currentConfig.showTax && (
+          {currentConfig.showTax && currentConfig.showPan && (
             <Box className="ledger_box">
 
               <Heading size="sm" className="ledger_heading">Tax Registration Details</Heading>
               <Grid templateColumns="repeat(2, 1fr)" gap={4} p={6}>
 
                 {/* pan_no (was pan_it_number) */}
-                {currentConfig.showPan && (
-                  <FormControl>
-                    <FormLabel>PAN/IT No.</FormLabel>
-                    <Input maxLength={40} name="pan_no"
-                      value={formData.pan_no} onChange={handleChange} />
-                  </FormControl>
-                )}
-
-                {/* gst_no – top-level field (was wrongly inside ledgerBankAccount) */}
                 <FormControl>
-                  <FormLabel>GSTIN/UN</FormLabel>
-                  <InputGroup>
-                    {gstStatus && (
-                      <InputLeftElement width="auto" ml={2}>
-                        <Badge
-                          colorScheme={
-                            gstStatus === "active" ? "green"
-                              : gstStatus === "suspended" ? "red"
-                                : gstStatus === "cancelled" ? "orange"
-                                  : "gray"
-                          }
-                          fontSize="0.7em" px={2} py={0.5} borderRadius="full"
-                        >
-                          {gstStatus.toUpperCase()}
-                        </Badge>
-                      </InputLeftElement>
-                    )}
-                    <Input
-                      maxLength={40}
-                      name="gst_no"
-                      value={formData.gst_no}
-                      onChange={handleChange}
-                      pl={gstStatus ? "90px" : "12px"}
-                    />
-                    <InputRightElement>
-                      <Tooltip label="Verify GST">
-                        <IconButton
-                          size="sm"
-                          colorScheme="blue"
-                          icon={<FiCheckCircle />}
-                          isLoading={gstVerifying}
-                          isDisabled={!formData.gst_no || formData.gst_no.length !== 15}
-                          onClick={handleGstVerification}
-                          aria-label="Verify GST"
-                        />
-                      </Tooltip>
-                    </InputRightElement>
-                  </InputGroup>
+                  <FormLabel>PAN/IT No.</FormLabel>
+                  <Input maxLength={40} name="pan_no"
+                    value={formData.pan_no} onChange={handleChange} />
                 </FormControl>
 
               </Grid>
@@ -1367,7 +1413,7 @@ const CreateLedger = () => {
                 <Input name="address" value={formData.crm_details.address} onChange={handleCrmChange} />
               </FormControl>
 
-                           <FormControl>
+              <FormControl>
                 <FormLabel>State</FormLabel>
                 <Select
                   name="state_id"

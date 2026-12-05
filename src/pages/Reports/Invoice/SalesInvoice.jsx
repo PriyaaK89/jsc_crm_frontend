@@ -5,16 +5,23 @@ import { API_ENDPOINTS } from "../../../services/endpoints";
 import stamp_img from "../../../assets/images/stamp_jsc.png";
 import jamidara_seeds_logo from "../../../assets/images/jsc_logo_.png";
 import { useLocation } from "react-router-dom";
+import PreviewOptionsModal from "../../../pages/Order Vochar/modals/PreviewOptionsModal";
+import { RULES_TITLE, getRules } from "../../../pages/Order Vochar/modals/salesOrderRules";
 
 const SalesInvoice = ({ isOpen, onClose, invoiceId }) => {
   const [invoice, setInvoice] = useState(null);
   const [loading, setLoading] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  // null = options not chosen yet, so the options modal is shown first
+  const [ruleOptions, setRuleOptions] = useState(null);
   const printRef = useRef();
 console.log(invoiceId,"invoiceid")
   const location = useLocation();
 
 console.log(location.pathname ,"pathname")
+
+  const rulesLanguage = ruleOptions?.language || "en";
+  const showAdditionalRules = !!ruleOptions?.showAdditional;
 
   const fetchInvoice = async () => {
     if (!invoiceId) return;
@@ -39,6 +46,7 @@ console.log(location.pathname ,"pathname")
     }
     if (!isOpen) {
       setInvoice(null);
+      setRuleOptions(null);
     }
   }, [isOpen, invoiceId]);
 
@@ -46,6 +54,7 @@ console.log(location.pathname ,"pathname")
     try {
       setDownloading(true);
       const html2pdf = (await import("html2pdf.js")).default;
+      await document.fonts.ready;
       const element = printRef.current;
       const options = {
         margin: 5,
@@ -53,6 +62,7 @@ console.log(location.pathname ,"pathname")
         image: { type: "jpeg", quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["css", "legacy"], avoid: ".rule-line" },
       };
       await html2pdf().set(options).from(element).save();
     } catch (error) {
@@ -530,93 +540,97 @@ const grossTotal = itemsTotal + taxTotal + extraLedgersTotal;
         </Box>
 
         {/* ===== RULES & REGULATIONS ===== */}
-        <Box border="1px solid #000" mt={3} p={1} fontSize="8px">
-          <Text fontFamily="serif" color="black" fontWeight="bold" textDecoration="underline" mb={1}>
-            Rules & Regulations
+        <Box
+          border="1px solid #000"
+          mt={3}
+          p={1}
+          fontSize={rulesLanguage === "hi" ? "9px" : "8px"}
+          fontFamily={
+            rulesLanguage === "hi"
+              ? "'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', sans-serif"
+              : "serif"
+          }
+          color="black"
+          letterSpacing="normal"
+          lang={rulesLanguage}
+        >
+          <Text fontWeight="bold" textDecoration="underline" mb={1}>
+            {RULES_TITLE[rulesLanguage]}
           </Text>
-          <Text fontFamily="serif" color="black" mt="1px">
-            ❖ All cash discount plans and other plans shall be valid as per the
-            rules and conditions of the company.
-          </Text>
-          <Text fontFamily="serif" color="black" mt="1px">
-            ❖ If any goods packet is received by the distributor, it will have
-            to be reported to the company within three days of receipt of the
-            goods, after which the complaint will not be valid.
-          </Text>
-          <Text fontFamily="serif" color="black" mt="1px">
-            ❖ The freight fare for the goods will be paid by the company only
-            for the price marked on the Bill-T.
-          </Text>
-          <Text fontFamily="serif" color="black" mt="1px">
-            ❖ Transport fare will be paid by the company to the distributor only
-            after the borrowing time of the bill is paid within 45 days.
-          </Text>
-          <Text fontFamily="serif" color="black" mt="1px">
-            ❖ Company has full rights to do changes in the value of any product
-            & schemes at any time.
-          </Text>
-          <Text fontFamily="serif" color="black" mt="1px">
-            ❖ Distributor has to send the notice to the company within 7 days if
-            any complaint regarding the product or anything, otherwise it will
-            be discarded.
-          </Text>
-          <Text fontFamily="serif" color="black" mt="1px">
-            ❖ Goods once sold will not be taken back.
-          </Text>
-          <Text fontFamily="serif" color="black" mt="1px">
-            ❖ Interest @24% P.A. will be charged on late payment after 45 Days.
-          </Text>
-          <Text fontFamily="serif" color="black" mt="1px">
-            ❖ Supercash bill payment is mandatory within 7 days from bill date!
-            If bill is not paid within the time period, the bill automatically
-            will be converted to regular price.
-          </Text>
+          {getRules(rulesLanguage, showAdditionalRules).map((rule, i) => (
+            <Text key={i} className="rule-line" mt="1px">
+              ❖ {rule}
+            </Text>
+          ))}
         </Box>
       </Box>
     );
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="5xl">
-      <ModalOverlay />
-      <ModalContent maxW="960px">
+    <>
+      {/* Step 1: choose language and additional rules */}
+      <PreviewOptionsModal
+        isOpen={isOpen && !ruleOptions}
+        onClose={onClose}
+        onContinue={setRuleOptions}
+      />
 
-        {/* MODAL HEADER */}
-        <ModalHeader borderBottom="1px solid #e2e8f0" py={3}>
-          <Flex justify="space-between" align="center" pr={8}>
-            <Text fontSize="16px" fontWeight="600">{location.pathname === "/report/party-ledger-report" ? "Sales Invoice" : "Bill of Supply"}  </Text>
-            <Button
-              colorScheme="green"
-              size="sm"
-              fontSize="12px"
-              height="34px"
-              fontWeight="500"
-              isLoading={downloading}
-              loadingText="Downloading..."
-              isDisabled={!invoice || loading}
-              onClick={handleDownloadPdf}
-            >
-              Download PDF
-            </Button>
-          </Flex>
-        </ModalHeader>
+      {/* Step 2: invoice preview */}
+      <Modal isOpen={isOpen && !!ruleOptions} onClose={onClose} size="5xl">
+        <ModalOverlay />
+        <ModalContent maxW="960px">
 
-        <ModalCloseButton />
-
-        {/* MODAL BODY */}
-        <ModalBody p={4}>
-          {loading ? (
-            <Flex justify="center" align="center" py={16}>
-              <Spinner size="xl" />
+          {/* MODAL HEADER */}
+          <ModalHeader borderBottom="1px solid #e2e8f0" py={3}>
+            <Flex justify="space-between" align="center" pr={8}>
+              <Text fontSize="16px" fontWeight="600">{location.pathname === "/report/party-ledger-report" ? "Sales Invoice" : "Bill of Supply"}  </Text>
+              <Flex gap={2}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  fontSize="12px"
+                  height="34px"
+                  fontWeight="500"
+                  isDisabled={downloading}
+                  onClick={() => setRuleOptions(null)}
+                >
+                  Change Rules
+                </Button>
+                <Button
+                  colorScheme="green"
+                  size="sm"
+                  fontSize="12px"
+                  height="34px"
+                  fontWeight="500"
+                  isLoading={downloading}
+                  loadingText="Downloading..."
+                  isDisabled={!invoice || loading}
+                  onClick={handleDownloadPdf}
+                >
+                  Download PDF
+                </Button>
+              </Flex>
             </Flex>
-          ) : !invoice ? (
-            <Text fontFamily="serif" color="black" p={10}> Invoice not found </Text>
-          ) : (
-            renderInvoiceContent()
-          )}
-        </ModalBody>
-      </ModalContent>
-    </Modal>
+          </ModalHeader>
+
+          <ModalCloseButton />
+
+          {/* MODAL BODY */}
+          <ModalBody p={4}>
+            {loading ? (
+              <Flex justify="center" align="center" py={16}>
+                <Spinner size="xl" />
+              </Flex>
+            ) : !invoice ? (
+              <Text fontFamily="serif" color="black" p={10}> Invoice not found </Text>
+            ) : (
+              renderInvoiceContent()
+            )}
+          </ModalBody>
+        </ModalContent>
+      </Modal>
+    </>
   );
 };
 

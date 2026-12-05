@@ -101,6 +101,22 @@ console.log(location.pathname ,"pathname")
     const items = invoice.items;
     const extraLedgers = invoice.extraLedgers || [];
 
+    // ── Consignee Details ───────────────────────────────────────
+    const hasValue = (value) =>
+      !["", "-", "null", "undefined"].includes(
+        String(value ?? "").trim().toLowerCase()
+      );
+
+    const consigneeFields = [
+      { label: "Dealer", value: sale.consignee_dealer },
+      { label: "Proprietor", value: sale.consignee_proprietor },
+      { label: "Contact no.", value: sale.consignee_contact },
+      { label: "Address", value: sale.consignee_address },
+      { label: "GSTN", value: sale.consignee_gstn_no },
+    ];
+
+    const hasConsignee = consigneeFields.some((field) => hasValue(field.value));
+
     // ── Totals ──────────────────────────────────────────────────
     const totalQty = items.reduce(
       (sum, item) => sum + parseFloat(item.billed_qty || 0),
@@ -181,7 +197,7 @@ const grossTotal = itemsTotal + taxTotal + extraLedgersTotal;
           <Thead>
             <Tr>
               <Th fontSize="10px">Bill To:</Th>
-              <Th fontSize="10px">Consignee Details</Th>
+              {hasConsignee && <Th fontSize="10px">Consignee Details</Th>}
               <Th fontSize="10px">Transportation Details</Th>
               <Th fontSize="10px"></Th>
             </Tr>
@@ -197,28 +213,23 @@ const grossTotal = itemsTotal + taxTotal + extraLedgersTotal;
                   Contact No.: {sale.customer_mobile || "-"}
                 </Text>
                 <Text fontFamily="serif" color="black" fontSize="10px">
+                  Address: {sale.customer_address || "-"}
+                </Text>
+                <Text fontFamily="serif" color="black" fontSize="10px">
                   GSTN No.: {sale.customer_gst || "-"}
                 </Text>
               </Td>
 
               {/* Consignee Details */}
-              <Td verticalAlign="top">
-                <Text fontFamily="serif" color="black" fontSize="10px">
-                  Dealer : {sale.consignee_dealer || "-"}
-                </Text>
-                <Text fontFamily="serif" color="black" fontSize="10px">
-                  Proprietor : {sale.consignee_proprietor || "-"}
-                </Text>
-                <Text fontFamily="serif" color="black" fontSize="10px">
-                  Contact no.: {sale.consignee_contact || "-"}
-                </Text>
-                <Text fontFamily="serif" color="black" fontSize="10px">
-                  Address: {sale.customer_address || "-"}
-                </Text>
-                <Text fontFamily="serif" color="black" fontSize="10px">
-                  GSTN: {sale.customer_gst || "-"}
-                </Text>
-              </Td>
+              {hasConsignee && (
+                <Td verticalAlign="top">
+                  {consigneeFields.map((field) => (
+                    <Text key={field.label} fontFamily="serif" color="black" fontSize="10px">
+                      {field.label}: {hasValue(field.value) ? field.value : "-"}
+                    </Text>
+                  ))}
+                </Td>
+              )}
 
               {/* Transport Details */}
               <Td verticalAlign="top">

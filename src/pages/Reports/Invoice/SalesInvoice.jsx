@@ -250,8 +250,8 @@ const grossTotal = itemsTotal + taxTotal + extraLedgersTotal;
                 </Text>
                 <Text fontFamily="serif" color="black" fontSize="10px">
                   Delivery Dt.:{" "}
-                  {sale.created_at
-                    ? new Date(sale.created_at).toLocaleDateString("en-GB")
+                  {sale.sales_date
+                    ? new Date(sale.sales_date).toLocaleDateString("en-GB")
                     : "-"}
                 </Text>
                 <Text fontFamily="serif" color="black" fontSize="10px">
@@ -272,8 +272,8 @@ const grossTotal = itemsTotal + taxTotal + extraLedgersTotal;
                 </Text>
                 <Text fontFamily="serif" color="black" fontSize="10px" fontWeight="900">
                   Order Date:{" "}
-                  {sale.created_at
-                    ? new Date(sale.created_at).toLocaleDateString("en-GB")
+                  {sale.sales_date
+                    ? new Date(sale.sales_date).toLocaleDateString("en-GB")
                     : "-"}
                 </Text>
                 <Text fontFamily="serif" color="black" fontSize="10px" fontWeight="900">
@@ -281,8 +281,8 @@ const grossTotal = itemsTotal + taxTotal + extraLedgersTotal;
                 </Text>
                 <Text fontFamily="serif" color="black" fontSize="10px" fontWeight="900">
                   Bill Date:{" "}
-                  {sale.created_at
-                    ? new Date(sale.created_at).toLocaleDateString("en-GB")
+                  {sale.sales_date
+                    ? new Date(sale.sales_date).toLocaleDateString("en-GB")
                     : "-"}
                 </Text>
               </Td>

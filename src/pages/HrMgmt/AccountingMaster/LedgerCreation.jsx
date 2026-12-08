@@ -1033,7 +1033,7 @@ const CreateLedger = () => {
                   letterSpacing="0.04em"
                   pl={gstStatus ? "90px" : "12px"}
                 />
-                <InputRightElement>
+                <InputRightElement top="-4.5px">
                   <Tooltip label="Verify GST" hasArrow>
                     <IconButton
                       size="xs"

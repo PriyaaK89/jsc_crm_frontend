@@ -20,7 +20,19 @@ const TABS = [
 
 // FIX: fixed slab types, mirroring CreateLedger.jsx — no more free-form add/remove
 const SLAB_TYPES = ["debit", "credit", "security"];
-const SLAB_LABELS = { debit: "Debit Interest", credit: "Credit Interest", security: "Security Interest" };
+// const SLAB_LABELS = { debit: "Debit Interest", credit: "Credit Interest", security: "Security Interest" };
+const SLAB_LABELS = {
+    debit: "Debit Balances Only",
+    credit: "Credit Balances Only",
+    security: "Security Amount",
+};
+
+// Which fields each interest box shows (Tally-style)
+const SLAB_FIELDS = {
+    debit:    { showDays: true,  showGrace: true,  showSecurityToggle: true,  showSecurityAmount: false },
+    credit:   { showDays: false, showGrace: false, showSecurityToggle: false, showSecurityAmount: false },
+    security: { showDays: false, showGrace: false, showSecurityToggle: true,  showSecurityAmount: true  },
+};
 
 const makeEmptySlab = (idx) => ({
     slab_no: idx + 1,
@@ -38,6 +50,23 @@ const makeEmptySlab = (idx) => ({
     security_enabled: 0,
     security_amount: 0,
 });
+
+// Zero out any field that is hidden for a given box, so stale values never get saved
+const sanitizeSlab = (s) => {
+    const fields = SLAB_FIELDS[s.slab_type] || SLAB_FIELDS.debit;
+    const securityOn = fields.showSecurityToggle ? (s.security_enabled ? 1 : 0) : 0;
+
+    return {
+        ...s,
+        slab_no: Number(s.slab_no) || 1,
+        slab_type: s.slab_type,
+        rate: Number(s.rate) || 0,
+        applicability_days: fields.showDays ? (Number(s.applicability_days) || 0) : 0,
+        grace_period: fields.showGrace ? (Number(s.grace_period) || 0) : 0,
+        security_enabled: securityOn,
+        security_amount: fields.showSecurityAmount && securityOn ? (Number(s.security_amount) || 0) : 0,
+    };
+};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const val = (v, fallback = "") => (v === null || v === undefined ? fallback : v);
@@ -285,75 +314,91 @@ function InterestTab({ slabs, onChange, interestEnabled }) {
 
     return (
         <>
-            {slabs.map((slab, idx) => (
-                <Box key={slab.slab_type} border="1px solid" borderColor="blue.100" borderRadius="xl" p={5} mb={4} bg="#f7f7f7">
-                    <Flex justify="space-between" align="center" mb={4}>
-                        <Text fontWeight="600" fontSize="md" color="blue.700">
-                            {SLAB_LABELS[slab.slab_type]}
-                        </Text>
-                        <Badge colorScheme="blue" px={2} py={0.5} borderRadius="full" fontSize="xs">
-                            slab {idx + 1} · {slab.slab_type}
-                        </Badge>
-                    </Flex>
+            {slabs.map((slab, idx) => {
+                const fields = SLAB_FIELDS[slab.slab_type] || SLAB_FIELDS.debit;
 
-                    <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4} mb={4}>
-                        <Field label="Rate (%)">
-                            <Input type="number" step="0.01" value={numVal(slab.rate)} onChange={(e) => onChange(idx, "rate", e.target.value)} size="sm" borderRadius="lg" bg="white" />
-                        </Field>
-                        <Field label="Rate Per">
-                            <Select value={val(slab.rate_per)} onChange={(e) => onChange(idx, "rate_per", e.target.value)} size="sm" borderRadius="lg" bg="white">
-                                <option value="">Select Any One</option>
-                                <option value="Calendar Month">Calendar Month</option>
-                                <option value="Calendar Year">Calendar Year</option>
-                            </Select>
-                        </Field>
-                        <Field label="Rate On">
-                            <Select value={val(slab.rate_on)} onChange={(e) => onChange(idx, "rate_on", e.target.value)} size="sm" borderRadius="lg" bg="white">
-                                <option value="">Select Any One</option>
-                                <option value="Credit Balances Only">Credit Balances Only</option>
-                                <option value="Debit Balances Only">Debit Balances Only</option>
-                            </Select>
-                        </Field>
-                        <Field label="Interest Based On">
-                            <Select value={val(slab.interest_based_on)} onChange={(e) => onChange(idx, "interest_based_on", e.target.value)} size="sm" borderRadius="lg" bg="white">
-                                <option value="">Select Any One</option>
-                                <option value="Bank/Reco date">Bank/Reco date</option>
-                                <option value="Voucher date">Voucher date</option>
-                            </Select>
-                        </Field>
-                        <Field label="Applicability">
-                            <Select value={val(slab.applicability, "Always")} onChange={(e) => onChange(idx, "applicability", e.target.value)} size="sm" borderRadius="lg" bg="white">
-                                <option value="Always">Always</option>
-                                <option value="Past Due Date">Past Due Date</option>
-                            </Select>
-                        </Field>
-                        <Field label="By (days)">
-                            <Input type="number" value={numVal(slab.applicability_days)} onChange={(e) => onChange(idx, "applicability_days", e.target.value)} size="sm" borderRadius="lg" bg="white" />
-                        </Field>
-                        <Field label="Grace Period (days)">
-                            <Input type="number" value={numVal(slab.grace_period)} onChange={(e) => onChange(idx, "grace_period", e.target.value)} size="sm" borderRadius="lg" bg="white" />
-                        </Field>
-                        <Field label="Security Amount">
-                            <Input type="number" value={numVal(slab.security_amount)} onChange={(e) => onChange(idx, "security_amount", e.target.value)} size="sm" borderRadius="lg" bg={slab.security_enabled ? "white" : "gray.100"} isDisabled={!slab.security_enabled} />
-                        </Field>
-                    </SimpleGrid>
+                return (
+                    <Box key={slab.slab_type} border="1px solid" borderColor="blue.100" borderRadius="xl" p={5} mb={4} bg="#f7f7f7">
+                        <Flex justify="space-between" align="center" mb={4}>
+                            <Text fontWeight="600" fontSize="md" color="blue.700">
+                                {SLAB_LABELS[slab.slab_type]}
+                            </Text>
+                            <Badge colorScheme="blue" px={2} py={0.5} borderRadius="full" fontSize="xs">
+                                slab {idx + 1} · {slab.slab_type}
+                            </Badge>
+                        </Flex>
 
-                    {/* FIX: these two toggles didn't exist before — amount_added/amount_deducted
-                        could never be set from the Edit screen */}
-                    <SimpleGrid columns={{ base: 1, md: 4 }} spacing={4}>
-                        <Toggle id={`amount_added_${idx}`} checked={slab.amount_added} onChange={(v) => onChange(idx, "amount_added", v)} label="For Amount Added" />
-                        <Toggle id={`amount_deducted_${idx}`} checked={slab.amount_deducted} onChange={(v) => onChange(idx, "amount_deducted", v)} label="For Amount Deducted" />
-                        <Toggle id={`calc_txn_${idx}`} checked={slab.calculate_transaction_by_transaction} onChange={(v) => onChange(idx, "calculate_transaction_by_transaction", v)} label="Calc. Txn-by-Txn" />
-                        <Toggle id={`security_enabled_${idx}`} checked={slab.security_enabled}
-                            // onChange={(v) => onChange(idx, "security_enabled", v)}
-                            onChange={(v) => {
-                                onChange(idx, "security_enabled", v);
-                                if (!v) onChange(idx, "security_amount", 0);
-                            }}
-                            label="Security Enabled" />
-                    </SimpleGrid>
-                </Box>
-            ))}
+                        <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4} mb={4}>
+                            <Field label="Rate (%)">
+                                <Input type="number" step="0.01" value={numVal(slab.rate)} onChange={(e) => onChange(idx, "rate", e.target.value)} size="sm" borderRadius="lg" bg="white" />
+                            </Field>
+                            <Field label="Rate Per">
+                                <Select value={val(slab.rate_per)} onChange={(e) => onChange(idx, "rate_per", e.target.value)} size="sm" borderRadius="lg" bg="white">
+                                    <option value="">Select Any One</option>
+                                    <option value="Calendar Month">Calendar Month</option>
+                                    <option value="Calendar Year">Calendar Year</option>
+                                </Select>
+                            </Field>
+                            <Field label="Rate On">
+                                <Select value={val(slab.rate_on)} onChange={(e) => onChange(idx, "rate_on", e.target.value)} size="sm" borderRadius="lg" bg="white">
+                                    <option value="">Select Any One</option>
+                                    <option value="Credit Balances Only">Credit Balances Only</option>
+                                    <option value="Debit Balances Only">Debit Balances Only</option>
+                                </Select>
+                            </Field>
+                            <Field label="Interest Based On">
+                                <Select value={val(slab.interest_based_on)} onChange={(e) => onChange(idx, "interest_based_on", e.target.value)} size="sm" borderRadius="lg" bg="white">
+                                    <option value="">Select Any One</option>
+                                    <option value="Bank/Reco date">Bank/Reco date</option>
+                                    <option value="Voucher date">Voucher date</option>
+                                </Select>
+                            </Field>
+                            <Field label="Applicability">
+                                <Select value={val(slab.applicability, "Always")} onChange={(e) => onChange(idx, "applicability", e.target.value)} size="sm" borderRadius="lg" bg="white">
+                                    <option value="Always">Always</option>
+                                    <option value="Past Due Date">Past Due Date</option>
+                                </Select>
+                            </Field>
+
+                            {fields.showDays && (
+                                <Field label="By (days)">
+                                    <Input type="number" value={numVal(slab.applicability_days)} onChange={(e) => onChange(idx, "applicability_days", e.target.value)} size="sm" borderRadius="lg" bg="white" />
+                                </Field>
+                            )}
+
+                            {fields.showGrace && (
+                                <Field label="Grace Period (days)">
+                                    <Input type="number" value={numVal(slab.grace_period)} onChange={(e) => onChange(idx, "grace_period", e.target.value)} size="sm" borderRadius="lg" bg="white" />
+                                </Field>
+                            )}
+
+                            {fields.showSecurityAmount && (
+                                <Field label="Security Amount">
+                                    <Input type="number" value={numVal(slab.security_amount)} onChange={(e) => onChange(idx, "security_amount", e.target.value)} size="sm" borderRadius="lg" bg={slab.security_enabled ? "white" : "gray.100"} isDisabled={!slab.security_enabled} />
+                                </Field>
+                            )}
+                        </SimpleGrid>
+
+                        <SimpleGrid columns={{ base: 1, md: 4 }} spacing={4}>
+                            <Toggle id={`amount_added_${idx}`} checked={slab.amount_added} onChange={(v) => onChange(idx, "amount_added", v)} label="For Amount Added" />
+                            <Toggle id={`amount_deducted_${idx}`} checked={slab.amount_deducted} onChange={(v) => onChange(idx, "amount_deducted", v)} label="For Amount Deducted" />
+                            <Toggle id={`calc_txn_${idx}`} checked={slab.calculate_transaction_by_transaction} onChange={(v) => onChange(idx, "calculate_transaction_by_transaction", v)} label="Calc. Txn-by-Txn" />
+
+                            {fields.showSecurityToggle && (
+                                <Toggle
+                                    id={`security_enabled_${idx}`}
+                                    checked={slab.security_enabled}
+                                    onChange={(v) => {
+                                        onChange(idx, "security_enabled", v);
+                                        if (!v) onChange(idx, "security_amount", 0);
+                                    }}
+                                    label="Security Enabled"
+                                />
+                            )}
+                        </SimpleGrid>
+                    </Box>
+                );
+            })}
         </>
     );
 }
@@ -522,6 +567,7 @@ const EditLedger = () => {
     const [errors, setErrors] = useState({});
     const [employees, setEmployees] = useState([]); // FIX: added
     const [gstVerifying, setGstVerifying] = useState(false);
+    const IFSC_REGEX = /^[A-Z]{4}0[A-Z0-9]{6}$/
 
     const toIsoDate = (ddmmyyyy) => {
         if (!ddmmyyyy || typeof ddmmyyyy !== "string") return null;
@@ -643,6 +689,16 @@ const EditLedger = () => {
         };
         fetchGroups();
     }, [showToast]);
+
+    const fetchIfscDetails = async (ifsc) => {
+  try {
+    const res = await API.get(API_ENDPOINTS.ifsc_lookup(ifsc));
+    return res?.data?.data || null;
+  } catch (err) {
+    showToast("error", err?.response?.data?.message || "Could not fetch bank details for this IFSC");
+    return null;
+  }
+};
 
     const fetchLedger = useCallback(async () => {
         setLoading(true);
@@ -795,8 +851,41 @@ const EditLedger = () => {
         if (errors.group_id) setErrors((e) => ({ ...e, group_id: undefined }));
     };
 
-    const handleBankChange = (key, value) => setBank((prev) => ({ ...prev, [key]: value }));
+    const handleBankChange = async (key, value) => {
+    setBank((prev) => ({ ...prev, [key]: value }));
 
+    if (key === "ifsc_code" && IFSC_REGEX.test(value)) {
+        const info = await fetchIfscDetails(value);
+        if (!info) return;
+        setBank((prev) =>
+            prev.ifsc_code !== value
+                ? prev
+                : {
+                    ...prev,
+                    bank_name: info.bank_name || prev.bank_name,
+                    branch_name: info.branch_name || prev.branch_name,
+                }
+        );
+    }
+};
+
+const handleCrmChange = async (key, value) => {
+    setCrm((prev) => ({ ...prev, [key]: value }));
+
+    if (key === "bank_ifsc" && IFSC_REGEX.test(value)) {
+        const info = await fetchIfscDetails(value);
+        if (!info) return;
+        setCrm((prev) =>
+            prev.bank_ifsc !== value
+                ? prev
+                : {
+                    ...prev,
+                    bank_name: info.bank_name || prev.bank_name,
+                    bank_branch: info.branch_name || prev.bank_branch,
+                }
+        );
+    }
+};
     const handleSlabChange = (idx, key, value) =>
         setInterestSlabs((prev) => {
             const next = [...prev];
@@ -804,8 +893,7 @@ const EditLedger = () => {
             return next;
         });
 
-    const handleCrmChange = (key, value) => setCrm((prev) => ({ ...prev, [key]: value }));
-
+   
     const validate = () => {
         const errs = {};
         if (!ledger.ledger_name?.trim()) errs.ledger_name = "Ledger name is required";
@@ -864,7 +952,7 @@ const EditLedger = () => {
         }
     };
 
-    const handleUpdate = async () => {
+        const handleUpdate = async () => {
         if (!validate()) {
             setActiveTab("basic");
             showToast("error", "Please fix validation errors before saving.");
@@ -873,8 +961,7 @@ const EditLedger = () => {
 
         setSaving(true);
         try {
-            // FIX: only send slabs that actually have data, same rule as
-            // CreateLedger.jsx, so we don't insert 3 empty rows every save
+            // only send slabs that actually have data, same rule as CreateLedger.jsx
             const filledSlabs = interestSlabs.filter((s) =>
                 s.rate || s.amount_added || s.amount_deducted || s.rate_per ||
                 s.rate_on || s.grace_period || s.security_amount
@@ -884,7 +971,7 @@ const EditLedger = () => {
                 ledger: {
                     ...ledger,
                     group_id: Number(ledger.group_id),
-                    employee_under: ledger.employee_under || null, // FIX: correct key now sent
+                    employee_under: ledger.employee_under || null,
                     sub_group_id: ledger.sub_group_id ? Number(ledger.sub_group_id) : null,
                     opening_balance: Number(ledger.opening_balance) || 0,
                     default_credit_period: Number(ledger.default_credit_period) || 0,
@@ -893,15 +980,7 @@ const EditLedger = () => {
                 },
                 bank_details: bank,
                 interest_configs: ledger.activate_interest_calculation
-                    ? filledSlabs.map((s) => ({
-                        ...s,
-                        slab_no: Number(s.slab_no) || 1,
-                        slab_type: s.slab_type, // FIX: sent explicitly now
-                        rate: Number(s.rate) || 0,
-                        applicability_days: Number(s.applicability_days) || 0,
-                        grace_period: Number(s.grace_period) || 0,
-                        security_amount: Number(s.security_amount) || 0,
-                    }))
+                    ? filledSlabs.map(sanitizeSlab)
                     : [],
                 other_details: {
                     ...crm,

@@ -1,5 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Box, Button, Card, CardBody, Divider, Flex, FormControl, FormLabel, Grid, GridItem, Heading, Input, Select, VStack, Switch, useToast, Breadcrumb, HStack, BreadcrumbItem, BreadcrumbLink, useDisclosure, InputGroup, InputLeftElement, Badge, InputRightElement, Tooltip, IconButton, } from "@chakra-ui/react";
+import {
+  Box, Button, Divider, Flex, FormControl, FormLabel, FormHelperText, Grid, GridItem, Heading, Input, Select,
+  VStack, Switch, useToast, Breadcrumb, HStack, BreadcrumbItem, BreadcrumbLink, useDisclosure,
+  InputGroup, InputLeftElement, Badge, InputRightElement, Tooltip, IconButton, Text, Icon,
+} from "@chakra-ui/react";
 import { GROUP_CONFIG } from "../AccountingMaster/LedgerGroupConfig";
 import SubGroupSelect from "../../../components/Accountingmastercomponents/SubGroupSelect";
 import API from "../../../services/api";
@@ -7,9 +11,107 @@ import { API_ENDPOINTS } from "../../../services/endpoints";
 import { Link } from "react-router-dom";
 import { GoHomeFill } from "react-icons/go";
 import WhatsappMessageModal from "../../../components/models/whatsappnotification/WhatsappMessageModal";
-import { FiCheckCircle } from "react-icons/fi";
+import {
+  FiCheckCircle, FiBookOpen, FiLayers, FiUsers, FiPercent, FiCreditCard, FiSettings,
+  FiFileText, FiDollarSign, FiBriefcase, FiShield, FiZap, FiPackage,
+} from "react-icons/fi";
 
 const toBool = (value) => (value === "Yes" ? 1 : 0);
+const IFSC_REGEX = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+
+const BRAND = "#237086";
+const BRAND_DARK = "#1B5A6B";
+
+// ---------------------------------------------------------------------------
+// UI helpers (presentation only)
+// ---------------------------------------------------------------------------
+const gridCols2 = { base: "1fr", md: "repeat(2, 1fr)", lg: "repeat(3, 1fr)" };
+const gridCols3 = { base: "1fr", md: "repeat(3, 1fr)" };
+
+const inputStyles = {
+  size: "sm",
+  fontSize: "13px",
+  borderRadius: "md",
+  bg: "gray.50",
+  borderColor: "gray.200",
+  _hover: { borderColor: "gray.300", bg: "white" },
+  _focus: { bg: "white", borderColor: BRAND, boxShadow: `0 0 0 1px ${BRAND}` },
+  _focusVisible: { bg: "white", borderColor: BRAND, boxShadow: `0 0 0 1px ${BRAND}` },
+};
+
+const labelStyles = {
+  fontSize: "12px",
+  fontWeight: "600",
+  color: "gray.600",
+  mb: 1,
+};
+
+const Field = ({ label, helper, children, ...rest }) => (
+  <FormControl {...rest}>
+    <FormLabel {...labelStyles}>{label}</FormLabel>
+    {children}
+    {helper && <FormHelperText fontSize="xs" color="gray.500">{helper}</FormHelperText>}
+  </FormControl>
+);
+
+const SectionCard = ({ icon, title, subtitle, accent = BRAND, rightSlot, children }) => (
+  <Box
+    bg="white"
+    borderWidth="1px"
+    borderColor="gray.100"
+    borderRadius="xl"
+    boxShadow="0 1px 2px rgba(16,24,40,0.06)"
+    overflow="hidden"
+  >
+    <Flex
+      align="center"
+      justify="space-between"
+      gap={3}
+      px={{ base: 3, md: 5 }}
+      py={2.5}
+      borderBottomWidth="1px"
+      borderColor="gray.100"
+      bgGradient="linear(to-r, gray.50, white)"
+    >
+      <HStack spacing={3} align="center">
+        <Flex
+          w="30px"
+          h="30px"
+          align="center"
+          justify="center"
+          borderRadius="lg"
+          bg={`${accent}1A`}
+          color={accent}
+          flexShrink={0}
+        >
+          <Icon as={icon} boxSize={4} />
+        </Flex>
+        <Box>
+          <Heading fontSize="14px" color="gray.800">{title}</Heading>
+          {subtitle && <Text fontSize="11px" color="gray.500">{subtitle}</Text>}
+        </Box>
+      </HStack>
+      {rightSlot}
+    </Flex>
+    <Box p={{ base: 3, md: 5 }}>{children}</Box>
+  </Box>
+);
+
+const SubHeading = ({ children }) => (
+  <Flex align="center" gap={3} mt={1} mb={3}>
+    <Text
+      fontSize="11px"
+      fontWeight="700"
+      letterSpacing="0.08em"
+      textTransform="uppercase"
+      color={BRAND}
+      whiteSpace="nowrap"
+    >
+      {children}
+    </Text>
+    <Box flex="1" h="1px" bg="gray.100" />
+  </Flex>
+);
 
 const defaultInterestConfig = {
   for_amount_added: "",      // "Yes"|"No"  → sent as amount_added: 0|1
@@ -142,11 +244,14 @@ const useGeoList = (endpoint, params, enabled) => {
 
 const normalizeName = (v) => String(v || "").trim().toLowerCase();
 
+
 // GST "business_type" → Party Details "firm_type" option value
 const mapFirmType = (businessType) => {
   const t = normalizeName(businessType);
   if (t.includes("proprietor")) return "proprietor";
-  if (t.includes("partner")) return "partner";
+  if (t.includes("private limited")) return "private_limited"; // "Private Limited Company"
+  if (t.includes("partner")) return "partner";                 // "Partnership", "Limited Liability Partnership"
+  if (t.includes("limited")) return "limited";                 // "Public Limited Company", "Limited"
   return "";
 };
 
@@ -156,6 +261,44 @@ const panFromGstin = (gstin) => {
   if (g.length < 12) return "";
   const pan = g.substring(2, 12);
   return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan) ? pan : "";
+};
+
+const SLAB_LABELS = {
+  debit: "Debit Balances Only",
+  credit: "Credit Balances Only",
+  security: "Security Amount",
+};
+
+const SLAB_FIELDS = {
+  debit: {
+    showDays: true,
+    showGrace: true,
+    showSecurityToggle: false,
+    showSecurityAmount: false,
+    showCalculateFrom: true,
+  },
+  credit: {
+    showDays: false,
+    showGrace: false,
+    showSecurityToggle: false,
+    showSecurityAmount: false,
+    showCalculateFrom: true,
+  },
+  security: {
+    showDays: false,
+    showGrace: false,
+    showSecurityToggle: false, // Changed from true to false
+    showSecurityAmount: true,
+    showCalculateFrom: true,
+  },
+};
+
+
+// UI only: accent colour per slab box
+const SLAB_COLORS = {
+  debit: { color: "#DC2626", scheme: "red" },
+  credit: { color: "#16A34A", scheme: "green" },
+  security: { color: "#2563EB", scheme: "blue" },
 };
 
 const CreateLedger = () => {
@@ -280,6 +423,25 @@ const CreateLedger = () => {
       setLocationNames(res.data.data || []);
     } catch (err) {
       console.error("fetchLocations:", err);
+    }
+  };
+
+  const [ifscLoading, setIfscLoading] = useState(false);
+
+  const fetchIfscDetails = async (ifsc) => {
+    try {
+      setIfscLoading(true);
+      const res = await API.get(API_ENDPOINTS.ifsc_lookup(ifsc));
+      return res?.data?.data || null;
+    } catch (err) {
+      toast({
+        description: err?.response?.data?.message || "Could not fetch bank details for this IFSC",
+        status: "warning",
+        duration: 2500,
+      });
+      return null;
+    } finally {
+      setIfscLoading(false);
     }
   };
 
@@ -420,12 +582,33 @@ const CreateLedger = () => {
   };
 
   // Bank details nested object handler
-  const handleBankChange = (e) => {
-    const { name, value } = e.target;
+  const handleBankChange = async (e) => {
+    const { name } = e.target;
+    let { value } = e.target;
+    if (name === "ifsc_code") value = value.toUpperCase().trim();
+
     setFormData((prev) => ({
       ...prev,
       bank_details: { ...prev.bank_details, [name]: value },
     }));
+
+    if (name === "ifsc_code" && IFSC_REGEX.test(value)) {
+      const info = await fetchIfscDetails(value);
+      if (!info) return;
+      // ignore the response if the user has since changed the IFSC
+      setFormData((prev) =>
+        prev.bank_details.ifsc_code !== value
+          ? prev
+          : {
+            ...prev,
+            bank_details: {
+              ...prev.bank_details,
+              bank_name: info.bank_name || prev.bank_details.bank_name,
+              branch_name: info.branch_name || prev.bank_details.branch_name,
+            },
+          }
+      );
+    }
   };
 
   // Interest slab handler
@@ -443,16 +626,32 @@ const CreateLedger = () => {
     }));
   };
 
-  const handleCrmChange = (e) => {
-    const { name, value } = e.target;
+  const handleCrmChange = async (e) => {
+    const { name } = e.target;
+    let { value } = e.target;
+    if (name === "bank_ifsc") value = value.toUpperCase().trim();
 
     setFormData((prev) => ({
       ...prev,
-      crm_details: {
-        ...prev.crm_details,
-        [name]: value,
-      },
+      crm_details: { ...prev.crm_details, [name]: value },
     }));
+
+    if (name === "bank_ifsc" && IFSC_REGEX.test(value)) {
+      const info = await fetchIfscDetails(value);
+      if (!info) return;
+      setFormData((prev) =>
+        prev.crm_details.bank_ifsc !== value
+          ? prev
+          : {
+            ...prev,
+            crm_details: {
+              ...prev.crm_details,
+              bank_name: info.bank_name || prev.crm_details.bank_name,
+              bank_branch: info.branch_name || prev.crm_details.bank_branch,
+            },
+          }
+      );
+    }
   };
 
   const buildPayload = () => {
@@ -545,22 +744,33 @@ const CreateLedger = () => {
               cfg.security_amount
             );
           })
-          .map(({ cfg, originalIndex }) => ({   //  FIX: destructure the wrapper here
-            slab_no: originalIndex + 1,
-            slab_type: SLAB_TYPES[originalIndex] || null,
-            calculate_transaction_by_transaction: toBool(f.txn_by_txn_interest),
-            interest_based_on: f.interest_based_on || null,
-            amount_added: toBool(cfg.for_amount_added),
-            amount_deducted: toBool(cfg.for_amount_deduct),
-            rate: Number(cfg.rate) || 0,
-            rate_per: cfg.rate_per || null,
-            rate_on: cfg.rate_on || null,
-            applicability: cfg.applicability || null,
-            applicability_days: Number(cfg.by_days) || 0,
-            grace_period: Number(cfg.grace_period) || 0,
-            security_enabled: toBool(cfg.security),
-            security_amount: Number(cfg.security_amount) || 0,
-          }))
+          .map(({ cfg, originalIndex }) => {
+            const slabType = SLAB_TYPES[originalIndex] || null;
+            const fields = SLAB_FIELDS[slabType] || SLAB_FIELDS.debit;
+
+            // anything hidden for this box is always sent as 0
+            // const securityOn = fields.showSecurityToggle ? toBool(cfg.security) : 0;
+            const securityOn = fields.showSecurityToggle
+  ? toBool(cfg.security)
+  : (slabType === "security" ? 1 : 0);
+
+            return {
+              slab_no: originalIndex + 1,
+              slab_type: slabType,
+              calculate_transaction_by_transaction: toBool(f.txn_by_txn_interest),
+              interest_based_on: f.interest_based_on || null,
+              amount_added: toBool(cfg.for_amount_added),
+              amount_deducted: toBool(cfg.for_amount_deduct),
+              rate: Number(cfg.rate) || 0,
+              rate_per: cfg.rate_per || null,
+              rate_on: cfg.rate_on || null,
+              applicability: cfg.applicability || null,
+              applicability_days: fields.showDays ? (Number(cfg.by_days) || 0) : 0,
+              grace_period: fields.showGrace ? (Number(cfg.grace_period) || 0) : 0,
+              security_enabled: securityOn,
+              security_amount: fields.showSecurityAmount && securityOn ? (Number(cfg.security_amount) || 0) : 0,
+            };
+          })
         : [],
 
       crm_details: {
@@ -711,6 +921,12 @@ const CreateLedger = () => {
     </>
   );
 
+  const gstBadgeScheme =
+    gstStatus === "active" ? "green"
+      : gstStatus === "suspended" ? "red"
+        : gstStatus === "cancelled" ? "orange"
+          : "gray";
+
 
   return (
     <>
@@ -723,273 +939,362 @@ const CreateLedger = () => {
         onConfirm={handleSendWhatsapp}
         isSending={sendingWhatsapp}
       />
-      <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
-        <HStack justifyContent="space-between">
-          <Breadcrumb color="#8B8D97" padding="10px 0px 1rem 0px" >
+
+      <Box mt={{ base: 2, md: 4 }} px={{ base: 2, md: 3 }} pb={2} maxW="1280px" mx="auto">
+
+        {/* ================= PAGE HEADER ================= */}
+        <Box
+          bg="white"
+          borderRadius="xl"
+          borderWidth="1px"
+          borderColor="gray.100"
+          boxShadow="0 1px 2px rgba(16,24,40,0.06)"
+          px={{ base: 3, md: 5 }}
+          py={{ base: 3, md: 4 }}
+          mb={3}
+          position="relative"
+          overflow="hidden"
+        >
+          <Box position="absolute" top={0} left={0} right={0} h="4px" bgGradient={`linear(to-r, ${BRAND}, #4FB3BF)`} />
+          <Breadcrumb color="#8B8D97" mb={2} fontSize="12px">
             <BreadcrumbItem>
-              <BreadcrumbLink as={Link} to="/dashboard" >
+              <BreadcrumbLink as={Link} to="/dashboard">
                 <GoHomeFill color="#5570F1" />
               </BreadcrumbLink>
             </BreadcrumbItem>
-
             <BreadcrumbItem>
-              <BreadcrumbLink isCurrentPage color="#8B8D97" fontSize="13px" >
+              <BreadcrumbLink isCurrentPage color="#8B8D97" fontSize="13px">
                 Create Ledger
               </BreadcrumbLink>
             </BreadcrumbItem>
           </Breadcrumb>
-        </HStack>
-        <Heading size="md" mb={6}>
-          Create Ledger
-        </Heading>
 
-        <VStack spacing={6} align="stretch">
-          <Grid templateColumns="repeat(2, 1fr)" gap={4}>
+          <HStack spacing={3} align="center">
+            <Flex
+              w="36px"
+              h="36px"
+              align="center"
+              justify="center"
+              borderRadius="lg"
+              bgGradient={`linear(to-br, ${BRAND}, #4FB3BF)`}
+              color="white"
+              flexShrink={0}
+            >
+              <Icon as={FiBookOpen} boxSize={5} />
+            </Flex>
+            <Box>
+              <Heading fontSize="18px" color="gray.800">Create Ledger</Heading>
+              <Text fontSize="12px" color="gray.500">
+                Add a new account ledger. Verify the GSTIN first to auto-fill most of the details.
+              </Text>
+            </Box>
+          </HStack>
+        </Box>
 
-            {/* GSTIN – always visible at the top, optional. Verify to auto-fill the form. */}
-            <GridItem>
-              <FormControl>
-                <FormLabel>GSTIN/UN</FormLabel>
-                <InputGroup>
-                  {gstStatus && (
-                    <InputLeftElement width="auto" ml={2}>
-                      <Badge
-                        colorScheme={
-                          gstStatus === "active" ? "green"
-                            : gstStatus === "suspended" ? "red"
-                              : gstStatus === "cancelled" ? "orange"
-                                : "gray"
-                        }
-                        fontSize="0.7em" px={2} py={0.5} borderRadius="full"
-                      >
-                        {gstStatus.toUpperCase()}
-                      </Badge>
-                    </InputLeftElement>
-                  )}
-                  <Input
-                    maxLength={40}
-                    name="gst_no"
-                    value={formData.gst_no}
-                    onChange={handleChange}
-                    placeholder="Enter GSTIN to auto-fill details"
-                    pl={gstStatus ? "90px" : "12px"}
-                  />
-                  <InputRightElement>
-                    <Tooltip label="Verify GST">
-                      <IconButton
-                        size="sm"
-                        colorScheme="blue"
-                        icon={<FiCheckCircle />}
-                        isLoading={gstVerifying}
-                        isDisabled={!formData.gst_no || formData.gst_no.length !== 15}
-                        onClick={handleGstVerification}
-                        aria-label="Verify GST"
-                      />
-                    </Tooltip>
-                  </InputRightElement>
-                </InputGroup>
-              </FormControl>
-            </GridItem>
+        <VStack spacing={3} align="stretch">
 
-            <GridItem>
-              <FormControl isRequired>
-                <FormLabel>Ledger Name</FormLabel>
+          {/* ================= GSTIN QUICK START ================= */}
+          <Box
+            borderRadius="xl"
+            borderWidth="1px"
+            borderColor="teal.100"
+            bgGradient="linear(to-br, #e6f7f3, white)"
+            px={{ base: 3, md: 5 }}
+            py={3}
+          >
+            <Flex align="center" gap={2} mb={2}>
+              <Icon as={FiZap} boxSize={4} color={BRAND} />
+              <Text fontSize="13px" fontWeight="700" color="gray.800">Quick start with GSTIN</Text>
+              <Text fontSize="11px" color="gray.500" display={{ base: "none", md: "block" }}>
+                — optional, verify a 15-character GSTIN to auto-fill name, PAN, address and area
+              </Text>
+            </Flex>
+
+            <Field label="GSTIN/UN" maxW={{ base: "full", md: "420px" }}>
+              <InputGroup>
+                {gstStatus && (
+                  <InputLeftElement width="auto" ml={2} h="full">
+                    <Badge
+                      colorScheme={gstBadgeScheme}
+                      fontSize="0.7em" px={2} py={0.5} borderRadius="full"
+                    >
+                      {gstStatus.toUpperCase()}
+                    </Badge>
+                  </InputLeftElement>
+                )}
                 <Input
-                  maxLength={100}
-                  name="ledger_name"
-                  value={formData.ledger_name}
+                  {...inputStyles}
+                  bg="white"
+                  maxLength={40}
+                  name="gst_no"
+                  value={formData.gst_no}
                   onChange={handleChange}
-                  placeholder="Enter ledger name"
+                  placeholder="Enter GSTIN to auto-fill details"
+                  letterSpacing="0.04em"
+                  pl={gstStatus ? "90px" : "12px"}
                 />
-              </FormControl>
-            </GridItem>
+                <InputRightElement>
+                  <Tooltip label="Verify GST" hasArrow>
+                    <IconButton
+                      size="xs"
+                      borderRadius="md"
+                      bg={BRAND}
+                      color="white"
+                      _hover={{ bg: BRAND_DARK }}
+                      icon={<FiCheckCircle />}
+                      isLoading={gstVerifying}
+                      isDisabled={!formData.gst_no || formData.gst_no.length !== 15}
+                      onClick={handleGstVerification}
+                      aria-label="Verify GST"
+                    />
+                  </Tooltip>
+                </InputRightElement>
+              </InputGroup>
+            </Field>
+          </Box>
 
-            {/* Group Under – stores id for API + name for GROUP_CONFIG */}
-            <GridItem>
-              <FormControl isRequired>
-                <FormLabel>Under (Group)</FormLabel>
-                <Select
-                  name="group_under"
-                  value={formData.group_under}
-                  onChange={handleGroupChange}
-                  placeholder="Select Group Name"
-                >
-                  {groups.map((group) => (
-                    <option key={group.id} value={group.group_name}>
-                      {group.group_name}
-                    </option>
-                  ))}
-                </Select>
-              </FormControl>
-            </GridItem>
+          {/* ================= BASIC DETAILS ================= */}
+          <SectionCard
+            icon={FiLayers}
+            title="Basic Details"
+            subtitle="Ledger name, account group and the employee responsible"
+          >
+            <Grid templateColumns={gridCols2} gap={3}>
 
-            {/* Sub-group (optional) – only the sub-groups of the selected group */}
-            <GridItem>
-              <SubGroupSelect
-                groupId={formData.group_id}
-                groupName={formData.group_under}
-                value={formData.sub_group_id}
-                onChange={(v) => setFormData((prev) => ({ ...prev, sub_group_id: v }))}
-              />
-            </GridItem>
+              <GridItem>
+                <Field label="Ledger Name" isRequired>
+                  <Input
+                    {...inputStyles}
+                    maxLength={100}
+                    name="ledger_name"
+                    value={formData.ledger_name}
+                    onChange={handleChange}
+                    placeholder="Enter ledger name"
+                  />
+                </Field>
+              </GridItem>
 
-            <GridItem>
-              <FormControl>
-                <FormLabel>Employee Under</FormLabel>
-                <Select
-                  name="employee_under"
-                  value={formData.employee_under}
-                  onChange={handleChange}
-                  placeholder="Select Employee Name"
-                >
-                  {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.name}
-                    </option>
-                  ))}
-                </Select>
-              </FormControl>
-            </GridItem>
+              {/* Group Under – stores id for API + name for GROUP_CONFIG */}
+              <GridItem>
+                <Field label="Under (Group)" isRequired>
+                  <Select
+                    {...inputStyles}
+                    name="group_under"
+                    value={formData.group_under}
+                    onChange={handleGroupChange}
+                    placeholder="Select Group Name"
+                  >
+                    {groups.map((group) => (
+                      <option key={group.id} value={group.group_name}>
+                        {group.group_name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </GridItem>
 
-          </Grid>
+              {/* Sub-group (optional) – only the sub-groups of the selected group */}
+              <GridItem>
+                <SubGroupSelect
+                  groupId={formData.group_id}
+                  groupName={formData.group_under}
+                  value={formData.sub_group_id}
+                  onChange={(v) => setFormData((prev) => ({ ...prev, sub_group_id: v }))}
+                />
+              </GridItem>
+
+              <GridItem>
+                <Field label="Employee Under">
+                  <Select
+                    {...inputStyles}
+                    name="employee_under"
+                    value={formData.employee_under}
+                    onChange={handleChange}
+                    placeholder="Select Employee Name"
+                  >
+                    {employees.map((emp) => (
+                      <option key={emp.id} value={emp.id}>
+                        {emp.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </GridItem>
+
+            </Grid>
+          </SectionCard>
 
 
           {currentConfig.showBillByBill && (
-            <Box className="ledger_box">
-              <Heading size="sm" className="ledger_heading">Bill-by-Bill Settings</Heading>
-              <Grid templateColumns="repeat(2, 1fr)" gap={4} p={6}>
+            <SectionCard
+              icon={FiFileText}
+              title="Bill-by-Bill Settings"
+              subtitle="Credit period, credit limit and voucher-entry checks"
+              accent="#7C3AED"
+            >
+              <Grid templateColumns={gridCols2} gap={3}>
 
-                <FormControl>
-                  <FormLabel>Maintain balances bill-by-bill</FormLabel>
+                <Field label="Maintain balances bill-by-bill">
                   <Select
+                    {...inputStyles}
                     name="maintain_bill_by_bill"
                     value={formData.maintain_bill_by_bill}
                     onChange={handleChange} >
                     {yesNoOptions}
                   </Select>
-                </FormControl>
+                </Field>
 
-                <FormControl>
-                  <FormLabel>Default credit period (in days)</FormLabel>
+                <Field label="Default credit period (in days)">
                   <Input
+                    {...inputStyles}
                     type="number"
                     name="default_credit_period"
                     value={formData.default_credit_period}
                     onChange={handleChange} />
-                </FormControl>
+                </Field>
 
                 {/* check_credit_days (was credit_day_during_voucher) */}
-                <FormControl>
-                  <FormLabel>Check for credit days during voucher entry</FormLabel>
+                <Field label="Check for credit days during voucher entry">
                   <Select
+                    {...inputStyles}
                     name="check_credit_days"
                     value={formData.check_credit_days}
                     onChange={handleChange}
                   >
                     {yesNoOptions}
                   </Select>
-                </FormControl>
+                </Field>
 
                 {/* credit_limit (was specify_credit_limit) */}
-                <FormControl>
-                  <FormLabel>Specify credit limit</FormLabel>
+                <Field label="Specify credit limit">
                   <Input
+                    {...inputStyles}
                     type="number"
                     name="credit_limit"
                     value={formData.credit_limit}
                     onChange={handleChange}
                   />
-                </FormControl>
+                </Field>
 
               </Grid>
-            </Box>
+            </SectionCard>
           )}
 
           {/* ============================================================ */}
           {/* 3. INVENTORY                                                  */}
           {/* ============================================================ */}
           {currentConfig.showInventory && (
-            <Box>
-              <Divider mb={4} />
-              <Grid templateColumns="repeat(2, 1fr)" gap={4}>
+            <SectionCard
+              icon={FiPackage}
+              title="Inventory"
+              subtitle="Control how this ledger affects stock values"
+              accent="#EA580C"
+            >
+              <Grid templateColumns={gridCols2} gap={3}>
                 {/* inventory_values_affected (was inventory_values_are_affected) */}
-                <FormControl>
-                  <FormLabel>Inventory values are affected</FormLabel>
+                <Field label="Inventory values are affected">
                   <Select
+                    {...inputStyles}
                     name="inventory_values_affected"
                     value={formData.inventory_values_affected}
                     onChange={handleChange}
                   >
                     {yesNoOptions}
                   </Select>
-                </FormControl>
+                </Field>
               </Grid>
-            </Box>
+            </SectionCard>
           )}
 
           {/* ============================================================ */}
           {/* 4. PAYROLL                                                    */}
           {/* ============================================================ */}
           {currentConfig.showPayroll && (
-            <Box>
-              <Divider mb={4} />
-              <FormControl display="flex" alignItems="center" gap={3}>
-                <FormLabel mb="0">Use for payroll</FormLabel>
+            <SectionCard
+              icon={FiUsers}
+              title="Payroll"
+              subtitle="Enable this ledger for payroll processing"
+              accent="#0891B2"
+            >
+              <Flex
+                align="center"
+                justify="space-between"
+                borderWidth="1px"
+                borderColor="gray.100"
+                borderRadius="lg"
+                bg="gray.50"
+                px={3}
+                py={2}
+              >
+                <Box>
+                  <Text fontSize="13px" fontWeight="600" color="gray.700">Use for payroll</Text>
+                  <Text fontSize="11px" color="gray.500">Turn on to include this ledger in payroll</Text>
+                </Box>
                 <Switch
+                  size="md"
+                  colorScheme="teal"
                   isChecked={formData.use_for_payroll === "Yes"}
                   onChange={handlePayrollSwitch}
                 />
-              </FormControl>
-            </Box>
+              </Flex>
+            </SectionCard>
           )}
 
           {/* ============================================================ */}
           {/* 5. INTEREST                                                   */}
           {/* ============================================================ */}
           {currentConfig.showInterest && (
-            <Box >
-              {/* <Divider mb={4} /> */}
+            <SectionCard
+              icon={FiPercent}
+              title="Interest Calculation"
+              subtitle="Activate and configure interest slabs for this ledger"
+              accent="#DB2777"
+              rightSlot={
+                formData.activate_interest_calculation === "Yes" ? (
+                  <Badge colorScheme="green" borderRadius="full" px={3} py={1}>Active</Badge>
+                ) : null
+              }
+            >
+              <Grid templateColumns={gridCols2} gap={3}>
 
-
-              <Grid templateColumns="repeat(2, 1fr)" gap={4} >
-
-                <FormControl>
-                  <FormLabel>Activate interest calculation</FormLabel>
+                <Field label="Activate interest calculation">
                   <Select
+                    {...inputStyles}
                     name="activate_interest_calculation"
                     value={formData.activate_interest_calculation}
                     onChange={handleChange}
                   >
                     {yesNoOptions}
                   </Select>
-                </FormControl>
+                </Field>
 
                 {/* OD limit – only for Bank OCC / Bank OD accounts */}
                 {currentConfig.showOdLimit && (
-                  <FormControl>
-                    <FormLabel>Set OD limit</FormLabel>
+                  <Field label="Set OD limit">
                     <Input
+                      {...inputStyles}
                       type="number"
                       name="od_limit"
                       value={formData.od_limit}
                       onChange={handleChange}
                     />
-                  </FormControl>
+                  </Field>
                 )}
 
               </Grid>
 
               {/* Interest parameters – only visible when activated */}
               {formData.activate_interest_calculation === "Yes" && (
-                <Box borderWidth="1px" borderRadius="lg" mt={4} className="ledger_box">
-                  <Heading size="sm" mb={5} className="ledger_heading">Interest Parameters</Heading>
+                <Box mt={6}>
+                  <Divider mb={5} />
+                  <SubHeading>Interest Parameters</SubHeading>
 
                   {/* txn_by_txn_interest → calculate_transaction_by_transaction */}
-                  <Grid templateColumns="repeat(2, 1fr)" gap={4} p={6}>
+                  <Grid templateColumns={gridCols2} gap={3}>
 
-                    <FormControl>
-                      <FormLabel>Calculate Txn By Txn</FormLabel>
+                    <Field label="Calculate Txn By Txn">
                       <Select
+                        {...inputStyles}
                         name="txn_by_txn_interest"
                         value={formData.txn_by_txn_interest}
                         onChange={handleChange}
@@ -997,11 +1302,11 @@ const CreateLedger = () => {
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
                       </Select>
-                    </FormControl>
+                    </Field>
 
-                    <FormControl>
-                      <FormLabel>Calculate interest based on</FormLabel>
+                    <Field label="Calculate interest based on">
                       <Select
+                        {...inputStyles}
                         name="interest_based_on"
                         value={formData.interest_based_on}
                         onChange={handleChange}
@@ -1010,250 +1315,330 @@ const CreateLedger = () => {
                         <option value="Bank/Reco date">Bank/Reco date</option>
                         <option value="Voucher date">Voucher date</option>
                       </Select>
-                    </FormControl>
+                    </Field>
 
                   </Grid>
 
-                  <Divider mb={6} />
+                  <SubHeading>Interest Slabs</SubHeading>
 
-                  {/* 3 Interest Slabs (mirrors JSP iterator) */}
-                  {formData.interest_configs.map((cfg, index) => (
-                    <Box
-                      key={index}
-                      borderWidth="1px"
-                      borderRadius="md"
-                      m={5}
-                      mb={5} className="ledger_box"
-                    >
-                      <Heading size="xs" mb={4} className="ledger_heading">
-                        Include transaction date for interest calculation {index + 1}
-                      </Heading>
+                  {/* 3 Interest Slabs: Debit Balances Only / Credit Balances Only / Security Amount */}
+                  <VStack spacing={3} align="stretch">
+                    {formData.interest_configs.map((cfg, index) => {
+                      const slabType = SLAB_TYPES[index];
+                      const fields = SLAB_FIELDS[slabType] || SLAB_FIELDS.debit;
+                      const slabColor = SLAB_COLORS[slabType] || SLAB_COLORS.debit;
 
-                      <Grid templateColumns="repeat(2, 1fr)" gap={4} p={6}>
-
-                        {/* for_amount_added → amount_added (0/1) */}
-                        <FormControl>
-                          <FormLabel>For amount added</FormLabel>
-                          <Select
-                            value={cfg.for_amount_added}
-                            onChange={(e) => handleInterestConfigChange(index, "for_amount_added", e.target.value)} >
-                            <option value="">Select Any One</option>
-                            <option value="Yes">Yes</option>
-                            <option value="No">No</option>
-                          </Select>
-                        </FormControl>
-
-                        {/* for_amount_deduct → amount_deducted (0/1) */}
-                        <FormControl>
-                          <FormLabel>For amount deducted</FormLabel>
-                          <Select value={cfg.for_amount_deduct}
-                            onChange={(e) => handleInterestConfigChange(index, "for_amount_deduct", e.target.value)} >
-                            <option value="">Select Any One</option>
-                            <option value="Yes">Yes</option>
-                            <option value="No">No</option>
-                          </Select>
-                        </FormControl>
-
-                        <FormControl>
-                          <FormLabel>Rate %</FormLabel>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            value={cfg.rate}
-                            onChange={(e) =>
-                              handleInterestConfigChange(index, "rate", e.target.value)
-                            }
-                          />
-                        </FormControl>
-
-                        {/* rate_per */}
-                        <FormControl>
-                          <FormLabel>Rate % per</FormLabel>
-                          <Select
-                            value={cfg.rate_per}
-                            onChange={(e) =>
-                              handleInterestConfigChange(index, "rate_per", e.target.value)
-                            }
+                      return (
+                        <Box
+                          key={index}
+                          borderWidth="1px"
+                          borderColor="gray.200"
+                          borderLeftWidth="4px"
+                          borderLeftColor={slabColor.color}
+                          borderRadius="lg"
+                          bg="white"
+                          overflow="hidden"
+                        >
+                          <Flex
+                            align="center"
+                            justify="space-between"
+                            px={4}
+                            py={2}
+                            bg="gray.50"
+                            borderBottomWidth="1px"
+                            borderColor="gray.100"
                           >
-                            <option value="">Select Any One</option>
-                            <option value="Calendar Month">Calendar Month</option>
-                            <option value="Calendar Year">Calendar Year</option>
-                          </Select>
-                        </FormControl>
+                            <Heading size="xs" color="gray.700">
+                              {SLAB_LABELS[slabType]}
+                            </Heading>
+                            <Badge colorScheme={slabColor.scheme} borderRadius="full" px={2.5}>
+                              Slab {index + 1}
+                            </Badge>
+                          </Flex>
 
-                        {/* rate_on */}
-                        <FormControl>
-                          <FormLabel>On</FormLabel>
-                          <Select
-                            value={cfg.rate_on}
-                            onChange={(e) =>
-                              handleInterestConfigChange(index, "rate_on", e.target.value)
-                            }
-                          >
-                            <option value="">Select Any One</option>
-                            <option value="Credit Balances Only">Credit Balances Only</option>
-                            <option value="Debit Balances Only">Debit Balances Only</option>
-                          </Select>
-                        </FormControl>
+                          <Grid templateColumns={gridCols2} gap={3} p={{ base: 3, md: 4 }}>
 
-                        {/* applicability */}
-                        <FormControl>
-                          <FormLabel>Applicability</FormLabel>
-                          <Select
-                            value={cfg.applicability}
-                            onChange={(e) =>
-                              handleInterestConfigChange(index, "applicability", e.target.value)
-                            }
-                          >
-                            <option value="Always">Always</option>
-                            <option value="Past Due Date">Past Due Date</option>
-                          </Select>
-                        </FormControl>
+                            {/* for_amount_added → amount_added (0/1) */}
+                            <Field label="For amount added">
+                              <Select
+                                {...inputStyles}
+                                value={cfg.for_amount_added}
+                                onChange={(e) => handleInterestConfigChange(index, "for_amount_added", e.target.value)} >
+                                <option value="">Select Any One</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                              </Select>
+                            </Field>
 
-                        {/* by_days → applicability_days */}
-                        <FormControl>
-                          <FormLabel>By (days)</FormLabel>
-                          <Input
-                            type="number"
-                            value={cfg.by_days}
-                            onChange={(e) =>
-                              handleInterestConfigChange(index, "by_days", e.target.value)
-                            }
-                          />
-                        </FormControl>
+                            {/* for_amount_deduct → amount_deducted (0/1) */}
+                            <Field label="For amount deducted">
+                              <Select
+                                {...inputStyles}
+                                value={cfg.for_amount_deduct}
+                                onChange={(e) => handleInterestConfigChange(index, "for_amount_deduct", e.target.value)} >
+                                <option value="">Select Any One</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                              </Select>
+                            </Field>
 
-                        <FormControl>
-                          <FormLabel>Grace period (days)</FormLabel>
-                          <Input
-                            type="number"
-                            value={cfg.grace_period}
-                            onChange={(e) =>
-                              handleInterestConfigChange(index, "grace_period", e.target.value)
-                            }
-                          />
-                        </FormControl>
+                            <Field label="Rate %">
+                              <Input
+                                {...inputStyles}
+                                type="number"
+                                step="0.01"
+                                value={cfg.rate}
+                                onChange={(e) =>
+                                  handleInterestConfigChange(index, "rate", e.target.value)
+                                }
+                              />
+                            </Field>
 
-                        <FormControl>
-                          <FormLabel>Calculate from</FormLabel>
-                          <Select
-                            value={cfg.calculate_from}
-                            onChange={(e) =>
-                              handleInterestConfigChange(index, "calculate_from", e.target.value)
-                            }
-                          >
-                            <option value="Date of Applicability">Date of Applicability</option>
-                            <option value="Due Date of invoice/Ref">Due Date of invoice/Ref</option>
-                            <option value="Eff. Date of Transaction">Eff. Date of Transaction</option>
-                          </Select>
-                        </FormControl>
+                            {/* rate_per */}
+                            <Field label="Rate % per">
+                              <Select
+                                {...inputStyles}
+                                value={cfg.rate_per}
+                                onChange={(e) =>
+                                  handleInterestConfigChange(index, "rate_per", e.target.value)
+                                }
+                              >
+                                <option value="">Select Any One</option>
+                                <option value="Calendar Month">Calendar Month</option>
+                                <option value="Calendar Year">Calendar Year</option>
+                              </Select>
+                            </Field>
 
-                        {/* security → security_enabled (0/1) */}
-                        <FormControl>
-                          <FormLabel>Security</FormLabel>
-                          <Select
-                            value={cfg.security}
-                            onChange={(e) => handleInterestConfigChange(index, "security", e.target.value)} >
-                            <option value="No">No</option>
-                            <option value="Yes">Yes</option>
-                          </Select>
-                        </FormControl>
+                            {/* rate_on */}
+                            <Field label="On">
+                              <Select
+                                {...inputStyles}
+                                value={cfg.rate_on}
+                                onChange={(e) =>
+                                  handleInterestConfigChange(index, "rate_on", e.target.value)
+                                }
+                              >
+                                <option value="">Select Any One</option>
+                                <option value="Credit Balances Only">Credit Balances Only</option>
+                                <option value="Debit Balances Only">Debit Balances Only</option>
+                              </Select>
+                            </Field>
 
-                        <FormControl>
-                          <FormLabel>Security amount</FormLabel>
-                          <Input
-                            type="number"
-                            value={cfg.security_amount}
-                            onChange={(e) => handleInterestConfigChange(index, "security_amount", e.target.value)} />
-                        </FormControl>
+                            {/* applicability */}
+                            <Field label="Applicability">
+                              <Select
+                                {...inputStyles}
+                                value={cfg.applicability}
+                                onChange={(e) =>
+                                  handleInterestConfigChange(index, "applicability", e.target.value)
+                                }
+                              >
+                                <option value="Always">Always</option>
+                                <option value="Past Due Date">Past Due Date</option>
+                              </Select>
+                            </Field>
 
-                      </Grid>
-                    </Box>
-                  ))}
+                            {/* by_days → applicability_days (Debit box only) */}
+                            {fields.showDays && (
+                              <Field label="By (days)">
+                                <Input
+                                  {...inputStyles}
+                                  type="number"
+                                  value={cfg.by_days}
+                                  onChange={(e) =>
+                                    handleInterestConfigChange(index, "by_days", e.target.value)
+                                  }
+                                />
+                              </Field>
+                            )}
+
+                            {/* grace period (Debit box only) */}
+                            {fields.showGrace && (
+                              <Field label="Grace period (days)">
+                                <Input
+                                  {...inputStyles}
+                                  type="number"
+                                  value={cfg.grace_period}
+                                  onChange={(e) =>
+                                    handleInterestConfigChange(index, "grace_period", e.target.value)
+                                  }
+                                />
+                              </Field>
+                            )}
+
+                            {fields.showCalculateFrom && (
+                              <Field label="Calculate from">
+                                <Select
+                                  {...inputStyles}
+                                  value={cfg.calculate_from}
+                                  onChange={(e) =>
+                                    handleInterestConfigChange(
+                                      index,
+                                      "calculate_from",
+                                      e.target.value
+                                    )
+                                  }
+                                >
+                                  <option value="Date of Applicability">
+                                    Date of Applicability
+                                  </option>
+
+                                  <option value="Due Date of invoice/Ref">
+                                    Due Date of invoice/Ref
+                                  </option>
+
+                                  <option value="Eff. Date of Transaction">
+                                    Eff. Date of Transaction
+                                  </option>
+                                </Select>
+                              </Field>
+                            )}
+
+                            {/* security → security_enabled (Debit + Security boxes) */}
+                            {fields.showSecurityToggle && (
+                              <Field label="Security">
+                                <Select
+                                  {...inputStyles}
+                                  value={cfg.security}
+                                  onChange={(e) => {
+                                    const value = e.target.value;
+
+                                    setFormData((prev) => {
+                                      const updated = [...prev.interest_configs];
+
+                                      updated[index] = {
+                                        ...updated[index],
+                                        security: value,
+                                        security_amount: value === "Yes"
+                                          ? updated[index].security_amount
+                                          : "",
+                                      };
+
+                                      return {
+                                        ...prev,
+                                        interest_configs: updated,
+                                      };
+                                    });
+                                  }}
+                                >
+                                  <option value="No">No</option>
+                                  <option value="Yes">Yes</option>
+                                </Select>
+                              </Field>
+                            )}
+
+                            {/* security amount (Security Amount box only) */}
+                           {/* Security amount (Security Amount box only) */}
+{fields.showSecurityAmount && (
+  <Field label="Security amount">
+    <Input
+      {...inputStyles}
+      type="number"
+      value={cfg.security_amount}
+      onChange={(e) =>
+        handleInterestConfigChange(
+          index,
+          "security_amount",
+          e.target.value
+        )
+      }
+    />
+  </Field>
+)}
+
+                          </Grid>
+                        </Box>
+                      );
+                    })}
+                  </VStack>
                 </Box>
               )}
-            </Box>
+            </SectionCard>
           )}
 
           {/* ============================================================ */}
           {/* 6. BANK ACCOUNT DETAILS                                       */}
           {/* ============================================================ */}
           {currentConfig.showBankDetails && (
-            <Box className="ledger_box">
-
-              <Heading size="sm" className="ledger_heading">Bank Account Details</Heading>
-              <Grid templateColumns="repeat(2, 1fr)" gap={4} p={6}>
+            <SectionCard
+              icon={FiCreditCard}
+              title="Bank Account Details"
+              subtitle="Enter the IFSC to auto-fill bank and branch name"
+              accent="#2563EB"
+            >
+              <Grid templateColumns={gridCols2} gap={3}>
 
                 {/* account_holder_name (was acc_holder_name) */}
-                <FormControl>
-                  <FormLabel>A/C holder's name</FormLabel>
+                <Field label="A/C holder's name">
                   <Input
+                    {...inputStyles}
                     maxLength={100}
                     name="account_holder_name"
                     value={formData.bank_details.account_holder_name}
                     onChange={handleBankChange}
                   />
-                </FormControl>
+                </Field>
 
                 {/* account_number (was acc_number) */}
-                <FormControl>
-                  <FormLabel>A/C no</FormLabel>
+                <Field label="A/C no">
                   <Input
+                    {...inputStyles}
                     maxLength={100}
                     name="account_number"
                     value={formData.bank_details.account_number}
                     onChange={handleBankChange}
                   />
-                </FormControl>
-
-                {/* ifsc_code (was ifsc) */}
-                <FormControl>
-                  <FormLabel>IFSC code</FormLabel>
+                </Field>
+                <Field label="IFSC code">
                   <Input
+                    {...inputStyles}
                     maxLength={100}
                     name="ifsc_code"
                     value={formData.bank_details.ifsc_code}
                     onChange={handleBankChange}
                   />
-                </FormControl>
-
-                <FormControl>
-                  <FormLabel>Bank name</FormLabel>
+                </Field>
+                <Field label="Bank name">
                   <Input
+                    {...inputStyles}
                     maxLength={100}
                     name="bank_name"
                     value={formData.bank_details.bank_name}
                     onChange={handleBankChange}
                   />
-                </FormControl>
+                </Field>
 
                 {/* branch_name (was branch) */}
-                <FormControl>
-                  <FormLabel>Branch</FormLabel>
+                <Field label="Branch">
                   <Input
+                    {...inputStyles}
                     maxLength={100}
                     name="branch_name"
                     value={formData.bank_details.branch_name}
                     onChange={handleBankChange}
                   />
-                </FormControl>
+                </Field>
 
               </Grid>
-            </Box>
+            </SectionCard>
           )}
 
           {/* ============================================================ */}
           {/* 7. BANK CONFIGURATION (cheque book / printing)               */}
           {/* ============================================================ */}
           {currentConfig.showBankConfig && (
-            <Box className="ledger_box">
-
-              <Heading size="sm" className="ledger_heading">Bank Configuration</Heading>
-              <Grid templateColumns="repeat(2, 1fr)" gap={4} p={6}>
+            <SectionCard
+              icon={FiSettings}
+              title="Bank Configuration"
+              subtitle="Cheque book and cheque printing options"
+              accent="#475569"
+            >
+              <Grid templateColumns={gridCols2} gap={3}>
 
                 {/* cheque_book_enabled (was cheque_book, now 0/1 via toBool) */}
-                <FormControl>
-                  <FormLabel>Set cheque books</FormLabel>
+                <Field label="Set cheque books">
                   <Select
+                    {...inputStyles}
                     name="cheque_book_enabled"
                     value={formData.bank_details.cheque_book_enabled}
                     onChange={handleBankChange}>
@@ -1261,12 +1646,12 @@ const CreateLedger = () => {
                     <option value="Yes">Yes</option>
                     <option value="No">No</option>
                   </Select>
-                </FormControl>
+                </Field>
 
                 {/* cheque_printing_enabled (was cheque_printing, now 0/1 via toBool) */}
-                <FormControl>
-                  <FormLabel>Cheque printing</FormLabel>
+                <Field label="Cheque printing">
                   <Select
+                    {...inputStyles}
                     name="cheque_printing_enabled"
                     value={formData.bank_details.cheque_printing_enabled}
                     onChange={handleBankChange}>
@@ -1274,10 +1659,10 @@ const CreateLedger = () => {
                     <option value="Yes">Yes</option>
                     <option value="No">No</option>
                   </Select>
-                </FormControl>
+                </Field>
 
               </Grid>
-            </Box>
+            </SectionCard>
           )}
 
 
@@ -1286,282 +1671,314 @@ const CreateLedger = () => {
           {/* 8. TAX REGISTRATION DETAILS (PAN only – GSTIN moved to top)   */}
           {/* ============================================================ */}
           {currentConfig.showTax && currentConfig.showPan && (
-            <Box className="ledger_box">
-
-              <Heading size="sm" className="ledger_heading">Tax Registration Details</Heading>
-              <Grid templateColumns="repeat(2, 1fr)" gap={4} p={6}>
+            <SectionCard
+              icon={FiShield}
+              title="Tax Registration Details"
+              subtitle="PAN / income-tax registration"
+              accent="#16A34A"
+            >
+              <Grid templateColumns={gridCols2} gap={3}>
 
                 {/* pan_no (was pan_it_number) */}
-                <FormControl>
-                  <FormLabel>PAN/IT No.</FormLabel>
-                  <Input maxLength={40} name="pan_no"
+                <Field label="PAN/IT No.">
+                  <Input {...inputStyles} maxLength={40} name="pan_no"
                     value={formData.pan_no} onChange={handleChange} />
-                </FormControl>
+                </Field>
 
               </Grid>
-            </Box>
+            </SectionCard>
           )}
 
 
-          <Box className="ledger_box">
+          <SectionCard
+            icon={FiDollarSign}
+            title="Opening Balance"
+            subtitle="Balance as on the opening date"
+            accent="#CA8A04"
+          >
+            <Grid templateColumns={gridCols3} gap={3}>
 
-            <Heading size="sm" className="ledger_heading">Opening Balance</Heading>
-            <Grid templateColumns="repeat(3, 1fr)" gap={4} p={6}>
-
-              <FormControl>
-                <FormLabel>Date</FormLabel>
-                <Input type="date" name="opening_date"
+              <Field label="Date">
+                <Input {...inputStyles} type="date" name="opening_date"
                   value={formData.opening_date} onChange={handleChange} />
-              </FormControl>
+              </Field>
 
-              <FormControl>
-                <FormLabel>Current balance</FormLabel>
-                <Input type="number" name="opening_balance"
+              <Field label="Current balance">
+                <Input {...inputStyles} type="number" name="opening_balance"
                   value={formData.opening_balance} onChange={handleChange} />
-              </FormControl>
+              </Field>
 
               {/* balance_type (was cr_dr – renamed to match backend) */}
-              <FormControl>
-                <FormLabel>CR / DR</FormLabel>
-                <Select name="balance_type" value={formData.balance_type} onChange={handleChange} >
+              <Field label="CR / DR">
+                <Select {...inputStyles} name="balance_type" value={formData.balance_type} onChange={handleChange} >
                   <option value="Cr">Cr</option>
                   <option value="Dr">Dr</option>
                 </Select>
-              </FormControl>
+              </Field>
 
             </Grid>
-          </Box>
+          </SectionCard>
 
-          <Box className="ledger_box">
-            <Heading size="sm" className="ledger_heading"> Party Details </Heading>
+          <SectionCard
+            icon={FiBriefcase}
+            title="Party Details"
+            subtitle="Customer, firm, address, licences and bank information"
+            accent="#0F766E"
+          >
 
-            <Grid templateColumns="repeat(2, 1fr)" gap={4} p={6}>
+            <SubHeading>Customer &amp; Firm</SubHeading>
+            <Grid templateColumns={gridCols2} gap={3}>
 
-              <FormControl>
-                <FormLabel>Customer Name</FormLabel>
-                <Input name="customer_name" value={formData.crm_details.customer_name} onChange={handleCrmChange} />
-              </FormControl>
+              <Field label="Customer Name">
+                <Input {...inputStyles} name="customer_name" value={formData.crm_details.customer_name} onChange={handleCrmChange} />
+              </Field>
 
-              <FormControl>
-                <FormLabel>Customer DOB</FormLabel>
-                <Input type="date" name="customer_dob" value={formData.crm_details.customer_dob} onChange={handleCrmChange} />
-              </FormControl>
+              <Field label="Customer DOB">
+                <Input {...inputStyles} type="date" name="customer_dob" value={formData.crm_details.customer_dob} onChange={handleCrmChange} />
+              </Field>
 
-              <FormControl>
-                <FormLabel>Firm Name</FormLabel>
-                <Input name="firm_name" value={formData.crm_details.firm_name} onChange={handleCrmChange} />
-              </FormControl>
+              <Field label="Firm Name">
+                <Input {...inputStyles} name="firm_name" value={formData.crm_details.firm_name} onChange={handleCrmChange} />
+              </Field>
 
-              <FormControl>
-                <FormLabel>Firm Type</FormLabel>
-                <Select placeholder="Select Firm Type" name="firm_type"
+              <Field label="Firm Type">
+                <Select {...inputStyles} placeholder="Select Firm Type" name="firm_type"
                   value={formData.crm_details.firm_type || ""} onChange={handleCrmChange}>
                   <option value="proprietor">Proprietor</option>
                   <option value="partner">Partner</option>
+                  <option value="private_limited">Private Limited</option>
+                  <option value="limited">Limited</option>
                 </Select>
-              </FormControl>
+              </Field>
 
-              <FormControl>
-                <FormLabel>Firm Email</FormLabel>
-                <Input type="email" name="firm_email" value={formData.crm_details.firm_email} onChange={handleCrmChange} />
-              </FormControl>
+              <Field label="Firm Email">
+                <Input {...inputStyles} type="email" name="firm_email" value={formData.crm_details.firm_email} onChange={handleCrmChange} />
+              </Field>
 
-              <FormControl>
-                <FormLabel>Firm Since</FormLabel>
-                <Input type="date" name="firm_since" value={formData.crm_details.firm_since} onChange={handleCrmChange} />
-              </FormControl>
+              <Field label="Firm Since">
+                <Input {...inputStyles} type="date" name="firm_since" value={formData.crm_details.firm_since} onChange={handleCrmChange} />
+              </Field>
 
-              <FormControl>
-                <FormLabel>Firm PAN</FormLabel>
-                <Input name="firm_pan" value={formData.crm_details.firm_pan} onChange={handleCrmChange} />
-              </FormControl>
+              <Field label="Firm PAN">
+                <Input {...inputStyles} name="firm_pan" value={formData.crm_details.firm_pan} onChange={handleCrmChange} />
+              </Field>
 
-              <FormControl>
-                <FormLabel>Firm Aadhar</FormLabel>
-                <Input name="firm_aadhar" value={formData.crm_details.firm_aadhar} onChange={handleCrmChange} />
-              </FormControl>
+              <Field label="Firm Aadhar">
+                <Input {...inputStyles} name="firm_aadhar" value={formData.crm_details.firm_aadhar} onChange={handleCrmChange} />
+              </Field>
 
-              <FormControl >
-                <FormLabel>GSTN Type</FormLabel>
-
-                <Select placeholder="Select GSTN Type" name="firm_gstn_type"
+              <Field label="GSTN Type">
+                <Select {...inputStyles} placeholder="Select GSTN Type" name="firm_gstn_type"
                   value={formData.crm_details.firm_gstn_type || ""} onChange={handleCrmChange} >
                   <option value="Composition">Composition</option>
                   <option value="Consumer">Consumer</option>
                   <option value="Regular">Regular</option>
                   <option value="Unregistered">Unregistered</option>
                 </Select>
-              </FormControl>
+              </Field>
 
-              <FormControl>
-                <FormLabel>Annual Turnover</FormLabel>
-                <Input type="number" name="firm_annual_turnover" value={formData.crm_details.firm_annual_turnover} onChange={handleCrmChange} />
-              </FormControl>
+              <Field label="Annual Turnover">
+                <Input {...inputStyles} type="number" name="firm_annual_turnover" value={formData.crm_details.firm_annual_turnover} onChange={handleCrmChange} />
+              </Field>
 
-              <FormControl>
-                <FormLabel>Expected Sale Per Year</FormLabel>
-                <Input type="number" name="expected_sale_per_year" value={formData.crm_details.expected_sale_per_year} onChange={handleCrmChange} />
-              </FormControl>
+              <Field label="Expected Sale Per Year">
+                <Input {...inputStyles} type="number" name="expected_sale_per_year" value={formData.crm_details.expected_sale_per_year} onChange={handleCrmChange} />
+              </Field>
 
-              <FormControl>
-                <FormLabel>Other Company Detail</FormLabel>
-                <Input name="other_company_detail" value={formData.crm_details.other_company_detail} onChange={handleCrmChange} />
-              </FormControl>
+              <Field label="Other Company Detail">
+                <Input {...inputStyles} name="other_company_detail" value={formData.crm_details.other_company_detail} onChange={handleCrmChange} />
+              </Field>
 
-              <FormControl>
-                <FormLabel>Address</FormLabel>
-                <Input name="address" value={formData.crm_details.address} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>State</FormLabel>
-                <Select
-                  name="state_id"
-                  placeholder="Select state"
-                  value={geo.state_id}
-                  onChange={handleGeoChange}
-                >
-                  {geoStates.map((s) => (
-                    <option key={s.id} value={s.id}>{s.state_name}</option>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>District</FormLabel>
-                <Select
-                  name="district_id"
-                  placeholder="Select district"
-                  value={geo.district_id}
-                  onChange={handleGeoChange}
-                  isDisabled={!geo.state_id}
-                >
-                  {geoDistricts.map((d) => (
-                    <option key={d.id} value={d.id}>{d.district_name}</option>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Tehsil</FormLabel>
-                <Select
-                  name="tehsil_id"
-                  placeholder="Select tehsil"
-                  value={geo.tehsil_id}
-                  onChange={handleGeoChange}
-                  isDisabled={!geo.district_id}
-                >
-                  {geoTehsils.map((t) => (
-                    <option key={t.id} value={t.id}>{t.tehsil_name}</option>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Village (optional)</FormLabel>
-                <Select
-                  name="village_id"
-                  placeholder="Select village"
-                  value={geo.village_id}
-                  onChange={handleGeoChange}
-                  isDisabled={!geo.tehsil_id}
-                >
-                  {geoVillages.map((v) => (
-                    <option key={v.id} value={v.id}>{v.village_name}</option>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Pincode</FormLabel>
-                <Input name="pincode" value={formData.crm_details.pincode} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Landmark</FormLabel>
-                <Input name="landmark" value={formData.crm_details.landmark} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Contact</FormLabel>
-                <Input name="contact" value={formData.crm_details.contact} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Responsible Person Name</FormLabel>
-                <Input name="responsible_person_name" value={formData.crm_details.responsible_person_name} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Responsible Person Contact</FormLabel>
-                <Input name="responsible_person_contact" value={formData.crm_details.responsible_person_contact} onChange={handleCrmChange} />
-              </FormControl>
-              <FormControl>
-                <FormLabel>Responsible Person Address</FormLabel>
-                <Input name="responsible_person_address" value={formData.crm_details.responsible_person_address} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Seed Licence No</FormLabel>
-                <Input name="seed_licence_no" value={formData.crm_details.seed_licence_no} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Fertilizer Licence No</FormLabel>
-                <Input name="fert_licence_no" value={formData.crm_details.fert_licence_no} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Pesticide Licence No</FormLabel>
-                <Input name="pest_licence_no" value={formData.crm_details.pest_licence_no} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Transport Name</FormLabel>
-                <Input name="transport_name" value={formData.crm_details.transport_name} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>CRM Bank Name</FormLabel>
-                <Input name="bank_name" value={formData.crm_details.bank_name} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>CRM Account Number</FormLabel>
-                <Input name="bank_acc_number" value={formData.crm_details.bank_acc_number} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>CRM IFSC</FormLabel>
-                <Input name="bank_ifsc" value={formData.crm_details.bank_ifsc} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>CRM Bank Branch</FormLabel>
-                <Input name="bank_branch" value={formData.crm_details.bank_branch} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Security Cheque No 1</FormLabel>
-                <Input name="security_cheque_no1" value={formData.crm_details.security_cheque_no1} onChange={handleCrmChange} />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel>Security Cheque No 2</FormLabel>
-                <Input name="security_cheque_no2" value={formData.crm_details.security_cheque_no2} onChange={handleCrmChange} />
-              </FormControl>
             </Grid>
-          </Box>
 
-          <Flex justify="end">
-            <Button bg="#237086" fontWeight="500" fontSize="14px" color="white"
-              _hover={{ bg: "#1B5A6B", }} px={8} borderRadius="12px"
-              onClick={handleSubmit} isLoading={loading} loadingText="Creating..." >
-              Create Ledger
-            </Button>
-          </Flex>
+            <Box mt={6}>
+              <SubHeading>Address &amp; Area</SubHeading>
+              <Grid templateColumns={gridCols2} gap={3}>
+
+                <Field label="Address">
+                  <Input {...inputStyles} name="address" value={formData.crm_details.address} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="State">
+                  <Select
+                    {...inputStyles}
+                    name="state_id"
+                    placeholder="Select state"
+                    value={geo.state_id}
+                    onChange={handleGeoChange}
+                  >
+                    {geoStates.map((s) => (
+                      <option key={s.id} value={s.id}>{s.state_name}</option>
+                    ))}
+                  </Select>
+                </Field>
+
+                <Field label="District">
+                  <Select
+                    {...inputStyles}
+                    name="district_id"
+                    placeholder="Select district"
+                    value={geo.district_id}
+                    onChange={handleGeoChange}
+                    isDisabled={!geo.state_id}
+                  >
+                    {geoDistricts.map((d) => (
+                      <option key={d.id} value={d.id}>{d.district_name}</option>
+                    ))}
+                  </Select>
+                </Field>
+
+                <Field label="Tehsil">
+                  <Select
+                    {...inputStyles}
+                    name="tehsil_id"
+                    placeholder="Select tehsil"
+                    value={geo.tehsil_id}
+                    onChange={handleGeoChange}
+                    isDisabled={!geo.district_id}
+                  >
+                    {geoTehsils.map((t) => (
+                      <option key={t.id} value={t.id}>{t.tehsil_name}</option>
+                    ))}
+                  </Select>
+                </Field>
+
+                <Field label="Village (optional)">
+                  <Select
+                    {...inputStyles}
+                    name="village_id"
+                    placeholder="Select village"
+                    value={geo.village_id}
+                    onChange={handleGeoChange}
+                    isDisabled={!geo.tehsil_id}
+                  >
+                    {geoVillages.map((v) => (
+                      <option key={v.id} value={v.id}>{v.village_name}</option>
+                    ))}
+                  </Select>
+                </Field>
+
+                <Field label="Pincode">
+                  <Input {...inputStyles} name="pincode" value={formData.crm_details.pincode} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Landmark">
+                  <Input {...inputStyles} name="landmark" value={formData.crm_details.landmark} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Contact">
+                  <Input {...inputStyles} name="contact" value={formData.crm_details.contact} onChange={handleCrmChange} />
+                </Field>
+
+              </Grid>
+            </Box>
+
+            <Box mt={6}>
+              <SubHeading>Responsible Person, Licences &amp; Transport</SubHeading>
+              <Grid templateColumns={gridCols2} gap={3}>
+
+                <Field label="Responsible Person Name">
+                  <Input {...inputStyles} name="responsible_person_name" value={formData.crm_details.responsible_person_name} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Responsible Person Contact">
+                  <Input {...inputStyles} name="responsible_person_contact" value={formData.crm_details.responsible_person_contact} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Responsible Person Address">
+                  <Input {...inputStyles} name="responsible_person_address" value={formData.crm_details.responsible_person_address} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Seed Licence No">
+                  <Input {...inputStyles} name="seed_licence_no" value={formData.crm_details.seed_licence_no} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Fertilizer Licence No">
+                  <Input {...inputStyles} name="fert_licence_no" value={formData.crm_details.fert_licence_no} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Pesticide Licence No">
+                  <Input {...inputStyles} name="pest_licence_no" value={formData.crm_details.pest_licence_no} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Transport Name">
+                  <Input {...inputStyles} name="transport_name" value={formData.crm_details.transport_name} onChange={handleCrmChange} />
+                </Field>
+
+              </Grid>
+            </Box>
+
+            <Box mt={6}>
+              <SubHeading>Bank &amp; Security Cheques</SubHeading>
+              <Grid templateColumns={gridCols2} gap={3}>
+
+                <Field label="IFSC">
+                  <Input {...inputStyles} name="bank_ifsc" value={formData.crm_details.bank_ifsc} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Bank Name">
+                  <Input {...inputStyles} name="bank_name" value={formData.crm_details.bank_name} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Bank Branch">
+                  <Input {...inputStyles} name="bank_branch" value={formData.crm_details.bank_branch} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Account Number">
+                  <Input {...inputStyles} name="bank_acc_number" value={formData.crm_details.bank_acc_number} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Security Cheque No 1">
+                  <Input {...inputStyles} name="security_cheque_no1" value={formData.crm_details.security_cheque_no1} onChange={handleCrmChange} />
+                </Field>
+
+                <Field label="Security Cheque No 2">
+                  <Input {...inputStyles} name="security_cheque_no2" value={formData.crm_details.security_cheque_no2} onChange={handleCrmChange} />
+                </Field>
+
+              </Grid>
+            </Box>
+          </SectionCard>
 
         </VStack>
+
+        {/* ================= STICKY ACTION BAR ================= */}
+        <Flex
+          position="sticky"
+          bottom={0}
+          zIndex={10}
+          mt={4}
+          px={{ base: 3, md: 5 }}
+          py={2}
+          align="center"
+          justify="space-between"
+          bg="whiteAlpha.900"
+          backdropFilter="blur(8px)"
+          borderWidth="1px"
+          borderColor="gray.100"
+          borderRadius="xl"
+          boxShadow="0 -2px 10px rgba(16,24,40,0.06)"
+        >
+          <Text fontSize="xs" color="gray.500" display={{ base: "none", md: "block" }}>
+            Fields marked with <Text as="span" color="red.500">*</Text> are required.
+          </Text>
+          <Button
+            bg={BRAND}
+            fontWeight="600"
+            fontSize="13px"
+            color="white"
+            _hover={{ bg: BRAND_DARK }}
+            px={8}
+            h="36px"
+            borderRadius="lg"
+            w={{ base: "full", md: "auto" }}
+            onClick={handleSubmit}
+            isLoading={loading}
+            loadingText="Creating..."
+          >
+            Create Ledger
+          </Button>
+        </Flex>
 
       </Box>
     </>

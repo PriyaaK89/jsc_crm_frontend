@@ -526,12 +526,13 @@ const CreateStockItem = () => {
                         {
                             formData.unit_id && (
 
-                                <GridItem colSpan={2}>
+                                <GridItem colSpan={2} minW="0">
 
                                     <Box
                                         border="1px solid #E2E8F0"
                                         borderRadius="10px"
-                                        p={5}
+                                        p={{ base: 3, md: 5 }}
+                                        overflow="hidden"
                                     >
 
                                         <Text fontSize="16px" fontWeight="600" mb={5} color="gray.600" >
@@ -541,13 +542,13 @@ const CreateStockItem = () => {
                                         {/* ALTERNATIVE UNIT */}
 
                                         <Grid
-                                            templateColumns="220px 1fr"
-                                            gap={5}
+                                            templateColumns={{ base: "1fr", md: "220px 1fr" }}
+                                            gap={{ base: 3, md: 5 }}
                                             alignItems="center"
                                             mb={5}
                                         >
 
-                                            <GridItem>
+                                            <GridItem minW="0">
 
                                                 <FormControl>
                                                     <FormLabel> Alternative Unit </FormLabel>
@@ -573,10 +574,15 @@ const CreateStockItem = () => {
 
                                             </GridItem>
 
-                                            <GridItem>
+                                            <GridItem minW="0">
 
-                                                <Flex align="center" gap={3} marginTop="16px">
-                                                    <Text fontSize="11px">Where:</Text>
+                                                <Flex
+                                                    align="center"
+                                                    gap={{ base: 2, md: 3 }}
+                                                    marginTop={{ base: "0px", md: "16px" }}
+                                                    w="100%"
+                                                >
+                                                    <Text fontSize="11px" flexShrink={0}>Where:</Text>
 
                                                     <Input
                                                         placeholder="1"
@@ -585,9 +591,13 @@ const CreateStockItem = () => {
                                                             formData.alternative_unit_value
                                                         }
                                                         onChange={handleChange}
+                                                        flex="1"
+                                                        minW="0"
+                                                        w="auto"
                                                     />
                                                     <Text
-                                                        minW="60px"
+                                                        minW={{ base: "auto", md: "60px" }}
+                                                        flexShrink={0}
                                                         fontWeight="600"
                                                         color="gray.600" fontSize="11px"
                                                     >
@@ -600,7 +610,7 @@ const CreateStockItem = () => {
                                                         }
                                                     </Text>
 
-                                                    <Text fontWeight="600" fontSize="13px">
+                                                    <Text fontWeight="600" fontSize="13px" flexShrink={0}>
                                                         =
                                                     </Text>
 
@@ -612,9 +622,14 @@ const CreateStockItem = () => {
                                                             formData.base_unit_value
                                                         }
                                                         onChange={handleChange}
+                                                        flex="1"
+                                                        minW="0"
+                                                        w="auto"
                                                     />
                                                     <Text
-                                                        minW="80px" fontSize="11px"
+                                                        minW={{ base: "auto", md: "80px" }}
+                                                        flexShrink={0}
+                                                        fontSize="11px"
                                                         fontWeight="600"
                                                         color="gray.600"
                                                     >
@@ -630,12 +645,12 @@ const CreateStockItem = () => {
                                         {/* BULK UNIT */}
 
                                         <Grid
-                                            templateColumns="220px 1fr"
-                                            gap={5}
+                                            templateColumns={{ base: "1fr", md: "220px 1fr" }}
+                                            gap={{ base: 3, md: 5 }}
                                             alignItems="center"
                                         >
 
-                                            <GridItem>
+                                            <GridItem minW="0">
 
                                                 <FormControl isRequired>
 
@@ -668,19 +683,28 @@ const CreateStockItem = () => {
 
                                             </GridItem>
 
-                                            <GridItem>
+                                            <GridItem minW="0">
 
-                                                <Flex align="center" gap={3} marginTop="16px">
-                                                    <Text fontSize="11px">Where:</Text>
+                                                <Flex
+                                                    align="center"
+                                                    gap={{ base: 2, md: 3 }}
+                                                    marginTop={{ base: "0px", md: "16px" }}
+                                                    w="100%"
+                                                >
+                                                    <Text fontSize="11px" flexShrink={0}>Where:</Text>
 
                                                     <Input
                                                         placeholder="1"
                                                         name="bulk_unit_value"
                                                         value={formData.bulk_unit_value}
-                                                        onChange={handleChange} />
+                                                        onChange={handleChange}
+                                                        flex="1"
+                                                        minW="0"
+                                                        w="auto" />
 
                                                     <Text
-                                                        minW="60px"
+                                                        minW={{ base: "auto", md: "60px" }}
+                                                        flexShrink={0}
                                                         fontWeight="600"
                                                         color="gray.600" fontSize="11px"
                                                     >
@@ -693,7 +717,7 @@ const CreateStockItem = () => {
                                                         }
                                                     </Text>
 
-                                                    <Text fontWeight="600" fontSize="13px">
+                                                    <Text fontWeight="600" fontSize="13px" flexShrink={0}>
                                                         =
                                                     </Text>
 
@@ -705,9 +729,13 @@ const CreateStockItem = () => {
                                                             formData.bulk_base_value
                                                         }
                                                         onChange={handleChange}
+                                                        flex="1"
+                                                        minW="0"
+                                                        w="auto"
                                                     />
                                                     <Text
-                                                        minW="80px"
+                                                        minW={{ base: "auto", md: "80px" }}
+                                                        flexShrink={0}
                                                         fontWeight="600"
                                                         color="gray.600" fontSize="11px">
                                                         {selectedBaseUnit?.symbol || ""}

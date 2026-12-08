@@ -128,12 +128,8 @@ function PartyTransactionReport() {
   };
 
   const fetchPartyTransactionReport = async (pageToFetch = 1, limitToUse = limit) => {
-    if (!formData.ledger_id) {
-      setError("Please select a party.");
-      return;
-    }
-    if (!formData.startDate || !formData.endDate) {
-      setError("Please select both From Date and To Date.");
+    if (!formData.transaction_type) {
+      setError("Please select a transaction type.");
       return;
     }
 
@@ -143,13 +139,13 @@ function PartyTransactionReport() {
     try {
       const response = await API.get(API_ENDPOINTS.GET_PARTY_TRANSACTION_REPORT, {
         params: {
-          transaction_type: formData.transaction_type || undefined,
+          transaction_type: formData.transaction_type,
           employee_id: formData.employee_id || undefined,
-          ledger_id: formData.ledger_id,
+          ledger_id: formData.ledger_id || undefined,
           voucher_no: formData.voucher_no || undefined,
           bill_id: formData.bill_id || undefined,
-          from_date: formatDate(formData.startDate),
-          to_date: formatDate(formData.endDate),
+          from_date: formatDate(formData.startDate) || undefined,
+          to_date: formatDate(formData.endDate) || undefined,
           page: pageToFetch,
           limit: limitToUse,
         },
@@ -290,7 +286,7 @@ function PartyTransactionReport() {
             </Select>
           </FormControl>
 
-          <FormControl isRequired>
+          <FormControl>
             <FormLabel>Select Party</FormLabel>
             <Select
               placeholder="--Please Select--"
@@ -330,7 +326,7 @@ function PartyTransactionReport() {
             </Select>
           </FormControl>
 
-          <FormControl isRequired>
+          <FormControl>
             <SimpleGrid columns={2} spacing={4}>
               <CustomDatePicker
                 label="From Date"

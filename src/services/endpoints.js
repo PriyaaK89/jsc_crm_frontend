@@ -431,5 +431,6 @@ export const API_ENDPOINTS = {
   careers_application: (id) => `careers/applications/${id}`,
   careers_application_status: (id) => `careers/applications/${id}/status`,
   careers_application_resume: (id) => `careers/applications/${id}/resume`,
+  ifsc_lookup: (ifsc) => `/ifsc/${ifsc}`,
 };
 // 

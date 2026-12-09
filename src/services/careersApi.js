@@ -33,7 +33,9 @@ export const careersApi = {
   // applications
   listApplications: (params) => API.get(E.careers_applications, { params: clean(params) }).then(data),
   getApplication: (id) => API.get(E.careers_application(id)).then(data),
-  setApplicationStatus: (id, status, remarks) => API.patch(E.careers_application_status(id), { status, remarks }),
+  // setApplicationStatus: (id, status, remarks) => API.patch(E.careers_application_status(id), { status, remarks }),
+  setApplicationStatus: (id, status, remarks, documents = []) =>
+  API.patch(E.careers_application_status(id), { status, remarks, documents }),
 
   // the resume file itself (streamed by the server with the login token, never a public link)
   resumeBlob: (id, download = false) =>

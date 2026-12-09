@@ -4,10 +4,11 @@
 // a temporary in-browser copy (blob URL) that is released when the drawer closes. No file link is
 // ever received from the server.
 import React, { useEffect, useRef, useState } from "react";
+
 import {
-  Badge, Box, Button, Divider, Drawer, DrawerBody, DrawerCloseButton, DrawerContent, DrawerHeader, DrawerOverlay,
-  Flex, FormControl, FormErrorMessage, FormLabel, HStack, Link as ChakraLink, Select, SimpleGrid, Spinner, Text,
-  Textarea, useBreakpointValue, useToast, VStack,
+  Badge, Box, Button, Checkbox, CheckboxGroup, Divider, Drawer, DrawerBody, DrawerCloseButton, DrawerContent,
+  DrawerHeader, DrawerOverlay, Flex, FormControl, FormErrorMessage, FormLabel, HStack, Link as ChakraLink, Select,
+  SimpleGrid, Spinner, Text, Textarea, useBreakpointValue, useToast, VStack,
 } from "@chakra-ui/react";
 import { DownloadIcon, ViewIcon } from "@chakra-ui/icons";
 import {
@@ -16,6 +17,18 @@ import {
 
 // long answers take the full width
 const LONG_FIELDS = ["address", "skills", "crops_products", "reason_for_leaving"];
+// documents HR can ask the candidate to bring (keys match the backend list)
+const INTERVIEW_DOCUMENTS = [
+  { key: "AADHAAR", label: "Aadhaar Card" },
+  { key: "PAN", label: "PAN Card" },
+  { key: "EDUCATION", label: "Education Documents" },
+  { key: "BANK_DETAILS", label: "Bank Details" },
+  { key: "DL", label: "Driving Licence (DL)" },
+  { key: "JOINING_LETTER", label: "Last Company Joining Letter" },
+  { key: "SALARY_STATEMENT", label: "Last Company 6 Months Salary Account Statement" },
+  { key: "SALARY_SLIPS", label: "Last Company Last 3 Months Salary Slips" },
+  { key: "PHOTOS", label: "2 Passport Size Photographs" },
+];
 
 const Row = ({ label, children }) => (
   <Flex gap={2} fontSize="14px" align="baseline">
@@ -35,6 +48,7 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState(null); // blob URL of a PDF
   const [resumeBusy, setResumeBusy] = useState(null); // "view" | "download"
+  const [documents, setDocuments] = useState([]);
   const urls = useRef([]);
 
   const notify = (title, s = "success") => toast({ title, status: s, duration: 5000, isClosable: true });
@@ -52,6 +66,7 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
       setApp(d);
       setNextStatus(d?.status || "");
       setRemarks("");
+      setDocuments([]);
       setRemarksError("");
     } catch (e) {
       setApp(null);
@@ -120,7 +135,12 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
     }
     setSaving(true);
     try {
-      const res = await careersApi.setApplicationStatus(app.id, nextStatus, text || null);
+      const res = await careersApi.setApplicationStatus(
+        app.id,
+        nextStatus,
+        text || null,
+        nextStatus === "INTERVIEW_SCHEDULED" ? documents : [],
+      );
       notify(res?.data?.message || "Status updated");
 
       // result of the email to the candidate (works whether the API wraps data in data.data or not)
@@ -238,26 +258,55 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
                         value={nextStatus}
                         onChange={(e) => { setNextStatus(e.target.value); setRemarksError(""); }}
                       >
-                        {statuses.map((s) => (
-                          <option key={s.value} value={s.value}>{s.label}</option>
-                        ))}
+                        {statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                       </Select>
 
                       {nextStatus && nextStatus !== app.status && nextStatus !== "NEW" && (
                         <Text fontSize="12px" color="gray.500" mt={1}>
-                          The candidate will be notified by email
-                          {nextStatus === "INTERVIEW_SCHEDULED"
-                            ? ". Remarks will be shown to the candidate as interview details."
-                            : "."}
+                          The candidate will be notified by email. Remarks entered below will be shown to the candidate.
                         </Text>
                       )}
                     </FormControl>
+
+                    {nextStatus === "INTERVIEW_SCHEDULED" && (
+                      <FormControl>
+                        <FormLabel fontSize="sm">Documents candidate should bring (optional)</FormLabel>
+                        <Box border="1px solid #E2E8F0" borderRadius="md" p={3} maxH="260px" overflowY="auto">
+                          <CheckboxGroup colorScheme="blue" value={documents} onChange={(v) => setDocuments(v)}>
+                            <VStack align="stretch" spacing={2}>
+                              {INTERVIEW_DOCUMENTS.map((d) => (
+                                <Checkbox key={d.key} value={d.key} size="sm">{d.label}</Checkbox>
+                              ))}
+                            </VStack>
+                          </CheckboxGroup>
+                        </Box>
+                        <Text fontSize="12px" color="gray.500" mt={1}>
+                          {documents.length
+                            ? `${documents.length} selected. These will be listed in the email.`
+                            : "If none is selected, the email asks for a resume copy and a valid photo ID."}
+                        </Text>
+                      </FormControl>
+                    )}
+
                     <FormControl isInvalid={!!remarksError}>
-                      <FormLabel fontSize="sm">Remarks {nextStatus === "REJECTED" ? "(required)" : "(optional)"}</FormLabel>
-                      <Textarea size="sm" value={remarks} maxLength={1000} onChange={(e) => { setRemarks(e.target.value); setRemarksError(""); }}
-                        placeholder={nextStatus === "INTERVIEW_SCHEDULED" ? "e.g. Interview on Monday 11 am at head office" : "Note for the team"} />
+                      <FormLabel fontSize="sm">
+                        {nextStatus === "INTERVIEW_SCHEDULED" ? "Interview details" : "Remarks"}{" "}
+                        {nextStatus === "REJECTED" ? "(required)" : "(optional)"}
+                      </FormLabel>
+                      <Textarea
+                        size="sm"
+                        value={remarks}
+                        maxLength={1000}
+                        onChange={(e) => { setRemarks(e.target.value); setRemarksError(""); }}
+                        placeholder={
+                          nextStatus === "INTERVIEW_SCHEDULED"
+                            ? "e.g. Monday, 15 Dec 2026, 11:00 AM. JSC Head Office, Jaipur."
+                            : "Message for the candidate (shown in the email)"
+                        }
+                      />
                       <FormErrorMessage>{remarksError}</FormErrorMessage>
                     </FormControl>
+
                     <Flex justify="end">
                       <Button colorScheme="blue" onClick={saveStatus} isLoading={saving}>Save status</Button>
                     </Flex>

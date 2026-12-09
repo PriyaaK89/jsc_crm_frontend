@@ -88,12 +88,14 @@ export const fetchAvailableStock = async ({ itemId, godownId }) => {
 
 // ================= BATCHES =================
 
-export const fetchBatches = async (itemId, godownId) => {
+// CHANGED (stock-ledger): optional { includeNegative } — the sale forms also list batches
+// whose stock is below zero; every other screen keeps the existing list (above zero only)
+export const fetchBatches = async (itemId, godownId, { includeNegative = false } = {}) => {
   if (!itemId || !godownId) return [];
 
   try {
     const response = await API.get(
-      `${API_ENDPOINTS.GET_BATCH_BY_STOCK_ITEM_ID}?item_id=${itemId}&godown_id=${godownId}`,
+      `${API_ENDPOINTS.GET_BATCH_BY_STOCK_ITEM_ID}?item_id=${itemId}&godown_id=${godownId}${includeNegative ? "&include_negative=1" : ""}`,
     );
 
     return response?.data?.data || [];
@@ -181,7 +183,12 @@ export const fetchStockItemDetailsByID = async (itemId) => {
         unit_name: d?.base_unit_name || "",
         unit_id: d?.unit_id || "",
         rate: Number(d?.opening_stock?.rate || 0),
+        // unchanged for the screens that already use it (purchase, notes ...)
         available_qty: Number(d?.opening_stock?.quantity || 0),
+        // NEW (stock-ledger): current stock from the stock movements (base unit);
+        // the sale forms show this as "Total Quantity"
+        current_qty: Number(d?.current_stock?.total_qty ?? d?.opening_stock?.quantity ?? 0),
+        current_stock_by_godown: Array.isArray(d?.current_stock?.by_godown) ? d.current_stock.by_godown : [],
 
         base_unit_value: Number(d?.base_unit_value || 1),
         alt_unit_id: d?.alternative_unit_id || "",
@@ -279,3 +286,21 @@ export const createReceipt = async (
     throw error;
   }
 };
+// NEW (stock-ledger) — random key per form, so a double click / retry is saved only once
+export const newRequestKey = () => {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = new Uint8Array(16);
+  (typeof crypto !== "undefined" ? crypto : window.crypto).getRandomValues(b);
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+};
+
+// NEW (stock-ledger) — ledger status labels and colours (Chakra colour schemes)
+export const LEDGER_STATUS_META = {
+  ACTIVE: { label: "Active", color: "green" },
+  DEACTIVATED: { label: "Deactivated", color: "orange" },
+  DEFAULTER: { label: "Deactivated (Defaulter)", color: "red" },
+};
+export const ledgerStatusMeta = (status) => LEDGER_STATUS_META[status || "ACTIVE"] || LEDGER_STATUS_META.ACTIVE;

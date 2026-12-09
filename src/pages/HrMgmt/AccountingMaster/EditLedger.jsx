@@ -7,6 +7,11 @@ import { API_ENDPOINTS } from "../../../services/endpoints";
 import { GROUP_CONFIG, DEFAULT_GROUP_CONFIG } from "../../HrMgmt/AccountingMaster/LedgerGroupConfig";
 import { FiCheckCircle } from "react-icons/fi";
 import SubGroupSelect from "../../../components/Accountingmastercomponents/SubGroupSelect";
+// NEW (stock-ledger)
+import LedgerStatusBadge from "../../../components/Ledger/LedgerStatusBadge";
+import LedgerStatusModal from "../../../components/Ledger/LedgerStatusModal";
+import LedgerDocumentChecklist from "../../../components/Ledger/LedgerDocumentChecklist";
+import DistributorLinkPicker from "../../../components/Ledger/DistributorLinkPicker";
 
 // IMPORTANT: set this to the same "group list" endpoint your project uses
 const GROUP_LIST_ENDPOINT = API_ENDPOINTS.get_account_group_list;
@@ -16,6 +21,7 @@ const TABS = [
     { id: "bank", label: "Bank Details", icon: "🏦" },
     { id: "interest", label: "Interest", icon: "📊" },
     { id: "crm", label: "Party Details", icon: "👤" },
+    { id: "documents", label: "Status & Documents", icon: "📂" }, // NEW (stock-ledger)
 ];
 
 // FIX: fixed slab types, mirroring CreateLedger.jsx — no more free-form add/remove
@@ -485,8 +491,12 @@ function CrmTab({ crm, onChange }) {
                     <Field label="Branch">
                         <Input size="sm" borderRadius="lg" value={val(crm.branch)} onChange={(e) => onChange("branch", e.target.value)} />
                     </Field>
-                    <Field label="Transport Name">
+                    <Field label="Transport Name 1">
                         <Input size="sm" borderRadius="lg" value={val(crm.transport_name)} onChange={(e) => onChange("transport_name", e.target.value)} />
+                    </Field>
+                    {/* NEW (stock-ledger) */}
+                    <Field label="Transport Name 2">
+                        <Input size="sm" borderRadius="lg" value={val(crm.transport_name_2)} onChange={(e) => onChange("transport_name_2", e.target.value)} />
                     </Field>
                 </SimpleGrid>
             </SectionCard>
@@ -549,6 +559,42 @@ function CrmTab({ crm, onChange }) {
                     </Field>
                 </SimpleGrid>
             </SectionCard>
+        </>
+    );
+}
+
+// ─── Tab: Status & Documents — NEW (stock-ledger) ────────────────────────────
+function StatusDocumentsTab({ ledgerId, ledgerName, meta, onStatusChanged, onLinked }) {
+    const [statusOpen, setStatusOpen] = useState(false);
+    const [refreshKey, setRefreshKey] = useState(0);
+    return (
+        <>
+            <SectionCard icon="🚦" title="Ledger Status">
+                <HStack spacing={3} flexWrap="wrap">
+                    <LedgerStatusBadge status={meta.ledger_status} />
+                    {meta.ledger_status_remarks && meta.ledger_status !== "ACTIVE" && (
+                        <Text fontSize="13px" color="gray.600">Reason: {meta.ledger_status_remarks}</Text>
+                    )}
+                    {meta.can_change_status && (
+                        <Button size="sm" variant="outline" colorScheme="blue" onClick={() => setStatusOpen(true)}>Change status</Button>
+                    )}
+                </HStack>
+                <Text fontSize="12px" color="gray.500" mt={2}>
+                    Deactivated and defaulter ledgers cannot get new Sale Orders. Pending orders, direct sales and advance bookings show a warning.
+                </Text>
+            </SectionCard>
+            <SectionCard icon="🔗" title="Onboarding Form">
+                <DistributorLinkPicker ledgerId={ledgerId} linkedDistributorId={meta.distributor_id} canManage={meta.can_manage_documents}
+                    onLinked={(did) => { onLinked(did); setRefreshKey((k) => k + 1); }} />
+            </SectionCard>
+            <SectionCard icon="📂" title="Document Checklist & Profile Completion">
+                <LedgerDocumentChecklist ledgerId={ledgerId} canManage={meta.can_manage_documents} refreshKey={refreshKey} />
+                <Text fontSize="11px" color="gray.500" mt={2}>
+                    Details (contact, address, bank, transport …) come from the other tabs — save the ledger with "Update" to count them.
+                </Text>
+            </SectionCard>
+            <LedgerStatusModal isOpen={statusOpen} onClose={() => setStatusOpen(false)} ledgerId={ledgerId} ledgerName={ledgerName}
+                currentStatus={meta.ledger_status} onChanged={onStatusChanged} />
         </>
     );
 }
@@ -626,9 +672,15 @@ const EditLedger = () => {
         address: "", state: "", district: "", tehsil: "",
         pincode: "", landmark: "", branch: "", contact: "",
         responsible_person_name: "", responsible_person_address: "", responsible_person_contact: "",
-        seed_licence_no: "", fert_licence_no: "", pest_licence_no: "", transport_name: "",
+        seed_licence_no: "", fert_licence_no: "", pest_licence_no: "", transport_name: "", transport_name_2: "",
         bank_name: "", bank_acc_number: "", bank_ifsc: "", bank_branch: "",
         security_cheque_no1: "", security_cheque_no2: "",
+    });
+
+    // NEW (stock-ledger): status, onboarding link and permissions from the details API
+    const [meta, setMeta] = useState({
+        ledger_status: "ACTIVE", ledger_status_remarks: "", distributor_id: null,
+        can_change_status: false, can_manage_documents: false,
     });
 
     const showToast = useCallback(
@@ -808,12 +860,21 @@ const EditLedger = () => {
                 fert_licence_no: val(d.fert_licence_no),
                 pest_licence_no: val(d.pest_licence_no),
                 transport_name: val(d.transport_name),
+                transport_name_2: val(d.transport_name_2), // NEW (stock-ledger)
                 bank_name: val(d.crm_bank_name || d.bank_name),
                 bank_acc_number: val(d.bank_acc_number),
                 bank_ifsc: val(d.bank_ifsc),
                 bank_branch: val(d.bank_branch),
                 security_cheque_no1: val(d.security_cheque_no1),
                 security_cheque_no2: val(d.security_cheque_no2),
+            });
+            // NEW (stock-ledger)
+            setMeta({
+                ledger_status: d.ledger_status || "ACTIVE",
+                ledger_status_remarks: d.ledger_status_remarks || "",
+                distributor_id: d.distributor_id || null,
+                can_change_status: !!d.can_change_status,
+                can_manage_documents: !!d.can_manage_documents,
             });
         } catch (error) {
             console.error("Fetch ledger error:", error);
@@ -1062,6 +1123,11 @@ const handleCrmChange = async (key, value) => {
                                     )}
                                     {tab.id === "crm" && (
                                         <CrmTab crm={crm} onChange={handleCrmChange} />
+                                    )}
+                                    {tab.id === "documents" && (
+                                        <StatusDocumentsTab ledgerId={id} ledgerName={ledger.ledger_name} meta={meta}
+                                            onStatusChanged={(r) => setMeta((m) => ({ ...m, ledger_status: r?.ledger_status || m.ledger_status, ledger_status_remarks: r?.remarks ?? "" }))}
+                                            onLinked={(did) => setMeta((m) => ({ ...m, distributor_id: did }))} />
                                     )}
                                 </TabPanel>
                             ))}

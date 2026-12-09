@@ -122,6 +122,22 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
     try {
       const res = await careersApi.setApplicationStatus(app.id, nextStatus, text || null);
       notify(res?.data?.message || "Status updated");
+
+      // result of the email to the candidate (works whether the API wraps data in data.data or not)
+      const payload = res?.data?.data ?? res?.data;
+      const mail = payload?.mail;
+      if (mail?.sent) {
+        notify(`Email sent to ${app.email}`, "success");
+      } else if (mail?.error) {
+        toast({
+          title: "Status updated, but the email could not be sent",
+          description: `${mail.error}. Please inform the candidate manually.`,
+          status: "warning",
+          duration: 9000,
+          isClosable: true,
+        });
+      }
+
       await load();
       onChanged && onChanged();
     } catch (e) {
@@ -219,6 +235,12 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
                     <FormControl>
                       <FormLabel fontSize="sm">Status</FormLabel>
                       <Select value={nextStatus} onChange={(e) => { setNextStatus(e.target.value); setRemarksError(""); }}>
+                        {nextStatus && nextStatus !== app.status && nextStatus !== "NEW" && (
+                          <Text fontSize="12px" color="gray.500" mt={1}>
+                            The candidate will be notified by email
+                            {nextStatus === "INTERVIEW_SCHEDULED" ? ". Remarks will be shown to the candidate as interview details." : "."}
+                          </Text>
+                        )}
                         {statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                       </Select>
                     </FormControl>

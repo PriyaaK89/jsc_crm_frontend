@@ -152,6 +152,8 @@ const AbsBookingDetail = () => {
       </Flex>
       {b.return_remark && ["RETURNED", "REJECTED"].includes(b.status) && <Alert status="warning" borderRadius="10px" mb={4} fontSize="sm"><AlertIcon />{b.status === "RETURNED" ? "Returned" : "Rejected"}: {b.return_remark}</Alert>}
       {b.cancel_reason && <Alert status="error" borderRadius="10px" mb={4} fontSize="sm"><AlertIcon />Cancelled: {b.cancel_reason}</Alert>}
+      {/* NEW (stock-ledger): the party ledger is deactivated — the booking can continue */}
+      {b.ledger_status_warning?.message && <Alert status="warning" borderRadius="10px" mb={4} fontSize="sm"><AlertIcon />{b.ledger_status_warning.message}</Alert>}
       {a.advance_to_record_before_submit > 0 && (
         <Alert status="warning" borderRadius="10px" mb={4} fontSize="sm"><AlertIcon />Collect the minimum advance before submitting: record {money(a.advance_to_record_before_submit)} more (minimum {money(b.advance_required)}).</Alert>
       )}

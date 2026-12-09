@@ -8,6 +8,7 @@ import { AddIcon, DeleteIcon } from "@chakra-ui/icons";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import CustomDatePicker from "../../components/common/CustomDatepicker";
+import { newRequestKey } from "../../Apis/commanApi"; // NEW (stock-ledger)
 
 const BatchFields = ({
   batchOptions,
@@ -122,6 +123,9 @@ const emptyCoproduct = () => ({
   available_qty: 0, qty: 0,
   cost_allocation_percent: 0,
   unit_id: "", unit_name: "", rate: 0, amount: 0,
+  // NEW (stock-ledger): a co-product is added to stock in its own batch (never the finished
+  // product's batch) when the item keeps batches
+  maintain_in_batches: false, batch_no: "", mfg_date: "", expiry_date: "",
 });
 
 const emptyAdditionalCost = () => ({ ledger_id: "", amount: 0 });
@@ -160,6 +164,8 @@ const MaterialManufacturing = ({
   const [additionalCosts, setAdditionalCosts] = useState([emptyAdditionalCost()]);
 
   const [submitting, setSubmitting] = useState(false);
+  // NEW (stock-ledger): one key per form, so a double click / retry posts the entry once
+  const [requestKey, setRequestKey] = useState(() => newRequestKey());
 
   /* ────────────────────────────────────────────────────────────
      API HELPERS
@@ -177,6 +183,7 @@ const MaterialManufacturing = ({
 
           gst_applicable: Number(d?.gst_applicable || 0),
           rate_of_duty: Number(d?.rate_of_duty || 0),
+          maintain_in_batches: Number(d?.maintain_in_batches || 0) === 1, // NEW (stock-ledger)
         };
       }
     } catch (err) {
@@ -341,6 +348,10 @@ const MaterialManufacturing = ({
       currentRow.available_qty = 0;
       currentRow.rate = 0;
       currentRow.amount = 0;
+      currentRow.maintain_in_batches = false;   // NEW (stock-ledger)
+      currentRow.batch_no = "";
+      currentRow.mfg_date = "";
+      currentRow.expiry_date = "";
 
       if (value) {
         const details = await fetchStockItemDetails(value);
@@ -348,6 +359,7 @@ const MaterialManufacturing = ({
         if (details) {
           currentRow.unit_id = details.unit_id;
           currentRow.unit_name = details.unit_name;
+          currentRow.maintain_in_batches = !!details.maintain_in_batches; // NEW (stock-ledger)
         }
       }
     }
@@ -492,6 +504,18 @@ if (invalidCoproductRow) {
   });
   return;
 }
+    // NEW (stock-ledger): batch-wise co-products need their own batch number
+    const coproductWithoutBatch = coproducts.find(
+      (item) => item.item_id && item.maintain_in_batches && !String(item.batch_no || "").trim()
+    );
+    if (coproductWithoutBatch) {
+      toast({
+        title: "Validation Error",
+        description: "Enter a batch number for every co-product/scrap item that is kept in batches.",
+        status: "warning", duration: 3000, isClosable: true,
+      });
+      return;
+    }
 
     if (totalAllocation > 100) {
       toast({
@@ -556,7 +580,13 @@ if (invalidCoproductRow) {
             unit_id: Number(item.unit_id),
             rate: Number(item.rate || 0),
             amount: Number(item.amount || 0),
+            // NEW (stock-ledger): own batch / dates of the co-product
+            batch_no: item.maintain_in_batches ? String(item.batch_no || "").trim() : null,
+            mfg_date: item.maintain_in_batches ? item.mfg_date || null : null,
+            expiry_date: item.maintain_in_batches ? item.expiry_date || null : null,
           })),
+
+        request_key: requestKey, // NEW (stock-ledger)
 
         /* ADDITIONAL COSTS */
         additional_costs: additionalCosts
@@ -569,11 +599,16 @@ if (invalidCoproductRow) {
 
       const response = await API.post(API_ENDPOINTS.CREATE_MANUFACTURING_MATERIAL, payload);
 
-      if (response?.status === 201) {
+      const duplicate = !!(response?.data?.duplicate_submit || response?.data?.data?.duplicate_submit);
+      if (response?.status === 201 || (response?.status === 200 && duplicate)) {
         toast({
-          title: "Success", description: "Manufacturing Created Successfully",
+          title: "Success",
+          description: duplicate
+            ? "This manufacturing entry was already saved."
+            : "Manufacturing Created Successfully",
           status: "success", duration: 3000, isClosable: true,
         });
+        setRequestKey(newRequestKey()); // NEW (stock-ledger)
         handleReset();
       }
     } catch (error) {
@@ -876,6 +911,7 @@ if (invalidCoproductRow) {
                 <Th>Unit</Th>
                 <Th>Rate</Th>
                 <Th>Amount</Th>
+                <Th>Batch / Mfg / Expiry</Th>{/* NEW (stock-ledger) */}
                 <Th />
               </Tr>
             </Thead>
@@ -938,6 +974,22 @@ if (invalidCoproductRow) {
                   {/* Amount */}
                   <Td minW="90px">
                     <Input value={Number(row.amount).toFixed(2)} readOnly sx={inputSx} />
+                  </Td>
+
+                  {/* NEW (stock-ledger): co-product's own batch (only for items kept in batches) */}
+                  <Td minW="300px">
+                    {row.maintain_in_batches ? (
+                      <HStack spacing={1}>
+                        <Input placeholder="Batch no *" value={row.batch_no} sx={inputSx} maxW="110px"
+                          onChange={(e) => handleCoProductChange(index, "batch_no", e.target.value)} />
+                        <Input type="date" title="Mfg date" value={row.mfg_date} sx={inputSx} maxW="130px"
+                          onChange={(e) => handleCoProductChange(index, "mfg_date", e.target.value)} />
+                        <Input type="date" title="Expiry date" value={row.expiry_date} sx={inputSx} maxW="130px"
+                          onChange={(e) => handleCoProductChange(index, "expiry_date", e.target.value)} />
+                      </HStack>
+                    ) : (
+                      <Input value={row.item_id ? "No batches" : ""} readOnly bg="gray.50" sx={inputSx} placeholder="—" />
+                    )}
                   </Td>
 
                   {/* Delete */}

@@ -219,9 +219,15 @@ const StockItemList = () => {
 
                                         <Td>
                                             <VStack align="start" spacing={1} >
+                                                {/* CHANGED (stock-ledger): opening and current stock shown separately */}
                                                 <Text fontWeight="700" color="green.600" >
-                                                    Qty : {" "} {formatNumber(item?.quantity) || 0} {" "} {item?.opening_stock_unit || ""}
+                                                    Opening Qty : {" "} {formatNumber(item?.quantity) || 0} {" "} {item?.opening_stock_unit || ""}
                                                 </Text>
+                                                {item?.current_qty !== undefined && item?.current_qty !== null && (
+                                                    <Text fontWeight="700" color={Number(item.current_qty) < 0 ? "red.600" : "teal.700"} >
+                                                        Current Stock : {" "} {formatNumber(item.current_qty) || 0} {" "} {item?.opening_stock_unit || ""}
+                                                    </Text>
+                                                )}
 
                                                 <Text fontSize="13px"> Rate : {" "} ₹ {formatNumber(item?.rate) || 0} </Text>
 

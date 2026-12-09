@@ -432,5 +432,16 @@ export const API_ENDPOINTS = {
   careers_application_status: (id) => `careers/applications/${id}/status`,
   careers_application_resume: (id) => `careers/applications/${id}/resume`,
   ifsc_lookup: (ifsc) => `/ifsc/${ifsc}`,
+
+  // ── NEW (stock-ledger, Dec 2026) ──
+  ledger_status_change: (id) => `ledgers/${id}/status`,
+  ledger_status_history: (id) => `ledgers/${id}/status-history`,
+  ledger_profile: (id) => `ledgers/${id}/profile`,
+  ledger_document_checklist: (id) => `ledgers/${id}/document-checklist`,
+  ledger_distributor_matches: (id) => `ledgers/${id}/distributor-matches`,
+  ledger_distributor_link: (id) => `ledgers/${id}/distributor-link`,
+  ledger_profile_requirements: "ledger-profile-requirements",
+  demo_stock_adjustment: (id) => `/${id}/stock-adjustment`,
+  item_stock_report: "reports/item-stock",
 };
 // 

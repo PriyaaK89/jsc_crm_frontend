@@ -14,6 +14,7 @@ import useUsersapi from "../../Apis/GetUsersapi";
 import {
   fetchNextVoucherNo, fetchGodownList, fetchLedgerDropdown, fetchAssignedLedgerDropdown,
   fetchLedgerDetailsByID, fetchStockItemDetailsByID,
+  ledgerStatusMeta, // NEW (stock-ledger)
 } from "../../Apis/commanApi";
 
 const round2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
@@ -250,7 +251,8 @@ const SalesCreate = () => {
         rate,
         sale_rate,        // ← store both
         supercash_price,
-        available_qty: details?.available_qty || 0,
+        // CHANGED (stock-ledger): current stock from the stock movements (was opening stock)
+        available_qty: details?.current_qty ?? details?.available_qty ?? 0,
         gst_applicable: Number(details?.gst_applicable || 0),
         rate_of_duty: gstRate,
         igst_percent,
@@ -317,6 +319,16 @@ const SalesCreate = () => {
   const handleSave = async () => {
     if (!formData.partyLedgerId) {
       toast({ title: "Party A/c is required", status: "warning", duration: 3000, isClosable: true });
+      return;
+    }
+    // NEW (stock-ledger): Sale Orders only for Active ledgers (the backend enforces it too)
+    const selectedParty = ledgerList.find(l => String(l.id) === String(formData.partyLedgerId));
+    if (selectedParty && selectedParty.ledger_status && selectedParty.ledger_status !== "ACTIVE") {
+      toast({
+        title: `${selectedParty.ledger_name} is ${ledgerStatusMeta(selectedParty.ledger_status).label}`,
+        description: "Sale Orders can be submitted only for Active ledgers.",
+        status: "error", duration: 5000, isClosable: true,
+      });
       return;
     }
     if (!formData.orderBillImageFile) {
@@ -445,7 +457,10 @@ const SalesCreate = () => {
               }}>
               <option value="">-- Select Party --</option>
               {ledgerList.map(l => (
-                <option key={l.id} value={l.id}>{l.ledger_name || l.name}</option>
+                // NEW (stock-ledger): non-Active ledgers are shown with their status and cannot be chosen
+                <option key={l.id} value={l.id} disabled={!!l.ledger_status && l.ledger_status !== "ACTIVE"}>
+                  {l.ledger_name || l.name}{l.ledger_status && l.ledger_status !== "ACTIVE" ? ` — ${ledgerStatusMeta(l.ledger_status).label}` : ""}
+                </option>
               ))}
             </Select>
           </GridItem>

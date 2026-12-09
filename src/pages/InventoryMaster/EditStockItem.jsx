@@ -316,9 +316,13 @@ const EditStockItem = () => {
       const response = await API.put(`${API_ENDPOINTS.updateStockItem}/${id}`, payload);
 
       if (response?.status === 200) {
+        // NEW (stock-ledger): an opening quantity change is posted as an adjustment
+        const os = response?.data?.opening_stock_result;
         toast({
           title: "Success",
-          description: "Stock item updated successfully",
+          description: os && Array.isArray(os.stock_transaction_ids) && os.stock_transaction_ids.length
+            ? "Stock item updated. The opening stock change was recorded as a stock adjustment."
+            : "Stock item updated successfully",
           status: "success",
           duration: 3000,
           isClosable: true,
@@ -330,6 +334,18 @@ const EditStockItem = () => {
     } catch (error) {
 
       console.log(error);
+
+      // NEW (stock-ledger): opening godown/batch cannot move once other transactions use it
+      if (error?.response?.data?.code === "OPENING_PLACE_LOCKED") {
+        toast({
+          title: "Opening stock godown / batch cannot be changed",
+          description: error.response.data.message,
+          status: "warning",
+          duration: 9000,
+          isClosable: true,
+        });
+        return;
+      }
 
       toast({
         title: "Error",

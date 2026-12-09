@@ -463,7 +463,8 @@ const [approvedLevel, setApprovedLevel] = useState(null);
 
     // Fetch batches async and update modal
     const item = items[index];   // ← was missing, caused ReferenceError
-    const batches = await fetchBatches(item.stock_item_id, godownId);
+    // CHANGED (stock-ledger): batches below zero are listed too (negative stock allowed after confirm)
+    const batches = await fetchBatches(item.stock_item_id, godownId, { includeNegative: true });
     setGodownModal((prev) =>
       prev.godownId === godownId    // guard: user may have changed godown before fetch returned
         ? { ...prev, batches }
@@ -709,7 +710,9 @@ const [approvedLevel, setApprovedLevel] = useState(null);
     }
   };
   // Replace handleApprove
-  const handleApprove = async () => {
+  // CHANGED (stock-ledger): confirmNegative = true after the approver accepts the
+  // negative-stock warning (Senior level); the click event is not "true"
+  const handleApprove = async (confirmNegative) => {
     if (items.length === 0) {
       toast({
         title: "At least one item is required",
@@ -744,6 +747,7 @@ const [approvedLevel, setApprovedLevel] = useState(null);
 
       formDataObj.append("remarks", "Approved");
       formDataObj.append("payload_json", JSON.stringify(payload));
+      if (confirmNegative === true) formDataObj.append("confirm_negative_stock", "1"); // NEW (stock-ledger)
 
       if (dispatchData.dispatchDocImageFile) {
         formDataObj.append(
@@ -761,7 +765,7 @@ const [approvedLevel, setApprovedLevel] = useState(null);
         );
       }
 
-      await API.post(
+      const approveRes = await API.post(
         `${API_ENDPOINTS.CREATE_REQUEST_APPROVE}/${approvalId}`,
         formDataObj,
         { headers: { "Content-Type": "multipart/form-data" } }
@@ -774,6 +778,10 @@ const [approvedLevel, setApprovedLevel] = useState(null);
         duration: 3000,
         isClosable: true,
       });
+      // NEW (stock-ledger): pending orders continue for a deactivated party, with a warning
+      if (approveRes?.data?.ledger_status_warning?.message) {
+        toast({ description: approveRes.data.ledger_status_warning.message, status: "warning", duration: 5000, isClosable: true });
+      }
 
 
     if (["JUNIOR", "DISPATCHER"].includes(approval?.approval_level)) {
@@ -784,6 +792,18 @@ const [approvedLevel, setApprovedLevel] = useState(null);
 }
       
     } catch (error) {
+      // NEW (stock-ledger): approving will make stock negative -> confirm and approve again
+      const errData = error?.response?.data;
+      if (errData?.error_type === "NEGATIVE_STOCK_CONFIRM" && Array.isArray(errData.stock_warnings)) {
+        const lines = errData.stock_warnings.map((w) =>
+          `${w.item_name || w.stock_item_id} (${w.godown_name || w.godown_id}${w.batch_no ? `, Batch ${w.batch_no}` : ""}): ` +
+          `Available ${w.available_qty}, Selling ${w.required_qty}, Balance ${w.closing_qty}`);
+        setSubmitting(false);
+        if (window.confirm(`Approving this order will make stock negative:\n\n${lines.join("\n")}\n\nApprove anyway?`)) {
+          await handleApprove(true);
+        }
+        return;
+      }
       console.error("APPROVE ERROR =>", error);
       toast({
         title: "Error",
@@ -941,6 +961,12 @@ const handleSkipWhatsapp = () => {
             {approval.status === "RETURNED" ? `RETURNED → fix & resubmit` : approval.approval_level?.replace("_", " ")}
           </Badge>
         </Flex>
+      )}
+      {/* NEW (stock-ledger): the party was deactivated after this order was raised */}
+      {approval?.ledger_status_warning?.message && (
+        <Box mb={3} px={3} py={2} borderRadius="md" bg="orange.50" border="1px solid" borderColor="orange.300">
+          <Text fontSize="13px" color="orange.800">{approval.ledger_status_warning.message} Existing orders can still be approved.</Text>
+        </Box>
       )}
       {/* ── Section 1: Voucher Details ── */}
       <Box {...sectionStyle}>

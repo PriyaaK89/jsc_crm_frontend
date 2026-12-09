@@ -6,6 +6,13 @@ import { Box, Grid, GridItem, Input, Select, Checkbox, Text, Button, Table,
 import { useParams, useNavigate } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
+import { fetchGodownList, fetchBatches, fetchAvailableStock } from "../../Apis/commanApi"; // NEW (stock-ledger)
+
+// NEW (stock-ledger): one line per item/godown/batch that would go below zero
+const negativeLines = (warnings = []) => warnings.map((w) =>
+  `${w.item_name || w.stock_item_id} (${w.godown_name || w.godown_id}${w.batch_no ? `, Batch ${w.batch_no}` : ""}): ` +
+  `Available ${w.available_qty}, Issuing ${w.required_qty}, Balance ${w.closing_qty}`).join("\n");
+const isNegativeConfirm = (err) => err?.response?.status === 409 && err?.response?.data?.error_type === "NEGATIVE_STOCK_CONFIRM";
 
 // ── Design tokens (same as SalesCreate.jsx) ──
 const sectionStyle = { bg: "white", border: "1px solid #d0d7de", borderRadius: "6px", p: 0, mb: 3, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" };
@@ -186,6 +193,19 @@ const ViewDemoRequestDetail = () => {
 
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [rejectRemarks, setRejectRemarks] = useState("");
+
+  // NEW (stock-ledger): stock issue at final approval + controlled adjustment afterwards
+  const [approveModalOpen, setApproveModalOpen] = useState(false);
+  const [godownList, setGodownList] = useState([]);
+  const [issueGodownId, setIssueGodownId] = useState("");
+  const [issueBatches, setIssueBatches] = useState([]);
+  const [issueBatchNo, setIssueBatchNo] = useState("");
+  const [issueBaseQty, setIssueBaseQty] = useState("");
+  const [issueAvailable, setIssueAvailable] = useState(null);
+  const [adjustModalOpen, setAdjustModalOpen] = useState(false);
+  const [adjustQty, setAdjustQty] = useState("");
+  const [adjustReason, setAdjustReason] = useState("");
+  const [adjusting, setAdjusting] = useState(false);
 
   useEffect(() => {
     loadAll();
@@ -388,7 +408,9 @@ const ViewDemoRequestDetail = () => {
     return fd;
   };
 
-  const saveChanges = async () => {
+  // CHANGED (stock-ledger): confirmNegative = true after the user accepts the negative-stock
+  // warning (an approved demo whose allocation grows issues the extra quantity)
+  const saveChanges = async (confirmNegative) => {
     if (overAllocated) {
       toast({
         title: "Allocated quantity is more than the demo quantity",
@@ -400,14 +422,32 @@ const ViewDemoRequestDetail = () => {
     setSaving(true);
     try {
       // demo details + product + per-customer quantities and field details
-      await API.put(API_ENDPOINTS.update_demo_request(id), buildFormData(), {
+      const fd = buildFormData();
+      if (confirmNegative === true) fd.append("confirm_negative_stock", "1");
+      const res = await API.put(API_ENDPOINTS.update_demo_request(id), fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
       toast({ title: "Demo request updated", status: "success", duration: 2500, isClosable: true });
+      // NEW (stock-ledger): the issued stock followed the allocation change
+      const adj = res?.data?.stock_adjustment;
+      if (adj && adj.difference) {
+        toast({
+          title: "Issued stock adjusted",
+          description: `${adj.before} → ${adj.after} ${adj.unit || ""} (${adj.difference > 0 ? "+" : ""}${adj.difference})`,
+          status: "info", duration: 4000, isClosable: true,
+        });
+      }
       await loadDemo();
       return true;
     } catch (err) {
+      if (isNegativeConfirm(err)) {
+        setSaving(false);
+        if (window.confirm(`This change will make stock negative:\n\n${negativeLines(err.response.data.stock_warnings)}\n\nSave anyway?`)) {
+          return saveChanges(true);
+        }
+        return false;
+      }
       toast({
         title: "Update failed",
         description: err?.response?.data?.message || "Something went wrong",
@@ -421,17 +461,84 @@ const ViewDemoRequestDetail = () => {
 
   const refreshBellCount = () => window.dispatchEvent(new Event("demo-count-refresh"));
 
-  // Save edits first, then approve — per the required flow
+  // Save edits first, then approve — per the required flow.
+  // CHANGED (stock-ledger): approving deducts the demo stock, so the approver first picks the
+  // godown (and batch), and for older demos not in the base unit enters the base-unit quantity.
   const handleApprove = async () => {
     setApproving(true);
     try {
       const saved = await saveChanges();
       if (!saved) return;
-      await API.post(API_ENDPOINTS.approve_demo_request(id), {});
-      toast({ title: "Demo request approved", status: "success", duration: 3000, isClosable: true });
+      if (!godownList.length) setGodownList((await fetchGodownList()) || []);
+      const si = demo?.stock_issue || {};
+      setIssueGodownId("");
+      setIssueBatchNo("");
+      setIssueBatches([]);
+      setIssueAvailable(null);
+      setIssueBaseQty(si.quantity_in_base_unit ? String(si.allocated_total ?? "") : "");
+      setApproveModalOpen(true);
+    } finally {
+      setApproving(false);
+    }
+  };
+
+  const stockItemIdOfDemo = () => demo?.stock_issue?.stock_item_id || items[0]?.stock_item_id;
+
+  const onIssueGodownChange = async (godownId) => {
+    setIssueGodownId(godownId);
+    setIssueBatchNo("");
+    setIssueBatches([]);
+    setIssueAvailable(null);
+    if (!godownId) return;
+    const itemId = stockItemIdOfDemo();
+    if (demo?.stock_issue?.maintain_in_batches) {
+      setIssueBatches((await fetchBatches(itemId, godownId, { includeNegative: true })) || []);
+    } else {
+      setIssueAvailable(Number(await fetchAvailableStock({ itemId, godownId })) || 0);
+    }
+  };
+
+  const onIssueBatchChange = (batchNo) => {
+    setIssueBatchNo(batchNo);
+    const b = issueBatches.find((x) => x.batch_no === batchNo);
+    setIssueAvailable(b ? Number(b.qty || 0) : null);
+  };
+
+  const confirmApprove = async (confirmNegative) => {
+    const si = demo?.stock_issue || {};
+    if (!issueGodownId) {
+      toast({ title: "Select the godown the demo stock is issued from", status: "warning", duration: 3000, isClosable: true });
+      return;
+    }
+    if (si.maintain_in_batches && !issueBatchNo) {
+      toast({ title: "Select the batch", status: "warning", duration: 3000, isClosable: true });
+      return;
+    }
+    if (!si.quantity_in_base_unit && !(Number(issueBaseQty) > 0)) {
+      toast({ title: `Enter the quantity in ${si.base_unit || "the base unit"}`, status: "warning", duration: 3000, isClosable: true });
+      return;
+    }
+    setApproving(true);
+    try {
+      const body = {
+        godown_id: Number(issueGodownId),
+        batch_no: issueBatchNo || null,
+        ...(si.quantity_in_base_unit ? {} : { base_qty: Number(issueBaseQty) }),
+        ...(confirmNegative === true ? { confirm_negative_stock: 1 } : {}),
+      };
+      await API.post(API_ENDPOINTS.approve_demo_request(id), body);
+      toast({ title: "Demo request approved", description: "Demo stock issued", status: "success", duration: 3000, isClosable: true });
+      setApproveModalOpen(false);
       refreshBellCount();
       navigate(-1);
     } catch (err) {
+      if (isNegativeConfirm(err)) {
+        setApproving(false);
+        if (window.confirm(`Approving this demo will make stock negative:\n\n${negativeLines(err.response.data.stock_warnings)}\n\nApprove anyway?`)) {
+          await confirmApprove(true);
+        }
+        return;
+      }
       toast({
         title: "Approval failed",
         description: err?.response?.data?.message || "Something went wrong",
@@ -439,6 +546,51 @@ const ViewDemoRequestDetail = () => {
       });
     } finally {
       setApproving(false);
+    }
+  };
+
+  // NEW (stock-ledger): older demos (quantity not in the base unit) — change the issued quantity
+  const openAdjust = () => {
+    setAdjustQty(String(demo?.stock_issue?.issued_qty ?? ""));
+    setAdjustReason("");
+    setAdjustModalOpen(true);
+  };
+
+  const confirmAdjust = async (confirmNegative) => {
+    if (!(Number(adjustQty) >= 0) || adjustQty === "") {
+      toast({ title: "Enter the revised issued quantity", status: "warning", duration: 3000, isClosable: true });
+      return;
+    }
+    if (adjustReason.trim().length < 3) {
+      toast({ title: "Enter the reason for the change", status: "warning", duration: 3000, isClosable: true });
+      return;
+    }
+    setAdjusting(true);
+    try {
+      const res = await API.post(API_ENDPOINTS.demo_stock_adjustment(id), {
+        issued_qty: Number(adjustQty),
+        reason: adjustReason.trim(),
+        ...(confirmNegative === true ? { confirm_negative_stock: 1 } : {}),
+      });
+      const a = res?.data?.stock_adjustment;
+      toast({
+        title: res?.data?.message || "Issued stock adjusted",
+        description: a ? `${a.before} → ${a.after} ${a.unit || ""}` : undefined,
+        status: "success", duration: 3000, isClosable: true,
+      });
+      setAdjustModalOpen(false);
+      await loadDemo();
+    } catch (err) {
+      if (isNegativeConfirm(err)) {
+        setAdjusting(false);
+        if (window.confirm(`This change will make stock negative:\n\n${negativeLines(err.response.data.stock_warnings)}\n\nSave anyway?`)) {
+          await confirmAdjust(true);
+        }
+        return;
+      }
+      toast({ title: err?.response?.data?.message || "Adjustment failed", status: "error", duration: 4000, isClosable: true });
+    } finally {
+      setAdjusting(false);
     }
   };
 
@@ -495,6 +647,53 @@ const ViewDemoRequestDetail = () => {
           </Box>
         )}
       </Box>
+
+      {/* NEW (stock-ledger): demo stock issued at final approval, with every change */}
+      {demo.stock_issue?.issued && (
+        <Box {...sectionStyle}>
+          <Box {...sectionHeaderStyle}>
+            <HStack justifyContent="space-between">
+              <Text fontWeight="500" fontSize="sm">Demo Stock</Text>
+              {canApprove && !demo.stock_issue.quantity_in_base_unit && (
+                <Button size="xs" colorScheme="whiteAlpha" variant="solid" onClick={openAdjust}>Adjust issued quantity</Button>
+              )}
+            </HStack>
+          </Box>
+          <Grid templateColumns={{ base: "1fr", md: "repeat(4,1fr)" }} gap={4} p={4}>
+            <Box><Text fontSize="11px" color="#555" fontWeight="600">Issued</Text><Text fontSize="12px">{demo.stock_issue.issued_qty} {demo.stock_issue.base_unit}</Text></Box>
+            <Box><Text fontSize="11px" color="#555" fontWeight="600">Godown</Text><Text fontSize="12px">{demo.stock_issue.godown_name || demo.stock_issue.godown_id}</Text></Box>
+            <Box><Text fontSize="11px" color="#555" fontWeight="600">Batch</Text><Text fontSize="12px">{demo.stock_issue.batch_no || "—"}</Text></Box>
+            <Box><Text fontSize="11px" color="#555" fontWeight="600">Requested</Text><Text fontSize="12px">{demo.stock_issue.requested_qty} {demo.stock_issue.requested_unit}</Text></Box>
+          </Grid>
+          {!demo.stock_issue.quantity_in_base_unit && (
+            <Text px={4} pb={2} fontSize="11px" color="orange.700">
+              This demo was requested in {demo.stock_issue.requested_unit}, not the item's unit ({demo.stock_issue.base_unit}).
+              Allocation changes do not move stock automatically — use "Adjust issued quantity".
+            </Text>
+          )}
+          {(demo.stock_issue.movements || []).length > 0 && (
+            <Box px={4} pb={4} overflowX="auto">
+              <Table size="sm">
+                <Thead><Tr><Th>#</Th><Th>Movement</Th><Th isNumeric>Qty</Th><Th isNumeric>Before</Th><Th isNumeric>After</Th><Th>Reason</Th><Th>By</Th><Th>Date</Th></Tr></Thead>
+                <Tbody>
+                  {demo.stock_issue.movements.map((m) => (
+                    <Tr key={m.seq}>
+                      <Td fontSize="12px">{m.seq}</Td>
+                      <Td fontSize="12px">{m.movement}</Td>
+                      <Td fontSize="12px" isNumeric>{m.qty}</Td>
+                      <Td fontSize="12px" isNumeric>{m.issued_total_before}</Td>
+                      <Td fontSize="12px" isNumeric>{m.issued_total_after}</Td>
+                      <Td fontSize="12px">{m.reason || "—"}</Td>
+                      <Td fontSize="12px">{m.created_by_name || "—"}</Td>
+                      <Td fontSize="12px">{m.created_at ? new Date(m.created_at).toLocaleString() : ""}</Td>
+                    </Tr>
+                  ))}
+                </Tbody>
+              </Table>
+            </Box>
+          )}
+        </Box>
+      )}
 
       {/* Demo Details (demo-level only) */}
       <Box {...sectionStyle}>
@@ -823,7 +1022,7 @@ const ViewDemoRequestDetail = () => {
       {/* Footer actions */}
       {canEdit && (
         <Flex justify="flex-end" gap={3} mt={2} mb={4}>
-          <Button variant="outline" colorScheme="teal" px={8} borderRadius="12px" isLoading={saving} onClick={saveChanges} fontSize="14px">
+          <Button variant="outline" colorScheme="teal" px={8} borderRadius="12px" isLoading={saving} onClick={() => saveChanges()} fontSize="14px">
             Save Changes
           </Button>
           {canApprove && demo.status === "PENDING_APPROVAL" && (
@@ -839,6 +1038,76 @@ const ViewDemoRequestDetail = () => {
           )}
         </Flex>
       )}
+
+      {/* NEW (stock-ledger): approve = issue the demo stock */}
+      <Modal isOpen={approveModalOpen} onClose={() => setApproveModalOpen(false)} isCentered size="lg">
+        <ModalOverlay />
+        <ModalContent borderRadius="12px">
+          <ModalHeader bg="#237086" color="white" borderTopRadius="12px" fontSize="md">Approve &amp; issue demo stock</ModalHeader>
+          <ModalCloseButton color="white" />
+          <ModalBody py={4}>
+            <Text fontSize="12px" color="gray.600" mb={3}>
+              Approving deducts the demo quantity from stock. Requested: {demo.stock_issue?.requested_qty} {demo.stock_issue?.requested_unit}
+              {" · "}allocated to customers: {demo.stock_issue?.allocated_total} {demo.stock_issue?.requested_unit}
+            </Text>
+            <Text {...labelStyle}>Godown <Text as="span" color="red.500">*</Text></Text>
+            <Select size="sm" mb={3} value={issueGodownId} onChange={(e) => onIssueGodownChange(e.target.value)}>
+              <option value="">-- Select godown --</option>
+              {godownList.map((g) => <option key={g.id} value={g.id}>{g.godown_name}</option>)}
+            </Select>
+            {demo.stock_issue?.maintain_in_batches && (
+              <>
+                <Text {...labelStyle}>Batch <Text as="span" color="red.500">*</Text></Text>
+                <Select size="sm" mb={3} value={issueBatchNo} onChange={(e) => onIssueBatchChange(e.target.value)} isDisabled={!issueGodownId}>
+                  <option value="">-- Select batch --</option>
+                  {issueBatches.map((b) => <option key={b.batch_no} value={b.batch_no}>{b.batch_no} ({b.qty})</option>)}
+                </Select>
+              </>
+            )}
+            {issueAvailable !== null && (
+              <Text fontSize="12px" mb={3} color={issueAvailable < Number(issueBaseQty || 0) ? "red.600" : "green.700"}>
+                Current stock here: {issueAvailable} {demo.stock_issue?.base_unit}
+              </Text>
+            )}
+            {demo.stock_issue?.quantity_in_base_unit ? (
+              <Text fontSize="13px">Quantity to issue: <b>{demo.stock_issue?.allocated_total} {demo.stock_issue?.base_unit}</b> (allocated total)</Text>
+            ) : (
+              <>
+                <Text {...labelStyle}>Quantity in {demo.stock_issue?.base_unit || "base unit"} <Text as="span" color="red.500">*</Text></Text>
+                <Input size="sm" type="number" min="0" value={issueBaseQty} onChange={(e) => setIssueBaseQty(e.target.value)} />
+                <Text fontSize="11px" color="orange.700" mt={1}>
+                  This older demo was requested as {demo.stock_issue?.requested_qty} {demo.stock_issue?.requested_unit}. Enter the
+                  same quantity in {demo.stock_issue?.base_unit}.
+                </Text>
+              </>
+            )}
+          </ModalBody>
+          <ModalFooter>
+            <Button variant="ghost" mr={3} onClick={() => setApproveModalOpen(false)}>Cancel</Button>
+            <Button bg="#237086" color="white" _hover={{ bg: "#1B5A6B" }} isLoading={approving} onClick={() => confirmApprove()}>Approve</Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+
+      {/* NEW (stock-ledger): change the issued quantity of an older demo */}
+      <Modal isOpen={adjustModalOpen} onClose={() => setAdjustModalOpen(false)} isCentered>
+        <ModalOverlay />
+        <ModalContent borderRadius="12px">
+          <ModalHeader fontSize="md">Adjust issued demo stock</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <Text fontSize="12px" mb={3}>Currently issued: {demo.stock_issue?.issued_qty} {demo.stock_issue?.base_unit}. Only the difference is posted to stock.</Text>
+            <Text {...labelStyle}>Revised issued quantity ({demo.stock_issue?.base_unit})</Text>
+            <Input size="sm" type="number" min="0" mb={3} value={adjustQty} onChange={(e) => setAdjustQty(e.target.value)} />
+            <Text {...labelStyle}>Reason <Text as="span" color="red.500">*</Text></Text>
+            <Textarea rows={2} fontSize="12px" value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} />
+          </ModalBody>
+          <ModalFooter>
+            <Button variant="ghost" mr={3} onClick={() => setAdjustModalOpen(false)}>Cancel</Button>
+            <Button colorScheme="teal" isLoading={adjusting} onClick={() => confirmAdjust()}>Save adjustment</Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
 
       {/* Reject modal */}
       <Modal isOpen={rejectModalOpen} onClose={() => setRejectModalOpen(false)} isCentered>

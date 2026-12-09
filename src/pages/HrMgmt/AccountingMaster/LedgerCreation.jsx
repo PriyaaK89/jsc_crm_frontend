@@ -11,6 +11,7 @@ import { API_ENDPOINTS } from "../../../services/endpoints";
 import { Link } from "react-router-dom";
 import { GoHomeFill } from "react-icons/go";
 import WhatsappMessageModal from "../../../components/models/whatsappnotification/WhatsappMessageModal";
+import LedgerDocumentChecklist from "../../../components/Ledger/LedgerDocumentChecklist"; // NEW (stock-ledger)
 import {
   FiCheckCircle, FiBookOpen, FiLayers, FiUsers, FiPercent, FiCreditCard, FiSettings,
   FiFileText, FiDollarSign, FiBriefcase, FiShield, FiZap, FiPackage,
@@ -203,10 +204,11 @@ const initialFormData = {
     branch: "", contact: "",
     responsible_person_name: "", responsible_person_address: "", responsible_person_contact: "",
     seed_licence_no: "", fert_licence_no: "", pest_licence_no: "",
-    transport_name: "",
+    transport_name: "", transport_name_2: "", // CHANGED (stock-ledger): Transport Name 1 + 2
     bank_name: "", bank_acc_number: "", bank_ifsc: "", bank_branch: "",
     security_cheque_no1: "", security_cheque_no2: "",
   },
+  document_checklist: [], // NEW (stock-ledger): documents ticked while creating
 
 };
 
@@ -805,7 +807,8 @@ const CreateLedger = () => {
         fert_licence_no: crm.fert_licence_no || null,
         pest_licence_no: crm.pest_licence_no || null,
 
-        transport_name: crm.transport_name || null,
+        transport_name: crm.transport_name || null,       // Transport Name 1
+        transport_name_2: crm.transport_name_2 || null,   // NEW (stock-ledger)
 
         bank_name: crm.bank_name || null,
         bank_acc_number: crm.bank_acc_number || null,
@@ -814,6 +817,10 @@ const CreateLedger = () => {
         security_cheque_no1: crm.security_cheque_no1 || null,
         security_cheque_no2: crm.security_cheque_no2 || null,
       },
+      // NEW (stock-ledger): sent only when something was ticked (needs MANAGE_LEDGER_DOCUMENTS)
+      ...(formData.document_checklist && formData.document_checklist.length
+        ? { document_checklist: formData.document_checklist }
+        : {}),
     };
 
 
@@ -871,6 +878,10 @@ const CreateLedger = () => {
         isClosable: true,
 
       });
+      // NEW (stock-ledger): the document ticks need the MANAGE_LEDGER_DOCUMENTS permission
+      if (res?.data?.profile_extras?.skipped?.includes("document_checklist")) {
+        toast({ title: "Ledger saved, but the document checklist was not saved (no permission)", status: "warning", duration: 5000, isClosable: true });
+      }
       setCreatedLedgerId(res.data.ledger_id);
       onWhatsappModalOpen();          // <-- open confirmation modal now
       // Reset form to initial state after successful submission
@@ -1901,8 +1912,13 @@ const CreateLedger = () => {
                   <Input {...inputStyles} name="pest_licence_no" value={formData.crm_details.pest_licence_no} onChange={handleCrmChange} />
                 </Field>
 
-                <Field label="Transport Name">
+                <Field label="Transport Name 1">
                   <Input {...inputStyles} name="transport_name" value={formData.crm_details.transport_name} onChange={handleCrmChange} />
+                </Field>
+
+                {/* NEW (stock-ledger) */}
+                <Field label="Transport Name 2">
+                  <Input {...inputStyles} name="transport_name_2" value={formData.crm_details.transport_name_2} onChange={handleCrmChange} />
                 </Field>
 
               </Grid>
@@ -1938,6 +1954,19 @@ const CreateLedger = () => {
 
               </Grid>
             </Box>
+          </SectionCard>
+
+          {/* NEW (stock-ledger): documents received — counted in Profile Completion */}
+          <SectionCard
+            icon={FiFileText}
+            title="Document Checklist"
+            subtitle="Documents received from the party. The onboarding form can be linked after saving (Edit Ledger)."
+            accent="#7C3AED"
+          >
+            <LedgerDocumentChecklist
+              value={formData.document_checklist}
+              onChange={(list) => setFormData((prev) => ({ ...prev, document_checklist: list }))}
+            />
           </SectionCard>
 
         </VStack>

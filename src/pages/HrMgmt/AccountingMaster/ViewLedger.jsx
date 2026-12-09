@@ -12,6 +12,10 @@ import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import DeleteLedgerModal from "../../../components/models/DeleteLedgerModal";
 import { usePermissions } from "../../../context/PermissionContext";
 import SubGroupSelect from "../../../components/Accountingmastercomponents/SubGroupSelect";
+// NEW (stock-ledger)
+import { FiSlash } from "react-icons/fi";
+import LedgerStatusBadge from "../../../components/Ledger/LedgerStatusBadge";
+import LedgerStatusModal from "../../../components/Ledger/LedgerStatusModal";
 
 function ViewLedger() {
 
@@ -39,6 +43,9 @@ function ViewLedger() {
   const [groups, setGroups] = useState([]);
   const [groupFilter, setGroupFilter] = useState("");
   const [subGroupFilter, setSubGroupFilter] = useState("");
+  // NEW (stock-ledger): status filter + change-status dialog
+  const [statusFilter, setStatusFilter] = useState("");
+  const [statusLedger, setStatusLedger] = useState(null);
 
   useEffect(() => {
     API.get(`${API_ENDPOINTS?.get_account_group_list}?page=1&limit=200`)
@@ -57,6 +64,7 @@ function ViewLedger() {
       });
       if (groupFilter) queryParams.set("group_id", groupFilter);
       if (groupFilter && subGroupFilter) queryParams.set("sub_group_id", subGroupFilter);
+      if (statusFilter) queryParams.set("ledger_status", statusFilter); // NEW (stock-ledger)
 
       const response = await API.get(
         `${API_ENDPOINTS?.get_ledger}?${queryParams.toString()}`
@@ -92,7 +100,7 @@ function ViewLedger() {
       getLedgerList();
     }, 500);
     return () => clearTimeout(delayDebounce);
-  }, [currentPage, perPage, search, groupFilter, subGroupFilter]);
+  }, [currentPage, perPage, search, groupFilter, subGroupFilter, statusFilter]);
 
   const formatDate = (date) => {
     if (!date) return "-";
@@ -176,6 +184,17 @@ function ViewLedger() {
             />
           </Box>
 
+          {/* NEW (stock-ledger) */}
+          <FormControl maxW="220px">
+            <Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} bg="white">
+              <option value="">All statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Deactivated (any)</option>
+              <option value="DEACTIVATED">Deactivated</option>
+              <option value="DEFAULTER">Deactivated (Defaulter)</option>
+            </Select>
+          </FormControl>
+
           <Text
             fontSize="14px"
             color="gray.500"
@@ -229,6 +248,8 @@ function ViewLedger() {
                           <Box>
                             <Text fontWeight="700" color="#1A202C" > {item?.ledger_name || "-"} </Text>
                             <Text fontSize="11px" color="gray.500" > ID : {item?.id} </Text>
+                            {/* NEW (stock-ledger) */}
+                            <LedgerStatusBadge status={item?.ledger_status} remarks={item?.ledger_status_remarks} mt={1} />
                           </Box>
 
                         </Td>
@@ -318,6 +339,19 @@ function ViewLedger() {
                               onClick={() =>
                                 navigate(`/accounting-master/edit-ledger/${item?.id}`)
                               } />
+                          </Tooltip>)}
+
+                          {/* NEW (stock-ledger) */}
+                          {can("MANAGE_LEDGER_STATUS") && (<Tooltip label="Change status" hasArrow>
+                            <IconButton
+                              icon={<FiSlash />}
+                              size="md"
+                              variant="ghost"
+                              color="orange.600"
+                              _hover={{ bg: "orange.50" }}
+                              aria-label="Change ledger status"
+                              onClick={() => setStatusLedger(item)}
+                            />
                           </Tooltip>)}
 
                           {can("DELETE_LEDGER") && (<Tooltip label="Delete Ledger" hasArrow>
@@ -419,6 +453,15 @@ function ViewLedger() {
           </>
         )}
         <DeleteLedgerModal isDeleteModalOpen={isDeleteModalOpen} onDeleteModalClose={onDeleteModalClose} selectedId={selectedId} getLedgerList={getLedgerList}/>
+        {/* NEW (stock-ledger) */}
+        <LedgerStatusModal
+          isOpen={!!statusLedger}
+          onClose={() => setStatusLedger(null)}
+          ledgerId={statusLedger?.id}
+          ledgerName={statusLedger?.ledger_name}
+          currentStatus={statusLedger?.ledger_status}
+          onChanged={() => getLedgerList()}
+        />
       </Box>
     </>
   );

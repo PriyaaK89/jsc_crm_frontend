@@ -6,7 +6,9 @@ import {
 } from "@chakra-ui/react";
 import { AddIcon } from "@chakra-ui/icons";
 import useUsersapi from "../../Apis/GetUsersapi";
-import { fetchStockItemDropdown, fetchGodownList, fetchNextVoucherNo, fetchBatches, fetchStockItemDetailsByID, fetchLedgerDetailsByID, } from "../../Apis/commanApi";
+import { fetchStockItemDropdown, fetchGodownList, fetchNextVoucherNo, fetchBatches, fetchStockItemDetailsByID, fetchLedgerDetailsByID,
+    fetchAvailableStock, newRequestKey, ledgerStatusMeta, // NEW (stock-ledger)
+} from "../../Apis/commanApi";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import AdrLinePicker from "../../components/AdditionalDiscount/AdrLinePicker";
@@ -228,6 +230,8 @@ const SalesTransaction = () => {
     const [selectedBatchNo, setSelectedBatchNo] = useState("");
 
     const [saving, setSaving] = useState(false);
+    // NEW (stock-ledger): one key per form, so a double click / retry saves the sale once
+    const [requestKey, setRequestKey] = useState(() => newRequestKey());
 
     const [dispatchDocPreview, setDispatchDocPreview] = useState(null);
     const [billTPreview, setBillTPreview] = useState(null);
@@ -525,7 +529,9 @@ const SalesTransaction = () => {
             const newItem = {
                 ...emptyItem(),
                 stock_item_id: stockItemId,
-                total_qty: details.available_qty || 0,
+                // CHANGED (stock-ledger): current stock from the stock movements, not the
+                // opening stock (can be negative)
+                total_qty: details.current_qty ?? details.available_qty ?? 0,
                 rate: usedRate,
                 // regular price to restore if this sale stops being super-cash
                 rate_before_supercash: isSuperCashSale && supercashRate > 0 ? regularRate : undefined,
@@ -603,9 +609,11 @@ const SalesTransaction = () => {
         setBatchList([]);
 
         try {
+            // CHANGED (stock-ledger): batches below zero are listed too (negative stock allowed)
             const batches = await fetchBatches(
                 updated[index].stock_item_id,
-                godownId
+                godownId,
+                { includeNegative: true }
             );
             setBatchList(batches || []);
         } catch (err) {
@@ -620,7 +628,7 @@ const SalesTransaction = () => {
     };
 
     // ─── Godown modal save ────────────────────────────────────────────────────
-    const handleGodownSave = () => {
+    const handleGodownSave = async () => {
         if (activeItemIndex === null) return;
 
         let availQty = 0;
@@ -632,6 +640,10 @@ const SalesTransaction = () => {
             availQty = found ? Number(found.qty || 0) : 0;
 
             finalBatch = selectedBatchNo;
+        } else {
+            // NEW (stock-ledger): no batch -> current stock of the whole godown (was always 0)
+            const row = items[activeItemIndex];
+            availQty = Number(await fetchAvailableStock({ itemId: row?.stock_item_id, godownId: row?.godown_id })) || 0;
         }
 
         const updated = [...items];
@@ -754,6 +766,7 @@ const SalesTransaction = () => {
                 narration,
                 // strict check: the SAVE button passes a click event as the argument
                 confirm_negative_stock: confirmNegative === true ? 1 : 0,
+                request_key: requestKey, // NEW (stock-ledger)
             }).
                 forEach(([key, value]) => { formData.append(key, value ?? ""); });
             formData.append(
@@ -803,10 +816,17 @@ const SalesTransaction = () => {
 
             if (res?.data?.success) {
                 toast({
-                    description: `Sale Created Successfully! Voucher: ${res.data.voucher_no}`,
+                    description: res.data.duplicate_submit
+                        ? `This sale was already saved. Voucher: ${res.data.voucher_no || res.data.sales_id}`
+                        : `Sale Created Successfully! Voucher: ${res.data.voucher_no}`,
                     status: "success",
                     duration: 2000,
                 });
+                // NEW (stock-ledger): deactivated party is allowed here, with a warning
+                if (res.data.ledger_status_warning?.message) {
+                    toast({ description: res.data.ledger_status_warning.message, status: "warning", duration: 5000, isClosable: true });
+                }
+                setRequestKey(newRequestKey());
                 handleReset();
                 loadVoucherNo();
             } else {
@@ -992,11 +1012,23 @@ const SalesTransaction = () => {
                                     <option value="">-- Select Party --</option>
                                     {customerList.map((l) => (
                                         <option key={l.id} value={l.id}>
-                                            {l.ledger_name}
+                                            {/* NEW (stock-ledger): status shown next to the name */}
+                                            {l.ledger_name}{l.ledger_status && l.ledger_status !== "ACTIVE" ? ` — ${ledgerStatusMeta(l.ledger_status).label}` : ""}
                                         </option>
                                     ))}
                                 </Select>
                             </Flex>
+                            {(() => {
+                                // NEW (stock-ledger): direct sale is allowed for a deactivated party, with a warning
+                                const sel = customerList.find((l) => String(l.id) === String(customerLedgerId));
+                                if (!sel || !sel.ledger_status || sel.ledger_status === "ACTIVE") return null;
+                                const meta = ledgerStatusMeta(sel.ledger_status);
+                                return (
+                                    <Badge mt={1} colorScheme={meta.color} whiteSpace="normal">
+                                        Warning: this party is {meta.label}. The sale can still be saved.
+                                    </Badge>
+                                );
+                            })()}
                         </GridItem>
                         <GridItem>
                             <Text {...labelStyle}>Is Consignee</Text>

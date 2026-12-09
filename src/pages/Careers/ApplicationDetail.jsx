@@ -234,15 +234,23 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
                   <SimpleGrid columns={{ base: 1 }} spacing={3}>
                     <FormControl>
                       <FormLabel fontSize="sm">Status</FormLabel>
-                      <Select value={nextStatus} onChange={(e) => { setNextStatus(e.target.value); setRemarksError(""); }}>
-                        {nextStatus && nextStatus !== app.status && nextStatus !== "NEW" && (
-                          <Text fontSize="12px" color="gray.500" mt={1}>
-                            The candidate will be notified by email
-                            {nextStatus === "INTERVIEW_SCHEDULED" ? ". Remarks will be shown to the candidate as interview details." : "."}
-                          </Text>
-                        )}
-                        {statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                      <Select
+                        value={nextStatus}
+                        onChange={(e) => { setNextStatus(e.target.value); setRemarksError(""); }}
+                      >
+                        {statuses.map((s) => (
+                          <option key={s.value} value={s.value}>{s.label}</option>
+                        ))}
                       </Select>
+
+                      {nextStatus && nextStatus !== app.status && nextStatus !== "NEW" && (
+                        <Text fontSize="12px" color="gray.500" mt={1}>
+                          The candidate will be notified by email
+                          {nextStatus === "INTERVIEW_SCHEDULED"
+                            ? ". Remarks will be shown to the candidate as interview details."
+                            : "."}
+                        </Text>
+                      )}
                     </FormControl>
                     <FormControl isInvalid={!!remarksError}>
                       <FormLabel fontSize="sm">Remarks {nextStatus === "REJECTED" ? "(required)" : "(optional)"}</FormLabel>

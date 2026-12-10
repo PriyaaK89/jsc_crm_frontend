@@ -106,6 +106,7 @@ import CreditNoteTxnMasterLayout from "../components/layout/TransactionMasterLay
 import DebitNoteTxnMasterLayout from "../components/layout/TransactionMasterLayout/DebitNoteLayout";
 import ContraTxnMasterLayout from "../components/layout/TransactionMasterLayout/ContraLayout";
 import JournalTxnMasterLayout from "../components/layout/TransactionMasterLayout/JournalLayout";
+import DraftsTxnMasterLayout from "../components/layout/TransactionMasterLayout/DraftsLayout"; // NEW (transaction drafts)
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import TransactionApprovalLayout from "../components/layout/MiscActions/TransactionApprovalLayout";
@@ -334,6 +335,7 @@ function App() {
         <Route path="/transaction-master/debit-note" element={<DebitNoteTxnMasterLayout />} />
         <Route path="/transaction-master/contra" element={<ContraTxnMasterLayout />} />
         <Route path="/transaction-master/journal" element={<JournalTxnMasterLayout />} />
+        <Route path="/transaction-master/drafts" element={<DraftsTxnMasterLayout />} /> {/* NEW (transaction drafts) */}
 
         <Route path="/print/purchase/:id" element={<PurchaseInvoice />} />
         <Route path="/print/payment/:id" element={<PaymentInvoice />} />

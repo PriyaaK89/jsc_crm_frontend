@@ -16,6 +16,8 @@ import {
   FiCheckCircle, FiBookOpen, FiLayers, FiUsers, FiPercent, FiCreditCard, FiSettings,
   FiFileText, FiDollarSign, FiBriefcase, FiShield, FiZap, FiPackage,
 } from "react-icons/fi";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 const toBool = (value) => (value === "Yes" ? 1 : 0);
 const IFSC_REGEX = /^[A-Z]{4}0[A-Z0-9]{6}$/;
@@ -45,6 +47,19 @@ const labelStyles = {
   fontWeight: "600",
   color: "gray.600",
   mb: 1,
+};
+
+const isoToDate = (iso) => {
+  if (!iso) return null;
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+
+// Date -> "2026-12-10"
+const dateToIso = (date) => {
+  if (!date) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };
 
 const Field = ({ label, helper, children, ...rest }) => (
@@ -1709,10 +1724,27 @@ const CreateLedger = () => {
           >
             <Grid templateColumns={gridCols3} gap={3}>
 
-              <Field label="Date">
+              {/* <Field label="Date">
                 <Input {...inputStyles} type="date" name="opening_date"
                   value={formData.opening_date} onChange={handleChange} />
-              </Field>
+              </Field> */}
+
+              <Field label="Date">
+  <DatePicker
+    selected={isoToDate(formData.opening_date)}
+    onChange={(date) =>
+      setFormData((prev) => ({ ...prev, opening_date: dateToIso(date) }))
+    }
+    dateFormat="dd/MM/yyyy"
+    placeholderText="dd/mm/yyyy"
+    customInput={<Input {...inputStyles} />}
+    showMonthDropdown
+    showYearDropdown
+    dropdownMode="select"
+    wrapperClassName="date-full-width"
+    popperProps={{ strategy: "fixed" }}
+  />
+</Field>
 
               <Field label="Current balance">
                 <Input {...inputStyles} type="number" name="opening_balance"

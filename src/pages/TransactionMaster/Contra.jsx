@@ -8,6 +8,10 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import useUsersapi from "../../Apis/GetUsersapi";
 import { AuthContext } from "../../context/AuthContext";
 import { fetchNextVoucherNo } from "../../Apis/commanApi";
+// NEW (transaction drafts)
+import useTransactionDraft from "../../hook/useTransactionDraft";
+import DraftActions from "../../components/Drafts/DraftActions";
+import DraftBanner from "../../components/Drafts/DraftBanner";
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -60,6 +64,19 @@ const Contra = () => {
     const [voucherTypeId, setVoucherTypeId] = useState(null);
     const [bankLedger, setBankLedger] = useState([]);   // for Account dropdown (Bank/Cash)
     const [submitting, setSubmitting] = useState(false);
+
+    // NEW (transaction drafts): restore a saved draft into this form (the voucher number stays the live preview)
+    const draft = useTransactionDraft("CONTRA", {
+        onLoad: (saved) => {
+            const f = saved.formData || {};
+            setFormData((prev) => ({
+                ...emptyForm(),
+                ...f,
+                entries: Array.isArray(f.entries) && f.entries.length ? f.entries : [emptyEntry()],
+                voucher_no: prev.voucher_no,
+            }));
+        },
+    });
 
     const sectionStyle = {
         bg: "white",
@@ -266,6 +283,23 @@ const Contra = () => {
         return true;
     };
 
+    // ── NEW (transaction drafts): Save as Draft — no final checks, nothing posted ──
+    const handleSaveDraft = async () => {
+        const { voucher_no, ...rest } = formData; // eslint-disable-line no-unused-vars
+        const account = bankLedger.find((l) => String(l.id) === String(formData.account_ledger_id));
+        const lines = formData.entries.filter((e) => e.ledger_id || e.amount).length;
+        await draft.saveDraft({
+            formState: { formData: rest },
+            summary: {
+                party_ledger_id: formData.account_ledger_id || null,
+                party_name: account?.ledger_name || null,
+                voucher_date: formData.contra_date || null,
+                total_amount: totalAmount,
+                summary: `${lines} entr${lines === 1 ? "y" : "ies"}`,
+            },
+        });
+    };
+
     // ── submission ────────────────────────────────────────────────────────────
 
     const handleSave = async () => {
@@ -290,6 +324,7 @@ const Contra = () => {
                         transaction_type: e.transaction_type || "E_FUND_TRANSFER",
                         bank_name: e.bank_name || null,
                     })),
+                ...draft.postFields(), // NEW (transaction drafts): draft_id when a draft is open
             };
 
             const res = await API.post(API_ENDPOINTS.CREATE_CONTRA, payload);
@@ -302,6 +337,7 @@ const Contra = () => {
                     duration: 4000,
                     isClosable: true,
                 });
+                draft.handlePosted(); // NEW (transaction drafts)
                 loadVoucherNo();
                 // Reset form and reload voucher no
                 setFormData(emptyForm());
@@ -309,6 +345,7 @@ const Contra = () => {
 
             }
         } catch (error) {
+            if (draft.handlePostError(error)) return; // NEW (transaction drafts)
             console.error("Contra save error:", error);
             toast({
                 title: "Error saving Contra",
@@ -328,6 +365,7 @@ const Contra = () => {
 
     return (
         <Box p={5}>
+            <DraftBanner draft={draft} />{/* NEW (transaction drafts) */}
             <Box>
                 <Grid templateColumns="repeat(2, 1fr)" gap={5} mb={6}>
                     {/* Contra No */}
@@ -609,7 +647,9 @@ const Contra = () => {
                 </FormControl>
 
                 {/* SAVE BUTTON */}
-                <Flex justify="flex-end">
+                <Flex justify="flex-end" gap={3}>
+                    {/* NEW (transaction drafts) */}
+                    <DraftActions draft={draft} onSaveDraft={handleSaveDraft} isDisabled={submitting} />
                     <Button
                         bg="#237086"
                         fontWeight="500"
@@ -620,6 +660,7 @@ const Contra = () => {
                         borderRadius="12px"
                         onClick={handleSave}
                         isLoading={submitting}
+                        isDisabled={draft.saving || draft.loading}
                         loadingText="Saving…"
                     >
                         SAVE

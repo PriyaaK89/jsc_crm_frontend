@@ -16,6 +16,10 @@ import {
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import { useRef } from "react";
+// NEW (transaction drafts)
+import useTransactionDraft from "../../hook/useTransactionDraft";
+import DraftActions from "../../components/Drafts/DraftActions";
+import DraftBanner from "../../components/Drafts/DraftBanner";
 
 // ─── empty item row ───────────────────────────────────────────────────────────
 const emptyItem = () => ({
@@ -187,6 +191,70 @@ const GenerateDebitNote = () => {
             total_amount: Number(total_amount.toFixed(2)),
         };
     }, []);
+
+    // NEW (transaction drafts): restore a saved draft — header, original purchase, item rows,
+    // transport details; reloads the party balance panel and the supplier's purchase list.
+    // The voucher number stays the live preview; saved files are shown in the draft banner.
+    const clearFileInputs = () => {
+        if (billTImageRef.current) billTImageRef.current.value = "";
+        if (dispatchImageRef.current) dispatchImageRef.current.value = "";
+    };
+    const draft = useTransactionDraft("DEBIT_NOTE", {
+        onLoad: async (saved) => {
+            const f = saved.formData || {};
+            setFormData((prev) => ({
+                ...initialForm,
+                ...f,
+                items: Array.isArray(f.items) && f.items.length ? f.items : [emptyItem()],
+                bill_t_image: null,
+                dispatch_doc_image: null,
+                voucher_no: prev.voucher_no,
+                voucher_type_id: prev.voucher_type_id,
+            }));
+            clearFileInputs();
+            setPurchasesBySupplier([]);
+            if (f.supplier_ledger_id) {
+                const details = await fetchLedgerDetailsByID(f.supplier_ledger_id);
+                if (details) {
+                    setSupplierInfo({
+                        current_balance: details.current_balance,
+                        balance_type: details.balance_type,
+                        security_amount: details.security_amount,
+                        credit_limit: details.credit_limit,
+                    });
+                }
+                try {
+                    const res = await API.get(
+                        `${API_ENDPOINTS.GET_PURCHASE_BY_SUPPLIER}?supplier_ledger_id=${f.supplier_ledger_id}`
+                    );
+                    setPurchasesBySupplier(res?.data?.data || []);
+                } catch (err) { console.error(err); }
+            }
+        },
+    });
+
+    // NEW (transaction drafts): Save as Draft — no final checks, nothing posted
+    const handleSaveDraft = async () => {
+        const { voucher_no, voucher_type_id, bill_t_image, dispatch_doc_image, ...rest } = formData; // eslint-disable-line no-unused-vars
+        const supplier = supplierList.find((s) => String(s.id) === String(formData.supplier_ledger_id));
+        const lines = formData.items.filter((i) => i.stock_item_id).length;
+        const saved = await draft.saveDraft({
+            formState: { formData: rest },
+            files: { bill_t_image: formData.bill_t_image, dispatch_doc_image: formData.dispatch_doc_image },
+            summary: {
+                party_ledger_id: formData.supplier_ledger_id || null,
+                party_name: supplier?.ledger_name || null,
+                voucher_date: formData.debit_note_date || null,
+                total_amount: formData.total_amount,
+                summary: `${lines} item${lines === 1 ? "" : "s"}`,
+            },
+        });
+        // the chosen files are now stored with the draft; clear them so they are not uploaded twice
+        if (saved && (formData.bill_t_image || formData.dispatch_doc_image)) {
+            setFormData((prev) => ({ ...prev, bill_t_image: null, dispatch_doc_image: null }));
+            clearFileInputs();
+        }
+    };
 
     // ── generic field change ──────────────────────────────────────────────────
     const handleChange = async (e) => {
@@ -460,6 +528,8 @@ const GenerateDebitNote = () => {
             formPayload.append( "narration", formData.narration );
             if (formData.bill_t_image) { formPayload.append( "bill_t_image", formData.bill_t_image ); }
             if (formData.dispatch_doc_image) { formPayload.append( "dispatch_doc_image", formData.dispatch_doc_image ); }
+            // NEW (transaction drafts): draft_id when a draft is open
+            draft.appendPostFields(formPayload, { bill_t_image: formData.bill_t_image, dispatch_doc_image: formData.dispatch_doc_image });
             formPayload.append(
                 "items",
                 JSON.stringify(
@@ -500,6 +570,7 @@ const GenerateDebitNote = () => {
                     description: `Debit Note Created!\nVoucher No: ${res.data.voucher_no}`,
                     status: "success", duration: 2000,
                 });
+                draft.handlePosted(); // NEW (transaction drafts)
                 setFormData({ ...initialForm });
                 setSupplierInfo({
                     current_balance: "", balance_type: "Dr",
@@ -516,6 +587,7 @@ const GenerateDebitNote = () => {
                 loadVoucherNo();
             }
         } catch (error) {
+            if (draft.handlePostError(error)) return; // NEW (transaction drafts)
             toast({
                 description: `Error: ${error?.response?.data?.message || error.message}`,
                 status: "error", duration: 3000,
@@ -595,6 +667,7 @@ const GenerateDebitNote = () => {
     return (
         <>
             <Box>
+                <DraftBanner draft={draft} />{/* NEW (transaction drafts) */}
 
                 {/* ── Section 1: Voucher Details ── */}
                 <Box {...sectionStyle}>
@@ -1138,6 +1211,8 @@ const GenerateDebitNote = () => {
 
                 {/* ── Save / Reset ── */}
                 <Flex justify="flex-end" mt={2} gap={3}>
+                    {/* NEW (transaction drafts) */}
+                    <DraftActions draft={draft} onSaveDraft={handleSaveDraft} isDisabled={saving} size="sm" />
                     <Button
                         variant="outline" colorScheme="gray" size="sm" px={6}
                         onClick={handleReset}
@@ -1148,6 +1223,7 @@ const GenerateDebitNote = () => {
                         bg="#237086" fontWeight="500" fontSize="14px" color="white"
                         _hover={{ bg: "#1B5A6B" }} px={12} borderRadius="12px"
                         isLoading={saving} loadingText="SAVING..."
+                        isDisabled={draft.saving || draft.loading}
                         onClick={handleSave}
                         boxShadow="0 2px 8px rgba(45,90,61,0.4)"
                     >

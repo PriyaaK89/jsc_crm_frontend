@@ -1,4 +1,5 @@
 import { matchPath } from "react-router-dom";
+import { DRAFT_READ } from "../services/transactionDraftPermissions"; // NEW (transaction drafts)
 
 export const ADMIN_ONLY = "__admin_only__";
 export const SUPER_ADMIN_ONLY = "__super_admin_only__";
@@ -156,6 +157,7 @@ export const ROUTE_PERMISSIONS = [
   ["/transaction-master/debit-note", TXN],
   ["/transaction-master/contra", TXN],
   ["/transaction-master/journal", TXN],
+  ["/transaction-master/drafts", DRAFT_READ], // NEW (transaction drafts): any Transaction Drafts permission
 
   ["/report/emp-attendance-report", ["VIEW_ATTENDANCE_REPORT"]],
   ["/report/emp-visit-report", ["VIEW_VISIT_REPORT"]],

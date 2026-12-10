@@ -443,5 +443,9 @@ export const API_ENDPOINTS = {
   ledger_profile_requirements: "ledger-profile-requirements",
   demo_stock_adjustment: (id) => `/${id}/stock-adjustment`,
   item_stock_report: "reports/item-stock",
+
+  // ── NEW (transaction drafts, Dec 2026) ──
+  transaction_drafts: "transaction-drafts",
+  transaction_draft: (id) => `transaction-drafts/${id}`,
 };
 // 

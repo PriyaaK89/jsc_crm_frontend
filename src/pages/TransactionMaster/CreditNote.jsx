@@ -19,6 +19,10 @@ import {
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import WhatsappMessageModal from "../../components/models/whatsappnotification/WhatsappMessageModal";
+// NEW (transaction drafts)
+import useTransactionDraft from "../../hook/useTransactionDraft";
+import DraftActions from "../../components/Drafts/DraftActions";
+import DraftBanner from "../../components/Drafts/DraftBanner";
 
 // ─── Styles (matching Sales component) ───────────────────────────────────────
 const sectionStyle = {
@@ -208,6 +212,110 @@ const GenerateCreditNote = ({ salesLedger }) => {
   const [tempGodownId, setTempGodownId] = useState("");
 
   const [saving, setSaving] = useState(false);
+
+  // NEW (transaction drafts): restore a saved draft — header, original invoice, item rows,
+  // totals, bill adjustments and transport details. The party balance, the party's invoice
+  // list and the invoice's pending bills are read again so they are current.
+  // The voucher number stays the live preview; saved files are shown in the draft banner.
+  const draft = useTransactionDraft("CREDIT_NOTE", {
+    onLoad: async (s) => {
+      setCreditNoteDate(s.creditNoteDate || new Date().toISOString().slice(0, 10));
+      setCustomerLedgerId(s.customerLedgerId || "");
+      setSalesReturnLedgerId(s.salesReturnLedgerId || "");
+      setOriginalSaleId(s.originalSaleId || "");
+      setOriginalInvoiceNo(s.originalInvoiceNo || "");
+      setAssignEmployee(s.assignEmployee || "");
+      setEmployeeUnderId(s.employeeUnderId || "");
+      setNarration(s.narration || "");
+      setDispatchDocNo(s.dispatchDocNo || "");
+      setTransportName(s.transportName || "");
+      setDestination(s.destination || "");
+      setBillTNo(s.billTNo || "");
+      setVehicleNo(s.vehicleNo || "");
+      setTransportFreight(s.transportFreight ?? 0);
+      setEwayNumber(s.ewayNumber || "");
+      setTransporterGst(s.transporterGst || "");
+      setDeliveryPlace(s.deliveryPlace || "");
+      setSelectedInvoice(s.selectedInvoice || null);
+      setInvoiceSearchQuery(s.invoiceSearchQuery || "");
+      setShowInvoiceDropdown(false);
+      setItems(Array.isArray(s.items) ? s.items : []);
+      setShowItemsTable(!!s.showItemsTable);
+      if (s.totals) setTotals(s.totals);
+      else recalcTotals(Array.isArray(s.items) ? s.items : []);
+      setBillReferences(Array.isArray(s.billReferences) ? s.billReferences : []);
+      setBillRefRows(Array.isArray(s.billRefRows) && s.billRefRows.length ? s.billRefRows : [emptyBillRef()]);
+      if (s.customerInfo) setCustomerInfo(s.customerInfo);
+      setBillTImage(null);
+      setDispatchDocImage(null);
+      if (billTImageRef.current) billTImageRef.current.value = "";
+      if (dispatchDocImageRef.current) dispatchDocImageRef.current.value = "";
+
+      if (s.customerLedgerId) {
+        try {
+          const details = await fetchLedgerDetailsByID(s.customerLedgerId);
+          if (details) {
+            setCustomerInfo({
+              current_balance: details.current_balance || "0",
+              balance_type: details.balance_type || "Dr",
+              security_amount: details.security_amount || "0",
+              credit_limit: details.credit_limit || "Not Specified",
+            });
+          }
+        } catch (err) {
+          console.error(err);
+        }
+        try {
+          const res = await API.get(
+            `${API_ENDPOINTS.GET_SALES_BY_CUSTOMER || "/sales/by-customer"}?customer_ledger_id=${s.customerLedgerId}`
+          );
+          setInvoiceSearchList(res?.data?.data || []);
+        } catch (e) {
+          setInvoiceSearchList([]);
+        }
+        if (s.originalSaleId) {
+          try {
+            const res = await API.get(
+              `${API_ENDPOINTS.GET_SALES_BILL_REFERENCES}?customer_ledger_id=${s.customerLedgerId}&sale_id=${s.originalSaleId}`
+            );
+            setBillReferences(res?.data?.data || []);
+          } catch (e) {
+            console.error("fetch bill references error:", e);
+          }
+        }
+      }
+    },
+  });
+
+  // NEW (transaction drafts): Save as Draft — no final checks, nothing posted
+  const handleSaveDraft = async () => {
+    const customer = customerList.find((c) => String(c.id) === String(customerLedgerId));
+    const lines = items.filter((i) => i.stock_item_id).length;
+    const saved = await draft.saveDraft({
+      formState: {
+        creditNoteDate, customerLedgerId, salesReturnLedgerId, originalSaleId, originalInvoiceNo,
+        assignEmployee, employeeUnderId, narration, dispatchDocNo, transportName, destination,
+        billTNo, vehicleNo, transportFreight, ewayNumber, transporterGst, deliveryPlace,
+        selectedInvoice, invoiceSearchQuery, items, showItemsTable, totals, billReferences,
+        billRefRows, customerInfo,
+      },
+      files: { bill_t_image: billTImage, dispatch_doc_image: dispatchDocImage },
+      summary: {
+        party_ledger_id: customerLedgerId || null,
+        party_name: customer?.ledger_name || null,
+        voucher_date: creditNoteDate || null,
+        total_amount: totals.total_amount,
+        summary: `${lines} item${lines === 1 ? "" : "s"}${invoiceSearchQuery ? ` · Inv ${invoiceSearchQuery}` : ""}`,
+      },
+    });
+    // the chosen files are now stored with the draft; clear them so they are not uploaded twice
+    if (saved && (billTImage || dispatchDocImage)) {
+      setBillTImage(null);
+      setDispatchDocImage(null);
+      if (billTImageRef.current) billTImageRef.current.value = "";
+      if (dispatchDocImageRef.current) dispatchDocImageRef.current.value = "";
+    }
+  };
 
   // ─── Load on mount ────────────────────────────────────────────────────────
   useEffect(() => {
@@ -691,6 +799,8 @@ const GenerateCreditNote = ({ salesLedger }) => {
       if (dispatchDocImage) {
         formData.append("dispatch_doc_image", dispatchDocImage);
       }
+      // NEW (transaction drafts): draft_id when a draft is open
+      draft.appendPostFields(formData, { bill_t_image: billTImage, dispatch_doc_image: dispatchDocImage });
 
       // ==========================
       // ITEMS
@@ -750,6 +860,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
           status: "success",
           duration: 3000,
         });
+        draft.handlePosted(); // NEW (transaction drafts)
         setCreatedCreditNoteId(res.data.credit_note_id);
         openWhatsappModal();
         loadVoucherNo();
@@ -761,6 +872,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
         });
       }
     } catch (err) {
+      if (draft.handlePostError(err)) return; // NEW (transaction drafts)
       toast({
         description: err?.response?.data?.message || err.message,
         status: "error",
@@ -853,6 +965,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
   return (
     <>
       <Box>
+        <DraftBanner draft={draft} />{/* NEW (transaction drafts) */}
 
         {/* ── Section 1: Voucher Details ── */}
         <Box {...sectionStyle}>
@@ -1590,6 +1703,8 @@ const GenerateCreditNote = ({ salesLedger }) => {
 
         {/* ── Save / Reset Buttons ── */}
         <Flex justify="flex-end" mt={2} gap={3}>
+          {/* NEW (transaction drafts) */}
+          <DraftActions draft={draft} onSaveDraft={handleSaveDraft} isDisabled={saving} size="sm" />
           <Button
             variant="outline"
             colorScheme="gray"
@@ -1608,6 +1723,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
             px={12}
             borderRadius="12px"
             isLoading={saving}
+            isDisabled={draft.saving || draft.loading}
             loadingText="SAVING..."
             onClick={handleSave}
             boxShadow="0 2px 8px rgba(45,90,61,0.4)"

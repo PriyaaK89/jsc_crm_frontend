@@ -9,6 +9,10 @@ import {
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import useUsersapi from "../../Apis/GetUsersapi";
+// NEW (transaction drafts)
+import useTransactionDraft from "../../hook/useTransactionDraft";
+import DraftActions from "../../components/Drafts/DraftActions";
+import DraftBanner from "../../components/Drafts/DraftBanner";
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -52,6 +56,17 @@ const Journal = () => {
     const [selectedEntryIndex, setSelectedEntryIndex] = useState(null);
     const [billReferenceData, setBillReferenceData] = useState([]);
     const [billReferenceOptions, setBillReferenceOptions] = useState([]);
+
+    // NEW (transaction drafts): restore a saved draft (rows, amounts, bill allocations, narration);
+    // the voucher number stays the live preview
+    const draft = useTransactionDraft("JOURNAL", {
+        onLoad: (saved) => {
+            const f = saved.formData || {};
+            const entries = Array.isArray(f.entries) && f.entries.length ? f.entries : [emptyEntry("Dr"), emptyEntry("Cr")];
+            setFormData((prev) => ({ ...emptyForm(), ...f, entries, voucher_no: prev.voucher_no }));
+            setShowSecondRow(!!saved.showSecondRow);
+        },
+    });
 
     // ─── styles ───────────────────────────────────────────────────────────────
 
@@ -340,6 +355,22 @@ const Journal = () => {
 
     // ─── submission ───────────────────────────────────────────────────────────
 
+    // NEW (transaction drafts): Save as Draft — no final checks, nothing posted
+    const handleSaveDraft = async () => {
+        const { voucher_no, ...rest } = formData; // eslint-disable-line no-unused-vars
+        const first = ledgerList.find((l) => String(l.id) === String(formData.entries[0]?.ledger_id));
+        await draft.saveDraft({
+            formState: { formData: rest, showSecondRow },
+            summary: {
+                party_ledger_id: formData.entries[0]?.ledger_id || null,
+                party_name: first?.ledger_name || null,
+                voucher_date: formData.journal_date || null,
+                total_amount: totalDebit,
+                summary: formData.narration ? String(formData.narration).slice(0, 120) : null,
+            },
+        });
+    };
+
     const handleSubmit = async () => {
         if (!formData.journal_date) {
             toast({ title: "Date is required", status: "warning", duration: 2500 });
@@ -385,6 +416,7 @@ const Journal = () => {
                 employee_under_id: formData.employee_under_id || "",
                 narration: formData.narration || "",
                 entries,
+                ...draft.postFields(), // NEW (transaction drafts): draft_id when a draft is open
               };
               
               const res = await API.post(
@@ -400,11 +432,13 @@ const Journal = () => {
                     duration: 4000,
                     isClosable: true,
                 });
+                draft.handlePosted(); // NEW (transaction drafts)
                 setFormData(emptyForm());
                 setShowSecondRow(false);
                 loadVoucherNo();
             }
         } catch (err) {
+            if (draft.handlePostError(err)) return; // NEW (transaction drafts)
             console.error("JOURNAL SUBMIT ERROR:", err);
             toast({
                 title: "Error",
@@ -427,6 +461,7 @@ const Journal = () => {
         <Box  maxW="1100px">
 
                 <Box p={4}>
+                    <DraftBanner draft={draft} />{/* NEW (transaction drafts) */}
                     <Grid templateColumns="repeat(3, 1fr)" gap={4} mb={4}>
                         <GridItem>
                             <FormControl>
@@ -649,7 +684,9 @@ const Journal = () => {
                     </FormControl>
 
                     {/* ── SAVE ── */}
-                    <Flex justify="flex-end">
+                    <Flex justify="flex-end" gap={3}>
+                        {/* NEW (transaction drafts) */}
+                        <DraftActions draft={draft} onSaveDraft={handleSaveDraft} isDisabled={submitting} />
                         <Button
                             bg="#237086"
                             color="white"
@@ -660,6 +697,7 @@ const Journal = () => {
                             _hover={{ bg: "#1B5A6B" }}
                             onClick={handleSubmit}
                             isLoading={submitting}
+                            isDisabled={draft.saving || draft.loading}
                             loadingText="Saving…"
                         >
                             Save

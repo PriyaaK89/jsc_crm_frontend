@@ -13,6 +13,10 @@ import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import AdrLinePicker from "../../components/AdditionalDiscount/AdrLinePicker";
 import { Link } from "react-router-dom";
+// NEW (transaction drafts)
+import useTransactionDraft from "../../hook/useTransactionDraft";
+import DraftActions from "../../components/Drafts/DraftActions";
+import DraftBanner from "../../components/Drafts/DraftBanner";
 
 // ─── Styles (matching Purchase) ───────────────────────────────────────────────
 const sectionStyle = {
@@ -248,6 +252,94 @@ const SalesTransaction = () => {
         setPreviewImageSrc(src);
         setPreviewImageTitle(title);
         openImagePreview();
+    };
+
+    // NEW (transaction drafts): restore a saved draft — header, consignee, transport and freight,
+    // tax mode, item rows (godown, batch, quantities, rates, additional discount, taxes), extra
+    // ledgers, totals and the SuperCash choice. The party balance panel is read again so it is
+    // current (the SuperCash question is not asked again: the saved choice is kept).
+    // The voucher number stays the live preview; saved files are shown in the draft banner.
+    const draft = useTransactionDraft("SALE", {
+        onLoad: async (s) => {
+            setSalesDate(s.salesDate || new Date().toISOString().slice(0, 10));
+            setReferenceNo(s.referenceNo || "");
+            setCustomerLedgerId(s.customerLedgerId || "");
+            setSalesLedgerId(s.salesLedgerId || "");
+            setIsConsignee(s.isConsignee ?? "0");
+            setAssignEmployee(s.assignEmployee || "");
+            setEmployeeUnderId(s.employeeUnderId || "");
+            setNarration(s.narration || "");
+            setDealerName(s.dealerName || "");
+            setProprietorName(s.proprietorName || "");
+            setConsigneeContact(s.consigneeContact || "");
+            setConsigneeAddress(s.consigneeAddress || "");
+            setConsigneeGstn(s.consigneeGstn || "");
+            setDispatchDocNo(s.dispatchDocNo || "");
+            setTransportName(s.transportName || "");
+            setDestination(s.destination || "");
+            setBillTNo(s.billTNo || "");
+            setVehicleNo(s.vehicleNo || "");
+            setTransportFreight(s.transportFreight ?? 0);
+            setLocalFreight(s.localFreight ?? 0);
+            setLoadFreight(s.loadFreight ?? 0);
+            setUnloadFreight(s.unloadFreight ?? 0);
+            setEwayNumber(s.ewayNumber || "");
+            setTransporterGst(s.transporterGst || "");
+            setDeliveryPlace(s.deliveryPlace || "");
+            setTaxMode(s.taxMode || "CGST_SGST");
+            setExtraLedgers(Array.isArray(s.extraLedgers) && s.extraLedgers.length ? s.extraLedgers : [emptyExtraLedger()]);
+            setItems(Array.isArray(s.items) && s.items.length ? s.items : [emptyItem()]);
+            if (s.totals) setTotals(s.totals);
+            setIsSuperCashSale(!!s.isSuperCashSale);
+            if (s.customerInfo) setCustomerInfo(s.customerInfo);
+            setDispatchDocImage(null);
+            setBillTImage(null);
+            setFileResetKey((prev) => prev + 1);
+            if (s.customerLedgerId) {
+                try {
+                    const details = await fetchLedgerDetailsByID(s.customerLedgerId);
+                    if (details) {
+                        setCustomerInfo({
+                            current_balance: details.current_balance || "0",
+                            balance_type: details.balance_type || "Dr",
+                            security_amount: details.security_amount || "0",
+                            credit_limit: details.credit_limit || "Not Specified",
+                        });
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+        },
+    });
+
+    // NEW (transaction drafts): Save as Draft — no final checks, nothing posted, no stock check
+    const handleSaveDraft = async () => {
+        const customer = customerList.find((c) => String(c.id) === String(customerLedgerId));
+        const lines = items.filter((i) => i.stock_item_id).length;
+        const saved = await draft.saveDraft({
+            formState: {
+                salesDate, referenceNo, customerLedgerId, salesLedgerId, isConsignee, assignEmployee,
+                employeeUnderId, narration, dealerName, proprietorName, consigneeContact, consigneeAddress,
+                consigneeGstn, dispatchDocNo, transportName, destination, billTNo, vehicleNo,
+                transportFreight, localFreight, loadFreight, unloadFreight, ewayNumber, transporterGst,
+                deliveryPlace, taxMode, extraLedgers, items, totals, isSuperCashSale, customerInfo,
+            },
+            files: { dispatch_doc_image: dispatchDocImage, bill_t_image: billTImage },
+            summary: {
+                party_ledger_id: customerLedgerId || null,
+                party_name: customer?.ledger_name || null,
+                voucher_date: salesDate || null,
+                total_amount: totals.total_amount,
+                summary: `${lines} item${lines === 1 ? "" : "s"}${referenceNo ? ` · Ref ${referenceNo}` : ""}`,
+            },
+        });
+        // the chosen files are now stored with the draft; clear them so they are not uploaded twice
+        if (saved && (dispatchDocImage || billTImage)) {
+            setDispatchDocImage(null);
+            setBillTImage(null);
+            setFileResetKey((prev) => prev + 1);
+        }
     };
 
     // ─── Load on mount ────────────────────────────────────────────────────────
@@ -807,6 +899,8 @@ const SalesTransaction = () => {
             // formData.append( "extra_ledgers", JSON.stringify( extraLedgers ) );
             if (dispatchDocImage) { formData.append("dispatch_doc_image", dispatchDocImage); }
             if (billTImage) { formData.append("bill_t_image", billTImage); }
+            // NEW (transaction drafts): draft_id when a draft is open
+            draft.appendPostFields(formData, { dispatch_doc_image: dispatchDocImage, bill_t_image: billTImage });
 
 
             const res = await API.post(
@@ -827,6 +921,7 @@ const SalesTransaction = () => {
                     toast({ description: res.data.ledger_status_warning.message, status: "warning", duration: 5000, isClosable: true });
                 }
                 setRequestKey(newRequestKey());
+                draft.handlePosted(); // NEW (transaction drafts)
                 handleReset();
                 loadVoucherNo();
             } else {
@@ -838,6 +933,8 @@ const SalesTransaction = () => {
             }
         }  catch (err) {
             const data = err?.response?.data;
+
+            if (draft.handlePostError(err)) return; // NEW (transaction drafts)
 
             if (data?.error_type === "NEGATIVE_STOCK_CONFIRM") {
                 const lines = data.stock_warnings.map((w) => {
@@ -959,6 +1056,7 @@ const SalesTransaction = () => {
     return (
         <>
             <Box>
+                <DraftBanner draft={draft} />{/* NEW (transaction drafts) */}
                 {/* ── Section 1: Voucher Details ── */}
                 <Box {...sectionStyle}>
                     <Box bg="#4f9190" color="white" px={4} py={2} borderTopRadius="md">
@@ -2001,6 +2099,8 @@ const SalesTransaction = () => {
 
                 {/* ── Save / Reset Buttons ── */}
                 <Flex justify="flex-end" mt={2} gap={3}>
+                    {/* NEW (transaction drafts) */}
+                    <DraftActions draft={draft} onSaveDraft={handleSaveDraft} isDisabled={saving} size="sm" />
                     <Button variant="outline" colorScheme="gray" size="sm" px={6} onClick={handleReset}>
                         RESET
                     </Button>
@@ -2013,6 +2113,7 @@ const SalesTransaction = () => {
                         px={12}
                         borderRadius="12px"
                         isLoading={saving}
+                        isDisabled={draft.saving || draft.loading}
                         loadingText="SAVING..."
                         onClick={handleSave}
                         boxShadow="0 2px 8px rgba(45,90,61,0.4)">

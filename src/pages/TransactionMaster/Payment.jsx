@@ -4,6 +4,10 @@ import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import useUsersapi from "../../Apis/GetUsersapi";
 import { AddIcon } from "@chakra-ui/icons";
+// NEW (transaction drafts)
+import useTransactionDraft from "../../hook/useTransactionDraft";
+import DraftActions from "../../components/Drafts/DraftActions";
+import DraftBanner from "../../components/Drafts/DraftBanner";
 
 const emptyEntry = () => ({
     ledger_id: "",
@@ -44,6 +48,23 @@ const PaymentTransaction = () => {
     const [billReferenceData, setBillReferenceData] = useState([]);
     const [submitting, setSubmitting] = useState(false);
     const [billReferenceOptions, setBillReferenceOptions] = useState([]); // raw API data for dropdown
+
+    // NEW (transaction drafts): restore a saved draft (entries, bill allocations, narration ...);
+    // the voucher number stays the live preview; a saved file is shown in the draft banner
+    const [fileInputKey, setFileInputKey] = useState(0);
+    const draft = useTransactionDraft("PAYMENT", {
+        onLoad: (saved) => {
+            const f = saved.formData || {};
+            setFormData((prev) => ({
+                ...emptyForm(),
+                ...f,
+                entries: Array.isArray(f.entries) && f.entries.length ? f.entries : [emptyEntry()],
+                attachment: null,
+                voucher_no: prev.voucher_no,
+            }));
+            setFileInputKey((k) => k + 1);
+        },
+    });
 
 
     // ─── Styles ───────────────────────────────────────────────────────────────────
@@ -491,6 +512,29 @@ const PaymentTransaction = () => {
 
     // ── submission ────────────────────────────────────────────────────────────
 
+    // NEW (transaction drafts): Save as Draft — no final checks, nothing posted
+    const handleSaveDraft = async () => {
+        const { voucher_no, attachment, ...rest } = formData; // eslint-disable-line no-unused-vars
+        const acc = account.find((a) => String(a.id) === String(formData.account_ledger_id));
+        const firstParty = ledger.find((l) => String(l.id) === String(formData.entries[0]?.ledger_id));
+        const saved = await draft.saveDraft({
+            formState: { formData: rest },
+            files: { attachment: formData.attachment },
+            summary: {
+                party_ledger_id: formData.entries[0]?.ledger_id || null,
+                party_name: firstParty?.ledger_name || null,
+                voucher_date: formData.payment_date || null,
+                total_amount: formData.total_amount,
+                summary: acc ? `From ${acc.ledger_name}` : null,
+            },
+        });
+        // the chosen file is now stored with the draft; clear it here so it is not uploaded twice
+        if (saved && formData.attachment) {
+            setFormData((prev) => ({ ...prev, attachment: null }));
+            setFileInputKey((k) => k + 1);
+        }
+    };
+
     const handlePayment = async () => {
         // Basic validation
         if (!formData.payment_date) {
@@ -550,6 +594,7 @@ const PaymentTransaction = () => {
             if (formData.attachment) {
                 fd.append("attachment", formData.attachment);
             }
+            draft.appendPostFields(fd, { attachment: formData.attachment }); // NEW (transaction drafts)
             const res = await API.post(API_ENDPOINTS.CREATE_PAYMENT, fd, {
                 headers: { "Content-Type": "multipart/form-data" },
             });
@@ -562,11 +607,13 @@ const PaymentTransaction = () => {
                     duration: 4000,
                     isClosable: true,
                 });
+                draft.handlePosted(); // NEW (transaction drafts)
                 // Reset form
                 setFormData(emptyForm());
                 loadVoucherNo();
             }
         } catch (err) {
+            if (draft.handlePostError(err)) return; // NEW (transaction drafts)
             console.error(err);
             toast({
                 title: "Error",
@@ -610,6 +657,7 @@ const PaymentTransaction = () => {
 
     return (
         <Box p={5}>
+            <DraftBanner draft={draft} />{/* NEW (transaction drafts) */}
 
             {/* ── TOP FORM ── */}
             <Grid templateColumns="repeat(2, 1fr)" gap={5} mb={6}>
@@ -799,7 +847,7 @@ const PaymentTransaction = () => {
             <Box mb={5}>
                 <FormControl isRequired>
                     <FormLabel>Upload Document</FormLabel>
-                    <Input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={handleFileChange} p={1} />
+                    <Input key={fileInputKey} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={handleFileChange} p={1} />
                 </FormControl>
             </Box>
 
@@ -816,7 +864,9 @@ const PaymentTransaction = () => {
             </Box>
 
             {/* ── SAVE ── */}
-            <Flex justify="flex-end" mt={6}>
+            <Flex justify="flex-end" mt={6} gap={3}>
+                {/* NEW (transaction drafts) */}
+                <DraftActions draft={draft} onSaveDraft={handleSaveDraft} isDisabled={submitting} />
                 <Button
                     bg="#237086" fontWeight="500"
                     fontSize="14px" color="white"
@@ -824,6 +874,7 @@ const PaymentTransaction = () => {
                     px={8} borderRadius="12px"
                     onClick={handlePayment}
                     isLoading={submitting}
+                    isDisabled={draft.saving || draft.loading}
                     loadingText="Saving…">
                     Save Payment
                 </Button>

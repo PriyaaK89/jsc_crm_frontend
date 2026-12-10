@@ -9,6 +9,10 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import useUsersapi from "../../Apis/GetUsersapi";
 import { AuthContext } from "../../context/AuthContext";
 import WhatsappMessageModal from "../../components/models/whatsappnotification/WhatsappMessageModal";
+// NEW (transaction drafts)
+import useTransactionDraft from "../../hook/useTransactionDraft";
+import DraftActions from "../../components/Drafts/DraftActions";
+import DraftBanner from "../../components/Drafts/DraftBanner";
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -67,6 +71,23 @@ const Receipt = () => {
 
     const [submitting, setSubmitting] = useState(false);
     const [pendingBills, setPendingBills] = useState([]);
+
+    // NEW (transaction drafts): restore a saved draft (entries, bill allocations, narration ...);
+    // the voucher number stays the live preview; a saved file is shown in the draft banner
+    const [fileInputKey, setFileInputKey] = useState(0);
+    const draft = useTransactionDraft("RECEIPT", {
+        onLoad: (saved) => {
+            const f = saved.formData || {};
+            setFormData((prev) => ({
+                ...emptyForm(),
+                ...f,
+                entries: Array.isArray(f.entries) && f.entries.length ? f.entries : [emptyEntry()],
+                attachment: null,
+                voucher_no: prev.voucher_no,
+            }));
+            setFileInputKey((k) => k + 1);
+        },
+    });
     const { auth } = useContext(AuthContext)
     console.log("userID: ", auth?.user?.id)
     const userID = auth?.user?.id
@@ -593,6 +614,29 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
 
     // ── submission ───────────────────────────────────────────────────────────────
 
+    // NEW (transaction drafts): Save as Draft — no final checks, nothing posted
+    const handleSaveDraft = async () => {
+        const { voucher_no, attachment, ...rest } = formData; // eslint-disable-line no-unused-vars
+        const acc = account.find((a) => String(a.id) === String(formData.account_ledger_id));
+        const firstParty = ledger.find((l) => String(l.id) === String(formData.entries[0]?.ledger_id));
+        const saved = await draft.saveDraft({
+            formState: { formData: rest },
+            files: { attachment: formData.attachment },
+            summary: {
+                party_ledger_id: formData.entries[0]?.ledger_id || null,
+                party_name: firstParty?.ledger_name || null,
+                voucher_date: formData.receipt_date || null,
+                total_amount: formData.total_amount,
+                summary: acc ? `Into ${acc.ledger_name}` : null,
+            },
+        });
+        // the chosen file is now stored with the draft; clear it here so it is not uploaded twice
+        if (saved && formData.attachment) {
+            setFormData((prev) => ({ ...prev, attachment: null }));
+            setFileInputKey((k) => k + 1);
+        }
+    };
+
     const handleSave = async () => {
         if (!formData.receipt_date) {
             toast({ title: "Date is required", status: "warning", duration: 2500 });
@@ -658,6 +702,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
             if (formData.attachment) {
                 fd.append("attachment", formData.attachment);
             }
+            draft.appendPostFields(fd, { attachment: formData.attachment }); // NEW (transaction drafts)
 
             const res = await API.post(API_ENDPOINTS.CREATE_RECEIPT, fd, {
                 headers: { "Content-Type": "multipart/form-data" },
@@ -672,12 +717,14 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                     isClosable: true,
                 });
 
+                draft.handlePosted(); // NEW (transaction drafts)
                 setCreatedReceiptId(res.data.receipt_id); // <-- capture id
                 onWhatsappModalOpen();
                 setFormData(emptyForm());
                 await loadVoucherNo();
             }
         } catch (err) {
+            if (draft.handlePostError(err)) return; // NEW (transaction drafts)
             console.log("FULL ERROR =>", err);
             console.log("RESPONSE =>", err.response);
             console.log("DATA =>", err.response?.data);
@@ -780,6 +827,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                 isSending={sendingWhatsapp}
             />
             <Box p={5}>
+                <DraftBanner draft={draft} />{/* NEW (transaction drafts) */}
 
                 {/* ── TOP FORM ── */}
                 <Grid templateColumns="repeat(2, 1fr)" gap={5} mb={6}>
@@ -995,7 +1043,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                 <Box mb={5}>
                     <FormControl>
                         <FormLabel>Upload Document</FormLabel>
-                        <Input {...inputStyle} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={handleFileChange} p={1} />
+                        <Input key={fileInputKey} {...inputStyle} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={handleFileChange} p={1} />
                     </FormControl>
                 </Box>
 
@@ -1014,7 +1062,9 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                 </Box>
 
                 {/* ── SAVE ── */}
-                <Flex justify="flex-end" mt={6}>
+                <Flex justify="flex-end" mt={6} gap={3}>
+                    {/* NEW (transaction drafts) */}
+                    <DraftActions draft={draft} onSaveDraft={handleSaveDraft} isDisabled={submitting} />
                     <Button
                         bg="#237086"
                         fontWeight="500"
@@ -1025,6 +1075,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                         borderRadius="12px"
                         onClick={handleSave}
                         isLoading={submitting}
+                        isDisabled={draft.saving || draft.loading}
                         loadingText="Saving…" >
                         Save Receipt
                     </Button>

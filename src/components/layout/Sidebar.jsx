@@ -66,6 +66,7 @@ import {
   MdRemoveCircleOutline,
   MdSyncAlt,
   MdBook,
+  MdDrafts, // NEW (transaction drafts)
   MdAssessment,
   MdEventAvailable,
   MdFmdGood,
@@ -339,6 +340,7 @@ const Newsidebar = () => {
         { label: "Debit Note", path: "/transaction-master/debit-note", icon: MdRemoveCircleOutline },
         { label: "Contra", path: "/transaction-master/contra", icon: MdSyncAlt },
         { label: "Journal", path: "/transaction-master/journal", icon: MdBook },
+        { label: "Transaction Drafts", path: "/transaction-master/drafts", icon: MdDrafts }, // NEW (transaction drafts)
       ]
     },
 

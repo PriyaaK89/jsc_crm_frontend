@@ -22,6 +22,10 @@ import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import { AddIcon } from "@chakra-ui/icons";
 import { useRef } from "react";
+// NEW (transaction drafts)
+import useTransactionDraft from "../../hook/useTransactionDraft";
+import DraftActions from "../../components/Drafts/DraftActions";
+import DraftBanner from "../../components/Drafts/DraftBanner";
 
 // ─── Empty item template ──────────────────────────────────────────────────────
 const emptyItem = () => ({
@@ -244,6 +248,66 @@ const Purchase = () => {
     );
 
     const [saving, setSaving] = useState(false);
+
+    // NEW (transaction drafts): restore a saved draft — every header field, item row (godown,
+    // batch, quantities, rates, taxes), additional ledgers and the party balance panel.
+    // The voucher number stays the live preview; saved files are shown in the draft banner.
+    const clearFileInputs = () => {
+        if (billTImageRef.current) billTImageRef.current.value = "";
+        if (dispatchDocImageRef.current) dispatchDocImageRef.current.value = "";
+    };
+    const draft = useTransactionDraft("PURCHASE", {
+        onLoad: async (saved) => {
+            const f = saved.formData || {};
+            setFormData((prev) => ({
+                ...initialForm,
+                ...f,
+                items: Array.isArray(f.items) && f.items.length ? f.items : [emptyItem()],
+                bill_t_image: null,
+                dispatch_doc_image: null,
+                voucher_no: prev.voucher_no,
+                voucher_type_id: prev.voucher_type_id,
+            }));
+            setExtraLedgers(Array.isArray(saved.extraLedgers) && saved.extraLedgers.length
+                ? saved.extraLedgers
+                : Array.from({ length: 1 }, emptyLedger));
+            clearFileInputs();
+            if (f.supplier_ledger_id) {
+                const details = await fetchLedgerDetailsByID(f.supplier_ledger_id);
+                if (details) {
+                    setSupplierInfo({
+                        current_balance: details.current_balance,
+                        balance_type: details.balance_type,
+                        security_amount: details.security_amount,
+                        credit_limit: details.credit_limit,
+                    });
+                }
+            }
+        },
+    });
+
+    // NEW (transaction drafts): Save as Draft — no final checks, nothing posted
+    const handleSaveDraft = async () => {
+        const { voucher_no, voucher_type_id, bill_t_image, dispatch_doc_image, ...rest } = formData; // eslint-disable-line no-unused-vars
+        const supplier = supplierList.find((s) => String(s.id) === String(formData.supplier_ledger_id));
+        const lines = formData.items.filter((i) => i.stock_item_id).length;
+        const saved = await draft.saveDraft({
+            formState: { formData: rest, extraLedgers },
+            files: { bill_t_image: formData.bill_t_image, dispatch_doc_image: formData.dispatch_doc_image },
+            summary: {
+                party_ledger_id: formData.supplier_ledger_id || null,
+                party_name: supplier?.ledger_name || null,
+                voucher_date: formData.purchase_date || null,
+                total_amount: formData.total_amount,
+                summary: `${lines} item${lines === 1 ? "" : "s"}${formData.supplier_invoice_no ? ` · Inv ${formData.supplier_invoice_no}` : ""}`,
+            },
+        });
+        // the chosen files are now stored with the draft; clear them so they are not uploaded twice
+        if (saved && (formData.bill_t_image || formData.dispatch_doc_image)) {
+            setFormData((prev) => ({ ...prev, bill_t_image: null, dispatch_doc_image: null }));
+            clearFileInputs();
+        }
+    };
 
     // ─── Load on mount ─────────────────────────────────────────────────────────
     useEffect(() => {
@@ -666,6 +730,8 @@ const Purchase = () => {
             // Append files
             if (formData.bill_t_image) { payload.append("bill_t_image", formData.bill_t_image); }
             if (formData.dispatch_doc_image) { payload.append("dispatch_doc_image", formData.dispatch_doc_image); }
+            // NEW (transaction drafts): draft_id when a draft is open
+            draft.appendPostFields(payload, { bill_t_image: formData.bill_t_image, dispatch_doc_image: formData.dispatch_doc_image });
            
             const response = await createPurchase(payload);
             if (response.success) {
@@ -674,6 +740,7 @@ const Purchase = () => {
                     status: "success",
                     duration: 1500
                 })
+                draft.handlePosted(); // NEW (transaction drafts)
                 setFormData({ ...initialForm });
                 setExtraLedgers(Array.from({ length: 1 }, emptyLedger));
                 loadVoucherNo();
@@ -686,6 +753,7 @@ const Purchase = () => {
                 }
             }
         }catch (error) {
+    if (draft.handlePostError(error)) return; // NEW (transaction drafts)
     console.error(error);
 
     toast({
@@ -707,6 +775,7 @@ const Purchase = () => {
         <>
             {/* Main card */}
             <Box>
+                <DraftBanner draft={draft} />{/* NEW (transaction drafts) */}
                 <Box {...sectionStyle}>
                     <Box justify="space-between" align="center" bg="#4f9190" color="white" px={4} py={2} borderTopRadius="md">
                         <Text fontWeight="500" fontSize="sm" textAlign="left"> Voucher Details</Text>
@@ -1401,6 +1470,8 @@ const Purchase = () => {
 
                 {/* ── Save button ── */}
                 <Flex justify="flex-end" mt={2} gap={3}>
+                    {/* NEW (transaction drafts) */}
+                    <DraftActions draft={draft} onSaveDraft={handleSaveDraft} isDisabled={saving} size="sm" />
                     <Button
                         variant="outline"
                         colorScheme="gray"
@@ -1421,6 +1492,7 @@ const Purchase = () => {
                         px={12}
                         borderRadius="12px"
                         isLoading={saving}
+                        isDisabled={draft.saving || draft.loading}
                         loadingText="SAVING..."
                         onClick={handleSave}
                         boxShadow="0 2px 8px rgba(45,90,61,0.4)" >

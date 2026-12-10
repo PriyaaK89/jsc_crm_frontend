@@ -208,7 +208,8 @@ const CandidateApplications = () => {
                       <Text>Current: {a.current_ctc || "-"}</Text>
                       <Text>Expected: {a.expected_ctc || "-"}</Text>
                     </Td>
-                    <Td>{fmtDateTime(a.created_at)}</Td>
+                    {/* <Td>{fmtDateTime(a.created_at)}</Td> */}
+                    <Td>{a.created_at}</Td>
                     <Td>
                       <Badge colorScheme={APP_STATUS_COLOR[a.status] || "gray"}>{a.status_label}</Badge>
                       {a.status_updated_by_name && <Text fontSize="11px" color="gray.500">{a.status_updated_by_name}</Text>}

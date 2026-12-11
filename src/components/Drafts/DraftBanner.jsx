@@ -29,6 +29,11 @@ const DraftBanner = ({ draft }) => {
         </HStack>
         <Link fontSize="12px" color="teal.700" onClick={draft.closeDraft}>Close draft</Link>
       </Flex>
+      {draft.readOnly && (
+        <Text fontSize="12px" color="red.700" mt={1}>
+          View only{d.created_by_name ? ` — this draft belongs to ${d.created_by_name}` : ""}. You cannot save or post it; close the draft to enter a new transaction.
+        </Text>
+      )}
       {draft.savedAttachments.length > 0 && (
         <Box mt={2}>
           <Text fontSize="12px" color="gray.700" mb={1}>Files saved with this draft (used when posting unless you choose a new file or untick):</Text>

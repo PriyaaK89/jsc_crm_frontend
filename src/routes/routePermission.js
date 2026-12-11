@@ -1,5 +1,6 @@
 import { matchPath } from "react-router-dom";
 import { DRAFT_READ } from "../services/transactionDraftPermissions"; // NEW (transaction drafts)
+import { AREA_VIEW } from "../services/areaAssignmentPermissions"; // NEW (Area Assignment permissions)
 
 export const ADMIN_ONLY = "__admin_only__";
 export const SUPER_ADMIN_ONLY = "__super_admin_only__";
@@ -192,7 +193,7 @@ export const ROUTE_PERMISSIONS = [
   ["/misc/transaction-documents", [FIN]],
   ["/misc/emp-penalty", ["penalty_send"]],
   ["/misc/assign-task-to-employee", ["TASK_ASSIGN_ANY", TASK_ASSIGNER]],
-  ["/misc/assign-areas-to-employee", [ADMIN_ONLY]],
+  ["/misc/assign-areas-to-employee", AREA_VIEW], // NEW (Area Assignment permissions): was [ADMIN_ONLY]; Admin / Super Admin still pass
   ["/misc/beatPlan", ["VIEW_BEAT_PLAN"]],
   ["/chat/monitor", ["chat_view_all"]],
 

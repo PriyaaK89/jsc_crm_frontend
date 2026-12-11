@@ -13,5 +13,6 @@ export default function useDraftPermissions() {
     canEdit: can(DRAFT_EDIT),
     canDelete: can(DRAFT_DELETE),
     canManageAll: can([DRAFT_CODES.MANAGE_ALL]),
+    canSeeAll: can([DRAFT_CODES.MANAGE_ALL, DRAFT_CODES.REVIEW_ALL]),
   };
 }

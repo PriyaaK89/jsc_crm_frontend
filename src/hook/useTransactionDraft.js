@@ -182,6 +182,8 @@ export default function useTransactionDraft(transactionType, { onLoad } = {}) {
     draft,
     draftId: draft?.id || null,
     isDraftOpen: !!draft,
+    // another user's draft opened with REVIEW_ALL_TRANSACTION_DRAFTS only: look, don't post
+    readOnly: !!draft && draft.can_post === false,
     loading,
     saving,
     savedAttachments,

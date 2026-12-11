@@ -26,7 +26,7 @@ const TransactionDrafts = () => {
   const [page, setPage] = useState(1);
   const [rows, setRows] = useState([]);
   const [pagination, setPagination] = useState(null);
-  const [isAdmin, setIsAdmin] = useState(false); // true = sees every user's drafts (Admin / MANAGE_ALL)
+  const [isAdmin, setIsAdmin] = useState(false); // true = sees every user's drafts (Admin / MANAGE_ALL / REVIEW_ALL)
   const [owner, setOwner] = useState(""); // "" = all users, "me" = only mine (users who see all)
   const { can } = usePermissions();
   // Post opens the transaction form, so the user must also be allowed to open that form
@@ -46,7 +46,7 @@ const TransactionDrafts = () => {
       });
       setRows(res?.data?.data || []);
       setPagination(res?.data?.pagination || null);
-      setIsAdmin(!!res?.data?.can_manage_all);
+      setIsAdmin(!!res?.data?.can_see_all);
     } catch (e) {
       setRows([]);
       setPagination(null);

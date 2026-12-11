@@ -697,7 +697,7 @@ const Journal = () => {
                             _hover={{ bg: "#1B5A6B" }}
                             onClick={handleSubmit}
                             isLoading={submitting}
-                            isDisabled={draft.saving || draft.loading}
+                            isDisabled={draft.saving || draft.loading || draft.readOnly}
                             loadingText="Saving…"
                         >
                             Save

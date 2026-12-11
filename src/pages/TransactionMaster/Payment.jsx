@@ -874,7 +874,7 @@ const PaymentTransaction = () => {
                     px={8} borderRadius="12px"
                     onClick={handlePayment}
                     isLoading={submitting}
-                    isDisabled={draft.saving || draft.loading}
+                    isDisabled={draft.saving || draft.loading || draft.readOnly}
                     loadingText="Saving…">
                     Save Payment
                 </Button>

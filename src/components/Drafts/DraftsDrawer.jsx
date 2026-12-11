@@ -25,7 +25,7 @@ const DraftsDrawer = ({ isOpen, onClose, transactionType, currentDraftId, onCoun
     try {
       const res = await listDrafts({ transaction_type: transactionType, status: "DRAFT", search, limit: 50 });
       setRows(res?.data?.data || []);
-      setCanManageAll(!!res?.data?.can_manage_all);
+      setCanManageAll(!!res?.data?.can_see_all); // sees other users' drafts (MANAGE_ALL or REVIEW_ALL)
       onCountChange && onCountChange(res?.data?.pagination?.total || 0);
     } catch (e) {
       setRows([]);

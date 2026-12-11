@@ -46,6 +46,9 @@ import {
 
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
+// NEW (Area Assignment permissions): View-only users see assignments but cannot change them
+import { usePermissions } from "../../context/PermissionContext";
+import { AREA_UPDATE } from "../../services/areaAssignmentPermissions";
 
 /* =====================================================
    CONSTANTS & HELPERS
@@ -729,6 +732,8 @@ const AreaPicker = ({ unit, levels, selected, onChange }) => {
 
 const AssignArea = () => {
   const toast = useToast();
+  const { can } = usePermissions();
+  const canEdit = can(AREA_UPDATE); // UPDATE_AREA_ASSIGNMENT (Admin / Super Admin: always)
 
   const [roles, setRoles] = useState([]);
   const [role, setRole] = useState("");
@@ -910,6 +915,7 @@ const AssignArea = () => {
   /* ---------- Submit assignment ---------- */
 
   const handleSubmit = async (withOverride = false) => {
+    if (!canEdit) return; // NEW (Area Assignment permissions): view-only (the server refuses too)
     if (submitting) return;
 
     const ids = Object.values(selected).map((item) => Number(item.id));
@@ -1089,6 +1095,11 @@ const AssignArea = () => {
             Assign geographical areas to employees according to
             their roles and manager coverage.
           </Text>
+          {!canEdit && (
+            <Text fontSize="sm" color="orange.600" mt={2} maxW="650px">
+              View only: you can see employees' assigned areas but not change them.
+            </Text>
+          )}
         </Box>
 
         <Badge
@@ -1255,6 +1266,8 @@ const AssignArea = () => {
                 </Text>
               </Flex>
             ) : cfg && employeeId ? (
+              // View-only users: a disabled fieldset makes every control of the picker read only
+              <Box as="fieldset" disabled={!canEdit} border="none" m={0} p={0} minW={0}>
               <AreaPicker
                 key={`${role}-${employeeId}`}
                 unit={cfg.unit}
@@ -1270,6 +1283,7 @@ const AssignArea = () => {
                   }
                 }}
               />
+              </Box>
             ) : (
               <Flex
                 direction="column"
@@ -1438,6 +1452,7 @@ const AssignArea = () => {
                   Reset form
                 </Button>
 
+                {canEdit && (
                 <Button
                   bg={PRIMARY}
                   color="white"
@@ -1464,6 +1479,7 @@ const AssignArea = () => {
                     ? "Clear assigned areas"
                     : "Save assignment"}
                 </Button>
+                )}
               </HStack>
             </Flex>
           </SectionCard>
@@ -1608,7 +1624,7 @@ const AssignArea = () => {
                             mt={0.5}
                             onClick={() => removeSelected(area.id)}
                             aria-label={`Remove ${area.label}`}
-                            isDisabled={submitting}
+                            isDisabled={submitting || !canEdit}
                           />
                         </Tag>
                       </WrapItem>
@@ -1618,7 +1634,7 @@ const AssignArea = () => {
               </Box>
             )}
 
-            {selectedList.length > 0 && (
+            {canEdit && selectedList.length > 0 && (
               <Button
                 mt={4}
                 size="sm"

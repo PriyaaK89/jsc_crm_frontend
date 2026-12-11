@@ -2113,7 +2113,7 @@ const SalesTransaction = () => {
                         px={12}
                         borderRadius="12px"
                         isLoading={saving}
-                        isDisabled={draft.saving || draft.loading}
+                        isDisabled={draft.saving || draft.loading || draft.readOnly}
                         loadingText="SAVING..."
                         onClick={handleSave}
                         boxShadow="0 2px 8px rgba(45,90,61,0.4)">

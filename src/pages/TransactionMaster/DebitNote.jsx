@@ -1223,7 +1223,7 @@ const GenerateDebitNote = () => {
                         bg="#237086" fontWeight="500" fontSize="14px" color="white"
                         _hover={{ bg: "#1B5A6B" }} px={12} borderRadius="12px"
                         isLoading={saving} loadingText="SAVING..."
-                        isDisabled={draft.saving || draft.loading}
+                        isDisabled={draft.saving || draft.loading || draft.readOnly}
                         onClick={handleSave}
                         boxShadow="0 2px 8px rgba(45,90,61,0.4)"
                     >

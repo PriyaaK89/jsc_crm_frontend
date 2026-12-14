@@ -418,6 +418,13 @@ const Newsidebar = () => {
       ]
     },
     {
+      // Incentive Management: one page with the approved design's tabs (the old incentive screens were removed)
+      label: "Incentives", key: "incentives", icon: MdAttachMoney,
+      children: [
+        { label: "Incentive Management", path: "/incentives/manage", icon: MdAttachMoney },
+      ]
+    },
+    {
       label: "Misc", key: "misc", icon: MdApps,
       children: [
         { label: "Activate/Deactivate Voucher", path: "/misc/voucher-action", icon: MdToggleOn },

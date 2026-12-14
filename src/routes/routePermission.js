@@ -241,6 +241,25 @@ export const ROUTE_PERMISSIONS = [
   ["/additional-discount/approval-matrix", ADR_ANY],
   ["/additional-discount/settings", [ADR_CODES.SETTINGS]],
 
+  // Incentive Management: any logged-in user; the page shows tabs by permission (decision 30)
+  // and the server checks every request. The old incentive addresses only redirect to a tab.
+  ["/incentives", []],
+  ["/incentives/my", []],
+  ["/incentives/my/:id", []],
+  ["/incentives/team", []],
+  ["/incentives/approvals", []],
+  ["/incentives/dashboard", []],
+  ["/incentives/schemes", []],
+  ["/incentives/schemes/new", []],
+  ["/incentives/schemes/:id", []],
+  ["/incentives/schemes/:id/edit", []],
+  ["/incentives/calculations", []],
+  ["/incentives/calculations/:id", []],
+  ["/incentives/reports/unattributed-credit-notes", []],
+  ["/incentives/settings", []],
+  ["/incentives/audit", []],
+  ["/incentives/manage", []],
+
   ["/product-demo/view-demo-request/:id", []],
   ["/product-demo/crop/create-crop", ["crop_manage"]],
   ["/product-demo/demo-results", DEMO],

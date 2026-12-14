@@ -156,6 +156,9 @@ import AdrUtilization from "../pages/AdditionalDiscount/AdrUtilization";
 import AdrReports from "../pages/AdditionalDiscount/AdrReports";
 import AdrApprovalMatrix from "../pages/AdditionalDiscount/AdrApprovalMatrix";
 import AdrSettings from "../pages/AdditionalDiscount/AdrSettings";
+// NEW (Incentive Management, Release 1)
+import IncLayout from "../components/layout/Incentives/IncLayout";
+import IncentiveManagementPage from "../pages/IncentiveManagement/IncentiveManagementPage"; // NEW (Incentive Management, prototype match)
 import DemoResultsList from "../pages/ProductDemo/DemoResultsList";
 import DemoResultsView from "../pages/ProductDemo/DemoResultsView";
 import ViewAllIndividualTargetsLayout from "../components/layout/BusinessDevelopment/ViewAllIndividualTragetslayout";
@@ -402,6 +405,19 @@ function App() {
         <Route path="/additional-discount/reports" element={<AdrLayout crumbs={[{ label: "Reports" }]}><AdrReports /></AdrLayout>} />
         <Route path="/additional-discount/approval-matrix" element={<AdrLayout crumbs={[{ label: "Approval Matrix" }]}><AdrApprovalMatrix /></AdrLayout>} />
         <Route path="/additional-discount/settings" element={<AdrLayout crumbs={[{ label: "Settings" }]}><AdrSettings /></AdrLayout>} />
+
+        {/* Incentive Management: one page (the prototype's 23 tabs, ?tab=&month=). The old incentive
+            screens were removed; their addresses redirect to the matching tab so old links still work. */}
+        <Route path="/incentives" element={<Navigate to="/incentives/manage" replace />} />
+        {[
+          ["/incentives/my", "my"], ["/incentives/my/:id", "my"], ["/incentives/team", "team"],
+          ["/incentives/approvals", "approval"], ["/incentives/dashboard", "dashboard"],
+          ["/incentives/schemes", "active"], ["/incentives/schemes/new", "create"], ["/incentives/schemes/:id", "active"],
+          ["/incentives/schemes/:id/edit", "active"], ["/incentives/calculations", "calculation"],
+          ["/incentives/calculations/:id", "calculation"], ["/incentives/reports/unattributed-credit-notes", "reports"],
+          ["/incentives/settings", "settings"], ["/incentives/audit", "audit"],
+        ].map(([path, tab]) => <Route key={path} path={path} element={<Navigate to={`/incentives/manage?tab=${tab}`} replace />} />)}
+        <Route path="/incentives/manage" element={<IncLayout crumbs={[{ label: "Incentive Management" }]}><IncentiveManagementPage /></IncLayout>} />
 
       </Routes>
       </PermissionGate>

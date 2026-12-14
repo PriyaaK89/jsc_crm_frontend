@@ -90,13 +90,25 @@ export const INBOX_CATEGORIES = {
     route: (n) => (n.ref_id ? `/hr-mgmt/careers/applications?id=${n.ref_id}` : "/hr-mgmt/careers/applications"),
     actionTypes: ["CAREER_APPLICATION_NEW"],
   },
+  // NEW (Incentive Management) — INC_SCHEME_ASSIGNED / INC_APPROVED / INC_PAID go to the employee,
+  // INC_DISPUTE_RAISED to Admin, Super Admin and Resolve Incentive Disputes holders
+  INC: {
+    title: "Incentive Notifications",
+    empty: "No incentive notifications",
+    emptyHint: "Scheme assignments, approvals, payments and disputes appear here.",
+    gradient: "linear(to-r, green.800, green.600)",
+    accent: "green",
+    // ref_id = assignment id (assigned), calculation id (approved / paid) or dispute id (dispute)
+    route: (n) => (String(n.type || "") === "INC_DISPUTE_RAISED" ? "/incentives/manage?tab=disputes" : "/incentives/manage?tab=my"),
+    actionTypes: ["INC_DISPUTE_RAISED"],
+  },
 };
 
 const PAGE_SIZE = 30;
 
 const typeLabel = (type) =>
   String(type || "")
-    .replace(/^(ABS|BP|ADR|LEAVE|AGR|CAREER)_/, "")
+    .replace(/^(ABS|BP|ADR|LEAVE|AGR|CAREER|INC)_/, "")
     .replaceAll("_", " ")
     .toLowerCase();
 

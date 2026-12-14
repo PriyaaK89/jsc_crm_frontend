@@ -120,6 +120,7 @@ const NotificationBtn = () => {
         leave: Number(by.LEAVE) || 0,
         agr: Number(by.AGR) || 0, // NEW — distributor agreement requests
         career: Number(by.CAREER) || 0, // NEW (careers) — new job applications
+        inc: Number(by.INC) || 0, // NEW (Incentive Management) — scheme assigned / approved / paid / disputes
       }));
     } catch (err) {
       console.log(err);
@@ -186,6 +187,11 @@ const NotificationBtn = () => {
     // NEW (careers) — new job applications: VIEW_JOB_APPLICATIONS holders (admins pass can()), or anybody with an unread one
     ...(counts.career > 0 || can(["VIEW_JOB_APPLICATIONS"])
       ? [{ label: "Recruitment", count: counts.career || 0, inbox: "CAREER" }]
+      : []),
+    // NEW (Incentive Management) — separate "Incentives" category (decision 39): anybody with an unread
+    // incentive notification, plus dispute resolvers
+    ...(counts.inc > 0 || can(["RESOLVE_INCENTIVE_DISPUTES"])
+      ? [{ label: "Incentives", count: counts.inc || 0, inbox: "INC" }]
       : []),
     { label: "E-Way Bill" },
     { label: "Whatsapp" },

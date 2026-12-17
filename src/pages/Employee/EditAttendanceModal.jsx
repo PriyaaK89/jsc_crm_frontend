@@ -25,9 +25,11 @@ const LABELS = {
   travel_mode: "Travel Mode",
   work_type: "Work Type",
   vehicle_type: "Vehicle Type",
+  field_work_type: "Field Work Type",
   location_off_count: "Location Off Count",
 };
 const WORK_LABEL = { office: "Office", field: "Field", wfh: "Work From Home" };
+const FIELD_WORK_LABEL = { city: "Local", tour: "Tour" }; // APK "Working Area"
 const TRAVEL_LABEL = { public: "Public", private: "Private", company: "Company" };
 const VEHICLE_LABEL = { two_wheeler: "Two Wheeler", four_wheeler: "Four Wheeler" };
 const UNIT_LABEL = { auto: "Calculate from working hours", full: "Full Day", half: "Half Day", absent: "Absent" };
@@ -61,6 +63,7 @@ const showValue = (key, v) => {
   if (key === "late_login") return Number(v) === 1 || v === true ? "Yes" : "No";
   if (key === "attendance_unit") return UNIT_LABEL[v] || v;
   if (key === "work_type") return WORK_LABEL[v] || v;
+  if (key === "field_work_type") return FIELD_WORK_LABEL[v] || v;
   if (key === "travel_mode") return TRAVEL_LABEL[v] || v;
   if (key === "vehicle_type") return VEHICLE_LABEL[v] || v;
   return String(v);
@@ -74,6 +77,7 @@ const toForm = (d) => ({
   odometer_reading: d.odometer_reading == null ? "" : String(d.odometer_reading),
   day_over_odometer_reading: d.day_over_odometer_reading == null ? "" : String(d.day_over_odometer_reading),
   travel_mode: d.travel_mode || "",
+  field_work_type: d.field_work_type || "",
   work_type: d.work_type || "",
   vehicle_type: d.vehicle_type || "",
   location_off_count: String(d.location_off_count ?? 0),
@@ -192,6 +196,14 @@ const EditAttendanceModal = ({ isOpen, onClose, attendanceId, onSaved }) => {
         if (!form.odometer_reading) e.odometer_reading = "Required for field work with private travel";
         if (form.logout_time && !form.day_over_odometer_reading) e.day_over_odometer_reading = "Required for field work with private travel";
       }
+      if (form.work_type === "field" && !form.field_work_type) e.field_work_type = "Select Local or Tour for field work";
+      // absent day -> worked day: login, logout and work type are all needed
+      if (data.absent_day && (form.login_time !== initial.login_time || form.logout_time !== initial.logout_time ||
+        form.work_type !== initial.work_type)) {
+        if (!form.login_time) e.login_time = "Enter the login time";
+        if (!form.logout_time) e.logout_time = "Enter the logout time";
+        if (!form.work_type) e.work_type = "Select the work type";
+      }
       if (unitTouched && form.attendance_unit && form.attendance_unit !== "auto" && !form.logout_time) {
         e.attendance_unit = "Enter a logout time first";
       }
@@ -199,7 +211,7 @@ const EditAttendanceModal = ({ isOpen, onClose, attendanceId, onSaved }) => {
     const n = Number(form.location_off_count);
     if (form.location_off_count === "" || !Number.isInteger(n) || n < 0 || n > 99) e.location_off_count = "Whole number 0–99";
     return e;
-  }, [form, initial, preview, attendanceEditable, unitTouched]);
+  }, [form, initial, preview, attendanceEditable, unitTouched, data]);
 
   // only what changed is sent
   const payload = useMemo(() => {
@@ -214,7 +226,7 @@ const EditAttendanceModal = ({ isOpen, onClose, attendanceId, onSaved }) => {
         }
       }
       if (unitTouched && form.attendance_unit && form.attendance_unit !== initial.attendance_unit) p.attendance_unit = form.attendance_unit;
-      ["odometer_reading", "day_over_odometer_reading", "travel_mode", "work_type", "vehicle_type"].forEach((k) => {
+      ["odometer_reading", "day_over_odometer_reading", "travel_mode", "work_type", "field_work_type", "vehicle_type"].forEach((k) => {
         if (form[k] !== initial[k]) p[k] = form[k];
       });
     }
@@ -295,6 +307,12 @@ const EditAttendanceModal = ({ isOpen, onClose, attendanceId, onSaved }) => {
                   Salary for this month is locked. Only Location Off Count can be changed. Unlock the month to edit attendance.
                 </Alert>
               ) : null}
+              {data.absent_day ? (
+                <Alert status="info" borderRadius="md" mb={3} fontSize="13px"><AlertIcon />
+                  The employee was absent on this day. Enter login time, logout time and work details to mark the day as worked;
+                  working hours, attendance unit and the daily salary are then calculated from them.
+                </Alert>
+              ) : null}
               {data.protected_day ? (
                 <Alert status="info" borderRadius="md" mb={3} fontSize="13px"><AlertIcon />
                   Leave / holiday / week-off days are not changed here. Only Location Off Count can be changed.
@@ -334,7 +352,7 @@ const EditAttendanceModal = ({ isOpen, onClose, attendanceId, onSaved }) => {
                 </Alert>
               ) : null}
 
-              <SimpleGrid columns={{ base: 1, md: 3 }} spacing={3} mb={4}>
+              <SimpleGrid columns={{ base: 1, md: 4 }} spacing={3} mb={4}>
                 <FormControl isInvalid={!!errors.attendance_unit} isDisabled={!attendanceEditable}>
                   <FormLabel fontSize="13px">Attendance Unit</FormLabel>
                   <Select size="sm" value={form.attendance_unit} placeholder={form.attendance_unit ? undefined : "Not set"}
@@ -347,11 +365,20 @@ const EditAttendanceModal = ({ isOpen, onClose, attendanceId, onSaved }) => {
                       : "Set after the day is closed")}
                   </FormHelperText>
                 </FormControl>
-                <FormControl isDisabled={!attendanceEditable}>
+                <FormControl isInvalid={!!errors.work_type} isDisabled={!attendanceEditable}>
                   <FormLabel fontSize="13px">Work Type</FormLabel>
                   <Select size="sm" value={form.work_type} onChange={set("work_type")} placeholder={form.work_type ? undefined : "Not set"}>
                     {(options?.work_types || Object.keys(WORK_LABEL)).map((v) => <option key={v} value={v}>{WORK_LABEL[v] || v}</option>)}
                   </Select>
+                  {errors.work_type ? <Text fontSize="11px" color="red.500">{errors.work_type}</Text> : null}
+                </FormControl>
+                <FormControl isInvalid={!!errors.field_work_type} isDisabled={!attendanceEditable || form.work_type !== "field"}>
+                  <FormLabel fontSize="13px">Field Work Type</FormLabel>
+                  <Select size="sm" value={form.field_work_type} onChange={set("field_work_type")}>
+                    <option value="">Not set</option>
+                    {(options?.field_work_types || Object.keys(FIELD_WORK_LABEL)).map((v) => <option key={v} value={v}>{FIELD_WORK_LABEL[v] || v}</option>)}
+                  </Select>
+                  {errors.field_work_type ? <Text fontSize="11px" color="red.500">{errors.field_work_type}</Text> : null}
                 </FormControl>
                 <FormControl isDisabled={!attendanceEditable}>
                   <FormLabel fontSize="13px">Travel Mode</FormLabel>

@@ -423,7 +423,8 @@ const EmpPaymentHold = () => {
                           borderRadius="md"
                           textAlign="right"
                         />
-                        {row.type !== "SALARY" && (
+                        {/* Salary is editable like the other types (same update-amount API) */}
+                        {(
                           <Button
                             size="xs"
                             variant="ghost"

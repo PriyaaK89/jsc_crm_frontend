@@ -119,6 +119,7 @@ import { FaRoute } from "react-icons/fa";
 import { usePermissions } from "../../context/PermissionContext";
 import { AuthContext } from "../../context/AuthContext";
 import { filterMenu } from "../../routes/routePermission";
+import useIncentiveMenu from "./Incentives/useIncentiveMenu"; // NEW (Incentives sidebar)
 import { BsPass } from "react-icons/bs";
 
 
@@ -127,6 +128,7 @@ const Newsidebar = () => {
   const { auth, logoutUser } = useContext(AuthContext);
 
    const { can, adr } = usePermissions();
+  const incentiveMenu = useIncentiveMenu(); // NEW (Incentives sidebar): sections the user may open
   // Additional Discount menu badges (counts from /additional-discount/me)
   const adrQueue = adr?.queue || {};
 
@@ -418,11 +420,10 @@ const Newsidebar = () => {
       ]
     },
     {
-      // Incentive Management: one page with the approved design's tabs (the old incentive screens were removed)
+      // Incentive Management: each section is a sidebar item (/incentives/manage/<section>), shown
+      // by the same rule as the page (useIncentiveMenu); falls back to the single page link
       label: "Incentives", key: "incentives", icon: MdAttachMoney,
-      children: [
-        { label: "Incentive Management", path: "/incentives/manage", icon: MdAttachMoney },
-      ]
+      children: incentiveMenu
     },
     {
       label: "Misc", key: "misc", icon: MdApps,

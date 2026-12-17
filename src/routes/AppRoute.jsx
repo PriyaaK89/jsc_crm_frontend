@@ -418,6 +418,8 @@ function App() {
           ["/incentives/settings", "settings"], ["/incentives/audit", "audit"],
         ].map(([path, tab]) => <Route key={path} path={path} element={<Navigate to={`/incentives/manage?tab=${tab}`} replace />} />)}
         <Route path="/incentives/manage" element={<IncLayout crumbs={[{ label: "Incentive Management" }]}><IncentiveManagementPage /></IncLayout>} />
+        {/* NEW (Incentives sidebar): one sidebar item per section -> /incentives/manage/<section> */}
+        <Route path="/incentives/manage/:tab" element={<IncLayout crumbs={[{ label: "Incentive Management" }]}><IncentiveManagementPage /></IncLayout>} />
 
       </Routes>
       </PermissionGate>

@@ -17,6 +17,9 @@ import useUsersapi from "../../Apis/GetUsersapi";
 import { FaRegEye } from "react-icons/fa";
 import EmpCard from "./EmpCard";
 import Pagination from "../../Pagination/Pagination";
+import { EditIcon } from "@chakra-ui/icons";
+import { usePermissions } from "../../context/PermissionContext";
+import EditAttendanceModal from "./EditAttendanceModal"; // NEW (Admin attendance edit)
 
 const EmpAttendance = () => {
   const { users } = useUsersapi();
@@ -47,6 +50,16 @@ const EmpAttendance = () => {
   const [dayOverTarget, setDayOverTarget] = useState(null);
   const [dayOverRemark, setDayOverRemark] = useState("");
   const [dayOverSaving, setDayOverSaving] = useState(false);
+
+  // NEW (Admin attendance edit): Admin / Super Admin / EDIT_EMP_ATTENDANCE (the server checks again)
+  const { can } = usePermissions();
+  const canEditAttendance = can("EDIT_EMP_ATTENDANCE");
+  const editModal = useDisclosure();
+  const [editAttendanceId, setEditAttendanceId] = useState(null);
+  const openEditAttendance = (item) => {
+    setEditAttendanceId(item.attendance_id);
+    editModal.onOpen();
+  };
 
   // Show the button only where it makes sense
   const canMarkFullDay = (item) => {
@@ -83,7 +96,7 @@ const EmpAttendance = () => {
       setDayOverSaving(false);
     }
   };
-  const headers = ["S.No", "Employee Id", "Name", "Date", "Login", "Logout", "Hours", "Status", "Attendance Unit", "Odometer Reading", "Day Over Odometer", "Travel Mode", "Total KM", "Visit location / Beat", "Work Type", "Leave Reason", "Vehicle  Type", "Action",]
+  const headers = ["S.No", "Employee Id", "Name", "Date", "Login", "Logout", "Hours", "Status", "Attendance Unit", "Odometer Reading", "Day Over Odometer", "Travel Mode", "Total KM", "Visit location / Beat", "Work Type", "Leave Reason", "Vehicle  Type", "Location Off Count", "Action",]
   const widthMap = {
 
   }
@@ -239,6 +252,12 @@ const EmpAttendance = () => {
         onClose={onClose}
         selectedUserId={selectedUserId}
         selectedDate={selectedDate}
+      />
+      <EditAttendanceModal
+        isOpen={editModal.isOpen}
+        onClose={editModal.onClose}
+        attendanceId={editAttendanceId}
+        onSaved={fetchAttendance}
       />
       <Modal isOpen={dayOverModal.isOpen} onClose={dayOverModal.onClose} isCentered>
         <ModalOverlay />
@@ -546,6 +565,13 @@ const EmpAttendance = () => {
                         <Td>{item.work_type || "-"}</Td>
                         <Td>{item.leave_reason || "-"}</Td>
                         <Td>{item.vehicle_type || "-"}</Td>
+                        <Td>
+                          {item.location_off_count == null ? "-" : (
+                            <Badge colorScheme={Number(item.location_off_count) >= 3 ? "red" : "gray"} borderRadius="full" px={2}>
+                              {item.location_off_count}
+                            </Badge>
+                          )}
+                        </Td>
 
 
                         <Td>
@@ -554,6 +580,15 @@ const EmpAttendance = () => {
                               onClick={() => handleImage(item.employee_id, item.attendance_date)}>
                               <FaRegEye />
                             </Button>
+
+                            {canEditAttendance && item.attendance_id && (
+                              <Tooltip label="Edit attendance">
+                                <Button size="sm" colorScheme="blue" variant="outline" leftIcon={<EditIcon />}
+                                  onClick={() => openEditAttendance(item)}>
+                                  Edit
+                                </Button>
+                              </Tooltip>
+                            )}
 
                             {canMarkFullDay(item) && (
                               <Tooltip label="Mark Day Over (Full Day)">

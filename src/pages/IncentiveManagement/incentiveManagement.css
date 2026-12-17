@@ -131,3 +131,4 @@
   .inc-mgmt .inc-form-grid{grid-template-columns:1fr}
   .inc-mgmt table.data{min-width:640px}
 }
+.inc-mgmt .inc-section-title{font-size:15px;font-weight:700;color:var(--green-950);margin:2px 0 0}

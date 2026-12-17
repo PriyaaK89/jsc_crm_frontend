@@ -7,6 +7,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { usePermissions } from "../../context/PermissionContext";
 import { AuthContext } from "../../context/AuthContext";
 import { filterMenu } from "../../routes/routePermission";
+import useIncentiveMenu from "./Incentives/useIncentiveMenu"; // NEW (Incentives sidebar)
 
 import { MdDashboard, MdPeople, MdPersonAdd, MdPersonOutline,
   MdWorkOutline, MdApartment, MdUploadFile, MdPauseCircleOutline, MdDescription, MdLockOutline, MdEvent,
@@ -42,6 +43,7 @@ const MobileTopbar = () => {
 
   const { auth, logoutUser } = useContext(AuthContext);
   const { can } = usePermissions();
+  const incentiveMenu = useIncentiveMenu(); // NEW (Incentives sidebar): sections the user may open
   const role = auth?.user?.role;
   const location = useLocation();
   const navigate = useNavigate();
@@ -286,11 +288,10 @@ const MobileTopbar = () => {
       ]
     },
     {
-      // Incentive Management: one page with the approved design's tabs (the old incentive screens were removed)
+      // Incentive Management: each section is a sidebar item (/incentives/manage/<section>), shown
+      // by the same rule as the page (useIncentiveMenu); falls back to the single page link
       label: "Incentives", key: "incentives", icon: MdAttachMoney,
-      children: [
-        { label: "Incentive Management", path: "/incentives/manage", icon: MdAttachMoney },
-      ]
+      children: incentiveMenu
     },
     {
       label: "Misc", key: "misc", icon: MdApps,

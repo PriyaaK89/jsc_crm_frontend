@@ -259,6 +259,7 @@ export const ROUTE_PERMISSIONS = [
   ["/incentives/settings", []],
   ["/incentives/audit", []],
   ["/incentives/manage", []],
+  ["/incentives/manage/:tab", []], // NEW (Incentives sidebar): the page shows sections by permission
 
   ["/product-demo/view-demo-request/:id", []],
   ["/product-demo/crop/create-crop", ["crop_manage"]],

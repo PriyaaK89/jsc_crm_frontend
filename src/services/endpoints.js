@@ -420,6 +420,8 @@ export const API_ENDPOINTS = {
   account_sub_group: (id) => `account-sub-groups/${id}`,
 
   admin_mark_day_over: "/admin-mark-day-over",
+  // NEW (Admin attendance edit): GET/PUT /attendance-edit/:id, GET .../history, POST .../regenerate-salary
+  attendance_edit: "/attendance-edit",
 
   // NEW (careers) — Career & Recruitment (Recruitment permissions; see services/careersApi.js)
   careers_meta: "careers/meta",

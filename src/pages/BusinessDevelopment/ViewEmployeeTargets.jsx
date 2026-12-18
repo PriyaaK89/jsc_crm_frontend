@@ -114,6 +114,18 @@ const ViewEmployeeTargets = () => {
 
 
 
+  // ================= FORMAT VALUE (NEW_DISTRIBUTOR = number, others = amount) =================
+  const formatTargetValue = (item, value) => {
+
+    if (item?.target_type === "NEW_DISTRIBUTOR") {
+      return value;
+    }
+
+    return `₹ ${value}`;
+  };
+
+
+
   return (
     <>
       <Box bg="#F4F6F9" minH="100vh">
@@ -153,7 +165,6 @@ const ViewEmployeeTargets = () => {
             <HStack justifyContent="space-between">
 
               <Breadcrumb color="#8B8D97" padding="10px 0px 1rem 0px">
-
                 <BreadcrumbItem>
                   <BreadcrumbLink as={Link} to="/dashboard">
                     <GoHomeFill color="#5570F1" />
@@ -162,21 +173,12 @@ const ViewEmployeeTargets = () => {
 
                 <BreadcrumbItem>
 
-                  <BreadcrumbLink
-                    isCurrentPage
-                    color="#8B8D97"
-                    fontSize="13px"
-                  >
+                  <BreadcrumbLink isCurrentPage color="#8B8D97" fontSize="13px">
                     View Target List
                   </BreadcrumbLink>
-
                 </BreadcrumbItem>
-
               </Breadcrumb>
-
             </HStack>
-
-
 
             {/* ================= SEARCH ================= */}
 
@@ -187,45 +189,28 @@ const ViewEmployeeTargets = () => {
               flexDirection={{ base: "column", md: "row" }}
             >
 
-              <Text
-                fontSize={{ base: "15px", md: "16px" }}
-                fontWeight="600"
-                color="gray.700"
-              >
+              <Text fontSize={{ base: "15px", md: "16px" }}
+                fontWeight="600" color="gray.700" >
                 Employee Target List
               </Text>
 
-              <Flex
-                gap={3}
+              <Flex gap={3}
                 flexDirection={{ base: "column", md: "row" }}
-                w={{ base: "100%", md: "auto" }}
-              >
+                w={{ base: "100%", md: "auto" }} >
 
                 <InputGroup maxW={{ base: "100%", md: "320px" }}>
 
                   <InputLeftElement pointerEvents="none">
                     <SearchIcon color="gray.400" />
                   </InputLeftElement>
-
-                  <Input
-                    placeholder="Search role, type, duration..."
+                  <Input placeholder="Search role, type, duration..."
                     value={search}
-                    onChange={(e) => {
-                      setSearch(e.target.value);
-                      setPage(1);
-                    }}
+                    onChange={(e) => { setSearch(e.target.value); setPage(1);}}
                     bg="gray.50"
                     border="1px solid #E2E8F0"
-                    _focus={{
-                      borderColor: "#3182CE",
-                      boxShadow: "0 0 0 1px #3182CE",
-                    }}
-                  />
-
+                    _focus={{ borderColor: "#3182CE", boxShadow: "0 0 0 1px #3182CE",}}/>
                 </InputGroup>
-
               </Flex>
-
             </HStack>
 
 
@@ -233,11 +218,8 @@ const ViewEmployeeTargets = () => {
             {/* ================= TABLE ================= */}
 
             <TableContainer border="1px solid #E2E8F0" borderRadius="lg">
-
               <Table variant="simple" className="productsTable">
-
                 <Thead bg="gray.50">
-
                   <Tr>
                     <Th>ID</Th>
                     <Th>Emp Name</Th>
@@ -273,7 +255,7 @@ const ViewEmployeeTargets = () => {
                         </Td>
                         <Td> {item?.user_name || "-"} </Td>
                         <Td> {item?.role || "-"} </Td>
-                        <Td> {item?.target_type || "-"} </Td>
+                        <Td> {item?.target_type?.replace(/_/g, " ") || "-"} </Td>
                         <Td> {item?.duration_type || "-"} </Td>
                         <Td> {item?.start_date?.split("T")[0]} </Td>
 
@@ -282,18 +264,18 @@ const ViewEmployeeTargets = () => {
                         </Td>
 
                         <Td isNumeric fontWeight="600">
-                          ₹ {item?.target_amount}
+                          {formatTargetValue(item, item?.target_amount)}
                         </Td>
 
                         <Td isNumeric color="green.500" fontWeight="600">
-                          ₹ {item?.achieved_amount}
+                          {formatTargetValue(item, item?.achieved_amount)}
                         </Td>
 
                         <Td isNumeric color="orange.500" fontWeight="600">
-                          ₹ {item?.pending_amount}
+                          {formatTargetValue(item, item?.pending_amount)}
                         </Td>
 
-                     
+
                         {/* ================= ACTION BUTTONS ================= */}
 
                         <Td>
@@ -315,36 +297,24 @@ const ViewEmployeeTargets = () => {
                               variant="ghost"
                               onClick={() => handleDelete(item?.id)}
                             />)}
-
                           </HStack>
-
                         </Td>
-
                       </Tr>
                     ))
 
                   ) : (
-
                     <Tr>
-
                       <Td colSpan={11} py={10}>
-
                         <Center>
                           <Text color="gray.500">
                             No Targets Found
                           </Text>
                         </Center>
-
                       </Td>
-
                     </Tr>
-
                   )}
-
                 </Tbody>
-
               </Table>
-
             </TableContainer>
 
 
@@ -367,56 +337,38 @@ const ViewEmployeeTargets = () => {
                   value={limit}
                   onChange={(e) => {
                     setLimit(Number(e.target.value));
-                    setPage(1);
-                  }}
-                >
+                    setPage(1); }} >
 
                   <option value={10}>10</option>
                   <option value={20}>20</option>
                   <option value={50}>50</option>
                   <option value={100}>100</option>
-
                 </Select>
 
-                <Text
-                  fontSize="14px"
-                  color="gray.600"
-                  fontWeight="500"
-                >
+                <Text fontSize="14px" color="gray.600" fontWeight="500">
                   Showing Page {page} of {totalPages}
                 </Text>
 
               </HStack>
 
-
-
               <HStack spacing={3}>
 
-                <Button
-                  size="sm"
-                  bg="gray.100"
+                <Button size="sm" bg="gray.100"
                   _hover={{ bg: "gray.200" }}
                   onClick={() => setPage(page - 1)}
-                  isDisabled={page === 1 || loading}
-                >
+                  isDisabled={page === 1 || loading} >
                   Previous
                 </Button>
 
-                <Button
-                  size="sm"
+                <Button size="sm"
                   colorScheme="blue"
                   onClick={() => setPage(page + 1)}
-                  isDisabled={page === totalPages || loading}
-                >
+                  isDisabled={page === totalPages || loading}>
                   Next
                 </Button>
-
               </HStack>
-
             </Flex>
-
           </Box>
-
         </Box>
 
 

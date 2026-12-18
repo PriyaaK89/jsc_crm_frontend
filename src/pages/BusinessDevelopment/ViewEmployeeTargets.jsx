@@ -240,6 +240,7 @@ const ViewEmployeeTargets = () => {
 
                   <Tr>
                     <Th>ID</Th>
+                    <Th>Emp Name</Th>
                     <Th>Role</Th>
                     <Th>Target Type</Th>
                     <Th>Duration</Th>
@@ -270,6 +271,7 @@ const ViewEmployeeTargets = () => {
                         <Td fontWeight="600">
                           #{item?.id}
                         </Td>
+                        <Td> {item?.user_name || "-"} </Td>
                         <Td> {item?.role || "-"} </Td>
                         <Td> {item?.target_type || "-"} </Td>
                         <Td> {item?.duration_type || "-"} </Td>

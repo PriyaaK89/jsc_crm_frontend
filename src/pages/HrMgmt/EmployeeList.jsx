@@ -22,6 +22,7 @@ import {
   ModalContent,
   ModalOverlay,
   Spinner,
+  Switch, // NEW (Dec 2026): "Show deactivated"
   Table,
   Tbody,
   Td,
@@ -48,6 +49,10 @@ import { AuthContext } from "../../context/AuthContext";
 
 const EmployeeList = () => {
   const { can } = usePermissions();
+  // NEW (Dec 2026): deactivated employees are hidden; users who can activate / deactivate
+  // (UPDATE_USER, Admin) can show them to reactivate someone. The server checks the same rule.
+  const canSeeInactive = can("UPDATE_USER");
+  const [showInactive, setShowInactive] = useState(false);
   const { auth } = useContext(AuthContext);
   const [empList, setEmpList] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -142,7 +147,7 @@ const EmployeeList = () => {
       setLoading(true);
 
       const response = await API.get(API_ENDPOINTS.GET_USERS, {
-        params: { page, limit, search },
+        params: { page, limit, search, ...(showInactive && canSeeInactive ? { include_inactive: 1 } : {}) },
       });
 
       if (response.status === 200) {
@@ -163,7 +168,7 @@ const EmployeeList = () => {
 
   useEffect(() => {
     fetchEmployeeList();
-  }, [page, limit, search]);
+  }, [page, limit, search, showInactive]);
 
   const formatTime = (time) => {
     if (!time) return "-";
@@ -265,6 +270,16 @@ const EmployeeList = () => {
             </Text>
           </Box>
 
+          {canSeeInactive && (
+            <HStack spacing={2} mr={3}>
+              <Switch
+                size="sm"
+                isChecked={showInactive}
+                onChange={(e) => { setShowInactive(e.target.checked); setPage(1); }}
+              />
+              <Text fontSize="13px" color="#45464E">Show deactivated</Text>
+            </HStack>
+          )}
           <Box position="relative" w="40%">
             <InputGroup justifyContent="end">
               <Box

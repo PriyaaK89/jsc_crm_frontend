@@ -165,6 +165,7 @@ import ViewAllIndividualTargetsLayout from "../components/layout/BusinessDevelop
 import AssignTaskToEmployeeLayout from "../components/layout/MiscActions/AssignTaskToEmployeeLayout";
 import AssignAreaToEmployeeLayout from "../components/layout/MiscActions/AssignAreaLayout";
 import ChatMonitorLayout from "../components/layout/MiscActions/ChatMonitorLayout";
+import ChatLayout from "../components/layout/MiscActions/ChatLayout"; // NEW (Package B: CRM Chat)
 import BeatLayout from "../components/layout/MiscActions/BeatHIstoryLayout";
 import AssignPermissionsLayout from "../components/layout/HRMaster/AssignPermissionsLayout";
 import PermissionGate from "../routes/PermissionGate";
@@ -329,6 +330,7 @@ function App() {
         <Route path="/misc/assign-areas-to-employee" element={<AssignAreaToEmployeeLayout/>}/>
         <Route path="/misc/beatPlan" element={<BeatLayout/>}/>
         <Route path="/chat/monitor" element={<ChatMonitorLayout />} />
+        <Route path="/chat" element={<ChatLayout />} /> {/* NEW (Package B: CRM Chat) */}
 
         <Route path="/transaction-master/purchase" element={<PurchaseTxnMasterLayout />} />
         <Route path="/transaction-master/payment" element={<PaymentTxnMasterLayout />} />

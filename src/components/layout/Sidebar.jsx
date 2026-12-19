@@ -90,6 +90,7 @@ import {
   MdFolder,
   MdPlayCircleOutline,
   MdChat,
+  MdForum, // NEW (Package B: CRM Chat)
   MdPrint,
   MdQrCodeScanner,
   MdLabel,
@@ -437,6 +438,7 @@ const Newsidebar = () => {
         { label: "Product Demo", path: "/product-demo/demo-results", icon: MdPlayCircleOutline,},
         { label: "Beat Plan", path: "/misc/beatPlan", icon: FaRoute,},
        
+        { label: "Chat", path: "/chat", icon: MdForum }, // NEW (Package B: CRM Chat)
         ...(canViewChat ? [{ label: "Team Chat", path: "/chat/monitor", icon: MdChat }] : []),
       ]
     },

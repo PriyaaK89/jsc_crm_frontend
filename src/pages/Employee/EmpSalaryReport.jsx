@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
-  Box, Button, Select, Text, SimpleGrid, FormControl, FormLabel, VStack, Heading, Table, Thead, Tbody, Tr, Th, Td, Flex, Spinner, Input, Breadcrumb, BreadcrumbItem, BreadcrumbLink, HStack, Img, useToast, TableContainer
+  Box, Button, Select, Text, Checkbox, SimpleGrid, FormControl, FormLabel, VStack, Heading, Table, Thead, Tbody, Tr, Th, Td, Flex, Spinner, Input, Breadcrumb, BreadcrumbItem, BreadcrumbLink, HStack, Img, useToast, TableContainer
 } from "@chakra-ui/react";
 import { FiUpload } from "react-icons/fi";
 import { GoHomeFill } from "react-icons/go";
@@ -8,13 +8,17 @@ import sort_icon from "../../assets/sort.svg";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import useUsersapi from "../../Apis/GetUsersapi";
+import { usePermissions } from "../../context/PermissionContext"; // NEW (Dec 2026)
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import { Link } from "react-router-dom";
 import Pagination from '../../Pagination/Pagination'
 
 const EmpSalaryReport = () => {
-  const { users } = useUsersapi();
+  // NEW (Dec 2026): Admin / Super Admin can include deactivated employees (final settlement)
+  const { isAdmin } = usePermissions();
+  const [includeInactive, setIncludeInactive] = useState(false);
+  const { users } = useUsersapi({ includeInactive: isAdmin && includeInactive });
   const [dailySalry, setdailySalry] = useState([]);
   const [hasDatafind, setDatafind] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -298,10 +302,16 @@ const totalDailyAllowanceWithoutDoc = dailySalry.reduce((total, emp) => {
               onChange={(e) => setFilters({ ...filters, userId: e.target.value })} >
               {users.map((user) => (
                 <option key={user.id} value={user.id}>
-                  {user.name}
+                  {user.name}{Number(user.is_active) === 0 ? " (Deactivated)" : ""}
                 </option>
               ))}
             </Select>
+            {isAdmin && (
+              <Checkbox size="sm" mt={2} isChecked={includeInactive}
+                onChange={(e) => setIncludeInactive(e.target.checked)}>
+                <Text fontSize="12px">Include deactivated employees</Text>
+              </Checkbox>
+            )}
           </FormControl>
 
           <FormControl isInvalid={!!errors.startDate}>

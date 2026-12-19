@@ -9,6 +9,7 @@ import { formatDate } from "../../../components/common/helper";
 import emailIcon from "../../../assets/images/email_pdf.png";
 import webIcon from "../../../assets/images/web_pdf.png";
 import jsc_stamp from "../../../assets/images/stamp_jsc.png"
+import { useRef, useState } from "react"; // NEW (Dec 2026): download spinner
 import API from "../../../services/api";
 import { API_ENDPOINTS } from "../../../services/endpoints";
 
@@ -25,8 +26,16 @@ const TARGET_ROWS = [
 const OfferLetterPreviewModal = ({ isOpen, onClose, employee, formData }) => {
 
   const toast = useToast();
+  // NEW (Dec 2026): spinner from the click until the PDF is built, downloaded and uploaded
+  const [downloading, setDownloading] = useState(false);
+  const busyRef = useRef(false); // stops a double click starting a second download
 
   const handleDownloadPDF = async () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setDownloading(true);
+    // let the spinner paint before the heavy page-to-image work starts
+    await new Promise((resolve) => setTimeout(resolve, 50));
     try {
       const pages = document.querySelectorAll(".pdf-page");
       const pdf = new jsPDF("p", "mm", "a4");
@@ -115,6 +124,10 @@ const OfferLetterPreviewModal = ({ isOpen, onClose, employee, formData }) => {
         isClosable: true,
         position: "top-right"
       });
+    } finally {
+      // NEW (Dec 2026): always stop the spinner (success, error, or "PDF too large")
+      busyRef.current = false;
+      setDownloading(false);
     }
   };
 
@@ -575,7 +588,16 @@ const OfferLetterPreviewModal = ({ isOpen, onClose, employee, formData }) => {
         </ModalBody>
 
         <ModalFooter>
-          <Button colorScheme="blue" onClick={handleDownloadPDF}>
+          {downloading ? (
+            <Text fontSize="12px" color="gray.600" mr={3}>Please wait - building and saving the offer letter</Text>
+          ) : null}
+          <Button
+            colorScheme="blue"
+            onClick={handleDownloadPDF}
+            isLoading={downloading}
+            loadingText="Preparing PDF..."
+            spinnerPlacement="start"
+          >
             Download PDF
           </Button>
         </ModalFooter>

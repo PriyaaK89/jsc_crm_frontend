@@ -100,6 +100,8 @@ const Pager = ({ page, totalPages, onChange }) =>
 
 const PartiesTable = ({ parties, showVisited = false }) => {
   if (!parties.length) return <Empty text="No parties in this beat." />;
+  // NEW (Package C): who added each party (filled for Admin / beat managers, area beats)
+  const showAdded = parties.some((p) => p.added_by_name);
 
   return (
     <TableContainer>
@@ -113,6 +115,7 @@ const PartiesTable = ({ parties, showVisited = false }) => {
             <Th>Location</Th>
             <Th>Mobile</Th>
             {showVisited && <Th>Visited</Th>}
+            {showAdded && <Th>Added by</Th>}
           </Tr>
         </Thead>
         <Tbody>
@@ -131,6 +134,14 @@ const PartiesTable = ({ parties, showVisited = false }) => {
                   </Badge>
                 </Td>
               )}
+              {showAdded && (
+                <Td>
+                  {p.added_by_name || "-"}
+                  {p.added_at ? (
+                    <Text as="span" color="gray.500" fontSize="xs">{` · ${String(p.added_at).slice(0, 10)}`}</Text>
+                  ) : null}
+                </Td>
+              )}
             </Tr>
           ))}
         </Tbody>
@@ -140,9 +151,31 @@ const PartiesTable = ({ parties, showVisited = false }) => {
 };
 
 // ------------------------------------------------------------------ beats
+// NEW (Package C): "Chomu, Sanganer (Jaipur) · Kishangarh (Ajmer)"
+const areaSummary = (areas) => {
+  const byDistrict = new Map();
+  (areas || []).forEach((a) => {
+    if (!byDistrict.has(a.district_name)) byDistrict.set(a.district_name, []);
+    byDistrict.get(a.district_name).push(a.tehsil_name);
+  });
+  return [...byDistrict.entries()].map(([d, t]) => (d ? `${t.join(", ")} (${d})` : t.join(", "))).join(" · ");
+};
+
 const BeatsTab = ({ userId, load }) => {
   const [items, setItems] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [detail, setDetail] = useState(null); // NEW (Package C): parties with "added by"
+
+  // NEW (Package C): Admin / users with beat access get the parties with who added them;
+  // anybody else keeps the list above (the server answers 403 quietly)
+  const openBeat = (b) => {
+    setSelected(b);
+    setDetail(null);
+    API.get(API_ENDPOINTS.beat_managed_beat(b.id))
+      .then((res) => setDetail(res?.data?.data || null))
+      .catch(() => {});
+  };
+  const anyAreas = (items || []).some((b) => b.is_area_based);
 
   useEffect(() => {
     setItems(null);
@@ -163,6 +196,7 @@ const BeatsTab = ({ userId, load }) => {
               <Th>Beat</Th>
               <Th>Market area</Th>
               <Th>District</Th>
+              {anyAreas && <Th>Tehsils</Th>}
               <Th isNumeric>Parties</Th>
               <Th isNumeric>Km</Th>
               <Th>Assigned by</Th>
@@ -176,6 +210,7 @@ const BeatsTab = ({ userId, load }) => {
                 <Td>{b.name}</Td>
                 <Td>{b.market_area}</Td>
                 <Td>{b.district}</Td>
+                {anyAreas && <Td whiteSpace="normal" maxW="260px">{areaSummary(b.areas)}</Td>}
                 <Td isNumeric>{b.parties_count}</Td>
                 <Td isNumeric>{b.total_km}</Td>
                 <Td>{b.created_by_name}</Td>
@@ -185,7 +220,7 @@ const BeatsTab = ({ userId, load }) => {
                   </Badge>
                 </Td>
                 <Td>
-                  <Button size="xs" onClick={() => setSelected(b)}>
+                  <Button size="xs" onClick={() => openBeat(b)}>
                     View
                   </Button>
                 </Td>
@@ -201,7 +236,16 @@ const BeatsTab = ({ userId, load }) => {
           <ModalHeader>{selected?.name}</ModalHeader>
           <ModalCloseButton />
           <ModalBody pb={6}>
-            {selected && <PartiesTable parties={selected.parties} />}
+            {selected && selected.is_area_based ? (
+              <Text fontSize="sm" color="gray.600" mb={3}>
+                Tehsils: {areaSummary(selected.areas)}
+              </Text>
+            ) : null}
+            {selected && (
+              <PartiesTable
+                parties={detail && detail.id === selected.id ? detail.parties : selected.parties}
+              />
+            )}
           </ModalBody>
         </ModalContent>
       </Modal>

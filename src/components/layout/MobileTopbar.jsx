@@ -20,7 +20,7 @@ import { MdDashboard, MdPeople, MdPersonAdd, MdPersonOutline,
   MdCreditCard, MdAccountBalanceWallet, MdCompareArrows, MdRemoveCircleOutline, MdSyncAlt, MdBook, MdDrafts, 
   MdSupervisedUserCircle, MdAttachMoney, MdPieChart, MdLocalShipping, MdDirectionsBus, MdBarChart, 
   MdFactory, MdPendingActions, MdLeaderboard, MdApps, MdToggleOn, MdTaskAlt, MdFolder,
-  MdPlayCircleOutline, MdChat, MdPrint, MdQrCodeScanner, MdLabel, MdInsights, MdSettings, 
+  MdPlayCircleOutline, MdChat, MdForum, MdPrint, MdQrCodeScanner, MdLabel, MdInsights, MdSettings, 
   MdLightbulbOutline, MdFactCheck,  MdAccountTree, MdEventBusy,
   MdAssessment,
   MdEventAvailable,
@@ -303,6 +303,7 @@ const MobileTopbar = () => {
         { label: "Transaction Documents", path: "/misc/transaction-documents", icon: MdFolder },
         { label: "Product Demo", path: "/product-demo/demo-results", icon: MdPlayCircleOutline, },
         { label: "Beat Plan", path: "/misc/beatPlan", icon: FaRoute, },
+        { label: "Chat", path: "/chat", icon: MdForum }, // NEW (Package B: CRM Chat)
         ...(canViewChat ? [{ label: "Team Chat", path: "/chat/monitor", icon: MdChat }] : []),
       ]
     },

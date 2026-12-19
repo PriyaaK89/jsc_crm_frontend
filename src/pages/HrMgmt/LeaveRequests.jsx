@@ -52,6 +52,8 @@ const LeaveRequests = () => {
   const [remarks, setRemarks] = useState("");
   const [rejectMode, setRejectMode] = useState(false);
   const [deciding, setDeciding] = useState(false);
+  // NEW (Dec 2026): "approve" | "reject" while the confirmation modal is open
+  const [confirmAction, setConfirmAction] = useState(null);
 
   const notify = (title, s = "success", description) => toast({ title, description, status: s, duration: 5000, isClosable: true });
 
@@ -104,6 +106,22 @@ const LeaveRequests = () => {
     setSelected(row);
     setRemarks("");
     setRejectMode(false);
+  };
+
+  // NEW (Dec 2026): Approve / Reject first ask for confirmation; decide() runs only on Confirm
+  const askConfirm = (approve) => {
+    if (!selected) return;
+    if (!approve && remarks.trim().length < 3) {
+      notify("Please enter the reason for rejecting", "warning");
+      return;
+    }
+    setConfirmAction(approve ? "approve" : "reject");
+  };
+
+  const confirmDecision = async () => {
+    const approve = confirmAction === "approve";
+    await decide(approve);
+    setConfirmAction(null);
   };
 
   const decide = async (approve) => {
@@ -289,15 +307,59 @@ const LeaveRequests = () => {
               rejectMode ? (
                 <>
                   <Button mr={3} onClick={() => setRejectMode(false)}>Back</Button>
-                  <Button colorScheme="red" onClick={() => decide(false)} isLoading={deciding}>Confirm Reject</Button>
+                  <Button colorScheme="red" onClick={() => askConfirm(false)} isDisabled={deciding}>Confirm Reject</Button>
                 </>
               ) : (
                 <>
                   <Button colorScheme="red" variant="outline" mr={3} onClick={() => setRejectMode(true)}>Reject</Button>
-                  <Button colorScheme="green" onClick={() => decide(true)} isLoading={deciding}>Approve</Button>
+                  <Button colorScheme="green" onClick={() => askConfirm(true)} isDisabled={deciding}>Approve</Button>
                 </>
               )
             )}
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+
+      {/* NEW (Dec 2026): confirmation before the leave is approved or rejected */}
+      <Modal
+        isOpen={!!confirmAction && !!selected}
+        onClose={() => { if (!deciding) setConfirmAction(null); }}
+        size="md"
+        isCentered
+        closeOnOverlayClick={!deciding}
+      >
+        <ModalOverlay />
+        <ModalContent mx="12px">
+          <ModalHeader fontSize="16px">
+            {confirmAction === "approve" ? "Approve this leave?" : "Reject this leave?"}
+          </ModalHeader>
+          {!deciding && <ModalCloseButton />}
+          <ModalBody>
+            {selected && (
+              <VStack align="stretch" spacing={2} fontSize="14px">
+                <Text><b>Employee:</b> {selected.employee_name}</Text>
+                <Text><b>Dates:</b> {range(selected)} - {selected.total_days} working day(s)</Text>
+                {remarks.trim() ? (
+                  <Text><b>{confirmAction === "reject" ? "Rejection reason" : "Remarks"}:</b> {remarks.trim()}</Text>
+                ) : null}
+                <Text fontSize="12px" color="gray.600">
+                  {confirmAction === "approve"
+                    ? "Leave will be recorded in attendance for each eligible day."
+                    : "The employee will be told that the leave was rejected, with this reason."}
+                </Text>
+              </VStack>
+            )}
+          </ModalBody>
+          <ModalFooter>
+            <Button variant="ghost" mr={3} onClick={() => setConfirmAction(null)} isDisabled={deciding}>Cancel</Button>
+            <Button
+              colorScheme={confirmAction === "approve" ? "green" : "red"}
+              onClick={confirmDecision}
+              isLoading={deciding}
+              loadingText={confirmAction === "approve" ? "Approving" : "Rejecting"}
+            >
+              {confirmAction === "approve" ? "Yes, approve" : "Yes, reject"}
+            </Button>
           </ModalFooter>
         </ModalContent>
       </Modal>

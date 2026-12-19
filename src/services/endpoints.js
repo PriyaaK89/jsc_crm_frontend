@@ -365,7 +365,7 @@ export const API_ENDPOINTS = {
   GEO_TEHSILS: "/geo/tehsils",
   GEO_VILLAGES: "/geo/villages",
 
-    EMPLOYEE_COLLECTION_AREAS: (id) => `/employee-collection-areas/${id}`,
+
 
       // Team Chat (admin, read-only)
   chat_capabilities: "chat/capabilities",
@@ -376,9 +376,26 @@ export const API_ENDPOINTS = {
   chat_groups: "chat/groups",
   chat_group_icon: (id) => `chat/groups/${id}/icon`,
 
+  // NEW (Package B: CRM Chat) — the same /chat API the Flutter APK uses
+  chat_conversations: "chat/conversations",
+  chat_conversation: (id) => `chat/conversations/${id}`,
+  chat_start_direct: "chat/conversations/direct",
+  chat_messages: (id) => `chat/conversations/${id}/messages`,
+  chat_read: (id) => `chat/conversations/${id}/read`,
+  chat_mute: (id) => `chat/conversations/${id}/mute`,
+  chat_delete_message: (id) => `chat/messages/${id}`,
+  chat_upload: "chat/upload",
+  chat_presence: (userId) => `chat/presence/${userId}`,
+  chat_group: (id) => `chat/groups/${id}`,
+  chat_group_members: (id) => `chat/groups/${id}/members`,
+  chat_group_member: (id, userId) => `chat/groups/${id}/members/${userId}`,
+  chat_group_member_role: (id, userId) => `chat/groups/${id}/members/${userId}/role`,
+  chat_group_leave: (id) => `chat/groups/${id}/leave`,
+
     // View beats, plans and history
   beat_history_employees: `/beat-plan/beat-history/employees`,
   beat_history_beats: `/beat-plan/beat-history/beats`,
+  beat_managed_beat: (id) => `/beat-plan/beats/${id}`, // NEW (Package C): one beat + who added each party
   beat_history_plan_day: `/beat-plan/beat-history/plan-day`,
   beat_history_plans: `/beat-plan/beat-history/plans`,
   beat_plans: `/beat-plan/plans`,

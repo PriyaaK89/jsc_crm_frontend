@@ -196,6 +196,7 @@ export const ROUTE_PERMISSIONS = [
   ["/misc/assign-areas-to-employee", AREA_VIEW], // NEW (Area Assignment permissions): was [ADMIN_ONLY]; Admin / Super Admin still pass
   ["/misc/beatPlan", ["VIEW_BEAT_PLAN"]],
   ["/chat/monitor", ["chat_view_all"]],
+  ["/chat", []], // NEW (Package B): personal chat for every signed-in user; the server decides who each user may message
 
   ["/business-plan", BP],
   ["/business-plan/dashboard", BP],

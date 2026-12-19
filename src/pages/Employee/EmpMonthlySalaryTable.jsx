@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Badge, Box, Button, Flex, FormControl, FormLabel, Heading, HStack, Select, Spinner, Table, Tbody, Td, Text, Th, Thead, Tr, useDisclosure, useToast, } from "@chakra-ui/react";
+import { Badge, Box, Button, Checkbox, Flex, FormControl, FormLabel, Heading, HStack, Select, Spinner, Table, Tbody, Td, Text, Th, Thead, Tr, useDisclosure, useToast, } from "@chakra-ui/react";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
+import { usePermissions } from "../../context/PermissionContext"; // NEW (Dec 2026)
 import EmpExpenseModal from "./EmpExpensesModal";
 
 const EmpMonthlySalaryTable = () => {
@@ -46,9 +47,16 @@ const EmpMonthlySalaryTable = () => {
     const [billTitle, setBillTitle] = useState("");
 
 
+    // NEW (Dec 2026): Admin / Super Admin can include deactivated employees (final settlement)
+    const { isAdmin } = usePermissions();
+    const [includeInactive, setIncludeInactive] = useState(false);
+
     const getEmployees = async () => {
         try {
-            const response = await API.get(API_ENDPOINTS.get_user_list);
+            const response = await API.get(
+                API_ENDPOINTS.get_user_list,
+                isAdmin && includeInactive ? { params: { include_inactive: 1 } } : undefined
+            );
             setEmp(response?.data?.data || []);
         } catch (error) {
             console.error(error);
@@ -178,7 +186,8 @@ const EmpMonthlySalaryTable = () => {
 
     useEffect(() => {
         getEmployees();
-    }, []);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [includeInactive, isAdmin]);
 
     /* =====================================================
        GET MONTHS WHEN EMPLOYEE CHANGES
@@ -288,9 +297,15 @@ const EmpMonthlySalaryTable = () => {
                     <FormLabel> Employee Name </FormLabel>
                     <Select placeholder="Select Employee" name="employee_id" value={filters.employee_id} onChange={handleFilterChange}>
                         {emp.map((item) => (
-                            <option key={item.id} value={item.id} > {item.name || item.employee_name} </option>
+                            <option key={item.id} value={item.id} > {item.name || item.employee_name}{Number(item.is_active) === 0 ? " (Deactivated)" : ""} </option>
                         ))}
                     </Select>
+                    {isAdmin && (
+                        <Checkbox size="sm" mt={2} isChecked={includeInactive}
+                            onChange={(e) => setIncludeInactive(e.target.checked)}>
+                            <Text fontSize="12px">Include deactivated employees</Text>
+                        </Checkbox>
+                    )}
                 </FormControl>
 
                 {/* MONTH */}

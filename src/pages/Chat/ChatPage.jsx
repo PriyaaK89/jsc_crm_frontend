@@ -12,8 +12,12 @@ import {
   Avatar, Badge, Box, Button, Center, Flex, HStack, IconButton, Image, Input, InputGroup,
   InputLeftElement, Spinner, Text, Textarea, Tooltip, useToast,
 } from "@chakra-ui/react";
+import { AsyncIconButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { SearchIcon, AddIcon, CloseIcon, RepeatIcon } from "@chakra-ui/icons";
 import { MdAttachFile, MdInsertDriveFile, MdSend, MdGroupAdd, MdInfoOutline, MdReply, MdDeleteOutline } from "react-icons/md";
+// NEW (Package D): WhatsApp-style ticks + emoji
+import { MdDone, MdDoneAll, MdAccessTime, MdErrorOutline, MdInsertEmoticon, MdKeyboard } from "react-icons/md";
+import EmojiPanel, { emojiOnlyCount, insertAt } from "./EmojiPanel";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import CreateGroupModal from "../ChatMonitor/CreateGroupModal"; // existing group creation modal (reused)
@@ -31,12 +35,23 @@ import {
 const PAGE_SIZE = 30;
 const TYPING_SHOW_MS = 5000;
 
+// NEW (Package D): icon ticks like WhatsApp / the APK — one grey = sent, two grey = delivered,
+// two blue = read, clock = sending, red = not sent. Fixed 16px box so the time never shifts.
+const TICK_BLUE = "#34B7F1";
 const Ticks = ({ m }) => {
-  if (m.failed) return <Text as="span" color="red.500" fontWeight="700" title="Not sent">!</Text>;
-  if (m.pending) return <Text as="span" color="gray.400" title="Sending">🕒</Text>;
-  if (m.status === "read") return <Text as="span" color="blue.400" title="Read">✓✓</Text>;
-  if (m.status === "delivered") return <Text as="span" color="gray.500" title="Delivered">✓✓</Text>;
-  return <Text as="span" color="gray.500" title="Sent">✓</Text>;
+  let Icon = MdDone;
+  let color = "#8696A0";
+  let title = "Sent";
+  if (m.failed) { Icon = MdErrorOutline; color = "#E53E3E"; title = "Not sent"; }
+  else if (m.pending) { Icon = MdAccessTime; title = "Sending"; }
+  else if (m.status === "read") { Icon = MdDoneAll; color = TICK_BLUE; title = "Read"; }
+  else if (m.status === "delivered") { Icon = MdDoneAll; title = "Delivered"; }
+  return (
+    <Box as="span" display="inline-flex" alignItems="center" justifyContent="center" w="16px" h="14px"
+      color={color} title={title} aria-label={title} data-status={title.toLowerCase()} lineHeight="0">
+      <Icon size={m.pending ? 12 : 16} />
+    </Box>
+  );
 };
 
 const ChatPage = () => {
@@ -64,6 +79,8 @@ const ChatPage = () => {
   const [text, setText] = useState("");
   const [replyTo, setReplyTo] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false); // NEW (Package D)
+  const composerRef = useRef(null); // NEW (Package D): insert emoji at the cursor
   const [detailMembers, setDetailMembers] = useState({}); // userId -> name for typing in groups
 
   // ---------------- modals
@@ -171,6 +188,7 @@ const ChatPage = () => {
     setReplyTo(null);
     setText("");
     setInfoOpen(false);
+    setEmojiOpen(false); // NEW (Package D)
     loadMessages(conversationId);
     loadMembers(conversationId);
   }, [loadMessages, loadMembers]);
@@ -371,6 +389,18 @@ const ChatPage = () => {
     }
   };
 
+  // NEW (Package D): put the emoji where the cursor is and keep typing
+  const pickEmoji = (emoji) => {
+    const el = composerRef.current;
+    const next = insertAt(text, el, emoji);
+    onTextChange(next.value);
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      try { el.setSelectionRange(next.caret, next.caret); } catch (_) { /* ignore */ }
+    });
+  };
+
   const sendText = () => {
     const body = text.trim();
     if (!body || !openId) return;
@@ -538,13 +568,22 @@ const ChatPage = () => {
                     </Box>
                   </HStack>
                 ) : null}
-                {m.body ? <Text fontSize="14px" whiteSpace="pre-wrap" wordBreak="break-word">{m.body}</Text> : null}
+                {m.body ? (
+                  <Text
+                    fontSize={!m.file && emojiOnlyCount(m.body) ? (emojiOnlyCount(m.body) === 1 ? "40px" : "32px") : "14px"}
+                    lineHeight={!m.file && emojiOnlyCount(m.body) ? "1.15" : undefined}
+                    whiteSpace="pre-wrap"
+                    wordBreak="break-word"
+                  >
+                    {m.body}
+                  </Text>
+                ) : null}
               </>
             )}
-            <HStack justify="flex-end" spacing={1} mt="2px">
-              <Text fontSize="10px" color="gray.500">{timeOf(m.created_at)}</Text>
-              {mine ? <Text fontSize="11px" data-testid="ticks"><Ticks m={m} /></Text> : null}
-            </HStack>
+            <Flex justify="flex-end" align="center" gap="3px" mt="2px" lineHeight="1">
+              <Text as="span" fontSize="10px" color="gray.500" lineHeight="14px">{timeOf(m.created_at)}</Text>
+              {mine ? <Box as="span" display="inline-flex" data-testid="ticks"><Ticks m={m} /></Box> : null}
+            </Flex>
             {m.failed ? (
               <Button size="xs" mt={1} colorScheme="red" variant="link" onClick={() => retry(m)}>Retry</Button>
             ) : null}
@@ -553,7 +592,7 @@ const ChatPage = () => {
                 spacing={0} opacity={0} _groupHover={{ opacity: 1 }} bg="white" borderRadius="md" boxShadow="sm">
                 <Tooltip label="Reply"><IconButton size="xs" variant="ghost" aria-label="Reply" icon={<MdReply />} onClick={() => setReplyTo(m)} /></Tooltip>
                 {mine ? (
-                  <Tooltip label="Delete for everyone"><IconButton size="xs" variant="ghost" aria-label="Delete" icon={<MdDeleteOutline />} onClick={() => deleteMessage(m)} /></Tooltip>
+                  <Tooltip label="Delete for everyone"><AsyncIconButton size="xs" variant="ghost" aria-label="Delete" icon={<MdDeleteOutline />} onClick={() => deleteMessage(m)} /></Tooltip>
                 ) : null}
               </HStack>
             ) : null}
@@ -581,7 +620,7 @@ const ChatPage = () => {
               {caps.can_create_group ? (
                 <Tooltip label="New group"><IconButton size="sm" variant="ghost" aria-label="New group" icon={<MdGroupAdd size={18} />} onClick={() => setGroupOpen(true)} /></Tooltip>
               ) : null}
-              <Tooltip label="Refresh"><IconButton size="sm" variant="ghost" aria-label="Refresh" icon={<RepeatIcon />} onClick={loadList} /></Tooltip>
+              <Tooltip label="Refresh"><AsyncIconButton size="sm" variant="ghost" aria-label="Refresh" icon={<RepeatIcon />} onClick={loadList} /></Tooltip>
             </HStack>
           </Flex>
           <InputGroup size="sm" mb={2}>
@@ -676,7 +715,22 @@ const ChatPage = () => {
                 <IconButton size="xs" variant="ghost" aria-label="Cancel reply" icon={<CloseIcon boxSize={2} />} onClick={() => setReplyTo(null)} />
               </Flex>
             ) : null}
+            {/* NEW (Package D): emoji panel above the composer */}
+            {emojiOpen ? (
+              <Box bg="white" px={3} pt={2} position="relative">
+                <EmojiPanel onPick={pickEmoji} />
+              </Box>
+            ) : null}
             <Flex bg="white" px={3} py={2} gap={2} align="flex-end" borderTop="1px solid #e5e5e5">
+              <Tooltip label={emojiOpen ? "Close emoji" : "Emoji"}>
+                <IconButton size="sm" variant="ghost" aria-label="Emoji" data-testid="emoji-toggle"
+                  icon={emojiOpen ? <MdKeyboard size={20} /> : <MdInsertEmoticon size={20} />}
+                  color={emojiOpen ? "green.600" : undefined}
+                  onClick={() => {
+                    setEmojiOpen((o) => !o);
+                    requestAnimationFrame(() => composerRef.current && composerRef.current.focus());
+                  }} />
+              </Tooltip>
               <input ref={fileRef} type="file" style={{ display: "none" }} onChange={onPickFile}
                 accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt,.csv"
                 data-testid="file-input" />
@@ -685,6 +739,7 @@ const ChatPage = () => {
                   onClick={() => fileRef.current && fileRef.current.click()} />
               </Tooltip>
               <Textarea
+                ref={composerRef}
                 size="sm"
                 rows={1}
                 resize="none"
@@ -693,6 +748,7 @@ const ChatPage = () => {
                 value={text}
                 onChange={(e) => onTextChange(e.target.value)}
                 onKeyDown={(e) => {
+                  if (e.key === "Escape" && emojiOpen) { e.preventDefault(); setEmojiOpen(false); return; }
                   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); }
                 }}
                 borderRadius="md"

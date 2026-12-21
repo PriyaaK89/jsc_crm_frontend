@@ -4,6 +4,7 @@ import {
     Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton, ModalBody, ModalFooter, Badge, Spinner, useToast, HStack,
     useDisclosure,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import useUsersapi from "../../Apis/GetUsersapi";
@@ -1014,13 +1015,13 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                                                 {entry.bill_references.length > 1 ? "s" : ""}
                                             </Badge>
                                         ) : (
-                                            <Button
+                                            <AsyncButton
                                                 size="xs"
                                                 variant="outline"
                                                 isDisabled={!entry.ledger_id || entry.maintain_bill_by_bill !== 1}
                                                 onClick={() => entry.ledger_id && openBillModal(index, entry.ledger_id)} >
                                                 Bill
-                                            </Button>
+                                            </AsyncButton>
                                         )}
                                     </Td>
 

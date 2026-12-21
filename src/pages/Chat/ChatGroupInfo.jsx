@@ -7,6 +7,7 @@ import {
   Avatar, Badge, Box, Button, Divider, Drawer, DrawerBody, DrawerCloseButton, DrawerContent,
   DrawerHeader, DrawerOverlay, Flex, HStack, Input, Spinner, Switch, Text, useToast,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import ChatContactPicker from "./ChatContactPicker";
@@ -164,9 +165,9 @@ const ChatGroupInfo = ({ isOpen, onClose, conversationId, myId, isMuted, onMuteC
               ))}
 
               {isGroup ? (
-                <Button mt={5} w="100%" size="sm" colorScheme="red" variant="outline" onClick={leave} isDisabled={busy}>
+                <AsyncButton mt={5} w="100%" size="sm" colorScheme="red" variant="outline" onClick={leave} isDisabled={busy}>
                   Leave group
-                </Button>
+                </AsyncButton>
               ) : null}
             </>
           ) : null}

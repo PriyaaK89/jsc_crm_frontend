@@ -11,6 +11,7 @@ import {
   useToast,
   Flex
 } from "@chakra-ui/react";
+import ConfirmActionModal from "../common/ConfirmActionModal"; // NEW (Package F)
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
  
@@ -54,58 +55,19 @@ deleteModelIsOpen, deleteModelOnClose, getTeams, selectedId
         });
       }
     };
-  
-
-
+  // Package F (Dec 2026): same action, new look — ConfirmActionModal (spinner + no double click)
   return (
-    <Modal
+    <ConfirmActionModal
       isOpen={deleteModelIsOpen}
       onClose={deleteModelOnClose}
-      isCentered
-    >
-      <ModalOverlay />
-      <ModalContent mx="12px" borderRadius="12px">
-
-        <Flex bg="#E53E3E" borderRadius="12px 12px 0px 0px " color="white" py={2} px={4} justify="space-between" alignItems="center"  size="xl">
-         <Text fontWeight="bold">
-          Delete Team
-         </Text>
-         <ModalCloseButton position="static" color="white"/>
-        </Flex>
-       
-
-        <ModalBody mt={4}>
-          <Text fontSize={{base:"12px",md:"14px"}}>
-            Are you sure you want to{" "}
-            <b style={{ color: "red" }}>delete</b> this Team?
-            <br />
-            This action cannot be undone.
-          </Text>
-        </ModalBody>
-
-        <ModalFooter>
-          <Button
-            variant="outline"
-            mr={3}
-          onClick={deleteModelOnClose}
-            fontSize={{base:"12px",md:"14px"}}
-          >
-            Cancel
-          </Button>
-
-          <Button
-           bg="#E53E3E"
-           fontSize={{base:"12px",md:"14px"}}
-            isLoading={loading}
-            color="white"
-            onClick={handleDelete}
-            _hover={{bg:"#dd2c2c"}}
-          >
-            Delete
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+      onConfirm={handleDelete}
+      isLoading={loading}
+      tone="danger"
+      title="Delete Team"
+      message={<>Are you sure you want to <b>delete</b> this Team?</>}
+      note="This action cannot be undone."
+      confirmLabel="Delete"
+    />
   );
 };
 export default DeleteTeamModel

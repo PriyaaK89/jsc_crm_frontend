@@ -22,6 +22,7 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
@@ -236,7 +237,7 @@ const VoucherListByType = () => {
             </Select>
           </FormControl>
 
-          <Button
+          <AsyncButton
             bg="#237086"
             fontWeight="500" fontSize="14px"
             color="white"
@@ -248,7 +249,7 @@ const VoucherListByType = () => {
             onClick={getVocherBySelectedType}
           >
             Load Voucher
-          </Button>
+          </AsyncButton>
         </Flex>
       </Box>
 

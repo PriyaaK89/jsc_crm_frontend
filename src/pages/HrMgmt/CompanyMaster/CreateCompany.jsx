@@ -16,6 +16,7 @@ import {
   IconButton,
   Badge,Tooltip ,
 } from "@chakra-ui/react";
+import { AsyncIconButton } from "../../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { Smile } from "lucide-react";
 import { GoHomeFill } from "react-icons/go";
 import { useNavigate } from "react-router-dom";
@@ -436,7 +437,7 @@ const CreateCompany = () => {
 
                 <InputRightElement>
                   <Tooltip label="Verify GST">
-                    <IconButton
+                    <AsyncIconButton
                       size="sm"
                       colorScheme="blue"
                       icon={

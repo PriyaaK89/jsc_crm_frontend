@@ -21,6 +21,7 @@ import {
   CloseButton,
   useToast
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { CheckIcon } from "@chakra-ui/icons";
 import React from "react";
 // import bottom_ele from "../../../assets/images/bottom_right_ele.png";
@@ -87,7 +88,7 @@ const { pan, aadhar } = getPanAadharDetails(formData, partner1,ownerAddress);
       <ModalOverlay />
       <ModalContent maxW="850px" bg="gray.100">
         <ModalBody p="0">
-          <Flex justifyContent="flex-end" p={2} bg="white">
+          <Flex justifyContent="flex-end" p={2} bg="white" borderTopRadius="12px">
             <CloseButton onClick={onClose} />
           </Flex>
 
@@ -580,13 +581,12 @@ const { pan, aadhar } = getPanAadharDetails(formData, partner1,ownerAddress);
 
           <Flex p={4} justifyContent="center" bg="white" borderTop="1px solid #eee">
             <Button onClick={onClose} mr={3}>Cancel</Button>
-            <Button colorScheme="green" onClick={handleDownloadPDF}>Download Agreement PDF</Button>
+            <AsyncButton colorScheme="green" onClick={handleDownloadPDF}>Download Agreement PDF</AsyncButton>
           </Flex>
         </ModalBody>
       </ModalContent>
     </Modal>
   );
 };
-
 
 export default DistributorAgreementPdfPreview;

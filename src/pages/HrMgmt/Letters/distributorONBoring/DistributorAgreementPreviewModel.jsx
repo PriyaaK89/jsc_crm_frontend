@@ -6,6 +6,7 @@ import {
     Tr,
     Td, HStack, Flex, Image, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, useToast, VStack, TableContainer, Thead, Th,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { toWords } from "number-to-words";
 import { toJpeg } from "html-to-image";
 import jsPDF from "jspdf";
@@ -795,7 +796,7 @@ const DistributorAgreementPreviewModel = ({ isOpen, onClose, formData, employee,
                     <ModalFooter>
                         <Flex p={1} justifyContent="center" borderTop="1px" borderColor="#bdbcbc" w="100%">
                             <Button colorScheme="gray" onClick={handleClose} >Close</Button>
-                            <Button colorScheme="blue" onClick={handleDownloadAgreementPDF} ml={5}>Download PDF</Button>
+                            <AsyncButton colorScheme="blue" onClick={handleDownloadAgreementPDF} ml={5}>Download PDF</AsyncButton>
                         </Flex>
 
                     </ModalFooter>
@@ -804,7 +805,5 @@ const DistributorAgreementPreviewModel = ({ isOpen, onClose, formData, employee,
         </>
     )
 }
-
-
 
 export default DistributorAgreementPreviewModel

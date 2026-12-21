@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Box, Button, Text, FormControl, FormLabel, VStack, HStack, BreadcrumbItem, BreadcrumbLink, Breadcrumb, Input, useDisclosure,
   InputGroup, Tooltip, InputRightElement, IconButton, InputLeftElement, Spinner, Flex, SimpleGrid, Badge, Select, useToast, } from "@chakra-ui/react";
+import { AsyncButton, AsyncIconButton } from "../../../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { useNavigate } from "react-router-dom";
 import { AddIcon, CheckIcon } from "@chakra-ui/icons";
 import { WarningIcon } from "@chakra-ui/icons";
@@ -1096,7 +1097,7 @@ function DistributorAgreementPage() {
                 />
 
                 <InputRightElement>
-                  <IconButton
+                  <AsyncIconButton
                     size="sm"
                     colorScheme="blue"
                     icon={<FiCheckCircle />}
@@ -1271,7 +1272,7 @@ function DistributorAgreementPage() {
                 />
 
                 <InputRightElement>
-                  <IconButton
+                  <AsyncIconButton
                     size="sm"
                     colorScheme="blue"
                     icon={<FiCheckCircle />}
@@ -1740,7 +1741,7 @@ function DistributorAgreementPage() {
             onClick={handleGenerateAgreement}>
             Genrate distributor Aggrement Letter
           </Button>
-          <Button
+          <AsyncButton
             ml={5}
             colorScheme="teal"
             mt={6}
@@ -1749,7 +1750,7 @@ function DistributorAgreementPage() {
             //  isDisabled={!formData.customer_name || !formData.gst_number}
           >
             Submit Form
-          </Button>
+          </AsyncButton>
         </Box>
 
         <DistributorAgreementPreview

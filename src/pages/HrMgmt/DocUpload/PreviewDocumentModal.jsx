@@ -10,6 +10,7 @@ import {
   Image,
   Button        
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import React from "react";
 
 const PreviewDocument = ({ isOpen, onClose, image }) => {
@@ -70,9 +71,9 @@ const PreviewDocument = ({ isOpen, onClose, image }) => {
             Cancel
           </Button>
 
-          <Button colorScheme="blue" onClick={handleDownload}>
+          <AsyncButton colorScheme="blue" onClick={handleDownload}>
             Download
-          </Button>
+          </AsyncButton>
         </ModalFooter>
 
       </ModalContent>

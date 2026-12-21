@@ -6,6 +6,7 @@ import {
   Center, Flex, Badge, Divider,
   useDisclosure,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { useParams, useNavigate } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
@@ -1857,9 +1858,9 @@ const handleSkipWhatsapp = () => {
               }} >
                 Cancel
               </Button>
-              <Button bg="#237086" color="white" _hover={{ bg: "#1B5A6B" }} px={8} size="sm" borderRadius="12px" onClick={handleConfirmGodown}>
+              <AsyncButton bg="#237086" color="white" _hover={{ bg: "#1B5A6B" }} px={8} size="sm" borderRadius="12px" onClick={handleConfirmGodown}>
                 Confirm
-              </Button>
+              </AsyncButton>
             </Flex>
           </ModalFooter>
         </ModalContent>

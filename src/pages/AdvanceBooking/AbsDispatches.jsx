@@ -1,6 +1,7 @@
 // Advance Booking → Dispatches: vehicles on the road and delivery confirmation (POD).
 import React, { useCallback, useEffect, useState } from "react";
 import { Box, Button, Flex, Input, Select, Text } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { useNavigate } from "react-router-dom";
 import { absApi, apiError } from "../../services/absApi";
 import { AbsBadge, DataTable, ErrorBox, PageTitle, fmtDate, money, qty } from "./absShared";
@@ -61,7 +62,7 @@ const AbsDispatches = () => {
           { key: "invoice_amount", label: "Invoice", numeric: true, render: (d) => money(d.invoice_amount) },
           { key: "balance_due", label: "Balance due", numeric: true, render: (d) => money(d.balance_due) },
           { key: "status", label: "Delivery", render: (d) => <Box><AbsBadge status={d.status} />{d.delivery_remarks ? <Text fontSize="xs" color="orange.600">{d.delivery_remarks}</Text> : null}</Box> },
-          { key: "x", label: "", render: (d) => (d.status === "IN_TRANSIT" ? <Button size="xs" colorScheme="green" variant="outline" onClick={() => openDeliver(d)}>Delivered</Button> : null) },
+          { key: "x", label: "", render: (d) => (d.status === "IN_TRANSIT" ? <AsyncButton size="xs" colorScheme="green" variant="outline" onClick={() => openDeliver(d)}>Delivered</AsyncButton> : null) },
         ]}
       />
       {deliver && <DeliverModal dispatch={deliver} isOpen onClose={() => setDeliver(null)} onDone={load} />}

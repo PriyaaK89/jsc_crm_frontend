@@ -1,4 +1,5 @@
 import { FormControl, FormLabel, Input, useToast, Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, SimpleGrid, HStack, Heading, Button, Checkbox, CheckboxGroup, VStack, Wrap, WrapItem, Tag, TagLabel, TagCloseButton, Text, Select as ChakraSelect} from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { GoHomeFill } from "react-icons/go";
 import { Link } from "react-router-dom";
 import API from "../../services/api";
@@ -327,7 +328,7 @@ const CreateSubTeam = () => {
 
         {/* BUTTON */}
         <Box textAlign="center" mt={8}>
-          <Button
+          <AsyncButton
             bg="#237086"
                 fontWeight="500" fontSize="14px"
                 color="white"
@@ -337,7 +338,7 @@ const CreateSubTeam = () => {
             onClick={handleCreateSubTeam}
           >
             Create Subteam
-          </Button>
+          </AsyncButton>
         </Box>
       </Box>
     </Box>

@@ -1,4 +1,5 @@
 import { Box, Modal, ModalBody, ModalCloseButton, ModalContent, ModalOverlay, useToast, Button, Text, Flex, Spinner, Badge, IconButton, Progress, Tooltip} from "@chakra-ui/react";
+import { AsyncIconButton } from "../../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { FaFilePdf, FaEye, FaDownload } from "react-icons/fa";
 import { FiSend } from "react-icons/fi";
 import React, { useEffect, useState } from "react";
@@ -263,7 +264,7 @@ useEffect(() => {
       <ModalOverlay />
 
       <ModalContent width={{base: "90%",sm: "90%", md: "100%"}}>
-        <Flex bg="#327dab" padding="6px 12px" borderRadius="5px 5px 0px 0px">
+        <Flex bg="#327dab" padding="6px 12px" borderRadius="12px 12px 0px 0px">
           <Text fontSize={{sm:"13px",md: "14px", lg:"14px"}} color="white" marginBottom="0px" mb="0" fontWeight="500" >
             Employee Document ({empName})
           </Text>
@@ -314,7 +315,7 @@ useEffect(() => {
 
                     {doc.signed_file_url && (
                       <Tooltip label="Download Signed Document">
-                        <IconButton
+                        <AsyncIconButton
                           icon={<FaDownload />}
                           size="sm"
                           colorScheme="green"

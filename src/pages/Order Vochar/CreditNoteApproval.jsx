@@ -3,6 +3,7 @@ import { Box, Grid, GridItem, Input, Select, Text, Button,
   Table, Thead, Tbody, Tr, Th, Td, Modal, ModalOverlay, ModalContent,
   ModalHeader, ModalCloseButton, ModalBody, ModalFooter, FormControl,
   FormLabel, Textarea, useToast, Spinner, Center, Flex, Badge, Divider, HStack, } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { useParams, useNavigate } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
@@ -1193,12 +1194,12 @@ const handleSendWhatsappConfirm = async () => {
                       <Text fontSize="10px" color="purple.600" mt="1px" fontStyle="italic">Batch: {item.batch_no}</Text>
                     )}
                     {item.godown_id && (
-                      <Button mb="3px"
+                      <AsyncButton mb="3px"
                         size="xs" variant="link" colorScheme="orange" fontSize="10px" mt="2px"
                         onClick={() => openGodownModalForEdit(index)}
                       >
                         Change Batch
-                      </Button>
+                      </AsyncButton>
                     )}</HStack>
                 </Td>
                 <Td {...tdStyle}><Input {...readonlyInputStyle} value={item.available_qty ?? 0} readOnly textAlign="right" /></Td>
@@ -1437,9 +1438,9 @@ const handleSendWhatsappConfirm = async () => {
             <Button bg="#237086" fontWeight="500" fontSize="14px" color="white" _hover={{ bg: "#1B5A6B" }} px={7} borderRadius="12px" isLoading={submitting} loadingText="Saving..." onClick={handleApprove}>
               Accept
             </Button>
-            {/* <Button color="white" bg="green.600" _hover={{ bg: "green.700" }} fontSize="12px" fontWeight="500" borderRadius="13px" onClick={handleDownloadBill}>
+            {/* <AsyncButton color="white" bg="green.600" _hover={{ bg: "green.700" }} fontSize="12px" fontWeight="500" borderRadius="13px" onClick={handleDownloadBill}>
               Download Bill
-            </Button> */}
+            </AsyncButton> */}
           </>
         )}
       </Flex>
@@ -1485,7 +1486,7 @@ const handleSendWhatsappConfirm = async () => {
           <ModalFooter bg="#f7f9f8" borderTop="1px solid #e0e8e2">
             <Flex gap={3}>
               <Button variant="outline" colorScheme="gray" size="sm" onClick={() => setGodownModal(emptyGodownModal)}>Cancel</Button>
-              <Button bg="#237086" color="white" _hover={{ bg: "#1B5A6B" }} px={8} size="sm" borderRadius="12px" onClick={handleConfirmGodown}>Confirm</Button>
+              <AsyncButton bg="#237086" color="white" _hover={{ bg: "#1B5A6B" }} px={8} size="sm" borderRadius="12px" onClick={handleConfirmGodown}>Confirm</AsyncButton>
             </Flex>
           </ModalFooter>
         </ModalContent>

@@ -2,6 +2,7 @@
 // with the action buttons the user is allowed (computed by the server in `actions`).
 import React, { useCallback, useEffect, useState } from "react";
 import { Alert, AlertIcon, Box, Button, Flex, HStack, Tab, TabList, TabPanel, TabPanels, Tabs, Text, Wrap } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { useNavigate, useParams } from "react-router-dom";
 import { absApi, apiError } from "../../services/absApi";
 import { toRecordId } from "../../services/businessPlanApi";
@@ -226,7 +227,7 @@ const AbsBookingDetail = () => {
                     p.status === "PENDING_VERIFICATION" && masters && masters.me.can_verify_payment ? (
                       <HStack>
                         <Button size="xs" colorScheme="green" onClick={() => setModal({ kind: "verify", payload: p })}>Verify</Button>
-                        <Button size="xs" variant="ghost" colorScheme="red" onClick={() => refusePayment(p, "bounce")}>Bounced</Button>
+                        <AsyncButton size="xs" variant="ghost" colorScheme="red" onClick={() => refusePayment(p, "bounce")}>Bounced</AsyncButton>
                       </HStack>
                     ) : null,
                 },
@@ -256,7 +257,7 @@ const AbsBookingDetail = () => {
                 { key: "dispatched_qty", label: "Dispatched", numeric: true, render: (x) => qty(x.dispatched_qty) },
                 { key: "status", label: "Status", render: (x) => <AbsBadge status={x.status} /> },
                 { key: "allocated_at", label: "Allocated", render: (x) => `${fmtDateTime(x.allocated_at)} · ${x.allocated_by_name || ""}` },
-                { key: "z", label: "", render: (x) => (x.status === "ACTIVE" && masters && masters.me.can_allocate ? <Button size="xs" variant="ghost" colorScheme="red" onClick={() => release(x)}>Release</Button> : null) },
+                { key: "z", label: "", render: (x) => (x.status === "ACTIVE" && masters && masters.me.can_allocate ? <AsyncButton size="xs" variant="ghost" colorScheme="red" onClick={() => release(x)}>Release</AsyncButton> : null) },
               ]}
             />
           </TabPanel>

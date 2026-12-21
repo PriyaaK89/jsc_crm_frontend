@@ -6,6 +6,7 @@ import {
   ModalBody, ModalFooter, Badge, Spinner, useToast, HStack, Image,
   Tag, useDisclosure, IconButton,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { useParams, useNavigate } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
@@ -892,14 +893,14 @@ const ReceiptApproval = () => {
                         {entry.bill_references.length > 1 ? "s" : ""}
                       </Badge>
                     ) : (
-                      <Button
+                      <AsyncButton
                         size="xs"
                         variant="outline"
                         isDisabled={!entry.ledger_id || entry.maintain_bill_by_bill !== 1}
                         onClick={() => openBillModal(index, entry.ledger_id)}
                       >
                         Bill
-                      </Button>
+                      </AsyncButton>
                     )}
                   </Td>
                 </Tr>

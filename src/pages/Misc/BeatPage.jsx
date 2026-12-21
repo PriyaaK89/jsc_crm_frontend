@@ -30,6 +30,7 @@ import {
   Tr,
   useToast,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { API_ENDPOINTS } from "../../services/endpoints";
 import API from "../../services/api";
 
@@ -171,7 +172,8 @@ const BeatsTab = ({ userId, load }) => {
   const openBeat = (b) => {
     setSelected(b);
     setDetail(null);
-    API.get(API_ENDPOINTS.beat_managed_beat(b.id))
+    // returned so the View button shows its spinner while the details load (Package F)
+    return API.get(API_ENDPOINTS.beat_managed_beat(b.id))
       .then((res) => setDetail(res?.data?.data || null))
       .catch(() => {});
   };
@@ -220,9 +222,9 @@ const BeatsTab = ({ userId, load }) => {
                   </Badge>
                 </Td>
                 <Td>
-                  <Button size="xs" onClick={() => openBeat(b)}>
+                  <AsyncButton size="xs" onClick={() => openBeat(b)}>
                     View
-                  </Button>
+                  </AsyncButton>
                 </Td>
               </Tr>
             ))}
@@ -390,9 +392,9 @@ const PlansTab = ({ userId, load }) => {
                       />
                     </Td>
                     <Td>
-                      <Button size="xs" onClick={() => openPlan(p.id)}>
+                      <AsyncButton size="xs" onClick={() => openPlan(p.id)}>
                         View
-                      </Button>
+                      </AsyncButton>
                     </Td>
                   </Tr>
                 ))}

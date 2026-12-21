@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Modal, ModalOverlay, ModalContent, ModalBody, ModalFooter, ModalCloseButton, Button, Text, useToast, Flex } from "@chakra-ui/react";
+import ConfirmActionModal from "../common/ConfirmActionModal"; // NEW (Package F)
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 
@@ -43,44 +44,19 @@ const DeleteStockItemModal = ({ isDeleteModalOpen, onClose, selectedId, getStock
       setLoading(false);
     }
   };
-
+  // Package F (Dec 2026): same action, new look — ConfirmActionModal (spinner + no double click)
   return (
-    <Modal isOpen={isDeleteModalOpen} onClose={onClose} isCentered>
-      <ModalOverlay />
-      <ModalContent mx="12px" borderRadius="12px">
-        <Flex bg="#E53E3E" borderRadius="12px 12px 0px 0px" color="white" py={2} px={4} justify="space-between" alignItems="center" size="xl">
-          <Text fontWeight="bold">Delete Item</Text>
-          <ModalCloseButton position="static" color="white" />
-        </Flex>
-
-        <ModalBody mt={4}>
-          <Text fontSize={{ base: "12px", md: "14px" }}>
-            Are you sure you want to{" "}
-            <b style={{ color: "red" }}>delete</b> this Item?
-            <br />
-            This action cannot be undone.
-          </Text>
-        </ModalBody>
-
-        <ModalFooter>
-          <Button variant="outline" mr={3} onClick={onClose} isDisabled={loading} fontSize={{ base: "12px", md: "14px" }} fontWeight="500">
-            Cancel
-          </Button>
-
-          <Button
-            bg="#E53E3E"
-            fontSize={{ base: "12px", md: "14px" }}
-            isLoading={loading}
-            color="white"
-            fontWeight="500"
-            onClick={deleteStockItem}
-            _hover={{ bg: "#dd2c2c" }}
-          >
-            Delete
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+    <ConfirmActionModal
+      isOpen={isDeleteModalOpen}
+      onClose={onClose}
+      onConfirm={deleteStockItem}
+      isLoading={loading}
+      tone="danger"
+      title="Delete Item"
+      message={<>Are you sure you want to <b>delete</b> this Item?</>}
+      note="This action cannot be undone."
+      confirmLabel="Delete"
+    />
   );
 };
 

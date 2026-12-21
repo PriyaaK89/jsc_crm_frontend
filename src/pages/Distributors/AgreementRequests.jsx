@@ -9,6 +9,7 @@ import {
   ModalOverlay, SimpleGrid, Spinner, Table, TableContainer, Tbody, Td, Text, Textarea, Th, Thead, Tr,
   useToast, VStack,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { SearchIcon, RepeatIcon } from "@chakra-ui/icons";
 import { GoHomeFill } from "react-icons/go";
 import { Link, useSearchParams } from "react-router-dom";
@@ -221,9 +222,9 @@ const AgreementRequests = () => {
                     <Td><Badge colorScheme={AGR_STATUS_COLOR[r.status] || "gray"}>{r.status}</Badge></Td>
                     <Td>{r.decided_by_name ? `${r.decided_by_name}, ${fmtDateTime(r.decided_at)}` : "-"}</Td>
                     <Td>
-                      <Button size="xs" colorScheme={r.status === "PENDING" && canApprove ? "blue" : "gray"} onClick={() => openRequest(r)}>
+                      <AsyncButton size="xs" colorScheme={r.status === "PENDING" && canApprove ? "blue" : "gray"} onClick={() => openRequest(r)}>
                         {r.status === "PENDING" && canApprove ? "Review" : "View"}
-                      </Button>
+                      </AsyncButton>
                     </Td>
                   </Tr>
                 ))

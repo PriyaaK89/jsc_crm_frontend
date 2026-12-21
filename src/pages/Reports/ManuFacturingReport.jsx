@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Flex, FormControl, FormLabel, Heading, Input, Select, SimpleGrid, Table, Thead, Tbody, Tr, Th, Td, Text, Spinner, HStack, } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { GoHomeFill } from "react-icons/go";
 import { Link } from "react-router-dom";
 import API from "../../services/api";
@@ -258,14 +259,14 @@ function ManuFacturingReport() {
       </SimpleGrid>
 
       <Box textAlign="right" mt={6}>
-        <Button
+        <AsyncButton
           bg="#237086" fontWeight="500" 
                 fontSize="14px" color="white"
                 _hover={{ bg: "#1B5A6B" }}
                  px={8} height="32px" borderRadius="12px"
           onClick={() => {
             setPage(1);
-            getMfgMaterialReport(1);
+            return getMfgMaterialReport(1);
           }}
           isDisabled={
             (filterType === "item-wise" && !selectedItem)
@@ -274,7 +275,7 @@ function ManuFacturingReport() {
           }
         >
           Show
-        </Button>
+        </AsyncButton>
       </Box>
 
       {
@@ -409,29 +410,29 @@ function ManuFacturingReport() {
       {/* PAGINATION */}
 
       <HStack justify="end" mt={6} spacing={3}>
-        <Button
+        <AsyncButton
           size="sm"
           isDisabled={page === 1}
           onClick={() => {
             const prev = page - 1;
             setPage(prev);
-            getMfgMaterialReport(prev);
+            return getMfgMaterialReport(prev);
           }}>
           Previous
-        </Button>
+        </AsyncButton>
 
         <Text> Page {page} of {totalPages} </Text>
 
-        <Button
+        <AsyncButton
           size="sm"
           isDisabled={page === totalPages}
           onClick={() => {
             const next = page + 1;
             setPage(next);
-            getMfgMaterialReport(next);
+            return getMfgMaterialReport(next);
           }}>
           Next
-        </Button>
+        </AsyncButton>
 
       </HStack>
 

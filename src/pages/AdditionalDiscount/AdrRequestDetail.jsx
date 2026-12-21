@@ -6,6 +6,7 @@ import {
   Alert, AlertIcon, Box, Button, Flex, HStack, Input, Modal, ModalBody, ModalCloseButton, ModalContent, ModalFooter,
   ModalHeader, ModalOverlay, SimpleGrid, Tab, TabList, TabPanel, TabPanels, Tabs, Text, Textarea,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { useNavigate, useParams } from "react-router-dom";
 import {
   AdrBadge, ApprovalStages, AttachmentList, ErrorBox, InfoGrid, ItemsTable, Loading, PageTitle, Section, Timeline,
@@ -153,7 +154,7 @@ const AdrRequestDetail = () => {
             {actions.can_reply && <Button size="sm" colorScheme="purple" onClick={() => setReplyOpen(true)}>Respond to clarification</Button>}
             {actions.can_edit && <Button size="sm" variant="outline" onClick={() => navigate(`/additional-discount/requests/${r.id}/edit`)}>Edit request</Button>}
             {actions.can_submit && <Button size="sm" colorScheme="teal" onClick={submit} isLoading={busy}>Submit</Button>}
-            {actions.can_credit_review && <Button size="sm" variant="outline" onClick={creditReview}>Credit review</Button>}
+            {actions.can_credit_review && <AsyncButton size="sm" variant="outline" onClick={creditReview}>Credit review</AsyncButton>}
             {actions.can_cancel && <Button size="sm" variant="ghost" colorScheme="red" onClick={cancel} isLoading={busy}>Cancel</Button>}
             <Button size="sm" variant="ghost" onClick={() => navigate(-1)}>Back</Button>
           </HStack>

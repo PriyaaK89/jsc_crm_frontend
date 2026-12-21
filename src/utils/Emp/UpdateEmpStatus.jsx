@@ -11,6 +11,8 @@ import {
   useDisclosure,
   useToast,
 } from "@chakra-ui/react";
+import { FiUserCheck, FiUserX } from "react-icons/fi"; // NEW (Package F)
+import ConfirmActionModal from "../../components/common/ConfirmActionModal"; // NEW (Package F)
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 
@@ -85,33 +87,24 @@ const UpdateEmpStatus = ({ userId, currentStatus, onSuccess }) => {
         <option value="deactivate">Deactivate</option>
       </select>
 
-      {/* Confirmation Modal */}
-      <Modal isOpen={isOpen} onClose={onClose} isCentered borderRadius="md">
-        <ModalOverlay />
-        <ModalContent mx={2}>
-          <ModalHeader bg="red.500" p={6} color="white">Confirm Action</ModalHeader>
-          <ModalCloseButton size="lg" color="white"/>
-
-          <ModalBody mt={5} mb={5}>
+      {/* Confirmation Modal — Package F (Dec 2026): new look, same action (handleConfirm) */}
+      <ConfirmActionModal
+        isOpen={isOpen}
+        onClose={onClose}
+        onConfirm={handleConfirm}
+        isLoading={loading}
+        tone={selectedStatus === "activate" ? "success" : "danger"}
+        icon={selectedStatus === "activate" ? FiUserCheck : FiUserX}
+        title={selectedStatus === "activate" ? "Activate employee?" : "Deactivate employee?"}
+        message={
+          <>
             Are you sure you want to{" "}
-            <b>{selectedStatus === "activate" ? "activate" : "deactivate"}</b>{" "}
-            this employee?
-          </ModalBody>
-
-          <ModalFooter>
-            <Button onClick={onClose} mr={3} variant="outline">
-              Cancel
-            </Button>
-            <Button
-              colorScheme={selectedStatus === "activate" ? "green" : "red"}
-              onClick={handleConfirm}
-              isLoading={loading}
-            >
-              Confirm
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+            <b>{selectedStatus === "activate" ? "activate" : "deactivate"}</b> this employee?
+          </>
+        }
+        confirmLabel={selectedStatus === "activate" ? "Yes, activate" : "Yes, deactivate"}
+        loadingText={selectedStatus === "activate" ? "Activating…" : "Deactivating…"}
+      />
     </>
   );
 };

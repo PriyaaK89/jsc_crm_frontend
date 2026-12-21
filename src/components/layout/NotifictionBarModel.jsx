@@ -7,13 +7,14 @@ import {
   HStack,
   Spinner
 } from "@chakra-ui/react";
+import { AsyncButton } from "../common/AsyncButton"; // NEW (Package F): spinner + no double click
 import React, { useEffect, useRef, useState } from "react";
 import { Skeleton, SkeletonCircle } from "@chakra-ui/react";
 import NotifictionSocket from "./NotifictionSocket";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 
-const NotofictionBarModel = ({ setUnreadCount }) => {
+const NotifictionBarModel = ({ setUnreadCount }) => {
 
   // items = notifications of the currently selected tab (comes from the API + live socket)
   const [items, setItems] = useState([]);
@@ -215,13 +216,13 @@ const NotofictionBarModel = ({ setUnreadCount }) => {
           <Text fontWeight="bold">Notifications</Text>
 
           <HStack spacing={2}>
-            <Button size="xs" onClick={markAllAsRead} bg="gray.200">
+            <AsyncButton size="xs" onClick={markAllAsRead} bg="gray.200">
               Mark All Read
-            </Button>
+            </AsyncButton>
 
-            <Button size="xs" colorScheme="red" onClick={deleteAllNotifications}>
+            <AsyncButton size="xs" colorScheme="red" onClick={deleteAllNotifications}>
               Clear All
-            </Button>
+            </AsyncButton>
           </HStack>
         </Flex>
 
@@ -265,25 +266,25 @@ const NotofictionBarModel = ({ setUnreadCount }) => {
         py={2}
         borderBottom="1px solid #ffffff"
       >
-        <Button
+        <AsyncButton
           size="xs"
           isDisabled={page === 1}
           onClick={() => fetchNotifications(tab, page - 1)}
         >
           Prev
-        </Button>
+        </AsyncButton>
 
         <Text fontSize="xs">
           Page {page} of {totalPages}
         </Text>
 
-        <Button
+        <AsyncButton
           size="xs"
           isDisabled={page === totalPages}
           onClick={() => fetchNotifications(tab, page + 1)}
         >
           Next
-        </Button>
+        </AsyncButton>
       </Flex>
 
       {/* BODY */}
@@ -339,7 +340,7 @@ const NotofictionBarModel = ({ setUnreadCount }) => {
 
                   {/*  MARK */}
                   {n.is_read === 0 && (
-                    <Button
+                    <AsyncButton
                       size="xs"
                       variant="ghost"
                       borderColor="green.400"
@@ -350,15 +351,15 @@ const NotofictionBarModel = ({ setUnreadCount }) => {
                       }}
                       onClick={(e) => {
                         e.stopPropagation();
-                        markAsRead(n.id);
+                        return markAsRead(n.id);
                       }}
                     >
                       Mark
-                    </Button>
+                    </AsyncButton>
                   )}
 
                   {/*  DELETE */}
-                  <Button
+                  <AsyncButton
                     size="xs"
                     variant="ghost"
                     borderColor="red.400"
@@ -370,11 +371,11 @@ const NotofictionBarModel = ({ setUnreadCount }) => {
                     }}
                     onClick={(e) => {
                       e.stopPropagation();
-                      deleteNotification(n.id)
+                      return deleteNotification(n.id)
                     }}
                   >
                     Delete
-                  </Button>
+                  </AsyncButton>
                 </HStack>
 
               </Flex>
@@ -386,4 +387,4 @@ const NotofictionBarModel = ({ setUnreadCount }) => {
   );
 };
 
-export default NotofictionBarModel;
+export default NotifictionBarModel;

@@ -3,6 +3,7 @@ import { Box, Button, Card, CardBody, Flex, FormControl, FormLabel, Grid, Headin
   HStack, Input, Select, Stack, Text, useToast, Badge, Divider, IconButton, Spinner,
   Breadcrumb, BreadcrumbItem, BreadcrumbLink, VStack, SimpleGrid, InputGroup, InputLeftElement,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { AddIcon, DeleteIcon,} from "@chakra-ui/icons";
 import { GoHomeFill} from "react-icons/go";
 import { FiUsers, FiTarget, FiLayers,} from "react-icons/fi";
@@ -1128,7 +1129,7 @@ return (
           ₹ {totalAssigned}
         </Badge>
 
-        <Button
+        <AsyncButton
           bg="#237086"
           color="white"
           _hover={{
@@ -1147,7 +1148,7 @@ return (
           ) : (
             "Assign Target"
           )}
-        </Button>
+        </AsyncButton>
 
       </Flex>
 

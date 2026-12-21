@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import {
   Box, Button, Select, Text, Checkbox, SimpleGrid, FormControl, FormLabel, VStack, Heading, Table, Thead, Tbody, Tr, Th, Td, Flex, Spinner, Input, Breadcrumb, BreadcrumbItem, BreadcrumbLink, HStack, Img, useToast, TableContainer
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { FiUpload } from "react-icons/fi";
 import { GoHomeFill } from "react-icons/go";
 import sort_icon from "../../assets/sort.svg";
@@ -347,9 +348,9 @@ const totalDailyAllowanceWithoutDoc = dailySalry.reduce((total, emp) => {
               <Box>
 
                 <Box textAlign="end" mr={5}>
-                  <Button rightIcon={<FiUpload />} colorScheme="green"  onClick={downloadExcel}>
+                  <AsyncButton rightIcon={<FiUpload />} colorScheme="green"  onClick={downloadExcel}>
                     Export
-                  </Button>
+                  </AsyncButton>
                 </Box>
 
                 <Box borderWidth="1px" borderColor="gray.300" borderRadius="lg"

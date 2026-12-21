@@ -7,6 +7,7 @@ import {
   Badge, Button, Spinner, Center, Image, Modal, ModalOverlay, ModalContent,
   ModalCloseButton, ModalBody, useDisclosure, useToast, Icon, IconButton, Tooltip,
 } from "@chakra-ui/react";
+import { AsyncIconButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { SearchIcon, RepeatIcon, AddIcon } from "@chakra-ui/icons";
 import { MdInsertDriveFile, MdBadge } from "react-icons/md";
 import { FaUsers } from "react-icons/fa";
@@ -516,7 +517,7 @@ const ChatMonitor = () => {
               </Button>
             )}
             <Tooltip label="Refresh now">
-              <IconButton
+              <AsyncIconButton
                 size="sm"
                 variant="outline"
                 aria-label="Refresh"

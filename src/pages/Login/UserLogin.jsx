@@ -1,5 +1,6 @@
 import React, { useState, useContext } from "react";
 import { Box, Flex, Image, Text, Input, Button, Link, useToast, InputGroup, InputRightElement,} from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { Eye, EyeOff } from "lucide-react";
 import login_img from "../../assets/crm_login.png";
 import logoRemovebgPreview from "../../assets/images/logo-removebg-preview.png";
@@ -117,9 +118,9 @@ function UserLogin() {
             </InputGroup>
 
             {/* Button */}
-            <Button w="100%" colorScheme="blue" h="40px" fontSize="sm" onClick={handleLogin} mb={3} >
+            <AsyncButton w="100%" colorScheme="blue" h="40px" fontSize="sm" onClick={handleLogin} mb={3} >
               Login
-            </Button>
+            </AsyncButton>
 
             {/* Footer */}
             <Text color="white" textShadow="1px 1px 2px black" fontSize="10px" fontWeight="bold">

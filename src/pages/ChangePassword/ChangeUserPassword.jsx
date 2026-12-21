@@ -18,6 +18,7 @@ import {
   BreadcrumbItem,
   HStack,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { ViewIcon, ViewOffIcon } from "@chakra-ui/icons";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
@@ -224,7 +225,7 @@ const ChangePassword = () => {
       </SimpleGrid>
 
       <Box textAlign="end" mt={8}>
-        <Button
+        <AsyncButton
          bg="#237086" fontWeight="500" 
                 fontSize="14px" color="white"
                 _hover={{ bg: "#1B5A6B" }}
@@ -232,7 +233,7 @@ const ChangePassword = () => {
           onClick={handleChangePassword}>
           {" "}
           Change Password
-        </Button>
+        </AsyncButton>
       </Box>
     </Box>
   );

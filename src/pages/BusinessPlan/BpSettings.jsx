@@ -27,6 +27,7 @@ import {
   Wrap,
   WrapItem,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { bpApi, apiError } from "../../services/businessPlanApi";
 import { ErrorBox, Loading, PageTitle, fmtDate, refreshMasters, useBpToast, useConfirm, useMasters } from "./bpShared";
 import BpTerritories from "./BpTerritories";
@@ -227,7 +228,7 @@ const GeneralSettings = () => {
         <HStack maxW="420px">
           <Input size="sm" type="date" value={lockDate} onChange={(e) => setLockDate(e.target.value)} />
           <Button size="sm" colorScheme="teal" isLoading={saving} isDisabled={!lockDate} onClick={() => save({ lock_date: lockDate }, "Lock date saved")}>Save</Button>
-          {settings.lock_date && <Button size="sm" variant="ghost" onClick={() => save({ lock_date: null }, "Lock date removed")}>Remove</Button>}
+          {settings.lock_date && <AsyncButton size="sm" variant="ghost" onClick={() => save({ lock_date: null }, "Lock date removed")}>Remove</AsyncButton>}
         </HStack>
       </Block>
 

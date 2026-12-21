@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Box, Button, Flex, FormControl, FormLabel, Grid, GridItem, Heading, Input, Select, Text, useToast, VStack, Divider, Table, Thead, Tbody, Tr, Th, Td, Checkbox, Spinner, HStack, Breadcrumb, BreadcrumbItem, BreadcrumbLink } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import { Link } from "react-router-dom";
@@ -1267,7 +1268,7 @@ const CreateStockItem = () => {
                 {/* BUTTON */}
 
                 <Flex justify="flex-end">
-                    <Button
+                    <AsyncButton
                         bg="#237086"
                         fontWeight="500"
                         fontSize="14px"
@@ -1278,7 +1279,7 @@ const CreateStockItem = () => {
                         onClick={handleCreateStockItem}
                         isDisabled={loading} >
                         {loading ? (<Spinner size="sm" />) : ("Create Stock Item")}
-                    </Button>
+                    </AsyncButton>
                 </Flex>
             </VStack>
         </Box>

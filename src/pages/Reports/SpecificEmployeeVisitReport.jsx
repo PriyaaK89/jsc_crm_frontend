@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Badge, Box, Button, Flex, FormControl, FormLabel, HStack, Input, Select, Spinner, Table, Tbody, Td, Text, Th, Thead, Tr, VStack, Avatar, Tag, IconButton, useToast, Stat, StatLabel, StatNumber, SimpleGrid, Divider, } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { SearchIcon } from "@chakra-ui/icons";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
@@ -250,7 +251,7 @@ const SpecificEmployeeVisitReport = () => {
             />
           </FormControl>
 
-          <Button
+          <AsyncButton
             leftIcon={<SearchIcon />}
             bg="#44747c"
             color="white"
@@ -264,7 +265,7 @@ const SpecificEmployeeVisitReport = () => {
             onClick={() => getEmpVisitReport(1)}
           >
             Search
-          </Button>
+          </AsyncButton>
 
           {hasSearched && (
             <Button

@@ -26,6 +26,7 @@ import { useRef } from "react";
 import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
+import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Package G)
 
 // ─── Empty item template ──────────────────────────────────────────────────────
 const emptyItem = () => ({
@@ -211,6 +212,8 @@ const Purchase = () => {
 
     const [godownList, setGodownList] = useState([]);
     const [stockItemList, setStockItemList] = useState([]);
+    // NEW (Package G): "Select Stock Group" per item row (filters that row's item list only)
+    const stockGroupFilter = useStockGroupFilter(stockItemList);
     const [purchaseLedgerList, setPurchaseLedgerList] = useState([]);
     const [supplierList, setSupplierList] = useState([]);
     const [allLedgers, setAllLedgers] = useState([]);
@@ -608,6 +611,7 @@ const Purchase = () => {
     };
 
     const removeItemRow = (index) => {
+        stockGroupFilter.removeRow(index); // NEW (Package G): rows below move up with their group
         setFormData((prev) => {
             const items = prev.items.filter((_, i) => i !== index);
             const final = items.length ? items : [emptyItem()];
@@ -1111,6 +1115,7 @@ const Purchase = () => {
                     <Table size="sm" variant="simple" style={{ borderCollapse: "separate", borderSpacing: 0 }} className="material_mfg">
                         <Thead bg='gray.50'>
                             <Tr>
+                                <Th {...thStyle} minW="120px">Stock Group</Th>{/* NEW (Package G) */}
                                 <Th {...thStyle} minW="150px">Name of Item</Th>
                                 <Th {...thStyle} minW="80px">GoDown</Th>
                                 <Th {...thStyle} minW="70px">Available</Th>
@@ -1132,6 +1137,18 @@ const Purchase = () => {
                                     bg={index % 2 === 0 ? "white" : "#f7faf8"}
                                     _hover={{ bg: "#edf5ef" }}
                                 >
+                                    {/* NEW (Package G): Stock Group of this row (not saved; filters the item list) */}
+                                    <Td {...tdStyle}>
+                                        <Select {...inputStyle} fontSize="11px" minW="120px" aria-label="Select Stock Group"
+                                            data-testid={`stock-group-${index}`}
+                                            value={stockGroupFilter.groupOf(index, item.stock_item_id)}
+                                            onChange={(e) => stockGroupFilter.setGroup(index, e.target.value, item.stock_item_id)}>
+                                            <option value="">All groups</option>
+                                            {stockGroupFilter.options.map((g) => (
+                                                <option key={g.id} value={g.id}>{g.label}</option>
+                                            ))}
+                                        </Select>
+                                    </Td>
                                     {/* Stock Item */}
                                     <Td {...tdStyle}>
                                         <Select {...inputStyle}
@@ -1140,9 +1157,10 @@ const Purchase = () => {
                                             onChange={(e) => handleStockItemSelect(index, e.target.value)}
                                             minW="140px"
                                             borderColor="#c8d0d8"
+                                            data-testid={`item-select-${index}`}
                                         >
                                             <option value="">-- End Of List --</option>
-                                            {stockItemList.map((s) => (
+                                            {stockGroupFilter.itemsFor(index, item.stock_item_id).map((s) => (
                                                 <option key={s.id} value={s.id}>{s.item_name}</option>
                                             ))}
                                         </Select>

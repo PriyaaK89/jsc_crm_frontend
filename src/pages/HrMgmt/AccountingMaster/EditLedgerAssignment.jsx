@@ -5,6 +5,7 @@ import {
   Spinner, Center, Checkbox, Tag, TagLabel, TagCloseButton, Wrap, WrapItem, AlertDialog,
   AlertDialogBody, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { GoHomeFill } from "react-icons/go";
 import { Link } from "react-router-dom";
 import useUsersapi from '../../../Apis/GetUsersapi';
@@ -437,7 +438,7 @@ function EditLedgerAssignment() {
             </AlertDialogBody>
             <AlertDialogFooter>
               <Button ref={cancelRef} size="sm" onClick={() => setConfirm(null)}>Cancel</Button>
-              <Button size="sm" colorScheme="red" ml={3} onClick={handleRemove}>Remove</Button>
+              <AsyncButton size="sm" colorScheme="red" ml={3} onClick={handleRemove}>Remove</AsyncButton>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialogOverlay>

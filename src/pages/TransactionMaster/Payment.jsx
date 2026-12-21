@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Box, Text, Grid, GridItem, FormControl, FormLabel, Input, Select, Textarea, Table, Thead, Tbody, Tr, Th, Td, Button, Flex, Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton, ModalBody, ModalFooter, Badge, Spinner, useToast, HStack, } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import useUsersapi from "../../Apis/GetUsersapi";
@@ -816,7 +817,7 @@ const PaymentTransaction = () => {
                                             {entry.bill_references.length > 1 ? "s" : ""}
                                         </Badge>
                                     ) : (
-                                        <Button
+                                        <AsyncButton
                                             size="xs"
                                             variant="outline"
                                             isDisabled={!entry.ledger_id}
@@ -826,7 +827,7 @@ const PaymentTransaction = () => {
                                             }
                                         >
                                             Bill
-                                        </Button>
+                                        </AsyncButton>
                                     )}
                                 </Td> */}
 

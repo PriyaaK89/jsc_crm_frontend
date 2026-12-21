@@ -3,6 +3,7 @@
 // manual run of the daily expiry job.
 import React, { useEffect, useState } from "react";
 import { Badge, Box, Button, Flex, FormControl, FormHelperText, FormLabel, HStack, Input, SimpleGrid, Switch, Text } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { DataTable, ErrorBox, Loading, PageTitle, Section, adrApi, useAdrToast, useLoad } from "./adrShared";
 
 const AdrSettings = () => {
@@ -72,7 +73,7 @@ const AdrSettings = () => {
   if (!form) return null;
   return (
     <Box>
-      <PageTitle title="Discount Settings" subtitle="Admin configuration" right={<Button size="sm" variant="outline" onClick={runJob}>Run expiry job now</Button>} />
+      <PageTitle title="Discount Settings" subtitle="Admin configuration" right={<AsyncButton size="sm" variant="outline" onClick={runJob}>Run expiry job now</AsyncButton>} />
       <Section title="Rules">
         <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={4}>
           <FormControl><FormLabel fontSize="sm">Validity (days from final approval)</FormLabel><Input size="sm" type="number" value={form.validity_days} onChange={(e) => set("validity_days", e.target.value)} /></FormControl>
@@ -91,14 +92,14 @@ const AdrSettings = () => {
         <Flex justify="flex-end" mt={4}><Button size="sm" colorScheme="teal" onClick={save} isLoading={saving}>Save settings</Button></Flex>
       </Section>
 
-      <Section title="Reason master" right={<HStack><Input size="sm" maxW="240px" placeholder="New reason" value={newReason} onChange={(e) => setNewReason(e.target.value)} /><Button size="sm" onClick={addReason} isDisabled={newReason.trim().length < 2}>Add</Button></HStack>}>
+      <Section title="Reason master" right={<HStack><Input size="sm" maxW="240px" placeholder="New reason" value={newReason} onChange={(e) => setNewReason(e.target.value)} /><AsyncButton size="sm" onClick={addReason} isDisabled={newReason.trim().length < 2}>Add</AsyncButton></HStack>}>
         <DataTable
           rows={data.reasons}
           columns={[
             { key: "reason", label: "Reason" },
             { key: "sort_order", label: "Order", numeric: true },
             { key: "is_active", label: "Status", render: (r) => <Badge colorScheme={r.is_active ? "green" : "gray"}>{r.is_active ? "Active" : "Off"}</Badge> },
-            { key: "action", label: "", render: (r) => (r.reason.toLowerCase() === "other" ? <Text fontSize="xs" color="gray.500">always last</Text> : <Button size="xs" variant="outline" onClick={() => toggleReason(r)}>{r.is_active ? "Switch off" : "Switch on"}</Button>) },
+            { key: "action", label: "", render: (r) => (r.reason.toLowerCase() === "other" ? <Text fontSize="xs" color="gray.500">always last</Text> : <AsyncButton size="xs" variant="outline" onClick={() => toggleReason(r)}>{r.is_active ? "Switch off" : "Switch on"}</AsyncButton>) },
           ]}
         />
       </Section>

@@ -4,6 +4,7 @@ import {
     Th, Td, Textarea, Flex, Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalCloseButton, useDisclosure, Badge, Divider, useToast,
     HStack,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { AddIcon } from "@chakra-ui/icons";
 import useUsersapi from "../../Apis/GetUsersapi";
 import { fetchStockItemDropdown, fetchGodownList, fetchNextVoucherNo, fetchBatches, fetchStockItemDetailsByID, fetchLedgerDetailsByID,
@@ -17,6 +18,7 @@ import { Link } from "react-router-dom";
 import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
+import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Package G)
 
 // ─── Styles (matching Purchase) ───────────────────────────────────────────────
 const sectionStyle = {
@@ -143,6 +145,8 @@ const SalesTransaction = () => {
 
     // ── Dropdowns
     const [stockItemList, setStockItemList] = useState([]);
+    // NEW (Package G): "Select Stock Group" per item row (filters that row's item list only)
+    const stockGroupFilter = useStockGroupFilter(stockItemList);
     const [godownList, setGodownList] = useState([]);
     const [salesLedgerList, setSalesLedgerList] = useState([]);
     const [customerList, setCustomerList] = useState([]);
@@ -763,6 +767,7 @@ const SalesTransaction = () => {
     const addItemRow = () => setItems((prev) => [...prev, emptyItem()]);
 
     const removeItemRow = (index) => {
+        stockGroupFilter.removeRow(index); // NEW (Package G): rows below move up with their group
         const updated = items.filter((_, i) => i !== index);
         const final = updated.length ? updated : [emptyItem()];
         setItems(final);
@@ -1575,6 +1580,9 @@ const SalesTransaction = () => {
                         className="material_mfg">
                         <Thead bg="gray.50">
                             <Tr>
+                                <Th {...thStyle} minW="120px">
+                                    Stock Group
+                                </Th>{/* NEW (Package G) */}
                                 <Th {...thStyle} minW="130px">
                                     Name of item
                                 </Th>
@@ -1628,6 +1636,18 @@ const SalesTransaction = () => {
                                     key={index}
                                     bg={index % 2 === 0 ? "white" : "#f7faf8"}
                                     _hover={{ bg: "#edf5ef" }}>
+                                    {/* NEW (Package G): Stock Group of this row (not saved; filters the item list) */}
+                                    <Td {...tdStyle}>
+                                        <Select {...inputStyle} fontSize="11px" minW="120px" aria-label="Select Stock Group"
+                                            data-testid={`stock-group-${index}`}
+                                            value={stockGroupFilter.groupOf(index, item.stock_item_id)}
+                                            onChange={(e) => stockGroupFilter.setGroup(index, e.target.value, item.stock_item_id)}>
+                                            <option value="">All groups</option>
+                                            {stockGroupFilter.options.map((g) => (
+                                                <option key={g.id} value={g.id}>{g.label}</option>
+                                            ))}
+                                        </Select>
+                                    </Td>
                                     {/* Stock Item */}
                                     <Td {...tdStyle}>
                                         <Select
@@ -1637,9 +1657,9 @@ const SalesTransaction = () => {
                                             onChange={(e) =>
                                                 handleStockItemSelect(index, e.target.value)
                                             }
-                                            minW="130px">
+                                            minW="130px" data-testid={`item-select-${index}`}>
                                             <option value="">-- End Of List --</option>
-                                            {stockItemList.map((s) => (
+                                            {stockGroupFilter.itemsFor(index, item.stock_item_id).map((s) => (
                                                 <option key={s.id} value={s.id}>
                                                     {s.item_name}
                                                 </option>
@@ -2355,13 +2375,13 @@ const SalesTransaction = () => {
                             <Button size="sm" variant="outline" colorScheme="gray" onClick={closeGodown}>
                                 Cancel
                             </Button>
-                            <Button bg="#237086" color="white"
+                            <AsyncButton bg="#237086" color="white"
                                 _hover={{ bg: "#1B5A6B" }} px={8} size="sm"
                                 borderRadius="12px"
                                 onClick={handleGodownSave}
                                 isDisabled={!selectedBatchNo}>
                                 SAVE
-                            </Button>
+                            </AsyncButton>
                         </Flex>
                     </ModalBody>
                 </ModalContent>

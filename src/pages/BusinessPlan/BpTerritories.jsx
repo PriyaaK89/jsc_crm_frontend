@@ -42,6 +42,7 @@ import {
   Wrap,
   WrapItem,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { SearchIcon } from "@chakra-ui/icons";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
@@ -810,9 +811,9 @@ export const TerritoryManagers = () => {
             render: (m) => (
               <HStack spacing={1}>
                 <Button size="xs" variant="outline" onClick={() => setAssign(m)} isDisabled={!m.user_is_active}>Assign States</Button>
-                <Button size="xs" variant="ghost" colorScheme={m.permission_granted ? "red" : "green"} onClick={() => togglePermission(m)}>
+                <AsyncButton size="xs" variant="ghost" colorScheme={m.permission_granted ? "red" : "green"} onClick={() => togglePermission(m)}>
                   {m.permission_granted ? "Revoke Permission" : "Grant Permission"}
-                </Button>
+                </AsyncButton>
               </HStack>
             ),
           },

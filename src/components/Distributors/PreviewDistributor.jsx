@@ -10,6 +10,7 @@ import {
   Text,
   ModalCloseButton,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../common/AsyncButton"; // NEW (Package F): spinner + no double click
 
 
 const PreviewDocumentModal = ({ isOpen, onClose, image }) => {
@@ -60,9 +61,9 @@ const PreviewDocumentModal = ({ isOpen, onClose, image }) => {
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button colorScheme="blue" onClick={handleDownload} ml={2}>
+          <AsyncButton colorScheme="blue" onClick={handleDownload} ml={2}>
             Download
-          </Button>
+          </AsyncButton>
         </ModalFooter>
       </ModalContent>
     </Modal>

@@ -4,6 +4,7 @@
 // permission screen (FINAL_APPROVE_ADDITIONAL_DISCOUNT).
 import React, { useState } from "react";
 import { Badge, Box, Button, Flex, Input, List, ListIcon, ListItem, SimpleGrid, Text } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { MdCheckCircle } from "react-icons/md";
 import { DataTable, ErrorBox, Loading, PageTitle, Section, adrApi, useAdrToast, useLoad } from "./adrShared";
 
@@ -75,7 +76,7 @@ const AdrApprovalMatrix = () => {
       <Section title="Routing preview">
         <Flex gap={2} wrap="wrap" align="center">
           <Input size="sm" maxW="200px" type="number" placeholder="Employee id (blank = me)" value={userId} onChange={(e) => setUserId(e.target.value)} />
-          <Button size="sm" onClick={check}>Show route</Button>
+          <AsyncButton size="sm" onClick={check}>Show route</AsyncButton>
         </Flex>
         {preview && (
           <Box mt={3} p={3} bg="gray.50" borderRadius="10px">

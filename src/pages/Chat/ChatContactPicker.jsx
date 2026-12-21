@@ -7,6 +7,7 @@ import {
   Avatar, Badge, Box, Button, Checkbox, Flex, HStack, Input, Modal, ModalBody, ModalCloseButton,
   ModalContent, ModalFooter, ModalHeader, ModalOverlay, Select, Spinner, Text,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 
@@ -113,7 +114,7 @@ const ChatContactPicker = ({ isOpen, onClose, multi = false, title, excludeIds =
           ) : null}
           {!loading && hasMore ? (
             <Flex justify="center" mt={2}>
-              <Button size="xs" variant="ghost" onClick={() => load(page + 1, false)}>Load more</Button>
+              <AsyncButton size="xs" variant="ghost" onClick={() => load(page + 1, false)}>Load more</AsyncButton>
             </Flex>
           ) : null}
         </ModalBody>

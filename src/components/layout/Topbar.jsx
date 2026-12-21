@@ -10,7 +10,7 @@ import { usePermissions } from "../../context/PermissionContext";
 import { FiLogOut } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
-import NotofictionBarModel from './NotofictionBarModel'
+import NotifictionBarModel from './NotifictionBarModel'
 import CustomeAvater from "./CustomeAvater";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
@@ -153,7 +153,7 @@ const Topbar = ({ profileImage }) => {
                 boxShadow="xl"
               >
                 <PopoverArrow />
-                <NotofictionBarModel setUnreadCount={setUnreadCount} />
+                <NotifictionBarModel setUnreadCount={setUnreadCount} />
 
               </PopoverContent>
             </Portal>

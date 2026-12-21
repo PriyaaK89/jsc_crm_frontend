@@ -3,6 +3,7 @@ import { Avatar, Badge, Box, Button, Drawer, DrawerBody, DrawerCloseButton, Draw
   DrawerHeader, DrawerOverlay, Flex, Heading, HStack, Icon, Input, InputGroup, InputLeftElement,
   Select, SimpleGrid, Spinner, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr, useToast,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { MdAdminPanelSettings, MdPeople, MdSearch, MdVerifiedUser, MdVpnKey } from "react-icons/md";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
@@ -240,9 +241,9 @@ const PermissionManagement = () => {
                     </Td>
                     <Td>
                       <HStack justify="flex-end" spacing={2}>
-                        <Button size="xs" variant="outline" onClick={() => openDetail(u.id, "view")}>View</Button>
+                        <AsyncButton size="xs" variant="outline" onClick={() => openDetail(u.id, "view")}>View</AsyncButton>
                         {!u.is_admin && (
-                          <Button size="xs" colorScheme="blue" onClick={() => openDetail(u.id, "edit")}>Edit</Button>
+                          <AsyncButton size="xs" colorScheme="blue" onClick={() => openDetail(u.id, "edit")}>Edit</AsyncButton>
                         )}
                       </HStack>
                     </Td>

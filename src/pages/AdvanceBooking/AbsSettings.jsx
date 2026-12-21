@@ -16,6 +16,7 @@ import {
   Modal, ModalBody, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalOverlay, Progress, Select, SimpleGrid, Switch, Tab, TabList,
   TabPanel, TabPanels, Tabs, Table, Tbody, Td, Text, Th, Thead, Tooltip, Tr,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { absApi, apiError } from "../../services/absApi";
 import { AbsBadge, DataTable, ErrorBox, Loading, PageTitle, fmtDate, fmtDateTime, money, qty, useAbsMasters, useAbsToast, useConfirm } from "./absShared";
 
@@ -441,7 +442,7 @@ const PriceList = ({ season, onSaved }) => {
                     )}
                   </Td>
                   <Td><Checkbox isChecked={r.is_active} isDisabled={locked} onChange={(e) => set(r.stock_item_id, "is_active", e.target.checked)} /></Td>
-                  <Td><Button size="xs" variant="ghost" colorScheme="red" isDisabled={locked || r.booked_qty > 0} onClick={() => remove(r)}>Remove</Button></Td>
+                  <Td><AsyncButton size="xs" variant="ghost" colorScheme="red" isDisabled={locked || r.booked_qty > 0} onClick={() => remove(r)}>Remove</AsyncButton></Td>
                 </Tr>
               );
             })}

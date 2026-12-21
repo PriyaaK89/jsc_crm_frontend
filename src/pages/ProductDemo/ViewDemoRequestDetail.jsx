@@ -14,6 +14,11 @@ const negativeLines = (warnings = []) => warnings.map((w) =>
   `Available ${w.available_qty}, Issuing ${w.required_qty}, Balance ${w.closing_qty}`).join("\n");
 const isNegativeConfirm = (err) => err?.response?.status === 409 && err?.response?.data?.error_type === "NEGATIVE_STOCK_CONFIRM";
 
+// NEW (Package G): several products per demo (all of one crop)
+const NO_BATCH = "__NO_BATCH__"; // approval: issue without a batch (allowed for every item)
+const blankQty = (v) => v === "" || v === null || v === undefined;
+let newRowSeq = 0;
+
 // ── Design tokens (same as SalesCreate.jsx) ──
 const sectionStyle = { bg: "white", border: "1px solid #d0d7de", borderRadius: "6px", p: 0, mb: 3, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" };
 const sectionHeaderStyle = { bg: "#4f9190", color: "white", px: 4, py: 2, borderTopRadius: "md" };
@@ -37,7 +42,8 @@ const PARTY_COLOR = { DISTRIBUTOR: "purple", RETAILER: "blue", FARMER: "green" }
 const CUSTOMER_STATUS_COLOR = { IN_PROGRESS: "purple", COMPLETED: "green" };
 
 const makeEmptyDemoItem = () => ({
-  stock_item_id: "", item_name: "", crop_name: "", qty: 0, unit: "", rate: 0,
+  _k: `n${++newRowSeq}`, demo_item_id: null, issued: false,
+  stock_item_id: "", item_name: "", crop_name: "", crop_id: null, qty: 0, unit: "", rate: 0,
   is_free_sample: 1, amount: 0,
 });
 
@@ -183,10 +189,12 @@ const ViewDemoRequestDetail = () => {
 
   const [stockItemList, setStockItemList] = useState([]);
   const [fieldOfficers, setFieldOfficers] = useState([]);
+  const [crops, setCrops] = useState([]); // NEW (21 Dec 2026): Demo Crop list (active crops)
 
   const [form, setForm] = useState({});
   const [items, setItems] = useState([]);
-  const [allocations, setAllocations] = useState({}); // demo_request_customers.id -> qty string
+  // CHANGED (Package G): demo_request_customers.id -> { product row key -> qty string }
+  const [itemAlloc, setItemAlloc] = useState({});
   const [fieldDetails, setFieldDetails] = useState({}); // demo_request_customers.id -> field & farmer details
   const [farmImageFile, setFarmImageFile] = useState(null);
   const [consentDocFile, setConsentDocFile] = useState(null);
@@ -197,11 +205,11 @@ const ViewDemoRequestDetail = () => {
   // NEW (stock-ledger): stock issue at final approval + controlled adjustment afterwards
   const [approveModalOpen, setApproveModalOpen] = useState(false);
   const [godownList, setGodownList] = useState([]);
-  const [issueGodownId, setIssueGodownId] = useState("");
-  const [issueBatches, setIssueBatches] = useState([]);
-  const [issueBatchNo, setIssueBatchNo] = useState("");
-  const [issueBaseQty, setIssueBaseQty] = useState("");
-  const [issueAvailable, setIssueAvailable] = useState(null);
+  // CHANGED (Package G): one godown / batch / quantity line per product row
+  //   demo_item_id -> { godownId, batchNo ("" | NO_BATCH | batch), batches, available, baseQty }
+  const [issueItems, setIssueItems] = useState([]); // stock_issue.items of the demo being approved
+  const [issueLines, setIssueLines] = useState({});
+  const [adjustItem, setAdjustItem] = useState(null); // product row whose issued quantity is adjusted
   const [adjustModalOpen, setAdjustModalOpen] = useState(false);
   const [adjustQty, setAdjustQty] = useState("");
   const [adjustReason, setAdjustReason] = useState("");
@@ -215,7 +223,7 @@ const ViewDemoRequestDetail = () => {
   const loadAll = async () => {
     setLoading(true);
     try {
-      await Promise.all([loadDemo(), loadStockItems(), loadFieldOfficers()]);
+      await Promise.all([loadDemo(), loadStockItems(), loadFieldOfficers(), loadCrops()]);
     } finally {
       setLoading(false);
     }
@@ -233,21 +241,32 @@ const ViewDemoRequestDetail = () => {
       followup_reminder_date: toDateInput(data.followup_reminder_date),
       field_officer_id: data.field_officer_id || "",
       narration: data.narration || "",
+      demo_crop_id: data.crop_id ? String(data.crop_id) : "", // NEW (21 Dec 2026)
     });
-    setItems(
-      (data.items || []).map((i) => ({
-        stock_item_id: i.stock_item_id,
-        item_name: i.item_name,
-        crop_name: i.crop_name || "",
-        qty: i.qty,
-        unit: i.unit,
-        rate: i.rate,
-        is_free_sample: i.is_free_sample,
-        amount: i.amount,
-      }))
-    );
-    setAllocations(
-      Object.fromEntries((data.customers || []).map((c) => [c.id, c.allocated_qty ?? ""]))
+    const loadedItems = (data.items || []).map((i) => ({
+      _k: `i${i.id}`,
+      demo_item_id: i.id,
+      issued: !!i.stock_issued_at,
+      stock_item_id: i.stock_item_id,
+      item_name: i.item_name,
+      crop_name: i.crop_name || "",
+      crop_id: i.crop_id ?? null, // each product's own crop
+      qty: i.qty,
+      unit: i.unit,
+      rate: i.rate,
+      is_free_sample: i.is_free_sample,
+      amount: i.amount,
+    }));
+    setItems(loadedItems);
+    // NEW (Package G): each customer's quantity of each product
+    setItemAlloc(
+      Object.fromEntries((data.customers || []).map((c) => [
+        c.id,
+        Object.fromEntries(loadedItems.map((it) => {
+          const a = (c.item_allocations || []).find((x) => Number(x.demo_item_id) === Number(it.demo_item_id));
+          return [it._k, a && a.allocated_qty !== null && a.allocated_qty !== undefined ? a.allocated_qty : ""];
+        })),
+      ]))
     );
     setFieldDetails(
       Object.fromEntries(
@@ -266,11 +285,21 @@ const ViewDemoRequestDetail = () => {
         ])
       )
     );
+    return data;
   };
 
   const loadStockItems = async () => {
     const res = await API.get(API_ENDPOINTS.GET_STOCK_ITEM_DROPDOWN);
     setStockItemList(res?.data?.data || []);
+  };
+
+  const loadCrops = async () => {
+    try {
+      const res = await API.get(API_ENDPOINTS.get_crops_list);
+      setCrops(res?.data?.data || []);
+    } catch {
+      setCrops([]);
+    }
   };
 
   const loadFieldOfficers = async () => {
@@ -286,6 +315,19 @@ const ViewDemoRequestDetail = () => {
     return isOwner && demo.status === "PENDING_APPROVAL";
   }, [demo, canApprove, isOwner]);
 
+  // NEW (21 Dec 2026): Demo Crop editing follows the result-screen rules (the server checks again):
+  // set once -> approvers only; never after crop-growth values are recorded
+  const hasGrowthValues = (demo?.results || []).some((r) => (r.growth_values || []).length > 0);
+  const demoCropEditable = !!demo && canEdit && !hasGrowthValues && (!demo.crop_id || canApprove);
+  const demoCropOptions = useMemo(() => {
+    const list = [...crops];
+    if (demo?.crop_id && !list.some((c) => String(c.id) === String(demo.crop_id))) list.push({ id: demo.crop_id, crop_name: demo.crop_name || `Crop ${demo.crop_id}` });
+    return list;
+  }, [crops, demo]);
+  const demoCropNote = hasGrowthValues
+    ? "Locked: growth values are recorded for this crop."
+    : demoCropEditable ? "Controls the result forms (growth fields). Each product keeps its own crop." : "Set — only an approver can change it.";
+
   // ── item helpers ──
   const recalcItem = (item) => {
     const qty = Number(item.qty) || 0;
@@ -298,15 +340,40 @@ const ViewDemoRequestDetail = () => {
     const stock = stockItemList.find((s) => String(s.id) === String(stockItemId));
     setItems((prev) => {
       const updated = [...prev];
+      // CHANGED (Package G): the row keeps its key / demo_item_id, so its customer quantities stay
+      const keep = { _k: updated[index]._k, demo_item_id: updated[index].demo_item_id, issued: updated[index].issued };
       updated[index] = recalcItem({
-        ...(stockItemId ? updated[index] : makeEmptyDemoItem()),
+        ...(stockItemId ? updated[index] : { ...makeEmptyDemoItem(), ...keep }),
         stock_item_id: stockItemId,
         item_name: stock ? (stock.name || stock.item_name) : "",
         crop_name: stock ? (stock.crop_name || "") : "",
+        crop_id: stock ? (stock.crop_id ?? null) : null,
         unit: stock?.unit_name || stock?.base_unit_name || stock?.unit || updated[index].unit,
       });
       return updated;
     });
+  };
+
+  // NEW (Package G): add / remove product rows
+  // CHANGED (21 Dec 2026): every row offers ALL stock items, whatever their crop (or no crop); only an
+  // item already chosen in another row is left out. Each product keeps its own crop (Crop column);
+  // the demo's crop is the first product's crop.
+  const stockIssued = !!demo?.stock_issue?.issued;
+  const itemOptionsFor = (index) => {
+    const usedElsewhere = new Set(items.filter((it, i) => i !== index && it.stock_item_id).map((it) => String(it.stock_item_id)));
+    return stockItemList.filter((s) => String(s.id) === String(items[index]?.stock_item_id) || !usedElsewhere.has(String(s.id)));
+  };
+  // shown in a row's list when every stock item is already added in the other rows
+  const noItemsText = (index) => (stockItemList.length && !itemOptionsFor(index).length ? "All stock items are already added to this demo" : null);
+  const addItemRow = () => setItems((prev) => [...prev, makeEmptyDemoItem()]);
+  const removeItemRow = (index) => {
+    const it = items[index];
+    if (!it || it.issued || items.length <= 1) return;
+    setItems((prev) => prev.filter((_, i) => i !== index));
+    setItemAlloc((prev) => Object.fromEntries(Object.entries(prev).map(([cid, m]) => {
+      const { [it._k]: _drop, ...rest } = m || {};
+      return [cid, rest];
+    })));
   };
 
   const handleItemChange = (index, field, value) => {
@@ -323,16 +390,14 @@ const ViewDemoRequestDetail = () => {
   );
 
   // ── allocation helpers ──
-  const productQty = useMemo(
-    () => +(items.reduce((s, i) => s + (Number(i.qty) || 0), 0)).toFixed(2),
-    [items]
-  );
-  const productUnit = items[0]?.unit || "";
-  const allocatedTotal = useMemo(
-    () => +(customers.reduce((s, c) => s + (Number(allocations[c.id]) || 0), 0)).toFixed(2),
-    [customers, allocations]
-  );
-  const overAllocated = allocatedTotal > productQty + 0.0001;
+  // CHANGED (Package G): every product has its own customer quantities and its own limit
+  const allocOf = (customerId, it) => itemAlloc[customerId]?.[it._k] ?? "";
+  const setAllocOf = (customerId, it, value) =>
+    setItemAlloc((p) => ({ ...p, [customerId]: { ...(p[customerId] || {}), [it._k]: value } }));
+  const allocatedFor = (it) => +(customers.reduce((s, c) => s + (Number(allocOf(c.id, it)) || 0), 0)).toFixed(2);
+  const customerTotal = (c) => +(items.reduce((s, it) => s + (Number(allocOf(c.id, it)) || 0), 0)).toFixed(2);
+  const overItems = items.filter((it) => allocatedFor(it) > (Number(it.qty) || 0) + 0.0001);
+  const overAllocated = overItems.length > 0;
 
   // ── per-customer field detail helpers ──
   const setFD = (customerId, key, value) =>
@@ -373,33 +438,38 @@ const ViewDemoRequestDetail = () => {
     const fd = new FormData();
     Object.entries(form).forEach(([key, value]) => {
       if (key === "is_distributor_sponsored") { fd.append(key, value ? "1" : "0"); return; }
+      // NEW (21 Dec 2026): the Demo Crop is sent only when it was changed (it has its own rules)
+      if (key === "demo_crop_id") { if (value && String(value) !== String(demo?.crop_id || "")) fd.append(key, value); return; }
       fd.append(key, value ?? "");
     });
 
-    // backend expects a single `product` (one demo = one product)
+    // CHANGED (Package G): every product row (demo_item_id keeps the row and its quantities)
     const validItems = items.filter((i) => i.stock_item_id && Number(i.qty) > 0);
     if (validItems.length) {
-      const it = validItems[0];
-      fd.append("product", JSON.stringify({
+      fd.append("products", JSON.stringify(validItems.map((it) => ({
+        ...(it.demo_item_id ? { demo_item_id: it.demo_item_id } : {}),
         stock_item_id: it.stock_item_id,
         item_name: it.item_name,
         qty: Number(it.qty),
         unit: it.unit,
         rate: Number(it.rate) || 0,
         is_free_sample: it.is_free_sample === true || Number(it.is_free_sample) === 1 ? 1 : 0,
-      }));
+      }))));
     }
 
-    // per-customer allocated qty + field & farmer details
+    // per-customer quantity of each product + field & farmer details
     if (customers.length) {
-      const allocationPayload = customers.map((c) => {
-        const q = allocations[c.id];
-        return {
-          id: c.id,
-          allocated_qty: q === "" || q === null || q === undefined ? null : Number(q),
-          field_details: fieldDetails[c.id] || EMPTY_FIELD_DETAILS,
-        };
-      });
+      const allocationPayload = customers.map((c) => ({
+        id: c.id,
+        items: validItems.map((it) => {
+          const q = allocOf(c.id, it);
+          return {
+            ...(it.demo_item_id ? { demo_item_id: it.demo_item_id } : { stock_item_id: Number(it.stock_item_id) }),
+            allocated_qty: blankQty(q) ? null : Number(q),
+          };
+        }),
+        field_details: fieldDetails[c.id] || EMPTY_FIELD_DETAILS,
+      }));
       fd.append("allocations", JSON.stringify(allocationPayload));
     }
 
@@ -411,10 +481,21 @@ const ViewDemoRequestDetail = () => {
   // CHANGED (stock-ledger): confirmNegative = true after the user accepts the negative-stock
   // warning (an approved demo whose allocation grows issues the extra quantity)
   const saveChanges = async (confirmNegative) => {
+    // NEW (Package G): every saved row needs a product and a quantity (an empty row is not saved)
+    const incomplete = items.find((it) => (it.demo_item_id || it.stock_item_id) && !(it.stock_item_id && Number(it.qty) > 0));
+    if (incomplete) {
+      toast({ title: "Select the product and enter its quantity in every product row", status: "warning", duration: 3500, isClosable: true });
+      return false;
+    }
+    if (!items.some((it) => it.stock_item_id && Number(it.qty) > 0)) {
+      toast({ title: "Add at least one product", status: "warning", duration: 3000, isClosable: true });
+      return false;
+    }
     if (overAllocated) {
+      const it = overItems[0];
       toast({
-        title: "Allocated quantity is more than the demo quantity",
-        description: `Allocated ${allocatedTotal} / ${productQty} ${productUnit}`,
+        title: `Allocated quantity of ${it.item_name || "a product"} is more than its demo quantity`,
+        description: `Allocated ${allocatedFor(it)} / ${Number(it.qty) || 0} ${it.unit || ""}`,
         status: "warning", duration: 3500, isClosable: true,
       });
       return false;
@@ -431,15 +512,22 @@ const ViewDemoRequestDetail = () => {
       toast({ title: "Demo request updated", status: "success", duration: 2500, isClosable: true });
       // NEW (stock-ledger): the issued stock followed the allocation change
       const adj = res?.data?.stock_adjustment;
-      if (adj && adj.difference) {
+      if (adj && (adj.items || []).length) {
+        // CHANGED (Package G): one line per product whose issued stock moved
+        toast({
+          title: "Issued stock adjusted",
+          description: adj.items.map((x) => `${x.item_name ? `${x.item_name}: ` : ""}${x.before} → ${x.after} ${x.unit || ""} (${x.difference > 0 ? "+" : ""}${x.difference})`).join(" | "),
+          status: "info", duration: 5000, isClosable: true,
+        });
+      } else if (adj && adj.difference) {
         toast({
           title: "Issued stock adjusted",
           description: `${adj.before} → ${adj.after} ${adj.unit || ""} (${adj.difference > 0 ? "+" : ""}${adj.difference})`,
           status: "info", duration: 4000, isClosable: true,
         });
       }
-      await loadDemo();
-      return true;
+      const fresh = await loadDemo();
+      return fresh || true;
     } catch (err) {
       if (isNegativeConfirm(err)) {
         setSaving(false);
@@ -469,61 +557,76 @@ const ViewDemoRequestDetail = () => {
     try {
       const saved = await saveChanges();
       if (!saved) return;
+      const fresh = saved === true ? demo : saved;
       if (!godownList.length) setGodownList((await fetchGodownList()) || []);
-      const si = demo?.stock_issue || {};
-      setIssueGodownId("");
-      setIssueBatchNo("");
-      setIssueBatches([]);
-      setIssueAvailable(null);
-      setIssueBaseQty(si.quantity_in_base_unit ? String(si.allocated_total ?? "") : "");
+      // CHANGED (Package G): one line per product row
+      const list = fresh?.stock_issue?.items || [];
+      setIssueItems(list);
+      setIssueLines(Object.fromEntries(list.map((it) => [it.demo_item_id, {
+        godownId: "", batchNo: "", batches: [], available: null,
+        baseQty: it.quantity_in_base_unit ? String(it.allocated_total ?? "") : "",
+      }])));
       setApproveModalOpen(true);
     } finally {
       setApproving(false);
     }
   };
 
-  const stockItemIdOfDemo = () => demo?.stock_issue?.stock_item_id || items[0]?.stock_item_id;
+  const setLine = (demoItemId, patch) =>
+    setIssueLines((p) => ({ ...p, [demoItemId]: { ...(p[demoItemId] || {}), ...patch } }));
 
-  const onIssueGodownChange = async (godownId) => {
-    setIssueGodownId(godownId);
-    setIssueBatchNo("");
-    setIssueBatches([]);
-    setIssueAvailable(null);
+  const onIssueGodownChange = async (it, godownId) => {
+    setLine(it.demo_item_id, { godownId, batchNo: "", batches: [], available: null });
     if (!godownId) return;
-    const itemId = stockItemIdOfDemo();
-    if (demo?.stock_issue?.maintain_in_batches) {
-      setIssueBatches((await fetchBatches(itemId, godownId, { includeNegative: true })) || []);
+    if (it.maintain_in_batches) {
+      setLine(it.demo_item_id, { batches: (await fetchBatches(it.stock_item_id, godownId, { includeNegative: true })) || [] });
     } else {
-      setIssueAvailable(Number(await fetchAvailableStock({ itemId, godownId })) || 0);
+      setLine(it.demo_item_id, { available: Number(await fetchAvailableStock({ itemId: it.stock_item_id, godownId })) || 0 });
     }
   };
 
-  const onIssueBatchChange = (batchNo) => {
-    setIssueBatchNo(batchNo);
-    const b = issueBatches.find((x) => x.batch_no === batchNo);
-    setIssueAvailable(b ? Number(b.qty || 0) : null);
+  // NO_BATCH = issue without a batch: the stock shown is the godown's total of the item
+  const onIssueBatchChange = async (it, batchNo) => {
+    const line = issueLines[it.demo_item_id] || {};
+    setLine(it.demo_item_id, { batchNo, available: null });
+    if (batchNo === NO_BATCH) {
+      setLine(it.demo_item_id, { available: Number(await fetchAvailableStock({ itemId: it.stock_item_id, godownId: line.godownId })) || 0 });
+      return;
+    }
+    const b = (line.batches || []).find((x) => x.batch_no === batchNo);
+    setLine(it.demo_item_id, { available: b ? Number(b.qty || 0) : null });
   };
 
   const confirmApprove = async (confirmNegative) => {
-    const si = demo?.stock_issue || {};
-    if (!issueGodownId) {
-      toast({ title: "Select the godown the demo stock is issued from", status: "warning", duration: 3000, isClosable: true });
-      return;
-    }
-    if (si.maintain_in_batches && !issueBatchNo) {
-      toast({ title: "Select the batch", status: "warning", duration: 3000, isClosable: true });
-      return;
-    }
-    if (!si.quantity_in_base_unit && !(Number(issueBaseQty) > 0)) {
-      toast({ title: `Enter the quantity in ${si.base_unit || "the base unit"}`, status: "warning", duration: 3000, isClosable: true });
-      return;
+    for (const it of issueItems) {
+      const line = issueLines[it.demo_item_id] || {};
+      if (!line.godownId) {
+        toast({ title: `Select the godown for ${it.item_name}`, status: "warning", duration: 3000, isClosable: true });
+        return;
+      }
+      if (it.maintain_in_batches && !line.batchNo) {
+        toast({ title: `Select the batch (or "No Batch") for ${it.item_name}`, status: "warning", duration: 3000, isClosable: true });
+        return;
+      }
+      if (!it.quantity_in_base_unit && !(Number(line.baseQty) > 0)) {
+        toast({ title: `${it.item_name}: enter the quantity in ${it.base_unit || "the base unit"}`, status: "warning", duration: 3000, isClosable: true });
+        return;
+      }
     }
     setApproving(true);
     try {
       const body = {
-        godown_id: Number(issueGodownId),
-        batch_no: issueBatchNo || null,
-        ...(si.quantity_in_base_unit ? {} : { base_qty: Number(issueBaseQty) }),
+        items: issueItems.map((it) => {
+          const line = issueLines[it.demo_item_id] || {};
+          const noBatch = line.batchNo === NO_BATCH || !line.batchNo;
+          return {
+            demo_item_id: it.demo_item_id,
+            godown_id: Number(line.godownId),
+            batch_no: noBatch ? null : line.batchNo,
+            ...(line.batchNo === NO_BATCH ? { no_batch: 1 } : {}),
+            ...(it.quantity_in_base_unit ? {} : { base_qty: Number(line.baseQty) }),
+          };
+        }),
         ...(confirmNegative === true ? { confirm_negative_stock: 1 } : {}),
       };
       await API.post(API_ENDPOINTS.approve_demo_request(id), body);
@@ -550,8 +653,10 @@ const ViewDemoRequestDetail = () => {
   };
 
   // NEW (stock-ledger): older demos (quantity not in the base unit) — change the issued quantity
-  const openAdjust = () => {
-    setAdjustQty(String(demo?.stock_issue?.issued_qty ?? ""));
+  // CHANGED (Package G): per product row
+  const openAdjust = (it) => {
+    setAdjustItem(it);
+    setAdjustQty(String(it?.issued_qty ?? ""));
     setAdjustReason("");
     setAdjustModalOpen(true);
   };
@@ -568,6 +673,7 @@ const ViewDemoRequestDetail = () => {
     setAdjusting(true);
     try {
       const res = await API.post(API_ENDPOINTS.demo_stock_adjustment(id), {
+        ...(adjustItem?.demo_item_id ? { demo_item_id: adjustItem.demo_item_id } : {}),
         issued_qty: Number(adjustQty),
         reason: adjustReason.trim(),
         ...(confirmNegative === true ? { confirm_negative_stock: 1 } : {}),
@@ -649,40 +755,56 @@ const ViewDemoRequestDetail = () => {
       </Box>
 
       {/* NEW (stock-ledger): demo stock issued at final approval, with every change */}
+      {/* CHANGED (Package G): one line per product (godown, batch or "No batch", quantity) */}
       {demo.stock_issue?.issued && (
         <Box {...sectionStyle}>
           <Box {...sectionHeaderStyle}>
             <HStack justifyContent="space-between">
               <Text fontWeight="500" fontSize="sm">Demo Stock</Text>
-              {canApprove && !demo.stock_issue.quantity_in_base_unit && (
-                <Button size="xs" colorScheme="whiteAlpha" variant="solid" onClick={openAdjust}>Adjust issued quantity</Button>
-              )}
+              <Text fontSize="11px">Issued in total: {demo.stock_issue.issued_qty} {demo.stock_issue.base_unit}</Text>
             </HStack>
           </Box>
-          <Grid templateColumns={{ base: "1fr", md: "repeat(4,1fr)" }} gap={4} p={4}>
-            <Box><Text fontSize="11px" color="#555" fontWeight="600">Issued</Text><Text fontSize="12px">{demo.stock_issue.issued_qty} {demo.stock_issue.base_unit}</Text></Box>
-            <Box><Text fontSize="11px" color="#555" fontWeight="600">Godown</Text><Text fontSize="12px">{demo.stock_issue.godown_name || demo.stock_issue.godown_id}</Text></Box>
-            <Box><Text fontSize="11px" color="#555" fontWeight="600">Batch</Text><Text fontSize="12px">{demo.stock_issue.batch_no || "—"}</Text></Box>
-            <Box><Text fontSize="11px" color="#555" fontWeight="600">Requested</Text><Text fontSize="12px">{demo.stock_issue.requested_qty} {demo.stock_issue.requested_unit}</Text></Box>
-          </Grid>
+          <Box px={4} pt={3} overflowX="auto">
+            <Table size="sm" data-testid="issued-stock-table">
+              <Thead><Tr><Th>Product</Th><Th isNumeric>Issued</Th><Th>Godown</Th><Th>Batch</Th><Th isNumeric>Requested</Th><Th /></Tr></Thead>
+              <Tbody>
+                {(demo.stock_issue.items || []).map((it) => (
+                  <Tr key={it.demo_item_id}>
+                    <Td fontSize="12px">{it.item_name}</Td>
+                    <Td fontSize="12px" isNumeric>{it.issued ? `${it.issued_qty} ${it.base_unit || ""}` : "—"}</Td>
+                    <Td fontSize="12px">{it.godown_name || it.godown_id || "—"}</Td>
+                    <Td fontSize="12px">{it.issued ? (it.batch_no || <Text as="span" color="gray.500">No batch</Text>) : "—"}</Td>
+                    <Td fontSize="12px" isNumeric>{it.requested_qty} {it.requested_unit}</Td>
+                    <Td>
+                      {canApprove && it.issued && !it.quantity_in_base_unit && (
+                        <Button size="xs" colorScheme="teal" variant="outline" onClick={() => openAdjust(it)}>Adjust issued quantity</Button>
+                      )}
+                    </Td>
+                  </Tr>
+                ))}
+              </Tbody>
+            </Table>
+          </Box>
           {!demo.stock_issue.quantity_in_base_unit && (
-            <Text px={4} pb={2} fontSize="11px" color="orange.700">
-              This demo was requested in {demo.stock_issue.requested_unit}, not the item's unit ({demo.stock_issue.base_unit}).
-              Allocation changes do not move stock automatically — use "Adjust issued quantity".
+            <Text px={4} pt={2} fontSize="11px" color="orange.700">
+              A product of this demo was requested in a unit other than the item's unit.
+              Allocation changes of that product do not move stock automatically — use "Adjust issued quantity".
             </Text>
           )}
           {(demo.stock_issue.movements || []).length > 0 && (
-            <Box px={4} pb={4} overflowX="auto">
+            <Box px={4} py={4} overflowX="auto">
               <Table size="sm">
-                <Thead><Tr><Th>#</Th><Th>Movement</Th><Th isNumeric>Qty</Th><Th isNumeric>Before</Th><Th isNumeric>After</Th><Th>Reason</Th><Th>By</Th><Th>Date</Th></Tr></Thead>
+                <Thead><Tr><Th>#</Th><Th>Product</Th><Th>Movement</Th><Th isNumeric>Qty</Th><Th isNumeric>Before</Th><Th isNumeric>After</Th><Th>Godown / Batch</Th><Th>Reason</Th><Th>By</Th><Th>Date</Th></Tr></Thead>
                 <Tbody>
                   {demo.stock_issue.movements.map((m) => (
                     <Tr key={m.seq}>
                       <Td fontSize="12px">{m.seq}</Td>
+                      <Td fontSize="12px">{m.item_name || "—"}</Td>
                       <Td fontSize="12px">{m.movement}</Td>
                       <Td fontSize="12px" isNumeric>{m.qty}</Td>
                       <Td fontSize="12px" isNumeric>{m.issued_total_before}</Td>
                       <Td fontSize="12px" isNumeric>{m.issued_total_after}</Td>
+                      <Td fontSize="12px">{m.godown_name || m.godown_id || "—"} / {m.batch_no || "No batch"}</Td>
                       <Td fontSize="12px">{m.reason || "—"}</Td>
                       <Td fontSize="12px">{m.created_by_name || "—"}</Td>
                       <Td fontSize="12px">{m.created_at ? new Date(m.created_at).toLocaleString() : ""}</Td>
@@ -706,9 +828,19 @@ const ViewDemoRequestDetail = () => {
               {DEMO_TYPES.map((t) => <option key={t} value={t}>{t.replaceAll("_", " ")}</option>)}
             </Select>
           </GridItem>
+          {/* CHANGED (21 Dec 2026): the Demo Crop — controls the result forms; products keep their own crops */}
           <GridItem>
-            <Text {...labelStyle}>Crop</Text>
-            <Input {...readonlyInputStyle} readOnly value={demo.crop_name || "—"} />
+            <Text {...labelStyle}>Demo Crop <Text as="span" color="red.500">*</Text></Text>
+            {demoCropEditable ? (
+              <Select {...inputStyle} value={form.demo_crop_id || ""} data-testid="demo-crop"
+                onChange={(e) => setForm((p) => ({ ...p, demo_crop_id: e.target.value }))}>
+                <option value="">-- Select Demo Crop --</option>
+                {demoCropOptions.map((c) => <option key={c.id} value={String(c.id)}>{c.crop_name}</option>)}
+              </Select>
+            ) : (
+              <Input {...readonlyInputStyle} readOnly value={demo.crop_name || "—"} data-testid="demo-crop-readonly" />
+            )}
+            <Text fontSize="10px" color="#888" mt={1}>{demoCropNote}</Text>
           </GridItem>
           <GridItem>
             <Text {...labelStyle}>Field Officer</Text>
@@ -739,10 +871,16 @@ const ViewDemoRequestDetail = () => {
       </Box>
 
       {/* Demo Product */}
+      {/* CHANGED (Package G): several products (any crop, each shows its own), each with its own quantity */}
       <Box {...sectionStyle}>
-        <Box {...sectionHeaderStyle}><Text fontWeight="500" fontSize="sm">Demo Product</Text></Box>
+        <Box {...sectionHeaderStyle}>
+          <HStack justifyContent="space-between">
+            <Text fontWeight="500" fontSize="sm">Demo Products</Text>
+            <Text fontSize="11px">{items.length} product(s)</Text>
+          </HStack>
+        </Box>
         <Box overflowX="auto">
-          <Table size="sm" variant="simple">
+          <Table size="sm" variant="simple" data-testid="demo-products-table">
             <Thead bg="gray.50">
               <Tr>
                 <Th {...thStyle} w="30px">#</Th>
@@ -753,46 +891,73 @@ const ViewDemoRequestDetail = () => {
                 <Th {...thStyle} minW="90px">Rate</Th>
                 <Th {...thStyle} minW="90px">Free Sample</Th>
                 <Th {...thStyle} minW="100px">Amount</Th>
+                <Th {...thStyle} minW="120px" textAlign="right">Allocated / Remaining</Th>
+                {canEdit && <Th {...thStyle} w="40px" />}
               </Tr>
             </Thead>
             <Tbody>
-              {items.map((item, index) => (
-                <Tr key={index} bg={index % 2 === 0 ? "white" : "#f7faf8"}>
-                  <Td {...tdStyle}><Text fontSize="11px" color="#888" textAlign="center">{index + 1}</Text></Td>
-                  <Td {...tdStyle}>
-                    {canEdit ? (
-                      <Select {...inputStyle} value={item.stock_item_id} onChange={(e) => handleItemSelect(index, e.target.value)}>
-                        <option value="">-- Select Item --</option>
-                        {stockItemList.map((s) => <option key={s.id} value={s.id}>{s.name || s.item_name}</option>)}
-                      </Select>
-                    ) : <Text fontSize="12px">{item.item_name}</Text>}
-                  </Td>
-                  <Td {...tdStyle}><Input {...readonlyInputStyle} readOnly value={item.crop_name || "—"} /></Td>
-                  <Td {...tdStyle}>
-                    <Input {...(canEdit ? inputStyle : readonlyInputStyle)} isReadOnly={!canEdit} type="number" min={0}
-                      value={item.qty} onChange={(e) => handleItemChange(index, "qty", e.target.value)} textAlign="right" />
-                  </Td>
-                  <Td {...tdStyle}><Input {...readonlyInputStyle} value={item.unit} readOnly textAlign="center" /></Td>
-                  <Td {...tdStyle}>
-                    <Input {...(canEdit ? inputStyle : readonlyInputStyle)} isReadOnly={!canEdit} type="number" min={0}
-                      value={item.rate} onChange={(e) => handleItemChange(index, "rate", e.target.value)} textAlign="right" />
-                  </Td>
-                  <Td {...tdStyle} textAlign="center">
-                    <Checkbox isChecked={!!item.is_free_sample} isDisabled={!canEdit} colorScheme="teal"
-                      onChange={(e) => handleItemChange(index, "is_free_sample", e.target.checked ? 1 : 0)} />
-                  </Td>
-                  <Td {...tdStyle}><Input {...readonlyInputStyle} value={Number(item.amount).toFixed(2)} readOnly textAlign="right" /></Td>
-                </Tr>
-              ))}
+              {items.map((item, index) => {
+                const allocated = allocatedFor(item);
+                const over = allocated > (Number(item.qty) || 0) + 0.0001;
+                const lockProduct = !canEdit || item.issued || stockIssued;
+                return (
+                  <Tr key={item._k} bg={index % 2 === 0 ? "white" : "#f7faf8"} data-testid={`product-row-${index}`}>
+                    <Td {...tdStyle}><Text fontSize="11px" color="#888" textAlign="center">{index + 1}</Text></Td>
+                    <Td {...tdStyle}>
+                      {!lockProduct ? (
+                        <Select {...inputStyle} value={item.stock_item_id} onChange={(e) => handleItemSelect(index, e.target.value)} data-testid={`product-select-${index}`}>
+                          <option value="">-- Select Item --</option>
+                          {itemOptionsFor(index).map((s) => <option key={s.id} value={s.id}>{s.name || s.item_name}</option>)}
+                          {noItemsText(index) && <option value="" disabled>{noItemsText(index)}</option>}
+                        </Select>
+                      ) : <Text fontSize="12px">{item.item_name}</Text>}
+                    </Td>
+                    <Td {...tdStyle}><Input {...readonlyInputStyle} readOnly value={item.crop_name || "—"} /></Td>
+                    <Td {...tdStyle}>
+                      <Input {...(canEdit ? inputStyle : readonlyInputStyle)} isReadOnly={!canEdit} type="number" min={0}
+                        value={item.qty} onChange={(e) => handleItemChange(index, "qty", e.target.value)} textAlign="right" data-testid={`product-qty-${index}`} />
+                    </Td>
+                    <Td {...tdStyle}><Input {...readonlyInputStyle} value={item.unit} readOnly textAlign="center" /></Td>
+                    <Td {...tdStyle}>
+                      <Input {...(canEdit ? inputStyle : readonlyInputStyle)} isReadOnly={!canEdit} type="number" min={0}
+                        value={item.rate} onChange={(e) => handleItemChange(index, "rate", e.target.value)} textAlign="right" />
+                    </Td>
+                    <Td {...tdStyle} textAlign="center">
+                      <Checkbox isChecked={!!item.is_free_sample} isDisabled={!canEdit} colorScheme="teal"
+                        onChange={(e) => handleItemChange(index, "is_free_sample", e.target.checked ? 1 : 0)} />
+                    </Td>
+                    <Td {...tdStyle}><Input {...readonlyInputStyle} value={Number(item.amount).toFixed(2)} readOnly textAlign="right" /></Td>
+                    <Td {...tdStyle}>
+                      <Text fontSize="12px" textAlign="right" color={over ? "red.600" : "#494949"} fontWeight={over ? "700" : "400"} data-testid={`product-alloc-${index}`}>
+                        {allocated} / {+((Number(item.qty) || 0) - allocated).toFixed(2)}
+                      </Text>
+                    </Td>
+                    {canEdit && (
+                      <Td {...tdStyle} textAlign="center">
+                        {!item.issued && !stockIssued && items.length > 1 && (
+                          <Button size="xs" variant="ghost" colorScheme="red" onClick={() => removeItemRow(index)}
+                            aria-label={`Remove product ${index + 1}`} data-testid={`product-remove-${index}`}>✕</Button>
+                        )}
+                      </Td>
+                    )}
+                  </Tr>
+                );
+              })}
             </Tbody>
           </Table>
         </Box>
-        <Flex justify="flex-end" px={4} py={2} borderTop="1px solid #e0e8e2">
+        <Flex justify="space-between" align="center" px={4} py={2} borderTop="1px solid #e0e8e2">
+          {canEdit && !stockIssued ? (
+            <Button size="sm" variant="outline" colorScheme="teal" onClick={addItemRow} data-testid="add-product">+ Add Product</Button>
+          ) : (
+            <Text fontSize="11px" color="#888">{stockIssued ? "Stock is issued: products can no longer be added or removed." : ""}</Text>
+          )}
           <Text fontSize="12px" fontWeight="700" color="#494949">Total: ₹{itemsTotal.toFixed(2)}</Text>
         </Flex>
       </Box>
 
       {/* Customers & Allocation */}
+      {/* CHANGED (Package G): one quantity per customer per product */}
       <Box {...sectionStyle}>
         <Box {...sectionHeaderStyle}>
           <HStack justifyContent="space-between">
@@ -805,14 +970,19 @@ const ViewDemoRequestDetail = () => {
         ) : (
           <>
             <Box overflowX="auto">
-              <Table size="sm" variant="simple">
+              <Table size="sm" variant="simple" data-testid="allocation-table">
                 <Thead bg="gray.50">
                   <Tr>
                     <Th {...thStyle} w="30px">#</Th>
                     <Th {...thStyle} minW="180px">Customer</Th>
                     <Th {...thStyle} minW="100px">Type</Th>
                     <Th {...thStyle} minW="150px">Under</Th>
-                    <Th {...thStyle} minW="130px" textAlign="right">Allocated Qty ({productUnit})</Th>
+                    {items.map((it, i) => (
+                      <Th key={it._k} {...thStyle} minW="120px" textAlign="right">
+                        {it.item_name || `Product ${i + 1}`} ({it.unit || "—"})
+                      </Th>
+                    ))}
+                    {items.length > 1 && <Th {...thStyle} minW="80px" textAlign="right">Total</Th>}
                     <Th {...thStyle} minW="80px">Results</Th>
                     <Th {...thStyle} minW="110px">Status</Th>
                   </Tr>
@@ -827,15 +997,18 @@ const ViewDemoRequestDetail = () => {
                       </Td>
                       <Td {...tdStyle}><Badge colorScheme={PARTY_COLOR[c.party_type] || "gray"}>{c.party_type}</Badge></Td>
                       <Td {...tdStyle}><Text fontSize="12px">{c.parent_name || "—"}</Text></Td>
-                      <Td {...tdStyle}>
-                        {canEdit ? (
-                          <Input {...inputStyle} type="number" min={0} step="any" textAlign="right"
-                            value={allocations[c.id] ?? ""}
-                            onChange={(e) => setAllocations((p) => ({ ...p, [c.id]: e.target.value }))} />
-                        ) : (
-                          <Text fontSize="12px" textAlign="right">{c.allocated_qty ?? "—"}</Text>
-                        )}
-                      </Td>
+                      {items.map((it, i) => (
+                        <Td key={it._k} {...tdStyle}>
+                          {canEdit ? (
+                            <Input {...inputStyle} type="number" min={0} step="any" textAlign="right"
+                              value={allocOf(c.id, it)} data-testid={`alloc-${index}-${i}`}
+                              onChange={(e) => setAllocOf(c.id, it, e.target.value)} />
+                          ) : (
+                            <Text fontSize="12px" textAlign="right">{blankQty(allocOf(c.id, it)) ? "—" : allocOf(c.id, it)}</Text>
+                          )}
+                        </Td>
+                      ))}
+                      {items.length > 1 && <Td {...tdStyle}><Text fontSize="12px" textAlign="right" fontWeight="600">{customerTotal(c)}</Text></Td>}
                       <Td {...tdStyle}><Text fontSize="12px">{c.results_count || 0} / {demo.max_results}</Text></Td>
                       <Td {...tdStyle}>
                         <Badge colorScheme={CUSTOMER_STATUS_COLOR[c.result_status] || "gray"}>
@@ -847,14 +1020,23 @@ const ViewDemoRequestDetail = () => {
                 </Tbody>
               </Table>
             </Box>
-            <Flex justify="flex-end" gap={4} px={4} py={2} borderTop="1px solid #e0e8e2">
-              <Text fontSize="12px" fontWeight="700" color={overAllocated ? "red.600" : "#494949"}>
-                Allocated: {allocatedTotal} / {productQty} {productUnit}
-              </Text>
-              <Text fontSize="12px" fontWeight="700" color="#494949">
-                Remaining: {+(productQty - allocatedTotal).toFixed(2)}
-              </Text>
-            </Flex>
+            <Box px={4} py={2} borderTop="1px solid #e0e8e2" data-testid="allocation-footer">
+              {items.map((it, i) => {
+                const allocated = allocatedFor(it);
+                const over = allocated > (Number(it.qty) || 0) + 0.0001;
+                return (
+                  <Flex key={it._k} justify="flex-end" gap={4}>
+                    {items.length > 1 && <Text fontSize="12px" color="#494949">{it.item_name || `Product ${i + 1}`}:</Text>}
+                    <Text fontSize="12px" fontWeight="700" color={over ? "red.600" : "#494949"}>
+                      Allocated: {allocated} / {Number(it.qty) || 0} {it.unit}
+                    </Text>
+                    <Text fontSize="12px" fontWeight="700" color="#494949">
+                      Remaining: {+((Number(it.qty) || 0) - allocated).toFixed(2)}
+                    </Text>
+                  </Flex>
+                );
+              })}
+            </Box>
           </>
         )}
       </Box>
@@ -1040,51 +1222,71 @@ const ViewDemoRequestDetail = () => {
       )}
 
       {/* NEW (stock-ledger): approve = issue the demo stock */}
-      <Modal isOpen={approveModalOpen} onClose={() => setApproveModalOpen(false)} isCentered size="lg">
+      {/* CHANGED (Package G): godown and batch (or "No Batch") for every product */}
+      <Modal isOpen={approveModalOpen} onClose={() => setApproveModalOpen(false)} isCentered size="2xl" scrollBehavior="inside">
         <ModalOverlay />
         <ModalContent borderRadius="12px">
           <ModalHeader bg="#237086" color="white" borderTopRadius="12px" fontSize="md">Approve &amp; issue demo stock</ModalHeader>
           <ModalCloseButton color="white" />
           <ModalBody py={4}>
             <Text fontSize="12px" color="gray.600" mb={3}>
-              Approving deducts the demo quantity from stock. Requested: {demo.stock_issue?.requested_qty} {demo.stock_issue?.requested_unit}
-              {" · "}allocated to customers: {demo.stock_issue?.allocated_total} {demo.stock_issue?.requested_unit}
+              Approving deducts each product's allocated quantity from the godown (and batch) you choose for it.
+              "No Batch" issues the stock from the godown without a batch.
             </Text>
-            <Text {...labelStyle}>Godown <Text as="span" color="red.500">*</Text></Text>
-            <Select size="sm" mb={3} value={issueGodownId} onChange={(e) => onIssueGodownChange(e.target.value)}>
-              <option value="">-- Select godown --</option>
-              {godownList.map((g) => <option key={g.id} value={g.id}>{g.godown_name}</option>)}
-            </Select>
-            {demo.stock_issue?.maintain_in_batches && (
-              <>
-                <Text {...labelStyle}>Batch <Text as="span" color="red.500">*</Text></Text>
-                <Select size="sm" mb={3} value={issueBatchNo} onChange={(e) => onIssueBatchChange(e.target.value)} isDisabled={!issueGodownId}>
-                  <option value="">-- Select batch --</option>
-                  {issueBatches.map((b) => <option key={b.batch_no} value={b.batch_no}>{b.batch_no} ({b.qty})</option>)}
-                </Select>
-              </>
-            )}
-            {issueAvailable !== null && (
-              <Text fontSize="12px" mb={3} color={issueAvailable < Number(issueBaseQty || 0) ? "red.600" : "green.700"}>
-                Current stock here: {issueAvailable} {demo.stock_issue?.base_unit}
-              </Text>
-            )}
-            {demo.stock_issue?.quantity_in_base_unit ? (
-              <Text fontSize="13px">Quantity to issue: <b>{demo.stock_issue?.allocated_total} {demo.stock_issue?.base_unit}</b> (allocated total)</Text>
-            ) : (
-              <>
-                <Text {...labelStyle}>Quantity in {demo.stock_issue?.base_unit || "base unit"} <Text as="span" color="red.500">*</Text></Text>
-                <Input size="sm" type="number" min="0" value={issueBaseQty} onChange={(e) => setIssueBaseQty(e.target.value)} />
-                <Text fontSize="11px" color="orange.700" mt={1}>
-                  This older demo was requested as {demo.stock_issue?.requested_qty} {demo.stock_issue?.requested_unit}. Enter the
-                  same quantity in {demo.stock_issue?.base_unit}.
-                </Text>
-              </>
-            )}
+            {issueItems.map((it, i) => {
+              const line = issueLines[it.demo_item_id] || {};
+              const qtyToIssue = it.quantity_in_base_unit ? Number(it.allocated_total || 0) : Number(line.baseQty || 0);
+              return (
+                <Box key={it.demo_item_id} border="1px solid #e0e8e2" borderRadius="8px" p={3} mb={3} data-testid={`issue-line-${i}`}>
+                  <HStack justify="space-between" mb={2} flexWrap="wrap">
+                    <Text fontSize="13px" fontWeight="700" color="#237086">{it.item_name}</Text>
+                    <Text fontSize="11px" color="gray.600">
+                      Requested {it.requested_qty} {it.requested_unit} · allocated {it.allocated_total} {it.requested_unit}
+                    </Text>
+                  </HStack>
+                  <Grid templateColumns={{ base: "1fr", md: it.maintain_in_batches ? "1fr 1fr" : "1fr" }} gap={3}>
+                    <Box>
+                      <Text {...labelStyle}>Godown <Text as="span" color="red.500">*</Text></Text>
+                      <Select size="sm" value={line.godownId || ""} onChange={(e) => onIssueGodownChange(it, e.target.value)} data-testid={`issue-godown-${i}`}>
+                        <option value="">-- Select godown --</option>
+                        {godownList.map((g) => <option key={g.id} value={g.id}>{g.godown_name}</option>)}
+                      </Select>
+                    </Box>
+                    {it.maintain_in_batches && (
+                      <Box>
+                        <Text {...labelStyle}>Batch <Text as="span" color="red.500">*</Text></Text>
+                        <Select size="sm" value={line.batchNo || ""} onChange={(e) => onIssueBatchChange(it, e.target.value)}
+                          isDisabled={!line.godownId} data-testid={`issue-batch-${i}`}>
+                          <option value="">-- Select batch --</option>
+                          <option value={NO_BATCH}>No Batch</option>
+                          {(line.batches || []).map((b) => <option key={b.batch_no} value={b.batch_no}>{b.batch_no} ({b.qty})</option>)}
+                        </Select>
+                      </Box>
+                    )}
+                  </Grid>
+                  {line.available !== null && line.available !== undefined && (
+                    <Text fontSize="12px" mt={2} color={line.available < qtyToIssue ? "red.600" : "green.700"} data-testid={`issue-available-${i}`}>
+                      {line.batchNo === NO_BATCH ? "Godown stock (all batches)" : "Current stock here"}: {line.available} {it.base_unit}
+                    </Text>
+                  )}
+                  {it.quantity_in_base_unit ? (
+                    <Text fontSize="13px" mt={2}>Quantity to issue: <b>{it.allocated_total} {it.base_unit}</b> (allocated total)</Text>
+                  ) : (
+                    <Box mt={2}>
+                      <Text {...labelStyle}>Quantity in {it.base_unit || "base unit"} <Text as="span" color="red.500">*</Text></Text>
+                      <Input size="sm" type="number" min="0" value={line.baseQty || ""} onChange={(e) => setLine(it.demo_item_id, { baseQty: e.target.value })} />
+                      <Text fontSize="11px" color="orange.700" mt={1}>
+                        This older demo was requested as {it.requested_qty} {it.requested_unit}. Enter the same quantity in {it.base_unit}.
+                      </Text>
+                    </Box>
+                  )}
+                </Box>
+              );
+            })}
           </ModalBody>
           <ModalFooter>
             <Button variant="ghost" mr={3} onClick={() => setApproveModalOpen(false)}>Cancel</Button>
-            <Button bg="#237086" color="white" _hover={{ bg: "#1B5A6B" }} isLoading={approving} onClick={() => confirmApprove()}>Approve</Button>
+            <Button bg="#237086" color="white" _hover={{ bg: "#1B5A6B" }} isLoading={approving} onClick={() => confirmApprove()} data-testid="confirm-approve">Approve</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
@@ -1093,11 +1295,11 @@ const ViewDemoRequestDetail = () => {
       <Modal isOpen={adjustModalOpen} onClose={() => setAdjustModalOpen(false)} isCentered>
         <ModalOverlay />
         <ModalContent borderRadius="12px">
-          <ModalHeader fontSize="md">Adjust issued demo stock</ModalHeader>
+          <ModalHeader fontSize="md">Adjust issued demo stock{adjustItem?.item_name ? ` — ${adjustItem.item_name}` : ""}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            <Text fontSize="12px" mb={3}>Currently issued: {demo.stock_issue?.issued_qty} {demo.stock_issue?.base_unit}. Only the difference is posted to stock.</Text>
-            <Text {...labelStyle}>Revised issued quantity ({demo.stock_issue?.base_unit})</Text>
+            <Text fontSize="12px" mb={3}>Currently issued: {adjustItem?.issued_qty} {adjustItem?.base_unit}. Only the difference is posted to stock.</Text>
+            <Text {...labelStyle}>Revised issued quantity ({adjustItem?.base_unit})</Text>
             <Input size="sm" type="number" min="0" mb={3} value={adjustQty} onChange={(e) => setAdjustQty(e.target.value)} />
             <Text {...labelStyle}>Reason <Text as="span" color="red.500">*</Text></Text>
             <Textarea rows={2} fontSize="12px" value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} />

@@ -2,6 +2,7 @@
 // vouchers), mark bounced cheques, and settle refunds of cancelled bookings.
 import React, { useCallback, useEffect, useState } from "react";
 import { Box, Button, Flex, HStack, Input, Modal, ModalBody, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalOverlay, Select, Tab, TabList, Tabs, Text } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { absApi, apiError } from "../../services/absApi";
 import { AbsBadge, DataTable, ErrorBox, PageTitle, fmtDate, fmtDateTime, money, useAbsMasters, useAbsToast, useCommentPrompt } from "./absShared";
@@ -129,8 +130,8 @@ const AbsPayments = () => {
                   canVerify && p.status === "PENDING_VERIFICATION" ? (
                     <HStack>
                       <Button size="xs" colorScheme="green" onClick={() => setVerify(p)}>Verify</Button>
-                      <Button size="xs" variant="ghost" colorScheme="red" onClick={() => refuse(p, "bounce")}>Bounced</Button>
-                      <Button size="xs" variant="ghost" onClick={() => refuse(p, "reject")}>Reject</Button>
+                      <AsyncButton size="xs" variant="ghost" colorScheme="red" onClick={() => refuse(p, "bounce")}>Bounced</AsyncButton>
+                      <AsyncButton size="xs" variant="ghost" onClick={() => refuse(p, "reject")}>Reject</AsyncButton>
                     </HStack>
                   ) : null,
               },

@@ -20,6 +20,7 @@ import { useRef } from "react";
 import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
+import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Package G)
 
 // ─── empty item row ───────────────────────────────────────────────────────────
 const emptyItem = () => ({
@@ -113,6 +114,8 @@ const GenerateDebitNote = () => {
     // dropdown data
     const [godownList, setGodownList] = useState([]);
     const [stockItemList, setStockItemList] = useState([]);
+    // NEW (Package G): "Select Stock Group" per item row (filters that row's item list only)
+    const stockGroupFilter = useStockGroupFilter(stockItemList);
     const [purchaseReturnLedgerList, setPurchaseReturnLedgerList] = useState([]);
     const [supplierList, setSupplierList] = useState([]);
     const [purchasesBySupplier, setPurchasesBySupplier] = useState([]);
@@ -464,6 +467,7 @@ const GenerateDebitNote = () => {
     // ── item row helpers ──────────────────────────────────────────────────────
     const addItemRow = () => setFormData((prev) => ({ ...prev, items: [...prev.items, emptyItem()] }));
     const removeItemRow = (index) => {
+        stockGroupFilter.removeRow(index); // NEW (Package G): rows below move up with their group
         setFormData((prev) => {
             const items = prev.items.filter((_, i) => i !== index);
             const final = items.length ? items : [emptyItem()];
@@ -949,6 +953,7 @@ const GenerateDebitNote = () => {
                     >
                         <Thead bg="gray.50">
                             <Tr>
+                                <Th {...thStyle} minW="120px">Stock Group</Th>{/* NEW (Package G) */}
                                 <Th {...thStyle} minW="150px">Name of Item</Th>
                                 <Th {...thStyle} minW="90px">GoDown</Th>
                                 <Th {...thStyle} minW="90px">Batch No.</Th>
@@ -972,15 +977,28 @@ const GenerateDebitNote = () => {
                                     bg={index % 2 === 0 ? "white" : "#f7faf8"}
                                     _hover={{ bg: "#edf5ef" }}
                                 >
+                                    {/* NEW (Package G): Stock Group of this row (not saved; filters the item list) */}
+                                    <Td {...tdStyle}>
+                                        <Select {...inputStyle} fontSize="11px" minW="120px" aria-label="Select Stock Group"
+                                            data-testid={`stock-group-${index}`}
+                                            value={stockGroupFilter.groupOf(index, item.stock_item_id)}
+                                            onChange={(e) => stockGroupFilter.setGroup(index, e.target.value, item.stock_item_id)}>
+                                            <option value="">All groups</option>
+                                            {stockGroupFilter.options.map((g) => (
+                                                <option key={g.id} value={g.id}>{g.label}</option>
+                                            ))}
+                                        </Select>
+                                    </Td>
                                     {/* Name of Item */}
                                     <Td {...tdStyle}>
                                         <Select
                                             {...inputStyle} minW="140px"
                                             value={item.stock_item_id}
                                             onChange={(e) => handleStockItemSelect(index, e.target.value)}
+                                            data-testid={`item-select-${index}`}
                                         >
                                             <option value="">-- End Of List --</option>
-                                            {stockItemList.map((s) => (
+                                            {stockGroupFilter.itemsFor(index, item.stock_item_id).map((s) => (
                                                 <option key={s.id} value={s.id}>{s.item_name}</option>
                                             ))}
                                         </Select>

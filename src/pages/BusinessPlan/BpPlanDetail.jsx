@@ -18,6 +18,7 @@ import {
   Wrap,
   WrapItem,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { useNavigate, useParams } from "react-router-dom";
 import { bpApi, apiError, toRecordId } from "../../services/businessPlanApi";
 import BpPlanFormModal from "./BpPlanFormModal";
@@ -359,9 +360,9 @@ const BpPlanDetail = () => {
           )}
           {actions.can_delete && (
             <WrapItem>
-              <Button size="sm" variant="ghost" colorScheme="red" onClick={deletePlan}>
+              <AsyncButton size="sm" variant="ghost" colorScheme="red" onClick={deletePlan}>
                 Delete
-              </Button>
+              </AsyncButton>
             </WrapItem>
           )}
         </Wrap>
@@ -513,7 +514,7 @@ const BpPlanDetail = () => {
                     { key: "growth", label: "Planned Growth", render: (r) => pct(r.growth_percent) },
                     { key: "products", label: "Products", render: (r) => r.products?.length || 0 },
                     ...(canEdit
-                      ? [{ key: "x", label: "", render: (r) => <Button size="xs" variant="ghost" colorScheme="red" onClick={(e) => { e.stopPropagation(); deleteLine("distributors", r, r.name); }}>Remove</Button> }]
+                      ? [{ key: "x", label: "", render: (r) => <AsyncButton size="xs" variant="ghost" colorScheme="red" onClick={(e) => { e.stopPropagation(); return deleteLine("distributors", r, r.name); }}>Remove</AsyncButton> }]
                       : []),
                   ]}
                 />
@@ -540,7 +541,7 @@ const BpPlanDetail = () => {
                     { key: "pct", label: "Achv", render: (r) => <PerfBadge performance={r.performance} percent={r.achievement_percent} /> },
                     { key: "visit_frequency", label: "Visits", render: (r) => String(r.visit_frequency || "").toLowerCase() },
                     ...(canEdit
-                      ? [{ key: "x", label: "", render: (r) => <Button size="xs" variant="ghost" colorScheme="red" onClick={(e) => { e.stopPropagation(); deleteLine("retailers", r, r.name); }}>Remove</Button> }]
+                      ? [{ key: "x", label: "", render: (r) => <AsyncButton size="xs" variant="ghost" colorScheme="red" onClick={(e) => { e.stopPropagation(); return deleteLine("retailers", r, r.name); }}>Remove</AsyncButton> }]
                       : []),
                   ]}
                 />
@@ -566,7 +567,7 @@ const BpPlanDetail = () => {
                     { key: "pct", label: "Achv", render: (r) => <PerfBadge performance={r.performance_data?.performance} percent={r.performance_data?.achievement_percent} /> },
                     { key: "alloc", label: "States", wrap: true, render: (r) => (r.allocations || []).map((a) => `${a.state_name}: ${qty(a.qty)}`).join(", ") || "—" },
                     ...(canEdit
-                      ? [{ key: "x", label: "", render: (r) => <Button size="xs" variant="ghost" colorScheme="red" onClick={(e) => { e.stopPropagation(); deleteLine("products", r, r.name); }}>Remove</Button> }]
+                      ? [{ key: "x", label: "", render: (r) => <AsyncButton size="xs" variant="ghost" colorScheme="red" onClick={(e) => { e.stopPropagation(); return deleteLine("products", r, r.name); }}>Remove</AsyncButton> }]
                       : []),
                   ]}
                 />

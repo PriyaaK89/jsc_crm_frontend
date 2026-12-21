@@ -22,6 +22,7 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { AddIcon, CheckIcon } from "@chakra-ui/icons";
 import { WarningIcon } from "@chakra-ui/icons";
 import { FiCheckCircle } from "react-icons/fi";
@@ -1486,9 +1487,9 @@ function DistributorAgreement() {
           onSendData={handleChildData}
           existingDocs={documents} />
 
-        <Button colorScheme="blue" onClick={handleSubmit} mt={4}>
+        <AsyncButton colorScheme="blue" onClick={handleSubmit} mt={4}>
           Update Distributor
-        </Button>
+        </AsyncButton>
         <Button ml={5}
           colorScheme="green"
           mt={6}

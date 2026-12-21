@@ -6,6 +6,7 @@ import {
   ModalBody, ModalCloseButton, useDisclosure, Badge,
   Divider, useToast,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { AddIcon } from "@chakra-ui/icons";
 import useUsersapi from "../../Apis/GetUsersapi";
 import {
@@ -23,6 +24,7 @@ import WhatsappMessageModal from "../../components/models/whatsappnotification/W
 import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
+import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Package G)
 
 // ─── Styles (matching Sales component) ───────────────────────────────────────
 const sectionStyle = {
@@ -134,6 +136,8 @@ const GenerateCreditNote = ({ salesLedger }) => {
 
   // ── Dropdown data
   const [stockItemList, setStockItemList] = useState([]);
+  // NEW (Package G): "Select Stock Group" per item row (filters that row's item list only)
+  const stockGroupFilter = useStockGroupFilter(stockItemList);
   const [godownList, setGodownList] = useState([]);
   const [customerList, setCustomerList] = useState([]);
 
@@ -613,6 +617,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
   const addItemRow = () => setItems((prev) => [...prev, emptyItem()]);
 
   const removeItemRow = (index) => {
+    stockGroupFilter.removeRow(index); // NEW (Package G): rows below move up with their group
     const updated = items.filter((_, i) => i !== index);
     const final = updated.length ? updated : [emptyItem()];
     setItems(final);
@@ -1301,6 +1306,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
             <Table size="sm" variant="simple" style={{ borderCollapse: "separate", borderSpacing: 0 }} className="material_mfg" >
               <Thead bg="gray.50">
                 <Tr>
+                  <Th {...thStyle} minW="120px">Stock Group</Th>{/* NEW (Package G) */}
                   <Th {...thStyle} minW="140px">Name of Item</Th>
                   <Th {...thStyle} minW="100px">GoDown</Th>
                   <Th {...thStyle} minW="60px">Batch No.</Th>
@@ -1319,6 +1325,18 @@ const GenerateCreditNote = ({ salesLedger }) => {
               <Tbody>
                 {items.map((item, index) => (
                   <Tr key={index} bg={index % 2 === 0 ? "white" : "#f7faf8"} _hover={{ bg: "#edf5ef" }} >
+                    {/* NEW (Package G): Stock Group of this row (not saved; filters the item list) */}
+                    <Td {...tdStyle}>
+                        <Select {...inputStyle} fontSize="11px" minW="120px" aria-label="Select Stock Group"
+                            data-testid={`stock-group-${index}`}
+                            value={stockGroupFilter.groupOf(index, item.stock_item_id)}
+                            onChange={(e) => stockGroupFilter.setGroup(index, e.target.value, item.stock_item_id)}>
+                            <option value="">All groups</option>
+                            {stockGroupFilter.options.map((g) => (
+                                <option key={g.id} value={g.id}>{g.label}</option>
+                            ))}
+                        </Select>
+                    </Td>
                     {/* Stock Item */}
                     <Td {...tdStyle}>
                       <Select
@@ -1326,9 +1344,9 @@ const GenerateCreditNote = ({ salesLedger }) => {
                         fontSize="11px"
                         value={item.stock_item_id}
                         onChange={(e) => handleStockItemSelect(index, e.target.value)}
-                        minW="140px" >
+                        minW="140px" data-testid={`item-select-${index}`} >
                         <option value="">-- End Of List --</option>
-                        {stockItemList.map((s) => (
+                        {stockGroupFilter.itemsFor(index, item.stock_item_id).map((s) => (
                           <option key={s.id} value={s.id}>{s.item_name}</option>
                         ))}
                       </Select>
@@ -1860,7 +1878,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
               >
                 Cancel
               </Button>
-              <Button
+              <AsyncButton
                 size="sm"
                 bg="#4f9190"
                 color="white"
@@ -1869,7 +1887,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
                 onClick={handleGodownSave}
               >
                 SAVE
-              </Button>
+              </AsyncButton>
             </Flex>
           </ModalBody>
         </ModalContent>

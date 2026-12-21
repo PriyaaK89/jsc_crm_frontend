@@ -10,6 +10,7 @@ import {
   Input, InputGroup, InputRightElement, Select, SimpleGrid, Spinner, Table, TableContainer, Tbody, Td, Text, Th,
   Thead, Tooltip, Tr, useToast, Wrap, WrapItem,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { AddIcon, RepeatIcon, SearchIcon } from "@chakra-ui/icons";
 import { GoHomeFill } from "react-icons/go";
 import { Link } from "react-router-dom";
@@ -241,9 +242,9 @@ const JobOpenings = () => {
                           </Button>
                         )}
                         {canManage && j.status === "PUBLISHED" && (
-                          <Button size="xs" variant="ghost" isDisabled={busyId === j.id} onClick={() => changeStatus(j, "DRAFT")}>
+                          <AsyncButton size="xs" variant="ghost" isDisabled={busyId === j.id} onClick={() => changeStatus(j, "DRAFT")}>
                             Unpublish
-                          </Button>
+                          </AsyncButton>
                         )}
                         {canDelete && (
                           <Button size="xs" colorScheme="red" variant="ghost" isDisabled={busyId === j.id} onClick={() => setToDelete(j)}>

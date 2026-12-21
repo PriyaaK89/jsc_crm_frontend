@@ -5,6 +5,7 @@ import {
   ModalBody, ModalFooter, FormControl, FormLabel, Textarea, useToast, Spinner,
   Center, Flex, Badge, Divider,
 } from "@chakra-ui/react";
+import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { useParams, useNavigate } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
@@ -1242,7 +1243,7 @@ useEffect(() => {
           <ModalFooter bg="#f7f9f8" borderTop="1px solid #e0e8e2">
             <Flex gap={3}>
               <Button variant="outline" colorScheme="gray" size="sm" onClick={() => setGodownModal(emptyGodownModal)}>Cancel</Button>
-              <Button bg="#237086" color="white" _hover={{ bg: "#1B5A6B" }} px={8} size="sm" borderRadius="12px" onClick={handleConfirmGodown}>Confirm</Button>
+              <AsyncButton bg="#237086" color="white" _hover={{ bg: "#1B5A6B" }} px={8} size="sm" borderRadius="12px" onClick={handleConfirmGodown}>Confirm</AsyncButton>
             </Flex>
           </ModalFooter>
         </ModalContent>

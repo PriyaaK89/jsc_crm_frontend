@@ -311,6 +311,18 @@ export const API_ENDPOINTS = {
   get_demo_party_dropdown: "/get-customers",
 
   demo_tracks: (id) => `/${id}/tracks`,
+  // NEW (22 Dec 2026): product-wise demo results (demo_item_id = the product)
+  demo_customers_progress: (id) => `/${id}/customers-progress`,
+  demo_customer_results: (id, customerId, demoItemId) =>
+    `/${id}/customers/${customerId}/results${demoItemId ? `?demo_item_id=${demoItemId}` : ""}`,
+  demo_result_context: (id, customerId, demoItemId) =>
+    `/${id}/customers/${customerId}/results/context?demo_item_id=${demoItemId}`,
+  demo_growth_form: (id, customerId, demoItemId) =>
+    `/${id}/customers/${customerId}/results/2/growth-fields?demo_item_id=${demoItemId}`,
+  demo_final_form: (id, customerId, demoItemId) =>
+    `/${id}/customers/${customerId}/results/3/final-form?demo_item_id=${demoItemId}`,
+  demo_add_result: (id, customerId, resultNo) => `/${id}/customers/${customerId}/results/${resultNo}`,
+  demo_set_product_crop: (id) => `/${id}/crop`,
   demo_track_detail: (trackId, maxPoints = 2000) =>
     `/tracking/${trackId}?max_points=${maxPoints}`,
 
@@ -364,6 +376,15 @@ export const API_ENDPOINTS = {
   GEO_DISTRICTS: "/geo/districts",
   GEO_TEHSILS: "/geo/tehsils",
   GEO_VILLAGES: "/geo/villages",
+  // NEW (Package T): Assign Area territories (separate from Business Plan territories)
+  AREA_TERRITORIES: "/area-territories",
+  AREA_TERRITORY: (id) => `/area-territories/${id}`,
+  AREA_TERRITORY_ASSIGN: (id) => `/area-territories/${id}/assign`,
+  AREA_TERRITORY_UNASSIGN: (id) => `/area-territories/${id}/unassign`,
+  AREA_TERRITORY_STATUS: (id) => `/area-territories/${id}/status`,
+  AREA_TERRITORY_EMPLOYEES: "/area-territory-employees",
+  AREA_TERRITORY_SAVE_SELECTION: "/area-territories/save-selection", // Assign Area: Territory name
+  EMPLOYEE_AREA_TERRITORIES: (id) => `/employee-territories/${id}`,
 
 
 
@@ -400,6 +421,20 @@ export const API_ENDPOINTS = {
   beat_history_plans: `/beat-plan/beat-history/plans`,
   beat_plans: `/beat-plan/plans`,
   beat_change_history: `/beat-plan/change-requests/history`,
+  // NEW (Package T): Manage Beats / Plan for Employee / Plan Approvals (same APIs as the APK)
+  beat_team: `/beat-plan/team`,
+  beat_parties_search: `/beat-plan/parties`,
+  beat_managed_list: `/beat-plan/beats/managed`,
+  beat_create: `/beat-plan/beats`,
+  beat_status: (id) => `/beat-plan/beats/${id}/status`,
+  beat_my_beats: `/beat-plan/beats/my`, // ?employee_id= -> that employee's beats
+  beat_plan: (id) => `/beat-plan/plans/${id}`,
+  beat_plan_day: (id, date) => `/beat-plan/plans/${id}/days/${date}`,
+  beat_plan_submit: (id) => `/beat-plan/plans/${id}/submit`,
+  beat_plan_withdraw: (id) => `/beat-plan/plans/${id}/withdraw`,
+  beat_plan_approve: (id) => `/beat-plan/plans/${id}/approve`,
+  beat_plan_reject: (id) => `/beat-plan/plans/${id}/reject`,
+  beat_approvals_pending: `/beat-plan/approvals/pending`,
 
   // in-app bell (beat_notifications): ?category=ABS | BP | BEAT (Advance Booking / Business Plan / beat plan)
   beat_notifications: `/beat-plan/notifications`,

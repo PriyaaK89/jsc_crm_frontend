@@ -137,6 +137,8 @@ const ResultCard = ({ r }) => {
       <HStack justify="space-between" mb={2} flexWrap="wrap">
         <Text fontSize="12px" fontWeight="700">
           Result {r.result_no} of 3 · {STAGE_TITLE[r.result_no]} — {fmtDate(r.result_date)}
+          {/* NEW (22 Dec 2026): the product and the crop of this result */}
+          {r.item_name ? ` · ${r.item_name}` : ""}{r.result_crop_name ? ` (${r.result_crop_name})` : ""}
         </Text>
         <Badge colorScheme={OUTCOME_COLOR[r.outcome] || "gray"}>{OUTCOME_LABEL[r.outcome] || r.outcome}</Badge>
       </HStack>
@@ -189,7 +191,6 @@ const ViewDemoRequestDetail = () => {
 
   const [stockItemList, setStockItemList] = useState([]);
   const [fieldOfficers, setFieldOfficers] = useState([]);
-  const [crops, setCrops] = useState([]); // NEW (21 Dec 2026): Demo Crop list (active crops)
 
   const [form, setForm] = useState({});
   const [items, setItems] = useState([]);
@@ -223,7 +224,7 @@ const ViewDemoRequestDetail = () => {
   const loadAll = async () => {
     setLoading(true);
     try {
-      await Promise.all([loadDemo(), loadStockItems(), loadFieldOfficers(), loadCrops()]);
+      await Promise.all([loadDemo(), loadStockItems(), loadFieldOfficers()]);
     } finally {
       setLoading(false);
     }
@@ -241,15 +242,19 @@ const ViewDemoRequestDetail = () => {
       followup_reminder_date: toDateInput(data.followup_reminder_date),
       field_officer_id: data.field_officer_id || "",
       narration: data.narration || "",
-      demo_crop_id: data.crop_id ? String(data.crop_id) : "", // NEW (21 Dec 2026)
     });
+    const firstItemId = data.items && data.items.length ? data.items[0].id : null;
     const loadedItems = (data.items || []).map((i) => ({
       _k: `i${i.id}`,
       demo_item_id: i.id,
       issued: !!i.stock_issued_at,
+      // NEW (22 Dec 2026): a product with results keeps its stock item and cannot be removed
+      has_results: (data.results || []).some((r) => Number(r.demo_item_id ?? firstItemId) === Number(i.id)),
       stock_item_id: i.stock_item_id,
       item_name: i.item_name,
-      crop_name: i.crop_name || "",
+      // CHANGED (22 Dec 2026): the crop of this product's results (its stock item's crop, or the crop
+      // chosen for it at Result 2 when the stock item has none)
+      crop_name: i.result_crop_name || i.crop_name || "",
       crop_id: i.crop_id ?? null, // each product's own crop
       qty: i.qty,
       unit: i.unit,
@@ -293,15 +298,6 @@ const ViewDemoRequestDetail = () => {
     setStockItemList(res?.data?.data || []);
   };
 
-  const loadCrops = async () => {
-    try {
-      const res = await API.get(API_ENDPOINTS.get_crops_list);
-      setCrops(res?.data?.data || []);
-    } catch {
-      setCrops([]);
-    }
-  };
-
   const loadFieldOfficers = async () => {
     const res = await API.get(API_ENDPOINTS.get_demo_field_officers);
     setFieldOfficers(res?.data?.data || []);
@@ -314,19 +310,6 @@ const ViewDemoRequestDetail = () => {
     if (canApprove) return !["REJECTED", "COMPLETED"].includes(demo.status);
     return isOwner && demo.status === "PENDING_APPROVAL";
   }, [demo, canApprove, isOwner]);
-
-  // NEW (21 Dec 2026): Demo Crop editing follows the result-screen rules (the server checks again):
-  // set once -> approvers only; never after crop-growth values are recorded
-  const hasGrowthValues = (demo?.results || []).some((r) => (r.growth_values || []).length > 0);
-  const demoCropEditable = !!demo && canEdit && !hasGrowthValues && (!demo.crop_id || canApprove);
-  const demoCropOptions = useMemo(() => {
-    const list = [...crops];
-    if (demo?.crop_id && !list.some((c) => String(c.id) === String(demo.crop_id))) list.push({ id: demo.crop_id, crop_name: demo.crop_name || `Crop ${demo.crop_id}` });
-    return list;
-  }, [crops, demo]);
-  const demoCropNote = hasGrowthValues
-    ? "Locked: growth values are recorded for this crop."
-    : demoCropEditable ? "Controls the result forms (growth fields). Each product keeps its own crop." : "Set — only an approver can change it.";
 
   // ── item helpers ──
   const recalcItem = (item) => {
@@ -438,8 +421,6 @@ const ViewDemoRequestDetail = () => {
     const fd = new FormData();
     Object.entries(form).forEach(([key, value]) => {
       if (key === "is_distributor_sponsored") { fd.append(key, value ? "1" : "0"); return; }
-      // NEW (21 Dec 2026): the Demo Crop is sent only when it was changed (it has its own rules)
-      if (key === "demo_crop_id") { if (value && String(value) !== String(demo?.crop_id || "")) fd.append(key, value); return; }
       fd.append(key, value ?? "");
     });
 
@@ -828,19 +809,11 @@ const ViewDemoRequestDetail = () => {
               {DEMO_TYPES.map((t) => <option key={t} value={t}>{t.replaceAll("_", " ")}</option>)}
             </Select>
           </GridItem>
-          {/* CHANGED (21 Dec 2026): the Demo Crop — controls the result forms; products keep their own crops */}
           <GridItem>
-            <Text {...labelStyle}>Demo Crop <Text as="span" color="red.500">*</Text></Text>
-            {demoCropEditable ? (
-              <Select {...inputStyle} value={form.demo_crop_id || ""} data-testid="demo-crop"
-                onChange={(e) => setForm((p) => ({ ...p, demo_crop_id: e.target.value }))}>
-                <option value="">-- Select Demo Crop --</option>
-                {demoCropOptions.map((c) => <option key={c.id} value={String(c.id)}>{c.crop_name}</option>)}
-              </Select>
-            ) : (
-              <Input {...readonlyInputStyle} readOnly value={demo.crop_name || "—"} data-testid="demo-crop-readonly" />
-            )}
-            <Text fontSize="10px" color="#888" mt={1}>{demoCropNote}</Text>
+            {/* CHANGED (22 Dec 2026): no separate Demo Crop — each product uses its own crop for its results */}
+            <Text {...labelStyle}>{(demo.items || []).length > 1 ? "Crops (per product)" : "Crop"}</Text>
+            <Input {...readonlyInputStyle} readOnly data-testid="demo-crops"
+              value={[...new Set((demo.items || []).map((i) => i.result_crop_name).filter(Boolean))].join(", ") || demo.crop_name || "—"} />
           </GridItem>
           <GridItem>
             <Text {...labelStyle}>Field Officer</Text>
@@ -899,7 +872,7 @@ const ViewDemoRequestDetail = () => {
               {items.map((item, index) => {
                 const allocated = allocatedFor(item);
                 const over = allocated > (Number(item.qty) || 0) + 0.0001;
-                const lockProduct = !canEdit || item.issued || stockIssued;
+                const lockProduct = !canEdit || item.issued || stockIssued || item.has_results;
                 return (
                   <Tr key={item._k} bg={index % 2 === 0 ? "white" : "#f7faf8"} data-testid={`product-row-${index}`}>
                     <Td {...tdStyle}><Text fontSize="11px" color="#888" textAlign="center">{index + 1}</Text></Td>
@@ -934,7 +907,7 @@ const ViewDemoRequestDetail = () => {
                     </Td>
                     {canEdit && (
                       <Td {...tdStyle} textAlign="center">
-                        {!item.issued && !stockIssued && items.length > 1 && (
+                        {!item.issued && !stockIssued && !item.has_results && items.length > 1 && (
                           <Button size="xs" variant="ghost" colorScheme="red" onClick={() => removeItemRow(index)}
                             aria-label={`Remove product ${index + 1}`} data-testid={`product-remove-${index}`}>✕</Button>
                         )}
@@ -1009,7 +982,14 @@ const ViewDemoRequestDetail = () => {
                         </Td>
                       ))}
                       {items.length > 1 && <Td {...tdStyle}><Text fontSize="12px" textAlign="right" fontWeight="600">{customerTotal(c)}</Text></Td>}
-                      <Td {...tdStyle}><Text fontSize="12px">{c.results_count || 0} / {demo.max_results}</Text></Td>
+                      {/* CHANGED (22 Dec 2026): progress per product when the customer has several */}
+                      <Td {...tdStyle} data-testid={`results-${index}`}>
+                        {(c.product_progress || []).filter((p) => p.applicable).length > 1
+                          ? (c.product_progress || []).filter((p) => p.applicable).map((p) => (
+                            <Text key={p.demo_item_id} fontSize="11px" whiteSpace="nowrap">{p.item_name}: {p.results_count} / {demo.max_results}</Text>
+                          ))
+                          : <Text fontSize="12px">{c.results_count || 0} / {demo.max_results}</Text>}
+                      </Td>
                       <Td {...tdStyle}>
                         <Badge colorScheme={CUSTOMER_STATUS_COLOR[c.result_status] || "gray"}>
                           {(c.result_status || "PENDING").replaceAll("_", " ")}
@@ -1156,22 +1136,47 @@ const ViewDemoRequestDetail = () => {
           <Box {...sectionHeaderStyle}>
             <HStack justifyContent="space-between">
               <Text fontWeight="500" fontSize="sm">Employee Results</Text>
-              <Text fontSize="11px">{(demo.results || []).length} result(s) uploaded</Text>
+              <HStack>
+                <Text fontSize="11px">{(demo.results || []).length} result(s) uploaded</Text>
+                {/* NEW (22 Dec 2026): view and enter results product by product */}
+                <Button size="xs" variant="outline" colorScheme="whiteAlpha" color="white" data-testid="open-results"
+                  onClick={() => navigate(`/product-demo/demo-results/${demo.id}`)}>
+                  {["APPROVED", "IN_PROGRESS"].includes(demo.status) ? "View / enter results" : "View results"}
+                </Button>
+              </HStack>
             </HStack>
           </Box>
           <Box p={4}>
             {customers.map((c) => {
               const list = resultsByCustomer.get(c.id) || [];
+              // CHANGED (22 Dec 2026): grouped per product (each with its own progress and crop)
+              const firstId = (demo.items || [])[0]?.id;
+              const prods = (c.product_progress || []).filter((p) => p.applicable || list.some((r) => Number(r.demo_item_id ?? firstId) === Number(p.demo_item_id)));
+              const several = prods.length > 1;
               return (
-                <Box key={c.id} mb={4}>
+                <Box key={c.id} mb={4} data-testid={`results-customer-${c.id}`}>
                   <HStack mb={2} flexWrap="wrap">
                     <Text fontSize="13px" fontWeight="700" color="#237086">{c.party_name}</Text>
                     <Badge colorScheme={PARTY_COLOR[c.party_type] || "gray"}>{c.party_type}</Badge>
-                    <Text fontSize="11px" color="#888">{c.results_count || 0} / {demo.max_results} results</Text>
+                    {!several && <Text fontSize="11px" color="#888">{c.results_count || 0} / {demo.max_results} results</Text>}
                   </HStack>
-                  {list.length === 0
+                  {list.length === 0 && !several
                     ? <Text fontSize="12px" color="#888">No results uploaded yet.</Text>
-                    : list.map((r) => <ResultCard key={r.id} r={r} />)}
+                    : several
+                      ? prods.map((p) => {
+                        const mine = list.filter((r) => Number(r.demo_item_id ?? firstId) === Number(p.demo_item_id));
+                        return (
+                          <Box key={p.demo_item_id} pl={3} mb={3} borderLeft="3px solid #cfe3e0" data-testid={`results-product-${c.id}-${p.demo_item_id}`}>
+                            <Text fontSize="12px" fontWeight="700" mb={1}>
+                              {p.item_name}{p.crop_name ? ` · ${p.crop_name}` : " · no crop yet"} — {p.results_count} / {demo.max_results} results
+                            </Text>
+                            {mine.length === 0
+                              ? <Text fontSize="12px" color="#888">No results uploaded yet.</Text>
+                              : mine.map((r) => <ResultCard key={r.id} r={r} />)}
+                          </Box>
+                        );
+                      })
+                      : list.map((r) => <ResultCard key={r.id} r={r} />)}
                 </Box>
               );
             })}

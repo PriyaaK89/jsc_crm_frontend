@@ -409,8 +409,47 @@ function InterestTab({ slabs, onChange, interestEnabled }) {
     );
 }
 
+// ─── NEW (Package T, 22 Dec 2026): State / District / Tehsil / Village, as on Create Ledger ──
+const EMPTY_GEO = { state_id: "", district_id: "", tehsil_id: "", village_id: "" };
+
+// loads a geography list; clears it when `enabled` is false and ignores stale responses
+const useGeoList = (endpoint, params, enabled) => {
+    const [list, setList] = useState([]);
+    const paramsKey = JSON.stringify(params);
+    useEffect(() => {
+        if (!enabled) {
+            setList([]);
+            return undefined;
+        }
+        let ignore = false;
+        API.get(endpoint, { params })
+            .then((res) => {
+                if (!ignore) setList(res?.data?.data || []);
+            })
+            .catch((err) => {
+                console.error("useGeoList:", err);
+                if (!ignore) setList([]);
+            });
+        return () => {
+            ignore = true;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [endpoint, paramsKey, enabled]);
+    return list;
+};
+
+const geoFromLedger = (d) => ({
+    state_id: d.state_id ? String(d.state_id) : "",
+    district_id: d.district_id ? String(d.district_id) : "",
+    tehsil_id: d.tehsil_id ? String(d.tehsil_id) : "",
+    village_id: d.village_id ? String(d.village_id) : "",
+});
+
 // ─── Tab: CRM ─────────────────────────────────────────────────────────────────
-function CrmTab({ crm, onChange }) {
+// CHANGED (Package T): State / District / Tehsil are the geo dropdowns of Create Ledger
+// (plus Village); the free-text names follow the chosen ones, as on create.
+function CrmTab({ crm, onChange, geo = EMPTY_GEO, geoLists = {}, onGeoChange = () => {}, needsTehsil = false }) {
+    const { states = [], districts = [], tehsils = [], villages = [] } = geoLists;
     return (
         <>
             <SectionCard icon="👤" title="Customer & Firm Details">
@@ -474,14 +513,39 @@ function CrmTab({ crm, onChange }) {
                         <Input size="sm" borderRadius="lg" value={val(crm.address)} onChange={(e) => onChange("address", e.target.value)} />
                     </Field>
                     <Field label="State">
-                        <Input size="sm" borderRadius="lg" value={val(crm.state)} onChange={(e) => onChange("state", e.target.value)} />
+                        <Select size="sm" borderRadius="lg" placeholder="Select state" name="state_id" data-testid="geo-state"
+                            value={geo.state_id} onChange={(e) => onGeoChange("state_id", e.target.value)}>
+                            {states.map((s) => <option key={s.id} value={s.id}>{s.state_name}</option>)}
+                        </Select>
                     </Field>
                     <Field label="District">
-                        <Input size="sm" borderRadius="lg" value={val(crm.district)} onChange={(e) => onChange("district", e.target.value)} />
+                        <Select size="sm" borderRadius="lg" placeholder="Select district" name="district_id" data-testid="geo-district"
+                            value={geo.district_id} onChange={(e) => onGeoChange("district_id", e.target.value)} isDisabled={!geo.state_id}>
+                            {districts.map((d) => <option key={d.id} value={d.id}>{d.district_name}</option>)}
+                        </Select>
                     </Field>
                     <Field label="Tehsil">
-                        <Input size="sm" borderRadius="lg" value={val(crm.tehsil)} onChange={(e) => onChange("tehsil", e.target.value)} />
+                        <Select size="sm" borderRadius="lg" placeholder="Select tehsil" name="tehsil_id" data-testid="geo-tehsil"
+                            value={geo.tehsil_id} onChange={(e) => onGeoChange("tehsil_id", e.target.value)} isDisabled={!geo.district_id}>
+                            {tehsils.map((t) => <option key={t.id} value={t.id}>{t.tehsil_name}</option>)}
+                        </Select>
+                        {needsTehsil && !geo.tehsil_id && (
+                            <Text fontSize="xs" color="orange.600" mt={1} data-testid="geo-tehsil-hint">
+                                Select the tehsil so this customer is found on area beats and in territories.
+                            </Text>
+                        )}
                     </Field>
+                    <Field label="Village (optional)">
+                        <Select size="sm" borderRadius="lg" placeholder="Select village" name="village_id" data-testid="geo-village"
+                            value={geo.village_id} onChange={(e) => onGeoChange("village_id", e.target.value)} isDisabled={!geo.tehsil_id}>
+                            {villages.map((v) => <option key={v.id} value={v.id}>{v.village_name}</option>)}
+                        </Select>
+                    </Field>
+                    {(crm.state || crm.district || crm.tehsil) && !geo.state_id && (
+                        <Text fontSize="xs" color="gray.500" data-testid="geo-old-text">
+                            Saved as text: {[crm.state, crm.district, crm.tehsil].filter(Boolean).join(" / ")}
+                        </Text>
+                    )}
                     <Field label="Pincode">
                         <Input size="sm" borderRadius="lg" value={val(crm.pincode)} onChange={(e) => onChange("pincode", e.target.value)} />
                     </Field>
@@ -664,6 +728,14 @@ const EditLedger = () => {
     // FIX: fixed 3 slabs instead of a single free-form slab list
     const [interestSlabs, setInterestSlabs] = useState(SLAB_TYPES.map((_, idx) => makeEmptySlab(idx)));
 
+    // NEW (Package T): State / District / Tehsil / Village (geo master ids)
+    const [geo, setGeo] = useState(EMPTY_GEO);
+    const [geoTouched, setGeoTouched] = useState(false);
+    const geoStates = useGeoList(API_ENDPOINTS.GEO_STATES, undefined, true);
+    const geoDistricts = useGeoList(API_ENDPOINTS.GEO_DISTRICTS, { state_id: geo.state_id }, !!geo.state_id);
+    const geoTehsils = useGeoList(API_ENDPOINTS.GEO_TEHSILS, { district_id: geo.district_id }, !!geo.district_id);
+    const geoVillages = useGeoList(API_ENDPOINTS.GEO_VILLAGES, { tehsil_id: geo.tehsil_id, limit: 2000 }, !!geo.tehsil_id);
+
     const [crm, setCrm] = useState({
         customer_name: "", customer_dob: "",
         firm_name: "", firm_type: "", firm_email: "", firm_since: "",
@@ -832,6 +904,10 @@ const EditLedger = () => {
                 })
             );
 
+            // NEW (Package T): the ledger's saved area ids; nothing is sent unless they are changed
+            setGeo(geoFromLedger(d));
+            setGeoTouched(false);
+
             setCrm({
                 customer_name: val(d.customer_name),
                 customer_dob: d.customer_dob ? d.customer_dob.slice(0, 10) : "",
@@ -928,6 +1004,32 @@ const EditLedger = () => {
                 }
         );
     }
+};
+
+// NEW (Package T): a level clears the levels below it; the text names follow (as on create)
+const handleGeoChange = (name, value) => {
+    const nameOf = (list, key) => list.find((x) => String(x.id) === String(value))?.[key] || "";
+    setGeoTouched(true);
+    setGeo((prev) => {
+        if (name === "state_id") return { ...EMPTY_GEO, state_id: value };
+        if (name === "district_id") return { ...prev, district_id: value, tehsil_id: "", village_id: "" };
+        if (name === "tehsil_id") return { ...prev, tehsil_id: value, village_id: "" };
+        return { ...prev, [name]: value };
+    });
+    setCrm((prev) => {
+        const next = { ...prev };
+        if (name === "state_id") {
+            next.state = nameOf(geoStates, "state_name");
+            next.district = "";
+            next.tehsil = "";
+        } else if (name === "district_id") {
+            next.district = nameOf(geoDistricts, "district_name");
+            next.tehsil = "";
+        } else if (name === "tehsil_id") {
+            next.tehsil = nameOf(geoTehsils, "tehsil_name");
+        }
+        return next;
+    });
 };
 
 const handleCrmChange = async (key, value) => {
@@ -1050,6 +1152,23 @@ const handleCrmChange = async (key, value) => {
                 },
             };
 
+            // NEW (Package T): the area is sent only when it was changed (omitted = unchanged on the
+            // server). A started but unfinished choice must reach the tehsil for Sundry Debtors.
+            if (geoTouched) {
+                if (groupName === "Sundry Debtors" && geo.state_id && !geo.tehsil_id) {
+                    setActiveTab("crm");
+                    showToast("error", "Please select State, District and Tehsil for this customer");
+                    setSaving(false);
+                    return;
+                }
+                payload.geo = {
+                    state_id: geo.state_id ? Number(geo.state_id) : null,
+                    district_id: geo.district_id ? Number(geo.district_id) : null,
+                    tehsil_id: geo.tehsil_id ? Number(geo.tehsil_id) : null,
+                    village_id: geo.village_id ? Number(geo.village_id) : null,
+                };
+            }
+
             await API.put(`${API_ENDPOINTS.update_ledger}/${id}`, payload);
             showToast("success", "Ledger updated successfully!");
             setTimeout(() => {
@@ -1122,7 +1241,10 @@ const handleCrmChange = async (key, value) => {
                                         <InterestTab slabs={interestSlabs} onChange={handleSlabChange} interestEnabled={!!ledger.activate_interest_calculation} />
                                     )}
                                     {tab.id === "crm" && (
-                                        <CrmTab crm={crm} onChange={handleCrmChange} />
+                                        <CrmTab crm={crm} onChange={handleCrmChange}
+                                            geo={geo} onGeoChange={handleGeoChange}
+                                            geoLists={{ states: geoStates, districts: geoDistricts, tehsils: geoTehsils, villages: geoVillages }}
+                                            needsTehsil={groupName === "Sundry Debtors"} />
                                     )}
                                     {tab.id === "documents" && (
                                         <StatusDocumentsTab ledgerId={id} ledgerName={ledger.ledger_name} meta={meta}

@@ -49,6 +49,8 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 // NEW (Area Assignment permissions): View-only users see assignments but cannot change them
 import { usePermissions } from "../../context/PermissionContext";
 import { AREA_UPDATE } from "../../services/areaAssignmentPermissions";
+// NEW (Package T): named territories on this page (separate from Business Plan territories)
+import { NamedTerritoriesCard } from "./AssignAreaTerritories";
 
 /* =====================================================
    CONSTANTS & HELPERS
@@ -741,6 +743,12 @@ const AssignArea = () => {
   const [employeeId, setEmployeeId] = useState("");
   const [selected, setSelected] = useState({});
   const [initialCount, setInitialCount] = useState(0);
+  const [territoryAreas, setTerritoryAreas] = useState([]); // NEW (Package T): read-only here
+  // NEW (Package T): "Territory name" for the selected areas. Empty = the normal assignment.
+  const [territoryName, setTerritoryName] = useState("");
+  // NEW (Package T): editing an existing territory: { id, name, unit, levels, holderName }
+  const [editTerritory, setEditTerritory] = useState(null);
+  const [territoriesKey, setTerritoriesKey] = useState(0);
 
   const [loadingRoles, setLoadingRoles] = useState(true);
   const [loadingEmployees, setLoadingEmployees] = useState(false);
@@ -752,6 +760,10 @@ const AssignArea = () => {
 
   const cfg = roles.find((item) => item.role === role);
   const selectedList = Object.values(selected);
+  // NEW (Package T): a territory is named for district or tehsil areas only
+  const canNameTerritory = !!cfg && ["district", "tehsil"].includes(cfg.unit);
+  // the area selector follows the territory being edited, else the selected role
+  const pickerCfg = editTerritory || cfg;
 
   const showToast = (status, title, description) =>
     toast({
@@ -803,6 +815,8 @@ const AssignArea = () => {
 
   const resetSelection = () => {
     setSelected({});
+    setTerritoryAreas([]); // NEW (Package T)
+    setTerritoryName(""); // NEW (Package T)
     setInitialCount(0);
     setCoverageError(null);
     setOverrideReason("");
@@ -810,6 +824,9 @@ const AssignArea = () => {
 
   // Called only after a successful assignment API response.
   const resetFormAfterSuccess = () => {
+    setTerritoryName(""); // NEW (Package T)
+    setEditTerritory(null); // NEW (Package T)
+    setTerritoryAreas([]); // NEW (Package T)
     setRole("");
     setEmployeeId("");
     setEmployees([]);
@@ -872,7 +889,12 @@ const AssignArea = () => {
         API_ENDPOINTS.EMPLOYEE_COLLECTION_AREAS(value)
       );
 
-      const areas = getApiData(res);
+      const allAreas = getApiData(res);
+      // NEW (Package T): areas that come from a named territory are shown apart and changed
+      // through that territory; the area selector shows and saves only the employee's own
+      // (manual) areas (the server never touches the territory rows on a normal save either)
+      const areas = allAreas.filter((area) => area.source !== "TERRITORY");
+      setTerritoryAreas(allAreas.filter((area) => area.source === "TERRITORY"));
       const map = {};
 
       areas.forEach((area) => {
@@ -914,9 +936,98 @@ const AssignArea = () => {
 
   /* ---------- Submit assignment ---------- */
 
+  // NEW (Package T): load a named territory into the area selector for editing
+  const startEditTerritory = async (territoryId) => {
+    if (!canEdit) return;
+    try {
+      const res = await API.get(API_ENDPOINTS.AREA_TERRITORY(territoryId));
+      const d = res?.data?.data;
+      if (!d) return;
+      if (!d.is_active) {
+        return showToast("warning", "Territory is inactive", "Activate it before editing.");
+      }
+      if (d.level !== "district" && d.level !== "tehsil") {
+        return showToast("warning", "Cannot edit here", "This territory has whole districts and tehsils together.");
+      }
+      const unit = d.level;
+      const levels =
+        (roles.find((item) => item.unit === unit) || {}).levels ||
+        (unit === "tehsil" ? ["district", "tehsil"] : ["state", "district"]);
+      const map = {};
+      (d.areas || []).forEach((a) => {
+        const id = unit === "tehsil" ? a.tehsil_id : a.district_id;
+        map[normalizeId(id)] = { id, label: buildLabel(a, levels) };
+      });
+      resetFormAfterSuccess();
+      setSelected(map);
+      setEditTerritory({
+        id: d.id,
+        name: d.name,
+        unit,
+        levels,
+        holderName: d.holder ? d.holder.employee_name : "",
+      });
+      setTerritoryName(d.name);
+      if (typeof window !== "undefined" && window.scrollTo) {
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { /* ignore */ }
+      }
+    } catch (error) {
+      showToast("error", "Unable to load the territory", errMsg(error, "Failed to load the territory."));
+    }
+    return undefined;
+  };
+
+  // NEW (Package T): save the selected areas as a named territory (new, or the one being edited)
+  const saveTerritory = async () => {
+    const ids = Object.values(selected).map((item) => Number(item.id));
+    const name = territoryName.trim();
+
+    if (!editTerritory) {
+      if (!role || !employeeId) {
+        return showToast("warning", "Employee required", "Please select a role and an employee.");
+      }
+      if (loadingEmployees || loadingAreas) {
+        return showToast("info", "Please wait", "Wait until the employee's data has finished loading.");
+      }
+    }
+    if (name.length < 2) {
+      return showToast("warning", "Territory name required", "Enter a territory name with at least 2 characters.");
+    }
+    if (ids.length === 0) {
+      return showToast("warning", "No areas selected", "Select at least one area for the territory.");
+    }
+
+    const payload = editTerritory
+      ? { territory_id: editTerritory.id, name, area_ids: ids }
+      : { employee_id: Number(employeeId), role, name, area_ids: ids };
+
+    try {
+      setSubmitting(true);
+      const res = await API.post(API_ENDPOINTS.AREA_TERRITORY_SAVE_SELECTION, payload);
+      resetFormAfterSuccess();
+      setTerritoriesKey((k) => k + 1);
+      showToast("success", editTerritory ? "Territory updated" : "Territory saved", res?.data?.message || "");
+    } catch (error) {
+      const data = error?.response?.data;
+      if (error?.response?.status === 422 && data?.code === "OUTSIDE_MANAGER_COVERAGE") {
+        setCoverageError(data);
+        showToast("warning", "Manager coverage validation", data?.message || "Some selected areas are outside the manager's coverage.");
+      } else {
+        showToast("error", "Unable to save territory", errMsg(error, "Failed to save the territory."));
+      }
+    } finally {
+      setSubmitting(false);
+    }
+    return undefined;
+  };
+
   const handleSubmit = async (withOverride = false) => {
     if (!canEdit) return; // NEW (Area Assignment permissions): view-only (the server refuses too)
     if (submitting) return;
+
+    // NEW (Package T): with a Territory name (or while editing a territory) the selection is
+    // saved as a named territory; without one, everything below is the unchanged assignment
+    if (editTerritory || territoryName.trim()) return saveTerritory();
 
     const ids = Object.values(selected).map((item) => Number(item.id));
 
@@ -1185,7 +1296,7 @@ const AssignArea = () => {
                   value={employeeId}
                   onChange={handleEmployeeChange}
                   isDisabled={
-                    !role || loadingEmployees || submitting
+                    !role || loadingEmployees || submitting || !!editTerritory
                   }
                   borderRadius="lg"
                   _focus={{
@@ -1265,13 +1376,29 @@ const AssignArea = () => {
                   Loading previously assigned areas...
                 </Text>
               </Flex>
-            ) : cfg && employeeId ? (
+            ) : pickerCfg && (employeeId || editTerritory) ? (
               // View-only users: a disabled fieldset makes every control of the picker read only
               <Box as="fieldset" disabled={!canEdit} border="none" m={0} p={0} minW={0}>
+              {/* NEW (Package T): editing a named territory */}
+              {editTerritory && (
+                <Alert status="info" borderRadius="lg" mb={4} fontSize="sm" data-testid="terr-editing">
+                  <AlertIcon />
+                  <Box flex="1">
+                    <AlertDescription>
+                      Editing territory <b>{editTerritory.name}</b>
+                      {editTerritory.holderName ? ` (held by ${editTerritory.holderName})` : " (not assigned)"}.
+                      Add or remove {LEVEL_LABELS[editTerritory.unit].toLowerCase()}s and change the name, then save.
+                    </AlertDescription>
+                  </Box>
+                  <Button size="xs" variant="outline" onClick={resetFormAfterSuccess} data-testid="terr-cancel-edit">
+                    Cancel editing
+                  </Button>
+                </Alert>
+              )}
               <AreaPicker
-                key={`${role}-${employeeId}`}
-                unit={cfg.unit}
-                levels={cfg.levels}
+                key={editTerritory ? `territory-${editTerritory.id}` : `${role}-${employeeId}`}
+                unit={pickerCfg.unit}
+                levels={pickerCfg.levels}
                 selected={selected}
                 onChange={(next) => {
                   setSelected(next);
@@ -1320,6 +1447,35 @@ const AssignArea = () => {
                   after you select an employee.
                 </Text>
               </Flex>
+            )}
+
+            {/* NEW (Package T): Territory name for the selected areas */}
+            {canEdit && (editTerritory || (cfg && employeeId && !loadingAreas)) && (
+              canNameTerritory || editTerritory ? (
+                <FormControl mt={5} isRequired={!!editTerritory}>
+                  <FormLabel fontSize="sm" fontWeight="600">
+                    Territory name{editTerritory ? "" : " (optional)"}
+                  </FormLabel>
+                  <Input
+                    value={territoryName}
+                    onChange={(e) => setTerritoryName(e.target.value)}
+                    placeholder="e.g. Jaipur West"
+                    maxLength={150}
+                    borderRadius="lg"
+                    isDisabled={submitting}
+                    data-testid="territory-name"
+                  />
+                  <FormHelperText>
+                    {editTerritory
+                      ? "Saving updates this territory's name and areas for its current holder. Removed areas stay in the history."
+                      : "Leave empty to assign the areas as usual. With a name, the selected areas are saved as one named territory of this employee (it can be edited and reassigned later); his other areas stay as they are."}
+                  </FormHelperText>
+                </FormControl>
+              ) : (
+                <Text fontSize="xs" color="gray.500" mt={4} data-testid="territory-name-na">
+                  Named territories are made of districts or tehsils. {ROLE_LABELS[role] || role} areas are assigned by {LEVEL_LABELS[cfg.unit].toLowerCase()}.
+                </Text>
+              )
             )}
 
             {/* Manager coverage validation */}
@@ -1468,14 +1624,21 @@ const AssignArea = () => {
                   isLoading={submitting}
                   loadingText="Saving..."
                   isDisabled={
-                    !role ||
-                    !employeeId ||
-                    loadingEmployees ||
-                    loadingAreas
+                    editTerritory // NEW (Package T)
+                      ? loadingAreas
+                      : !role ||
+                        !employeeId ||
+                        loadingEmployees ||
+                        loadingAreas
                   }
                   leftIcon={<FiCheckCircle />}
+                  data-testid="save-assignment"
                 >
-                  {selectedList.length === 0 && initialCount > 0
+                  {editTerritory
+                    ? "Save territory"
+                    : territoryName.trim()
+                    ? "Save as territory"
+                    : selectedList.length === 0 && initialCount > 0
                     ? "Clear assigned areas"
                     : "Save assignment"}
                 </Button>
@@ -1549,7 +1712,7 @@ const AssignArea = () => {
               </Box>
             </SimpleGrid>
 
-            {!employeeId ? (
+            {!employeeId && !editTerritory ? (
               <Flex
                 direction="column"
                 align="center"
@@ -1634,6 +1797,37 @@ const AssignArea = () => {
               </Box>
             )}
 
+            {/* NEW (Package T): areas the employee holds through a territory (read-only here) */}
+            {employeeId && territoryAreas.length > 0 && (
+              <Box mt={4} data-testid="territory-areas">
+                <Text fontSize="xs" fontWeight="700" color="gray.600" mb={2}>
+                  Held through named territories ({territoryAreas.length})
+                </Text>
+                {[...new Map(territoryAreas.map((a) => [a.territory_id, a.territory_name])).entries()].map(([tid, tname]) => (
+                  <Box key={`t-${tid}`} mb={3} data-testid={`emp-territory-${tid}`}>
+                    <HStack justify="space-between" mb={1}>
+                      <Text fontSize="sm" fontWeight="700" color="purple.700">{tname}</Text>
+                      {canEdit && (
+                        <Button size="xs" variant="outline" colorScheme="purple" onClick={() => startEditTerritory(tid)}
+                          data-testid={`emp-territory-edit-${tid}`}>
+                          Edit
+                        </Button>
+                      )}
+                    </HStack>
+                    <Wrap spacing={2}>
+                      {territoryAreas.filter((a) => a.territory_id === tid).map((area, i) => (
+                        <WrapItem key={`t-${tid}-${i}`}>
+                          <Tag size="sm" borderRadius="lg" colorScheme="purple" variant="subtle" whiteSpace="normal">
+                            <TagLabel whiteSpace="normal">{area.label}</TagLabel>
+                          </Tag>
+                        </WrapItem>
+                      ))}
+                    </Wrap>
+                  </Box>
+                ))}
+              </Box>
+            )}
+
             {canEdit && selectedList.length > 0 && (
               <Button
                 mt={4}
@@ -1671,6 +1865,27 @@ const AssignArea = () => {
           </SectionCard>
         </Box>
       </SimpleGrid>
+
+      {/* NEW (Package T): named territories on this page */}
+      <SectionCard mt={6}>
+        <HStack spacing={2} mb={1}>
+          <Icon as={FiMapPin} color={PRIMARY} boxSize={5} />
+          <Heading size="sm" color="gray.800">
+            Named territories
+          </Heading>
+        </HStack>
+        <Text fontSize="sm" color="gray.500" mb={4}>
+          Edit a territory's name and areas, reassign it to another employee, or see its history.
+        </Text>
+        <NamedTerritoriesCard
+          canEdit={canEdit}
+          refreshKey={territoriesKey}
+          onEdit={startEditTerritory}
+          onChanged={() => {
+            if (employeeId) handleEmployeeChange({ target: { value: employeeId } });
+          }}
+        />
+      </SectionCard>
     </Box>
   );
 };

@@ -39,7 +39,7 @@ const AssignAreaToEmployeeLayout = () => {
 
                             <BreadcrumbItem isCurrentPage>
                                 <BreadcrumbLink fontSize="13px">
-                                    Assign Task
+                                    Assign Area
                                 </BreadcrumbLink>
                             </BreadcrumbItem>
                         </Breadcrumb>

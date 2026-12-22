@@ -33,6 +33,8 @@ import {
 import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { API_ENDPOINTS } from "../../services/endpoints";
 import API from "../../services/api";
+// NEW (Package T): manage beats, plan weeks for an employee, approve plans (same APIs as the APK)
+import { ApprovalsTab, EmployeePlansTab, ManageBeatsTab } from "./BeatManagement";
 
 
 const STATUS_COLORS = {
@@ -618,6 +620,9 @@ const BeatPage = () => {
           <Tab>Plan by Date</Tab>
           <Tab>Weekly Plans</Tab>
           <Tab>Beat Changes</Tab>
+          <Tab data-testid="tab-manage-beats">Manage Beats</Tab>
+          <Tab data-testid="tab-plan-employee">Plan for Employee</Tab>
+          <Tab data-testid="tab-plan-approvals">Plan Approvals</Tab>
         </TabList>
         <TabPanels>
           <TabPanel px={0}>
@@ -631,6 +636,15 @@ const BeatPage = () => {
           </TabPanel>
           <TabPanel px={0}>
             <ChangesTab userId={userId} load={load} />
+          </TabPanel>
+          <TabPanel px={0}>
+            <ManageBeatsTab />
+          </TabPanel>
+          <TabPanel px={0}>
+            <EmployeePlansTab userId={userId} />
+          </TabPanel>
+          <TabPanel px={0}>
+            <ApprovalsTab />
           </TabPanel>
         </TabPanels>
       </Tabs>

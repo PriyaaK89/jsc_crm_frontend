@@ -105,6 +105,9 @@ const ResultStagePanel = ({ stage, result }) => {
         </Badge>
         <Text fontSize="12px" color="gray.600">Date: <b>{fmtDate(result.result_date) || "-"}</b></Text>
         <Text fontSize="12px" color="gray.600">Submitted by: <b>{result.submitted_by_name || "-"}</b></Text>
+        {/* NEW (22 Dec 2026): the product and the crop this result was recorded for */}
+        {has(result.item_name) && <Text fontSize="12px" color="gray.600">Product: <b>{result.item_name}</b></Text>}
+        {has(result.result_crop_name) && <Text fontSize="12px" color="gray.600">Crop: <b>{result.result_crop_name}</b></Text>}
       </Flex>
 
       {rows.length > 0 && (

@@ -34,7 +34,18 @@ import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Packa
 import { API_ENDPOINTS } from "../../services/endpoints";
 import API from "../../services/api";
 // NEW (Package T): manage beats, plan weeks for an employee, approve plans (same APIs as the APK)
-import { ApprovalsTab, EmployeePlansTab, ManageBeatsTab } from "./BeatManagement";
+import { ApprovalsTab, EmployeeBeatsTab, EmployeePlansTab, LegacyBeatsTab, ManageBeatsTab } from "./BeatManagement";
+
+// NEW (Package V): ?tab=employee-beats (dashboard "View all" / bell) opens that tab
+const TAB_KEYS = { "employee-beats": 8 };
+const initialTab = () => {
+  try {
+    const key = new URLSearchParams(window.location.search).get("tab");
+    return TAB_KEYS[key] || 0;
+  } catch (e) {
+    return 0;
+  }
+};
 
 
 const STATUS_COLORS = {
@@ -614,7 +625,7 @@ const BeatPage = () => {
         ))}
       </Select>
 
-      <Tabs isLazy variant="enclosed">
+      <Tabs isLazy variant="enclosed" defaultIndex={initialTab()}>
         <TabList flexWrap="wrap">
           <Tab>Beats & Parties</Tab>
           <Tab>Plan by Date</Tab>
@@ -623,6 +634,8 @@ const BeatPage = () => {
           <Tab data-testid="tab-manage-beats">Manage Beats</Tab>
           <Tab data-testid="tab-plan-employee">Plan for Employee</Tab>
           <Tab data-testid="tab-plan-approvals">Plan Approvals</Tab>
+          <Tab data-testid="tab-legacy-beats">Legacy Beats</Tab>
+          <Tab data-testid="tab-employee-beats">Employee Beats</Tab>
         </TabList>
         <TabPanels>
           <TabPanel px={0}>
@@ -645,6 +658,12 @@ const BeatPage = () => {
           </TabPanel>
           <TabPanel px={0}>
             <ApprovalsTab />
+          </TabPanel>
+          <TabPanel px={0}>
+            <LegacyBeatsTab />
+          </TabPanel>
+          <TabPanel px={0}>
+            <EmployeeBeatsTab />
           </TabPanel>
         </TabPanels>
       </Tabs>

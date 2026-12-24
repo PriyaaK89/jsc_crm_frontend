@@ -121,6 +121,7 @@ const NotificationBtn = () => {
         agr: Number(by.AGR) || 0, // NEW — distributor agreement requests
         career: Number(by.CAREER) || 0, // NEW (careers) — new job applications
         inc: Number(by.INC) || 0, // NEW (Incentive Management) — scheme assigned / approved / paid / disputes
+        ebeat: Number(by.EBEAT) || 0, // NEW (Package V) — employees' own beats
       }));
     } catch (err) {
       console.log(err);
@@ -192,6 +193,10 @@ const NotificationBtn = () => {
     // incentive notification, plus dispute resolvers
     ...(counts.inc > 0 || can(["RESOLVE_INCENTIVE_DISPUTES"])
       ? [{ label: "Incentives", count: counts.inc || 0, inbox: "INC" }]
+      : []),
+    // NEW (Package V) — employees' own beats: anybody with an unread one, plus beat viewers
+    ...(counts.ebeat > 0 || can(["VIEW_BEATS", "MANAGE_BEATS"])
+      ? [{ label: "Employee Beats", count: counts.ebeat || 0, inbox: "EBEAT" }]
       : []),
     { label: "E-Way Bill" },
     { label: "Whatsapp" },

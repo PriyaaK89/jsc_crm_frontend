@@ -51,6 +51,8 @@ import {
 import { AsyncButton } from "../../components/common/AsyncButton";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import API from "../../services/api";
+// NEW (Package U): areas from the assigned employee's territories / assigned areas
+import BeatAreaSelector from "./BeatAreaSelector";
 
 const STATUS_COLORS = {
   APPROVED: "green",
@@ -85,6 +87,7 @@ const Loading = () => (
 /* ====================================================================== MANAGE BEATS */
 
 // tehsil picker for an area beat: state → district → tick tehsils
+// (Package T; not used by the editor since Package U - BeatAreaSelector shows only the employee's areas)
 const BeatAreaPicker = ({ areas, onChange }) => {
   const [states, setStates] = useState([]);
   const [stateId, setStateId] = useState("");
@@ -173,6 +176,9 @@ const BeatAreaPicker = ({ areas, onChange }) => {
 };
 
 // party picker: GET /beat-plan/parties (tehsil_ids= for an area beat, else the employee's parties)
+// CHANGED (Package U): `areas` = only the LEGACY tehsils (old filter, unchanged); a beat with
+// new-rule areas picks from the assigned employee's parties (the server checks distributors'
+// ledger areas)
 const PartyPicker = ({ parties, onChange, assignedUserId, areas, beatId }) => {
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
@@ -263,17 +269,36 @@ const EMPTY_BEAT = {
   parties: [],
 };
 
+// CHANGED (Package U): the areas come from the ASSIGNED employee's named territories and unnamed
+// assigned areas (BeatAreaSelector); District / Tehsil / Village; legacy rows kept unless removed
+const toSelItem = (a) => ({
+  territory_id: a.territory_id || null,
+  source_name: a.territory_name || "Unnamed assigned areas",
+  level: a.level || "tehsil",
+  district_id: a.district_id,
+  district_name: a.district_name,
+  tehsil_id: a.tehsil_id,
+  tehsil_name: a.tehsil_name,
+  village_id: a.village_id,
+  village_name: a.village_name,
+  status: a.status,
+});
+
 const BeatEditor = ({ isOpen, beatId, members, onClose, onSaved }) => {
   const notify = useNotify();
   const [form, setForm] = useState(EMPTY_BEAT);
   const [loading, setLoading] = useState(false);
-  const [areaBased, setAreaBased] = useState(false);
+  const [areaBased, setAreaBased] = useState(false); // kept for older beats: "has areas"
+  const [legacy, setLegacy] = useState([]); // NEW (Package U): LEGACY rows kept on save
+  const [loadedEmployee, setLoadedEmployee] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
     if (!beatId) {
       setForm(EMPTY_BEAT);
       setAreaBased(false);
+      setLegacy([]);
+      setLoadedEmployee("");
       return;
     }
     setLoading(true);
@@ -288,9 +313,12 @@ const BeatEditor = ({ isOpen, beatId, members, onClose, onSaved }) => {
           start_point: b.start_point || "",
           end_point: b.end_point || "",
           assigned_user_id: b.assigned_user_id ? String(b.assigned_user_id) : "",
-          areas: b.areas || [],
+          // NEW (Package U): new-rule rows go to the selector, legacy rows are kept apart
+          areas: (b.areas || []).filter((a) => a.rule === "STANDARD").map(toSelItem),
           parties: (b.parties || []).map((p) => ({ id: p.id, name: p.name, type: p.type })),
         });
+        setLegacy((b.areas || []).filter((a) => a.rule !== "STANDARD"));
+        setLoadedEmployee(b.assigned_user_id ? String(b.assigned_user_id) : "");
         setAreaBased(!!(b.areas && b.areas.length));
       })
       .catch((e) => notify("error", errMsg(e, "Could not load the beat")))
@@ -298,13 +326,20 @@ const BeatEditor = ({ isOpen, beatId, members, onClose, onSaved }) => {
   }, [isOpen, beatId, notify]);
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  // NEW (Package U): another employee -> his own areas (the selection is cleared)
+  const setEmployee = (v) => {
+    setForm((f) => ({ ...f, assigned_user_id: v, areas: v === loadedEmployee ? f.areas : [] }));
+  };
 
   const save = async () => {
     if (form.name.trim().length < 2) return notify("warning", "Enter the beat name");
     if (!form.assigned_user_id) return notify("warning", "Select the employee");
-    const areas = areaBased ? form.areas : [];
-    if (!areas.length && !form.parties.length) {
-      return notify("warning", "Select the tehsils of the beat or at least one party");
+    const areas = form.areas;
+    if (!areas.length && !legacy.length && !form.parties.length) {
+      return notify("warning", "Select the areas of the beat or at least one party");
+    }
+    if (areas.some((a) => a.status && a.status !== "OK")) {
+      return notify("warning", "Remove the areas that are no longer assigned to the employee");
     }
     const body = {
       name: form.name.trim(),
@@ -314,14 +349,28 @@ const BeatEditor = ({ isOpen, beatId, members, onClose, onSaved }) => {
       start_point: form.start_point.trim(),
       end_point: form.end_point.trim(),
       assigned_user_id: Number(form.assigned_user_id),
-      areas: areas.map((a) => ({ district_id: a.district_id, tehsil_id: a.tehsil_id })),
+      // CHANGED (Package U): legacy rows sent back in the old form are kept as they are; the rest
+      // in the new form { territory_id, level, district_id, tehsil_id, village_id }
+      areas: [
+        ...(String(form.assigned_user_id) === loadedEmployee
+          ? legacy.map((a) => ({ district_id: a.district_id, tehsil_id: a.tehsil_id }))
+          : []),
+        ...areas.map((a) => ({
+          territory_id: a.territory_id || null,
+          level: a.level,
+          district_id: a.district_id,
+          tehsil_id: a.tehsil_id || null,
+          village_id: a.village_id || null,
+        })),
+      ],
       party_ids: form.parties.map((p) => p.id),
     };
     try {
       const r = beatId
         ? await API.put(API_ENDPOINTS.beat_managed_beat(beatId), body)
         : await API.post(API_ENDPOINTS.beat_create, body);
-      notify("success", r?.data?.message || "Saved");
+      const folded = r?.data?.data?.folded || [];
+      notify("success", `${r?.data?.message || "Saved"}${folded.length ? ` (${folded.length} area(s) were inside a larger one and were merged)` : ""}`);
       onSaved();
     } catch (e) {
       notify("error", errMsg(e, "Could not save the beat"));
@@ -349,7 +398,7 @@ const BeatEditor = ({ isOpen, beatId, members, onClose, onSaved }) => {
                 <FormControl isRequired>
                   <FormLabel fontSize="sm">Assigned employee</FormLabel>
                   <Select size="sm" placeholder="Select employee" value={form.assigned_user_id}
-                    onChange={(e) => set("assigned_user_id", e.target.value)} data-testid="beat-employee">
+                    onChange={(e) => setEmployee(e.target.value)} data-testid="beat-employee">
                     {members.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.name}{m.job_role ? ` (${m.job_role})` : ""}
@@ -379,26 +428,29 @@ const BeatEditor = ({ isOpen, beatId, members, onClose, onSaved }) => {
                 </FormControl>
               </SimpleGrid>
 
-              <Checkbox mb={2} isChecked={areaBased} onChange={(e) => setAreaBased(e.target.checked)}
-                data-testid="beat-area-based">
-                Area beat (by tehsils) - visits are allowed to parties of these tehsils
-              </Checkbox>
-              {areaBased && (
-                <Box mb={3}>
-                  <BeatAreaPicker areas={form.areas} onChange={(v) => set("areas", v)} />
-                </Box>
-              )}
-              {!areaBased && form.areas.length > 0 && (
-                <Alert status="warning" fontSize="sm" mb={3} borderRadius="md">
-                  <AlertIcon />
-                  <AlertDescription>Saving will remove this beat's {form.areas.length} tehsil(s).</AlertDescription>
-                </Alert>
-              )}
+              {/* CHANGED (Package U): areas from the assigned employee's territories / assigned areas */}
+              <Box mb={3}>
+                <BeatAreaSelector
+                  employeeId={form.assigned_user_id}
+                  value={form.areas}
+                  onChange={(v) => set("areas", v)}
+                  legacyAreas={String(form.assigned_user_id) === loadedEmployee ? legacy : []}
+                  onLegacyChange={setLegacy}
+                />
+                {String(form.assigned_user_id) !== loadedEmployee && legacy.length > 0 && (
+                  <Alert status="warning" fontSize="sm" mt={2} borderRadius="md">
+                    <AlertIcon />
+                    <AlertDescription>
+                      Reassigning: the {legacy.length} legacy tehsil(s) will move to history; pick the new employee's areas.
+                    </AlertDescription>
+                  </Alert>
+                )}
+              </Box>
               <PartyPicker
                 parties={form.parties}
                 onChange={(v) => set("parties", v)}
                 assignedUserId={form.assigned_user_id}
-                areas={areaBased ? form.areas : []}
+                areas={!form.areas.length && String(form.assigned_user_id) === loadedEmployee ? legacy : []}
                 beatId={beatId}
               />
             </>
@@ -515,11 +567,21 @@ export const ManageBeatsTab = () => {
                   <Td>
                     <Text fontWeight="600">{b.name}</Text>
                     {b.is_area_based && <Badge colorScheme="purple" fontSize="9px">Area beat</Badge>}
+                    {/* NEW (Package U) */}
+                    {b.has_legacy_areas && <Badge ml={1} colorScheme="orange" fontSize="9px">Legacy areas</Badge>}
+                    {/* NEW (Package V) */}
+                    {b.self_created && <Badge ml={1} colorScheme="teal" fontSize="9px">Employee's own</Badge>}
+                    {(b.areas || []).some((a) => a.status && a.status !== "OK") && (
+                      <Badge ml={1} colorScheme="red" fontSize="9px">Area not assigned</Badge>
+                    )}
                   </Td>
                   <Td>{b.assigned_user_name}{b.assigned_role ? ` (${b.assigned_role})` : ""}</Td>
-                  <Td whiteSpace="normal" maxW="280px">
+                  <Td whiteSpace="normal" maxW="320px" data-testid={`beat-coverage-${b.id}`}>
+                    {(b.territories || []).length > 0 && (
+                      <Text fontSize="xs" color="purple.700">{b.territories.map((x) => x.name).join(", ")}</Text>
+                    )}
                     {b.is_area_based
-                      ? b.areas.map((a) => `${a.district_name} / ${a.tehsil_name}`).join(", ")
+                      ? b.coverage_summary || b.areas.map((a) => `${a.district_name} / ${a.tehsil_name}`).join(", ")
                       : [b.market_area, b.district].filter(Boolean).join(", ")}
                   </Td>
                   <Td isNumeric>{b.parties_count}</Td>
@@ -944,6 +1006,314 @@ export const ApprovalsTab = () => {
             </AsyncButton>
             <AsyncButton size="sm" colorScheme="green" onClick={() => decide(true)} data-testid="approval-approve">
               Approve
+            </AsyncButton>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    </Box>
+  );
+};
+
+/* ====================================================================== LEGACY BEATS (Package U) */
+
+// Beats whose areas were saved before SQL U1 (old tehsil-name rule). Nothing changes until a
+// person converts a beat here: the preview shows the parties the old rule matches today and which
+// tehsils can be kept under the new rules (inside the employee's assigned areas).
+/* ====================================================================== EMPLOYEE BEATS (Package V) */
+
+// Beats employees created for themselves in the APK and every change to them (employee, manager,
+// office). Admin / Super Admin: all employees; others: themselves and the employees under them -
+// the server decides. compact = the dashboard panel (latest 8, no filters).
+const ACTION_COLORS = { CREATED: "green", EDITED: "blue", DEACTIVATED: "red", ACTIVATED: "teal" };
+const ACTION_TEXT = { CREATED: "Created", EDITED: "Edited", DEACTIVATED: "Deactivated", ACTIVATED: "Activated" };
+const KIND_TEXT = { EMPLOYEE: "Employee", MANAGER: "Manager", ADMIN: "Admin", OTHER: "Office" };
+const fmtWhen = (v) => {
+  if (!v) return "";
+  const d = new Date(String(v).replace(" ", "T"));
+  return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+};
+
+const SnapshotText = ({ s }) => {
+  if (!s) return <Text fontSize="xs" color="gray.400">-</Text>;
+  return (
+    <Box fontSize="xs">
+      <Text fontWeight="600">{s.name}{s.is_active === false ? " (inactive)" : ""}</Text>
+      <Text color="gray.600">{s.coverage || (s.areas || []).join("; ") || "No areas"}</Text>
+      <Text color="gray.500">{s.party_count || 0} part{Number(s.party_count) === 1 ? "y" : "ies"}</Text>
+    </Box>
+  );
+};
+
+export const EmployeeBeatsTab = ({ compact = false }) => {
+  const notify = useNotify();
+  const [data, setData] = useState(null);
+  const [notInstalled, setNotInstalled] = useState(false);
+  const [action, setAction] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const limit = compact ? 8 : 20;
+
+  const load = useCallback(async () => {
+    try {
+      const params = { limit, offset: page * limit };
+      if (!compact) {
+        if (action) params.action = action;
+        if (from) params.from = from;
+        if (to) params.to = to;
+        if (search.trim()) params.search = search.trim();
+      }
+      const r = await API.get(API_ENDPOINTS.beat_activity_list, { params });
+      setData(r?.data?.data || { items: [], total: 0, counts: {} });
+      setNotInstalled(false);
+    } catch (e) {
+      if (e?.response?.status === 409) {
+        setNotInstalled(true);
+        setData({ items: [], total: 0, counts: {} });
+        return;
+      }
+      setData({ items: [], total: 0, counts: {} });
+      if (!compact) notify("error", errMsg(e, "Could not load employee beats"));
+    }
+  }, [compact, limit, page, action, from, to, search, notify]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (data === null) return <Loading />;
+  if (notInstalled) {
+    return compact ? null : (
+      <Alert status="info" borderRadius="md" data-testid="ebeats-not-installed">
+        <AlertIcon />
+        <AlertDescription fontSize="sm">The employee beat activity list needs SQL V1. Beats still work as usual.</AlertDescription>
+      </Alert>
+    );
+  }
+  const counts = data.counts || {};
+  const items = data.items || [];
+  const pages = Math.max(1, Math.ceil((data.total || 0) / limit));
+
+  return (
+    <Box data-testid={compact ? "ebeats-panel" : "ebeats-tab"} bg={compact ? "white" : undefined} borderRadius={compact ? "12px" : undefined}
+      border={compact ? "1px solid" : undefined} borderColor="gray.100" p={compact ? 4 : 0} mt={compact ? 6 : 0}>
+      {compact && (
+        <Flex justify="space-between" align="center" mb={3}>
+          <Box>
+            <Text fontSize="sm" fontWeight="700" color="gray.800">Employee Beats</Text>
+            <Text fontSize="xs" color="gray.500">Beats employees created for themselves in the APK, and changes to them</Text>
+          </Box>
+          <Button size="xs" variant="outline" as="a" href="/misc/beatPlan?tab=employee-beats">View all</Button>
+        </Flex>
+      )}
+      <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3} mb={4}>
+        {["CREATED", "EDITED", "DEACTIVATED", "ACTIVATED"].map((a) => (
+          <Box key={a} border="1px solid" borderColor="gray.100" borderRadius="10px" p={3} bg="white" data-testid={`ebeats-count-${a}`}>
+            <Text fontSize="xs" color="gray.500">{ACTION_TEXT[a]}</Text>
+            <Text fontSize="xl" fontWeight="800" color="gray.800">{counts[a] || 0}</Text>
+          </Box>
+        ))}
+      </SimpleGrid>
+      {!compact && (
+        <Flex gap={3} wrap="wrap" mb={4}>
+          <Select size="sm" maxW="180px" value={action} onChange={(e) => { setAction(e.target.value); setPage(0); }} data-testid="ebeats-action">
+            <option value="">All actions</option>
+            {Object.keys(ACTION_TEXT).map((a) => <option key={a} value={a}>{ACTION_TEXT[a]}</option>)}
+          </Select>
+          <Input size="sm" type="date" maxW="160px" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} />
+          <Input size="sm" type="date" maxW="160px" value={to} onChange={(e) => { setTo(e.target.value); setPage(0); }} />
+          <Input size="sm" maxW="240px" placeholder="Beat or employee" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} data-testid="ebeats-search" />
+        </Flex>
+      )}
+      {!items.length ? (
+        <Text fontSize="sm" color="gray.500" py={4} data-testid="ebeats-empty">No employee beat activity yet.</Text>
+      ) : (
+        <TableContainer>
+          <Table size="sm" data-testid="ebeats-table">
+            <Thead>
+              <Tr>
+                <Th>When</Th><Th>Employee</Th><Th>Action</Th><Th>By</Th><Th>Before</Th><Th>After</Th>
+              </Tr>
+            </Thead>
+            <Tbody>
+              {items.map((x) => (
+                <Tr key={x.id} data-testid={`ebeats-row-${x.id}`}>
+                  <Td fontSize="xs" whiteSpace="nowrap">{fmtWhen(x.created_at)}</Td>
+                  <Td fontSize="sm">{x.employee_name}</Td>
+                  <Td><Badge colorScheme={ACTION_COLORS[x.action] || "gray"}>{ACTION_TEXT[x.action] || x.action}</Badge></Td>
+                  <Td fontSize="xs">{x.actor_name}<Text color="gray.500">{KIND_TEXT[x.actor_kind] || x.actor_kind}</Text></Td>
+                  <Td whiteSpace="normal" maxW="260px"><SnapshotText s={x.before} /></Td>
+                  <Td whiteSpace="normal" maxW="260px"><SnapshotText s={x.after} /></Td>
+                </Tr>
+              ))}
+            </Tbody>
+          </Table>
+        </TableContainer>
+      )}
+      {!compact && pages > 1 && (
+        <HStack justify="flex-end" mt={3}>
+          <Button size="xs" onClick={() => setPage((p) => Math.max(0, p - 1))} isDisabled={page === 0}>Previous</Button>
+          <Text fontSize="xs">{page + 1} / {pages}</Text>
+          <Button size="xs" onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} isDisabled={page >= pages - 1}>Next</Button>
+        </HStack>
+      )}
+    </Box>
+  );
+};
+
+export const LegacyBeatsTab = () => {
+  const notify = useNotify();
+  const [rows, setRows] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [keep, setKeep] = useState({});
+  const [add, setAdd] = useState({});
+  const [remark, setRemark] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      const r = await API.get(API_ENDPOINTS.beat_legacy_list);
+      setRows(r?.data?.data || []);
+    } catch (e) {
+      setRows([]);
+      notify("error", errMsg(e, "Could not load legacy beats"));
+    }
+  }, [notify]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const openPreview = async (b) => {
+    try {
+      const r = await API.get(API_ENDPOINTS.beat_convert_preview(b.id));
+      const d = r?.data?.data;
+      setPreview(d);
+      setKeep(Object.fromEntries((d.tehsils || []).filter((t) => t.keepable).map((t) => [t.tehsil_id, true])));
+      setAdd({});
+      setRemark("");
+    } catch (e) {
+      notify("error", errMsg(e, "Could not load the preview"));
+    }
+  };
+
+  const convert = async () => {
+    try {
+      const r = await API.post(API_ENDPOINTS.beat_convert(preview.beat.id), {
+        keep_tehsil_ids: Object.keys(keep).filter((k) => keep[k]).map(Number),
+        add_party_ids: Object.keys(add).filter((k) => add[k]).map(Number),
+        remark,
+      });
+      notify("success", r?.data?.message || "Converted");
+      setPreview(null);
+      load();
+    } catch (e) {
+      notify("error", errMsg(e, "Could not convert the beat"));
+    }
+  };
+
+  if (rows === null) return <Loading />;
+  const keepCount = Object.values(keep).filter(Boolean).length;
+  const addCount = Object.values(add).filter(Boolean).length;
+
+  return (
+    <Box>
+      <Text fontSize="sm" color="gray.600" mb={3}>
+        These beats have areas saved before the new territory rules. They work exactly as before (tehsil name rule)
+        until you convert them. Converting never happens by itself.
+      </Text>
+      {!rows.length ? (
+        <Text fontSize="sm" color="gray.500" textAlign="center" py={6}>No legacy beats.</Text>
+      ) : (
+        <TableContainer>
+          <Table size="sm" data-testid="legacy-table">
+            <Thead>
+              <Tr>
+                <Th>Beat</Th><Th>Employee</Th><Th isNumeric>Legacy tehsils</Th><Th isNumeric>Outside his areas</Th>
+                <Th isNumeric>Parties matched now</Th><Th isNumeric>Beat parties</Th><Th />
+              </Tr>
+            </Thead>
+            <Tbody>
+              {rows.map((b) => (
+                <Tr key={b.id}>
+                  <Td><Text fontWeight="600">{b.name}</Text></Td>
+                  <Td>{b.assigned_user_name}{b.assigned_role ? ` (${b.assigned_role})` : ""}</Td>
+                  <Td isNumeric>{b.legacy_tehsils}</Td>
+                  <Td isNumeric>{b.legacy_outside_assigned}</Td>
+                  <Td isNumeric>{b.matched_parties}</Td>
+                  <Td isNumeric>{b.parties_count}</Td>
+                  <Td>
+                    <Button size="xs" colorScheme="orange" onClick={() => openPreview(b)} data-testid={`legacy-convert-${b.id}`}>
+                      Convert…
+                    </Button>
+                  </Td>
+                </Tr>
+              ))}
+            </Tbody>
+          </Table>
+        </TableContainer>
+      )}
+
+      <Modal isOpen={!!preview} onClose={() => setPreview(null)} size="4xl" scrollBehavior="inside">
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader>Convert "{preview ? preview.beat.name : ""}" to the new rules</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            {preview && (
+              <Box data-testid="convert-preview">
+                <Alert status="info" fontSize="sm" borderRadius="md" mb={3}>
+                  <AlertIcon />
+                  <AlertDescription>
+                    <Text><b>Now:</b> {preview.now}</Text>
+                    <Text mt={1}><b>After:</b> {preview.after}</Text>
+                  </AlertDescription>
+                </Alert>
+                <Text fontSize="sm" fontWeight="600" mb={1}>Tehsils</Text>
+                {preview.tehsils.map((t) => (
+                  <Box key={t.tehsil_id}>
+                    <Checkbox size="sm" isChecked={!!keep[t.tehsil_id]} isDisabled={!t.keepable}
+                      onChange={(e) => setKeep((k) => ({ ...k, [t.tehsil_id]: e.target.checked }))}
+                      data-testid={`keep-${t.tehsil_id}`}>
+                      {t.district_name} / {t.tehsil_name}{" "}
+                      {t.keepable
+                        ? <Text as="span" fontSize="xs" color="gray.500">keep under "{t.source_name}"</Text>
+                        : <Text as="span" fontSize="xs" color="red.600">not in the employee's assigned areas - goes to history</Text>}
+                    </Checkbox>
+                  </Box>
+                ))}
+                <Text fontSize="sm" fontWeight="600" mt={3} mb={1}>
+                  Parties the old rule matches today ({preview.matched_total}) - tick the ones that should stay visitable
+                </Text>
+                <Box maxH="260px" overflowY="auto" borderWidth="1px" borderColor="gray.100" borderRadius="md" p={2}>
+                  {preview.matched_parties.map((p) => (
+                    <Checkbox key={p.id} size="sm" display="flex" mb={1}
+                      isChecked={p.already_in_beat || !!add[p.id]} isDisabled={p.already_in_beat || !!p.in_beat_id}
+                      onChange={(e) => setAdd((a) => ({ ...a, [p.id]: e.target.checked }))} data-testid={`add-party-${p.id}`}>
+                      {p.name} <Badge ml={1} fontSize="9px">{p.type}</Badge>
+                      {p.location ? <Text as="span" color="gray.500"> · {p.location}</Text> : null}
+                      {p.already_in_beat ? <Text as="span" color="green.600"> · already in this beat</Text> : null}
+                      {p.in_beat_id ? <Text as="span" color="orange.600"> · in beat "{p.in_beat_name}"</Text> : null}
+                    </Checkbox>
+                  ))}
+                </Box>
+                <Text fontSize="sm" mt={3} data-testid="convert-change">
+                  Change: {preview.tehsils.length} legacy tehsil(s) move to history; {keepCount} kept under the new rules;
+                  {" "}{addCount} part{addCount === 1 ? "y" : "ies"} added; {preview.matched_total - addCount} matched part
+                  {preview.matched_total - addCount === 1 ? "y" : "ies"} will no longer be visitable through this beat
+                  (unless they are distributors whose ledger lies in a kept tehsil).
+                </Text>
+                <FormControl mt={3}>
+                  <FormLabel fontSize="sm">Remark</FormLabel>
+                  <Textarea size="sm" value={remark} maxLength={255} onChange={(e) => setRemark(e.target.value)} />
+                </FormControl>
+              </Box>
+            )}
+          </ModalBody>
+          <ModalFooter gap={2}>
+            <Button size="sm" variant="ghost" onClick={() => setPreview(null)}>Cancel</Button>
+            <AsyncButton size="sm" colorScheme="orange" onClick={convert} data-testid="convert-confirm">
+              Convert
             </AsyncButton>
           </ModalFooter>
         </ModalContent>

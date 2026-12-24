@@ -102,13 +102,24 @@ export const INBOX_CATEGORIES = {
     route: (n) => (String(n.type || "") === "INC_DISPUTE_RAISED" ? "/incentives/manage?tab=disputes" : "/incentives/manage?tab=my"),
     actionTypes: ["INC_DISPUTE_RAISED"],
   },
+  // NEW (Package V) — an employee created / edited / (de)activated a beat for himself, or a manager
+  // changed it; sent to the employee, his managers and Admin / Super Admin. ref_id = beat id.
+  EBEAT: {
+    title: "Employee Beat Notifications",
+    empty: "No employee beat notifications",
+    emptyHint: "Beats employees create for themselves in the APK, and changes to them, appear here.",
+    gradient: "linear(to-r, cyan.700, cyan.500)",
+    accent: "cyan",
+    route: () => "/misc/beatPlan?tab=employee-beats",
+    actionTypes: [],
+  },
 };
 
 const PAGE_SIZE = 30;
 
 const typeLabel = (type) =>
   String(type || "")
-    .replace(/^(ABS|BP|ADR|LEAVE|AGR|CAREER|INC)_/, "")
+    .replace(/^(ABS|BP|ADR|LEAVE|AGR|CAREER|INC|EBEAT)_/, "")
     .replaceAll("_", " ")
     .toLowerCase();
 

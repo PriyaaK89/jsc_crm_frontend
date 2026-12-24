@@ -435,6 +435,15 @@ export const API_ENDPOINTS = {
   beat_plan_approve: (id) => `/beat-plan/plans/${id}/approve`,
   beat_plan_reject: (id) => `/beat-plan/plans/${id}/reject`,
   beat_approvals_pending: `/beat-plan/approvals/pending`,
+  // NEW (Package U): beat areas from the employee's territories / assigned areas; legacy beats
+  beat_area_sources: `/beat-plan/areas/sources`, // ?employee_id=
+  beat_area_tree: `/beat-plan/areas/tree`, // ?employee_id=&territory_id=<id>|unnamed
+  beat_area_villages: `/beat-plan/areas/villages`, // ?employee_id=&territory_id=&tehsil_id=&search=&limit=&offset=
+  beat_legacy_list: `/beat-plan/beats/legacy`,
+  beat_convert_preview: (id) => `/beat-plan/beats/${id}/convert-preview`,
+  beat_convert: (id) => `/beat-plan/beats/${id}/convert`,
+  // NEW (Package V): beats employees created for themselves + changes to them
+  beat_activity_list: `/beat-plan/beats/activity`,
 
   // in-app bell (beat_notifications): ?category=ABS | BP | BEAT (Advance Booking / Business Plan / beat plan)
   beat_notifications: `/beat-plan/notifications`,

@@ -6,11 +6,16 @@ import Sidebar from "./Sidebar";
 import NotificationBtn from "../NotificationBtn/NotificationBtn";
 import { AuthContext } from "../../context/AuthContext";
 import DashboardAnalytics from "../../pages/Dashboard/analytics/DashboardAnalytics";
+// NEW (Package V): beats employees created for themselves in the APK
+import { EmployeeBeatsTab } from "../../pages/Misc/BeatManagement";
+import { usePermissions } from "../../context/PermissionContext";
 
 const DashboardLayout = () => {
   const { auth } = useContext(AuthContext);
   const role = auth?.user?.role;
   const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
+  const { can, loading: permLoading } = usePermissions();
+  const showEmployeeBeats = isAdmin || (!permLoading && can(["VIEW_BEATS", "MANAGE_BEATS"]));
 
   return (
     <Box bg="#f2f1f1" minH="100vh">
@@ -27,6 +32,8 @@ const DashboardLayout = () => {
         <NotificationBtn />
         {/* The attendance card now lives inside the dashboard's Overview tab. */}
         <DashboardAnalytics isAdmin={isAdmin} />
+        {/* NEW (Package V): the server limits the rows (Admin: all; others: their own team) */}
+        {showEmployeeBeats && <EmployeeBeatsTab compact />}
       </Box>
     </Box>
   );

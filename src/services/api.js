@@ -1,7 +1,6 @@
 import axios from "axios";
 import { showSessionExpiredToast } from "../utils/toast";
-console.log("BASE URL:", import.meta.env.VITE_BASE_URL);
-console.log("ENV CHECK:", import.meta.env);
+
 
 const API = axios.create({
   baseURL: import.meta.env.VITE_BASE_URL,

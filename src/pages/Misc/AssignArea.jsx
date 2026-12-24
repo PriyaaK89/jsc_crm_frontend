@@ -761,7 +761,7 @@ const AssignArea = () => {
   const cfg = roles.find((item) => item.role === role);
   const selectedList = Object.values(selected);
   // NEW (Package T): a territory is named for district or tehsil areas only
-  const canNameTerritory = !!cfg && ["district", "tehsil"].includes(cfg.unit);
+  const canNameTerritory = !!cfg && ["district", "tehsil", "village"].includes(cfg.unit); // CHANGED (Package U): + village
   // the area selector follows the territory being edited, else the selected role
   const pickerCfg = editTerritory || cfg;
 
@@ -946,16 +946,17 @@ const AssignArea = () => {
       if (!d.is_active) {
         return showToast("warning", "Territory is inactive", "Activate it before editing.");
       }
-      if (d.level !== "district" && d.level !== "tehsil") {
-        return showToast("warning", "Cannot edit here", "This territory has whole districts and tehsils together.");
+      // CHANGED (Package U): + village level
+      if (!["district", "tehsil", "village"].includes(d.level)) {
+        return showToast("warning", "Cannot edit here", "This territory has areas of different levels together.");
       }
       const unit = d.level;
       const levels =
         (roles.find((item) => item.unit === unit) || {}).levels ||
-        (unit === "tehsil" ? ["district", "tehsil"] : ["state", "district"]);
+        (unit === "village" ? ["tehsil", "village"] : unit === "tehsil" ? ["district", "tehsil"] : ["state", "district"]);
       const map = {};
       (d.areas || []).forEach((a) => {
-        const id = unit === "tehsil" ? a.tehsil_id : a.district_id;
+        const id = unit === "village" ? a.village_id : unit === "tehsil" ? a.tehsil_id : a.district_id;
         map[normalizeId(id)] = { id, label: buildLabel(a, levels) };
       });
       resetFormAfterSuccess();
@@ -1363,6 +1364,37 @@ const AssignArea = () => {
 
             {/* Area selector */}
 
+            {/* NEW (Package T): Territory name for the selected areas
+                CHANGED (Package U): right after the employee is chosen, BEFORE the areas, also
+                while his saved areas load; villages (FA) too */}
+            {canEdit && (editTerritory || (cfg && employeeId)) && (
+              canNameTerritory || editTerritory ? (
+                <FormControl mb={5} isRequired={!!editTerritory}>
+                  <FormLabel fontSize="sm" fontWeight="600">
+                    Territory name{editTerritory ? "" : " (optional)"}
+                  </FormLabel>
+                  <Input
+                    value={territoryName}
+                    onChange={(e) => setTerritoryName(e.target.value)}
+                    placeholder="e.g. Jaipur West"
+                    maxLength={150}
+                    borderRadius="lg"
+                    isDisabled={submitting}
+                    data-testid="territory-name"
+                  />
+                  <FormHelperText>
+                    {editTerritory
+                      ? "Saving updates this territory's name and areas for its current holder. Removed areas stay in the history."
+                      : "Leave empty to assign the areas as usual. With a name, the selected areas below are saved as one named territory of this employee (his already saved unnamed areas keep exactly the same areas, now under this name); it can be edited and reassigned later."}
+                  </FormHelperText>
+                </FormControl>
+              ) : (
+                <Text fontSize="xs" color="gray.500" mb={4} data-testid="territory-name-na">
+                  Named territories are made of districts, tehsils or villages. {ROLE_LABELS[role] || role} areas are assigned by {LEVEL_LABELS[cfg.unit].toLowerCase()}.
+                </Text>
+              )
+            )}
+
             {loadingAreas ? (
               <Flex
                 direction="column"
@@ -1447,35 +1479,6 @@ const AssignArea = () => {
                   after you select an employee.
                 </Text>
               </Flex>
-            )}
-
-            {/* NEW (Package T): Territory name for the selected areas */}
-            {canEdit && (editTerritory || (cfg && employeeId && !loadingAreas)) && (
-              canNameTerritory || editTerritory ? (
-                <FormControl mt={5} isRequired={!!editTerritory}>
-                  <FormLabel fontSize="sm" fontWeight="600">
-                    Territory name{editTerritory ? "" : " (optional)"}
-                  </FormLabel>
-                  <Input
-                    value={territoryName}
-                    onChange={(e) => setTerritoryName(e.target.value)}
-                    placeholder="e.g. Jaipur West"
-                    maxLength={150}
-                    borderRadius="lg"
-                    isDisabled={submitting}
-                    data-testid="territory-name"
-                  />
-                  <FormHelperText>
-                    {editTerritory
-                      ? "Saving updates this territory's name and areas for its current holder. Removed areas stay in the history."
-                      : "Leave empty to assign the areas as usual. With a name, the selected areas are saved as one named territory of this employee (it can be edited and reassigned later); his other areas stay as they are."}
-                  </FormHelperText>
-                </FormControl>
-              ) : (
-                <Text fontSize="xs" color="gray.500" mt={4} data-testid="territory-name-na">
-                  Named territories are made of districts or tehsils. {ROLE_LABELS[role] || role} areas are assigned by {LEVEL_LABELS[cfg.unit].toLowerCase()}.
-                </Text>
-              )
             )}
 
             {/* Manager coverage validation */}

@@ -62,7 +62,9 @@ const fmtDate = (value) => {
 };
 
 const areaLabel = (a) =>
-  a.tehsil_id ? `${a.district_name} / ${a.tehsil_name}` : `${a.district_name} (whole district)`;
+  a.village_id
+    ? `${a.district_name} / ${a.tehsil_name} / ${a.village_name}` // NEW (Package U)
+    : a.tehsil_id ? `${a.district_name} / ${a.tehsil_name}` : `${a.district_name} (whole district)`;
 
 const ACTION_LABELS = {
   CREATED: "Created",
@@ -403,7 +405,7 @@ const TerritoryDetail = ({ territory, onClose, canEdit, onEdit, onAction }) => {
 
 /* ---------------- named territories card (Assign Area page) ---------------- */
 
-const LEVEL_TEXT = { district: "Districts", tehsil: "Tehsils", mixed: "Districts + tehsils" };
+const LEVEL_TEXT = { district: "Districts", tehsil: "Tehsils", village: "Villages", mixed: "Mixed levels" }; // CHANGED (Package U): + villages
 
 export const NamedTerritoriesCard = ({ canEdit, refreshKey = 0, onEdit, onChanged = () => {} }) => {
   const toast = useToast();

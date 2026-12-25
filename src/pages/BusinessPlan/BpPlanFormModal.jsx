@@ -6,6 +6,10 @@
 // district are offered (masters.territories); its districts are shown under the dropdown. It is
 // required when the state has such a territory (a plan saved earlier without one keeps working
 // while its state is unchanged). The server checks the same rules.
+// NEW (Package W): when the plan's employee has assigned areas (Assign Area), State and Territory are
+// not used: the plan is made for one of the employee's areas (a named territory, or one unnamed
+// assigned area) and the state comes from it. A plan saved earlier with State + Territory keeps
+// them when edited, unless "Use an assigned area" is chosen or the employee changes.
 import React, { useEffect, useState } from "react";
 import {
   Alert,
@@ -42,6 +46,7 @@ const EMPTY = {
   plan_type: "",
   abs_booking_target: "",
   abs_advance_target: "",
+  area_key: "", // NEW (Package W)
 };
 
 // fields that identify a plan (one live plan per employee + financial year + season)
@@ -74,6 +79,9 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
 
   const absEnabled = !!masters?.abs_enabled;
   const inRevision = !!plan?.in_revision;
+  // NEW (Package W): the assigned areas of the selected employee
+  const [areaInfo, setAreaInfo] = useState({ loading: false, has_areas: false, options: [], employeeId: "" });
+  const [switchToArea, setSwitchToArea] = useState(false);
 
   // the dropdown lists are cached for the session: refresh them each time the form opens, so a
   // territory added in Settings → Territories after the page was loaded is offered here too
@@ -100,14 +108,46 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
             plan_type: plan.plan_type || "",
             abs_booking_target: Number(plan.abs_booking_target) ? String(plan.abs_booking_target) : "",
             abs_advance_target: Number(plan.abs_advance_target) ? String(plan.abs_advance_target) : "",
+            area_key: plan.area_key || "", // NEW (Package W)
           }
         : EMPTY,
     );
+    setSwitchToArea(false);
   }, [isOpen, plan]);
+
+  // NEW (Package W): load the employee's assigned areas whenever the employee changes
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const emp = form.assigned_user_id;
+    if (!emp) {
+      setAreaInfo({ loading: false, has_areas: false, options: [], employeeId: "" });
+      return undefined;
+    }
+    let alive = true;
+    setAreaInfo((a) => ({ ...a, loading: true, employeeId: emp }));
+    bpApi
+      .employeeAreas(emp)
+      .then((d) => {
+        if (alive) setAreaInfo({ loading: false, has_areas: !!d?.has_areas, options: d?.options || [], employeeId: emp });
+      })
+      .catch(() => {
+        // the server still checks every rule; without the list the old fields are shown
+        if (alive) setAreaInfo({ loading: false, has_areas: false, options: [], employeeId: emp });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [isOpen, form.assigned_user_id]);
 
   const set = (key) => (e) => {
     const v = e.target.value;
-    setForm((f) => ({ ...f, [key]: v, ...(key === "state_id" ? { territory_id: "" } : {}) }));
+    setForm((f) => ({
+      ...f,
+      [key]: v,
+      ...(key === "state_id" ? { territory_id: "" } : {}),
+      // NEW (Package W): another employee -> his own areas
+      ...(key === "assigned_user_id" && String(v) !== String(f.assigned_user_id) ? { area_key: "" } : {}),
+    }));
     setErrors((x) => ({ ...x, [key]: undefined }));
     setServerError("");
   };
@@ -131,13 +171,31 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
   const territoryRequired = offered.length > 0 && !legacyWithout;
   const chosenTerritory = territories.find((t) => String(t.id) === String(form.territory_id));
 
+  // NEW (Package W): area mode = the employee has assigned areas, except a plan saved earlier with
+  // State + Territory for the same employee (kept unless "Use an assigned area" is chosen)
+  const employeeChanged = !!plan && String(plan.assigned_user_id || "") !== String(form.assigned_user_id || "");
+  const areaListReady = !areaInfo.loading && String(areaInfo.employeeId) === String(form.assigned_user_id || "");
+  const oldStylePlan = !!plan && !plan.area_key && !employeeChanged;
+  const areaMode = areaListReady && areaInfo.has_areas && (!oldStylePlan || switchToArea);
+  const areaOptions = (() => {
+    const list = areaInfo.options || [];
+    // the plan's own area when it is no longer assigned: may be kept, not newly chosen
+    if (plan && plan.area_key && !employeeChanged && !list.some((o) => o.key === plan.area_key)) {
+      return [...list, { key: plan.area_key, label: `${plan.assigned_area?.label || "Current area"} (no longer assigned — kept)`, areas: [], state_name: "" }];
+    }
+    return list;
+  })();
+  const chosenArea = areaOptions.find((o) => o.key === form.area_key);
+
   const validate = () => {
     const e = {};
     if (!form.name.trim()) e.name = "Plan name is required";
-    ["financial_year", "season", "plan_type", "state_id", "assigned_user_id", "start_date", "end_date"].forEach((k) => {
+    ["financial_year", "season", "plan_type", ...(areaMode ? [] : ["state_id"]), "assigned_user_id", "start_date", "end_date"].forEach((k) => {
       if (!form[k]) e[k] = "Required";
     });
-    if (territoryRequired && !form.territory_id) e.territory_id = "Select a territory for this state";
+    // NEW (Package W)
+    if (areaMode && !form.area_key) e.area_key = "Select one of the employee's assigned areas";
+    if (!areaMode && territoryRequired && !form.territory_id) e.territory_id = "Select a territory for this state";
     if (form.start_date && form.end_date && form.start_date > form.end_date) e.end_date = "End date must be after start date";
     // same rule as the server: the period must touch the selected financial year (checked when
     // the year or the dates change)
@@ -166,10 +224,15 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
       start_date: form.start_date,
       end_date: form.end_date,
       plan_type: form.plan_type,
-      state_id: Number(form.state_id),
-      territory_id: form.territory_id ? Number(form.territory_id) : null,
       assigned_user_id: Number(form.assigned_user_id),
     };
+    // NEW (Package W): an assigned area instead of State + Territory (the server takes the state from it)
+    if (areaMode) {
+      body.area_key = form.area_key;
+    } else {
+      body.state_id = Number(form.state_id);
+      body.territory_id = form.territory_id ? Number(form.territory_id) : null;
+    }
     if (absEnabled) {
       body.abs_booking_target = form.abs_booking_target === "" ? 0 : Number(form.abs_booking_target);
       body.abs_advance_target = form.abs_advance_target === "" ? 0 : Number(form.abs_advance_target);
@@ -208,6 +271,7 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
   const months = monthCount(form.start_date, form.end_date);
   const field = (key, label, input, helper) => (
     <FormControl
+      data-testid={`bp-field-${key}`}
       isRequired={key === "territory_id" ? territoryRequired : !["abs_booking_target", "abs_advance_target"].includes(key)}
       isInvalid={!!errors[key]}
     >
@@ -284,28 +348,52 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
                   <Input size="sm" type="date" value={form.end_date} onChange={set("end_date")} />,
                   months ? `${months} plan month${months === 1 ? "" : "s"}` : null,
                 )}
-                {field("state_id", "State", select("state_id", masters.states.map((s) => [s.id, s.name])))}
-                {field(
-                  "territory_id",
-                  "Territory",
-                  select(
-                    "territory_id",
-                    territories.map((t) => [t.id, t.name]),
-                    !form.state_id
-                      ? "Select a state first"
-                      : territories.length
-                        ? territoryRequired ? "Select territory" : "Select territory (optional)"
-                        : "No territory for this state",
-                    // enabled as soon as a state is chosen
-                    !form.state_id,
-                  ),
-                  territoryHelper,
-                )}
+                {/* CHANGED (Package W): the employee first - his assigned areas decide the next fields */}
                 {field(
                   "assigned_user_id",
                   "Assigned Employee",
                   select("assigned_user_id", masters.employees.map((e) => [e.id, e.job_role ? `${e.name} — ${e.job_role}` : e.name])),
                   "One plan per employee, financial year and season.",
+                )}
+                {areaMode ? (
+                  field(
+                    "area_key",
+                    "Assigned Area",
+                    select("area_key", areaOptions.map((o) => [o.key, o.label]), "Select assigned area"),
+                    chosenArea
+                      ? `${chosenArea.state_name ? `State: ${chosenArea.state_name}` : ""}${(chosenArea.areas || []).length > 1 ? ` · ${chosenArea.areas.join(", ")}` : ""}`
+                      : `${areaOptions.length} assigned area${areaOptions.length === 1 ? "" : "s"} of this employee (State and Territory come from the area)`,
+                  )
+                ) : (
+                  <>
+                    {field("state_id", "State", select("state_id", masters.states.map((s) => [s.id, s.name])))}
+                    {field(
+                      "territory_id",
+                      "Territory",
+                      select(
+                        "territory_id",
+                        territories.map((t) => [t.id, t.name]),
+                        !form.state_id
+                          ? "Select a state first"
+                          : territories.length
+                            ? territoryRequired ? "Select territory" : "Select territory (optional)"
+                            : "No territory for this state",
+                        // enabled as soon as a state is chosen
+                        !form.state_id,
+                      ),
+                      territoryHelper,
+                    )}
+                    {/* NEW (Package W): a plan saved earlier for an employee who now has assigned areas */}
+                    {oldStylePlan && areaListReady && areaInfo.has_areas ? (
+                      <Alert status="info" fontSize="xs" borderRadius="md" gridColumn={{ md: "span 2" }} data-testid="bp-old-style">
+                        <AlertIcon />
+                        This plan was saved with State and Territory. The employee now has assigned areas.
+                        <Button size="xs" ml={2} onClick={() => setSwitchToArea(true)} data-testid="bp-use-area">
+                          Use an assigned area
+                        </Button>
+                      </Alert>
+                    ) : null}
+                  </>
                 )}
                 {field("plan_type", "Plan Type", select("plan_type", masters.plan_types.map((v) => [v, v])))}
                 {absEnabled ? (

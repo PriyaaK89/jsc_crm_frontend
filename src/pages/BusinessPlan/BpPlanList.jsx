@@ -201,7 +201,8 @@ const BpPlanList = () => {
           { key: "assigned_user_name", label: "Employee", render: (p) => p.assigned_user_name || "—" },
           { key: "fy", label: "FY / Season", render: (p) => `${p.financial_year} · ${p.season}` },
           { key: "period", label: "Period", render: (p) => `${fmtDate(p.start_date)} – ${fmtDate(p.end_date)}` },
-          { key: "territory", label: "State / Territory", render: (p) => `${p.state_name || "—"} / ${p.territory_name || "—"}` },
+          // CHANGED (Package W): a plan made for an assigned area shows that area
+          { key: "territory", label: "State / Territory", render: (p) => `${p.state_name || "—"} / ${p.assigned_area ? `${p.assigned_area.label} (assigned area)` : p.territory_name || "—"}` },
           { key: "sales_target", label: "Target", numeric: true, render: (p) => money(p.sales_target) },
           { key: "achieved", label: "Achieved", numeric: true, render: (p) => money(p.achieved) },
           { key: "pct", label: "Achv", render: (p) => <PerfBadge performance={p.performance} percent={p.achievement_percent} /> },

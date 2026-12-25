@@ -245,7 +245,8 @@ const BpPlanDetail = () => {
               {plan.name}
             </Text>
             <Text fontSize="sm" color="gray.500">
-              FY {plan.financial_year} · {plan.season} · {plan.state_name} / {plan.territory_name || "—"} · {plan.plan_type}
+              {/* CHANGED (Package W): a plan made for an assigned area shows that area */}
+              FY {plan.financial_year} · {plan.season} · {plan.state_name} / {plan.assigned_area ? plan.assigned_area.label : plan.territory_name || "—"} · {plan.plan_type}
             </Text>
           </Box>
           <HStack align="flex-start">
@@ -387,7 +388,9 @@ const BpPlanDetail = () => {
                   ["Reporting Manager", plan.reporting_manager_name],
                   ["Period", `${fmtDate(plan.start_date)} – ${fmtDate(plan.end_date)}`],
                   ["Plan Type", plan.plan_type],
-                  ["State / Territory", `${plan.state_name || "—"} / ${plan.territory_name || "—"}`],
+                  ...(plan.assigned_area
+                    ? [["State / Assigned Area", `${plan.state_name || "—"} / ${plan.assigned_area.label}`]] // NEW (Package W)
+                    : [["State / Territory", `${plan.state_name || "—"} / ${plan.territory_name || "—"}`]]),
                   ["Created By", plan.created_by_name],
                   ["Submitted", plan.submitted_at ? fmtDateTime(plan.submitted_at) : "—"],
                   ["Decided By", plan.decided_by_name ? `${plan.decided_by_name}, ${fmtDateTime(plan.decided_at)}` : "—"],

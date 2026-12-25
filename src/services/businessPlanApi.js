@@ -119,6 +119,8 @@ export const bpApi = {
     URL.revokeObjectURL(url);
   },
 
+  // NEW (Package W): the assigned areas of the plan's employee (dropdown of the plan form)
+  employeeAreas: (employeeId) => API.get(`${BASE}/employee-areas`, { params: clean({ employee_id: employeeId }) }).then(data),
   // plans
   plans: (params) => API.get(`${BASE}/plans`, { params: clean(params) }).then(data),
   createPlan: (body) => API.post(`${BASE}/plans`, body).then((r) => r.data),

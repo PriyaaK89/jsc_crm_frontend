@@ -1,11 +1,14 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Badge,
   Box,
   Button,
+  Checkbox,
   Flex,
   HStack,
   Input,
+  InputGroup,
+  InputLeftElement,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -30,6 +33,7 @@ import {
   Tr,
   useToast,
 } from "@chakra-ui/react";
+import { SearchIcon } from "@chakra-ui/icons"; // NEW (Package X): employee search
 import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { API_ENDPOINTS } from "../../services/endpoints";
 import API from "../../services/api";
@@ -71,11 +75,11 @@ const StatusBadge = ({ status }) => (
 
 const Info = ({ label, value }) =>
   value === "" || value === null || value === undefined ? null : (
-    <Box>
-      <Text fontSize="xs" color="gray.500">
+    <Box bg="gray.50" border="1px solid" borderColor="gray.100" borderRadius="10px" px={3} py={2}>
+      <Text fontSize="11px" color="gray.500" textTransform="uppercase" letterSpacing="0.04em">
         {label}
       </Text>
-      <Text fontSize="sm" fontWeight="600">
+      <Text fontSize="sm" fontWeight="600" color="gray.800">
         {value}
       </Text>
     </Box>
@@ -83,20 +87,65 @@ const Info = ({ label, value }) =>
 
 const Loading = () => (
   <Flex justify="center" py={10}>
-    <Spinner />
+    <Spinner color="teal.500" />
   </Flex>
 );
 
+// CHANGED (Package X): softer empty state
 const Empty = ({ text }) => (
-  <Text textAlign="center" color="gray.500" py={8}>
-    {text}
-  </Text>
+  <Box textAlign="center" color="gray.500" py={10} border="1px dashed" borderColor="gray.200" borderRadius="12px" bg="gray.50">
+    <Text fontSize="sm">{text}</Text>
+  </Box>
+);
+
+// NEW (Package X): one look for every tab (tables, toolbars, detail grids). Styling only; the
+// tabs' data, APIs and actions are unchanged. Applied to the whole tab area, so the tabs that live
+// in BeatManagement.jsx get the same tables / spacing without touching their logic.
+const TAB_AREA_SX = {
+  ".chakra-table__container": {
+    border: "1px solid",
+    borderColor: "gray.100",
+    borderRadius: "12px",
+    bg: "white",
+  },
+  ".chakra-table thead th": {
+    bg: "gray.50",
+    color: "gray.600",
+    fontSize: "11px",
+    letterSpacing: "0.04em",
+    py: 3,
+    borderColor: "gray.100",
+    whiteSpace: "nowrap",
+  },
+  ".chakra-table tbody td": { fontSize: "13px", py: 2.5, borderColor: "gray.100", verticalAlign: "middle" },
+  ".chakra-table tbody tr": { transition: "background 0.15s" },
+  ".chakra-table tbody tr:hover": { bg: "teal.50" },
+  ".chakra-table tbody tr:last-of-type td": { borderBottom: "none" },
+  ".chakra-select, .chakra-input": { borderRadius: "8px" },
+  ".chakra-badge": { borderRadius: "6px", px: 2, py: 0.5, textTransform: "none", fontWeight: 600 },
+  ".chakra-alert": { borderRadius: "10px" },
+};
+
+// NEW (Package X): a filter row above a table
+const Toolbar = ({ children, hint }) => (
+  <Flex gap={3} mb={4} align="flex-end" flexWrap="wrap" bg="gray.50" border="1px solid" borderColor="gray.100" borderRadius="12px" px={4} py={3}>
+    {children}
+    {hint ? <Text fontSize="xs" color="gray.500" ml="auto">{hint}</Text> : null}
+  </Flex>
+);
+
+// NEW (Package X): label above a filter control
+const Field = ({ label, children }) => (
+  <Box>
+    <Text fontSize="11px" fontWeight="600" color="gray.500" textTransform="uppercase" letterSpacing="0.04em" mb={1}>{label}</Text>
+    {children}
+  </Box>
 );
 
 const Pager = ({ page, totalPages, onChange }) =>
   totalPages > 1 ? (
-    <HStack justify="flex-end" mt={3}>
-      <Button size="sm" isDisabled={page <= 1} onClick={() => onChange(page - 1)}>
+    <HStack justify="flex-end" mt={3} spacing={3}>
+      <Button size="sm" variant="outline" isDisabled={page <= 1} onClick={() => onChange(page - 1)}>
         Previous
       </Button>
       <Text fontSize="sm">
@@ -104,6 +153,7 @@ const Pager = ({ page, totalPages, onChange }) =>
       </Text>
       <Button
         size="sm"
+        variant="outline"
         isDisabled={page >= totalPages}
         onClick={() => onChange(page + 1)}
       >
@@ -222,7 +272,7 @@ const BeatsTab = ({ userId, load }) => {
           <Tbody>
             {items.map((b) => (
               <Tr key={b.id}>
-                <Td>{b.name}</Td>
+                <Td fontWeight="600">{b.name}</Td>
                 <Td>{b.market_area}</Td>
                 <Td>{b.district}</Td>
                 {anyAreas && <Td whiteSpace="normal" maxW="260px">{areaSummary(b.areas)}</Td>}
@@ -235,7 +285,7 @@ const BeatsTab = ({ userId, load }) => {
                   </Badge>
                 </Td>
                 <Td>
-                  <AsyncButton size="xs" onClick={() => openBeat(b)}>
+                  <AsyncButton size="xs" variant="outline" colorScheme="teal" onClick={() => openBeat(b)}>
                     View
                   </AsyncButton>
                 </Td>
@@ -245,10 +295,10 @@ const BeatsTab = ({ userId, load }) => {
         </Table>
       </TableContainer>
 
-      <Modal isOpen={!!selected} onClose={() => setSelected(null)} size="4xl">
+      <Modal isOpen={!!selected} onClose={() => setSelected(null)} size="4xl" scrollBehavior="inside">
         <ModalOverlay />
-        <ModalContent>
-          <ModalHeader>{selected?.name}</ModalHeader>
+        <ModalContent borderRadius="14px">
+          <ModalHeader fontSize="lg">{selected?.name}</ModalHeader>
           <ModalCloseButton />
           <ModalBody pb={6}>
             {selected && selected.is_area_based ? (
@@ -284,21 +334,26 @@ const DateTab = ({ userId, load }) => {
 
   return (
     <>
-      <Input
-        type="date"
-        maxW="220px"
-        mb={4}
-        value={date}
-        onChange={(e) => setDate(e.target.value)}
-      />
+      <Toolbar>
+        <Field label="Plan date">
+          <Input
+            type="date"
+            size="sm"
+            maxW="220px"
+            bg="white"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </Field>
+      </Toolbar>
       {!data && <Loading />}
       {data && !plan && <Empty text="No beat plan submitted for this date." />}
       {plan && (
         <>
-          <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4} mb={4}>
+          <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} spacing={3} mb={5}>
             <Info label="Beat" value={plan.beat.name} />
-            <Box>
-              <Text fontSize="xs" color="gray.500">
+            <Box bg="gray.50" border="1px solid" borderColor="gray.100" borderRadius="10px" px={3} py={2}>
+              <Text fontSize="11px" color="gray.500" textTransform="uppercase" letterSpacing="0.04em">
                 Status
               </Text>
               <StatusBadge status={plan.day_status} />
@@ -322,6 +377,7 @@ const DateTab = ({ userId, load }) => {
             <Info label="Remark" value={plan.remark} />
             <Info label="Manager remark" value={plan.manager_remark} />
           </SimpleGrid>
+          <Text fontWeight="700" fontSize="sm" color="gray.700" mb={2}>Parties</Text>
           <PartiesTable parties={plan.parties} showVisited />
         </>
       )}
@@ -353,20 +409,25 @@ const PlansTab = ({ userId, load }) => {
 
   return (
     <>
-      <Select
-        maxW="220px"
-        mb={4}
-        value={status}
-        onChange={(e) => {
-          setPage(1);
-          setStatus(e.target.value);
-        }}
-      >
-        <option value="">All statuses</option>
-        <option value="SUBMITTED">Submitted</option>
-        <option value="APPROVED">Approved</option>
-        <option value="REJECTED">Rejected</option>
-      </Select>
+      <Toolbar>
+        <Field label="Status">
+          <Select
+            size="sm"
+            maxW="220px"
+            bg="white"
+            value={status}
+            onChange={(e) => {
+              setPage(1);
+              setStatus(e.target.value);
+            }}
+          >
+            <option value="">All statuses</option>
+            <option value="SUBMITTED">Submitted</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+          </Select>
+        </Field>
+      </Toolbar>
 
       {!data && <Loading />}
       {data && !data.items.length && <Empty text="No plans found." />}
@@ -405,7 +466,7 @@ const PlansTab = ({ userId, load }) => {
                       />
                     </Td>
                     <Td>
-                      <AsyncButton size="xs" onClick={() => openPlan(p.id)}>
+                      <AsyncButton size="xs" variant="outline" colorScheme="teal" onClick={() => openPlan(p.id)}>
                         View
                       </AsyncButton>
                     </Td>
@@ -418,10 +479,10 @@ const PlansTab = ({ userId, load }) => {
         </>
       )}
 
-      <Modal isOpen={!!detail} onClose={() => setDetail(null)} size="4xl">
+      <Modal isOpen={!!detail} onClose={() => setDetail(null)} size="4xl" scrollBehavior="inside">
         <ModalOverlay />
-        <ModalContent>
-          <ModalHeader>
+        <ModalContent borderRadius="14px">
+          <ModalHeader fontSize="lg">
             {detail?.week_start} to {detail?.week_end}
           </ModalHeader>
           <ModalCloseButton />
@@ -461,13 +522,17 @@ const PlansTab = ({ userId, load }) => {
                 <Text fontWeight="700" mb={2}>
                   History
                 </Text>
-                {(detail.logs || []).map((l) => (
-                  <Text key={l.id} fontSize="sm" mb={1}>
-                    {l.created_at} · {l.action.replace(/_/g, " ")}
-                    {l.actor_name ? ` · ${l.actor_name}` : ""}
-                    {l.remark ? ` · ${l.remark}` : ""}
-                  </Text>
-                ))}
+                <Box borderLeft="2px solid" borderColor="teal.100" pl={4}>
+                  {(detail.logs || []).map((l) => (
+                    <Text key={l.id} fontSize="sm" mb={2}>
+                      <Text as="span" color="gray.500">{l.created_at}</Text>
+                      {" · "}
+                      <Text as="span" fontWeight="600">{l.action.replace(/_/g, " ")}</Text>
+                      {l.actor_name ? ` · ${l.actor_name}` : ""}
+                      {l.remark ? ` · ${l.remark}` : ""}
+                    </Text>
+                  ))}
+                </Box>
               </>
             )}
           </ModalBody>
@@ -524,7 +589,7 @@ const ChangesTab = ({ userId, load }) => {
                   <StatusBadge status={r.status} />
                 </Td>
                 <Td>
-                  <Button size="xs" onClick={() => setSelected(r)}>
+                  <Button size="xs" variant="outline" colorScheme="teal" onClick={() => setSelected(r)}>
                     View
                   </Button>
                 </Td>
@@ -535,10 +600,10 @@ const ChangesTab = ({ userId, load }) => {
       </TableContainer>
       <Pager page={page} totalPages={data.totalPages} onChange={setPage} />
 
-      <Modal isOpen={!!selected} onClose={() => setSelected(null)} size="2xl">
+      <Modal isOpen={!!selected} onClose={() => setSelected(null)} size="2xl" scrollBehavior="inside">
         <ModalOverlay />
-        <ModalContent>
-          <ModalHeader>Beat change request</ModalHeader>
+        <ModalContent borderRadius="14px">
+          <ModalHeader fontSize="lg">Beat change request</ModalHeader>
           <ModalCloseButton />
           <ModalBody pb={6}>
             {selected && (
@@ -574,10 +639,30 @@ const ChangesTab = ({ userId, load }) => {
 };
 
 // ------------------------------------------------------------------ page
+// CHANGED (Package X): new layout (header, employee card, pill tabs, one card per tab). Same tabs in
+// the same order (?tab=employee-beats still opens tab 8), same APIs, same components.
+// Employee selector (item 4): "Plan for Employee" lists ACTIVE employees only; the history tabs
+// list inactive employees too ("Include inactive", on by default, so the history stays reachable).
+// Tabs that do not depend on the selected employee hide the selector.
+const TABS = [
+  { label: "Beats & Parties", hint: "Beats assigned to the employee and their parties", employee: true },
+  { label: "Plan by Date", hint: "The employee's plan and visits on one day", employee: true },
+  { label: "Weekly Plans", hint: "Submitted weekly plans with targets and history", employee: true },
+  { label: "Beat Changes", hint: "Requests to change the planned beat", employee: true },
+  { label: "Manage Beats", hint: "Create, edit and (de)activate beats", testid: "tab-manage-beats" },
+  { label: "Plan for Employee", hint: "Make or edit a weekly plan for an active employee", employee: true, activeOnly: true, testid: "tab-plan-employee" },
+  { label: "Plan Approvals", hint: "Weekly plans waiting for your decision", testid: "tab-plan-approvals" },
+  { label: "Legacy Beats", hint: "Older beats without assigned areas", testid: "tab-legacy-beats" },
+  { label: "Employee Beats", hint: "Beats employees created for themselves in the APK", testid: "tab-employee-beats" },
+];
+
 const BeatPage = () => {
   const toast = useToast();
   const [employees, setEmployees] = useState(null);
   const [userId, setUserId] = useState("");
+  const [tabIndex, setTabIndex] = useState(initialTab); // NEW (Package X): controlled, for the selector
+  const [includeInactive, setIncludeInactive] = useState(true); // NEW (Package X): history tabs only
+  const [empSearch, setEmpSearch] = useState(""); // NEW (Package X)
 
   const load = useCallback(
     async (url, params) => {
@@ -601,71 +686,158 @@ const BeatPage = () => {
     load(API_ENDPOINTS.beat_history_employees).then((d) => {
       const items = d ? d.items : [];
       setEmployees(items);
-      if (items.length) setUserId(String(items[0].id));
+      // CHANGED (Package X): start with the first ACTIVE employee (was the first of the list)
+      const first = items.find((e) => e.is_active) || items[0];
+      if (first) setUserId(String(first.id));
     });
   }, [load]);
+
+  const tab = TABS[tabIndex] || TABS[0];
+  const activeOnly = !!tab.activeOnly || !includeInactive;
+  const isActive = (e) => !!Number(e.is_active ?? 1);
+
+  // the employees the selector offers on this tab (the selected one always stays listed)
+  const visibleEmployees = useMemo(() => {
+    const q = empSearch.trim().toLowerCase();
+    return (employees || []).filter((e) => {
+      if (activeOnly && !isActive(e)) return false;
+      if (!q) return true;
+      return `${e.name || ""} ${e.job_role || ""}`.toLowerCase().includes(q) || String(e.id) === userId;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [employees, activeOnly, empSearch, userId]);
+
+  // Plan for Employee (or "Include inactive" off): an inactive selection moves to the first active employee
+  useEffect(() => {
+    if (!employees || !activeOnly) return;
+    const cur = employees.find((e) => String(e.id) === userId);
+    if (cur && !isActive(cur)) {
+      const first = employees.find(isActive);
+      setUserId(first ? String(first.id) : "");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeOnly, employees, userId]);
 
   if (!employees) return <Loading />;
   if (!employees.length) return <Empty text="No employees found." />;
 
+  const selectedEmp = employees.find((e) => String(e.id) === userId);
+  // the employee the tabs get: on an active-only tab never an inactive one, not even for the one
+  // render before the effect above moves the selection (no request goes out for him)
+  const firstActive = employees.find(isActive);
+  const tabUserId = activeOnly && selectedEmp && !isActive(selectedEmp) ? (firstActive ? String(firstActive.id) : "") : userId;
+  const activeCount = employees.filter(isActive).length;
+  const inactiveCount = employees.length - activeCount;
+  const selectorList = visibleEmployees.some((e) => String(e.id) === tabUserId) || !selectedEmp || (activeOnly && !isActive(selectedEmp))
+    ? visibleEmployees
+    : [selectedEmp, ...visibleEmployees];
+
   return (
     <Box>
-      <Select
-        maxW="360px"
-        mb={5}
-        value={userId}
-        onChange={(e) => setUserId(e.target.value)}
-      >
-        {employees.map((e) => (
-          <option key={e.id} value={e.id}>
-            {e.name}
-            {e.job_role ? ` (${e.job_role})` : ""}
-            {e.is_active ? "" : " - Inactive"}
-          </option>
-        ))}
-      </Select>
+      {/* header */}
+      <Flex justify="space-between" align={{ base: "flex-start", md: "center" }} direction={{ base: "column", md: "row" }} gap={3} mb={5}>
+        <Box>
+          <Text fontSize="xl" fontWeight="700" color="gray.800">Beat Plan</Text>
+          <Text fontSize="sm" color="gray.500">Beats, weekly plans, approvals and visit history of your team</Text>
+        </Box>
+        <HStack spacing={2}>
+          <Badge colorScheme="green" variant="subtle" px={3} py={1} borderRadius="full">{activeCount} active</Badge>
+          {inactiveCount > 0 && <Badge colorScheme="gray" variant="subtle" px={3} py={1} borderRadius="full">{inactiveCount} inactive</Badge>}
+        </HStack>
+      </Flex>
 
-      <Tabs isLazy variant="enclosed" defaultIndex={initialTab()}>
-        <TabList flexWrap="wrap">
-          <Tab>Beats & Parties</Tab>
-          <Tab>Plan by Date</Tab>
-          <Tab>Weekly Plans</Tab>
-          <Tab>Beat Changes</Tab>
-          <Tab data-testid="tab-manage-beats">Manage Beats</Tab>
-          <Tab data-testid="tab-plan-employee">Plan for Employee</Tab>
-          <Tab data-testid="tab-plan-approvals">Plan Approvals</Tab>
-          <Tab data-testid="tab-legacy-beats">Legacy Beats</Tab>
-          <Tab data-testid="tab-employee-beats">Employee Beats</Tab>
-        </TabList>
-        <TabPanels>
-          <TabPanel px={0}>
-            <BeatsTab userId={userId} load={load} />
-          </TabPanel>
-          <TabPanel px={0}>
-            <DateTab userId={userId} load={load} />
-          </TabPanel>
-          <TabPanel px={0}>
-            <PlansTab userId={userId} load={load} />
-          </TabPanel>
-          <TabPanel px={0}>
-            <ChangesTab userId={userId} load={load} />
-          </TabPanel>
-          <TabPanel px={0}>
-            <ManageBeatsTab />
-          </TabPanel>
-          <TabPanel px={0}>
-            <EmployeePlansTab userId={userId} />
-          </TabPanel>
-          <TabPanel px={0}>
-            <ApprovalsTab />
-          </TabPanel>
-          <TabPanel px={0}>
-            <LegacyBeatsTab />
-          </TabPanel>
-          <TabPanel px={0}>
-            <EmployeeBeatsTab />
-          </TabPanel>
-        </TabPanels>
+      <Tabs isLazy variant="soft-rounded" colorScheme="teal" size="sm" index={tabIndex} onChange={setTabIndex}>
+        <Box bg="white" border="1px solid" borderColor="gray.100" borderRadius="14px" p={2} mb={4} overflowX="auto" boxShadow="sm">
+          <TabList flexWrap={{ base: "nowrap", lg: "wrap" }} gap={1}>
+            {TABS.map((t) => (
+              <Tab key={t.label} data-testid={t.testid} whiteSpace="nowrap" fontWeight="600" color="gray.600" _selected={{ bg: "teal.500", color: "white" }}>
+                {t.label}
+              </Tab>
+            ))}
+          </TabList>
+        </Box>
+
+        {/* employee selector: only on the tabs that show one employee */}
+        {tab.employee && (
+          <Flex bg="white" border="1px solid" borderColor="gray.100" borderRadius="14px" boxShadow="sm" p={4} mb={4}
+            gap={4} align={{ base: "stretch", md: "flex-end" }} direction={{ base: "column", md: "row" }} wrap="wrap">
+            <Field label="Search employee">
+              <InputGroup size="sm" maxW={{ base: "100%", md: "220px" }}>
+                <InputLeftElement pointerEvents="none"><SearchIcon color="gray.400" /></InputLeftElement>
+                <Input placeholder="Name or role" value={empSearch} onChange={(e) => setEmpSearch(e.target.value)} data-testid="beat-employee-search" />
+              </InputGroup>
+            </Field>
+            <Field label="Employee">
+              <Select
+                size="sm"
+                minW={{ base: "100%", md: "320px" }}
+                value={tabUserId}
+                onChange={(e) => setUserId(e.target.value)}
+                data-testid="beat-employee-select"
+              >
+                {!selectorList.length && <option value="">No employee matches</option>}
+                {selectorList.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name}
+                    {e.job_role ? ` (${e.job_role})` : ""}
+                    {isActive(e) ? "" : " - Inactive"}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {/* {tab.activeOnly ? (
+              <Text fontSize="xs" color="gray.500" pb={1}>Only active employees can be planned.</Text>
+            ) : (
+              <Box pb={1}>
+                <Checkbox size="sm" colorScheme="teal" isChecked={includeInactive} onChange={(e) => setIncludeInactive(e.target.checked)} data-testid="beat-include-inactive">
+                  Include inactive employees
+                </Checkbox>
+              </Box>
+            )} */}
+            {/* {selectedEmp && tabUserId === userId && (
+              <HStack ml={{ md: "auto" }} spacing={2} pb={1}>
+                <Text fontSize="sm" fontWeight="600" color="gray.700">{selectedEmp.name}</Text>
+                <Badge colorScheme={isActive(selectedEmp) ? "green" : "gray"}>{isActive(selectedEmp) ? "Active" : "Inactive"}</Badge>
+              </HStack>
+            )} */}
+          </Flex>
+        )}
+
+        <Box bg="white" border="1px solid" borderColor="gray.100" borderRadius="14px" boxShadow="sm" px={{ base: 3, md: 5 }} py={4} sx={TAB_AREA_SX}>
+          <Box mb={4} pb={3} borderBottom="1px solid" borderColor="gray.100">
+            <Text fontWeight="700" color="gray.800">{tab.label}</Text>
+            <Text fontSize="xs" color="gray.500">{tab.hint}</Text>
+          </Box>
+          <TabPanels>
+            <TabPanel px={0} pt={0}>
+              <BeatsTab userId={tabUserId} load={load} />
+            </TabPanel>
+            <TabPanel px={0} pt={0}>
+              <DateTab userId={tabUserId} load={load} />
+            </TabPanel>
+            <TabPanel px={0} pt={0}>
+              <PlansTab userId={tabUserId} load={load} />
+            </TabPanel>
+            <TabPanel px={0} pt={0}>
+              <ChangesTab userId={tabUserId} load={load} />
+            </TabPanel>
+            <TabPanel px={0} pt={0}>
+              <ManageBeatsTab />
+            </TabPanel>
+            <TabPanel px={0} pt={0}>
+              <EmployeePlansTab userId={tabUserId} />
+            </TabPanel>
+            <TabPanel px={0} pt={0}>
+              <ApprovalsTab />
+            </TabPanel>
+            <TabPanel px={0} pt={0}>
+              <LegacyBeatsTab />
+            </TabPanel>
+            <TabPanel px={0} pt={0}>
+              <EmployeeBeatsTab />
+            </TabPanel>
+          </TabPanels>
+        </Box>
       </Tabs>
     </Box>
   );

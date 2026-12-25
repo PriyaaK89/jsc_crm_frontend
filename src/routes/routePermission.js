@@ -55,7 +55,8 @@ export const ROUTE_PERMISSIONS = [
   ["/hr-mgmt/change-password", ["UPDATE_USER", "CREATE_USER"]],
   ["/hr-mgmt/assign-permissions/:userId", ["MANAGE_USER_PERMISSIONS"]],
   ["/hr-mgmt/permission-management", [SUPER_ADMIN_ONLY]],
-  ["/hr-mgmt/leave-requests", ["VIEW_LEAVE_REQUEST", "APPROVE_LEAVE_REQUEST"]],
+  // CHANGED (Package X): + holiday attendance codes (the page's "Holiday Attendance" tab)
+  ["/hr-mgmt/leave-requests", ["VIEW_LEAVE_REQUEST", "APPROVE_LEAVE_REQUEST", "VIEW_HOLIDAY_ATTENDANCE", "APPROVE_HOLIDAY_ATTENDANCE"]],
   // NEW (careers) — Career & Recruitment
   ["/hr-mgmt/careers/jobs", ["VIEW_JOB_OPENINGS", "MANAGE_JOB_OPENINGS", "DELETE_JOB_OPENINGS"]],
   ["/hr-mgmt/careers/applications", ["VIEW_JOB_APPLICATIONS"]],

@@ -18,6 +18,9 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import Pagination from "../../Pagination/Pagination";
 import CustomDatePicker from "../../components/common/CustomDatepicker";
 import { usePermissions } from "../../context/PermissionContext";
+// NEW (Package X): holiday attendance requests, shown as a second tab of this page
+import HolidayAttendanceRequests from "./HolidayAttendanceRequests";
+import { Tab, TabList, Tabs } from "@chakra-ui/react";
 
 const STATUS_COLOR = { PENDING: "orange", APPROVED: "green", REJECTED: "red", CANCELLED: "gray" };
 const DAY_COLOR = { PENDING: "orange", APPROVED: "green", REJECTED: "red", CANCELLED: "gray", SKIPPED: "purple" };
@@ -367,4 +370,64 @@ const LeaveRequests = () => {
   );
 };
 
-export default LeaveRequests;
+// NEW (Package X): page = Leave Requests (unchanged) + Holiday Attendance tab.
+// The tab is shown to Admin / Super Admin and VIEW_ / APPROVE_HOLIDAY_ATTENDANCE holders
+// (?tab=holiday-attendance opens it; the bell links there). Without that access the page is
+// exactly the Leave Requests screen as before.
+const LeaveRequestsPage = () => {
+  const { can } = usePermissions();
+  const [params, setParams] = useSearchParams();
+  const canLeave = can(["VIEW_LEAVE_REQUEST", "APPROVE_LEAVE_REQUEST"]);
+  const canHoliday = can(["VIEW_HOLIDAY_ATTENDANCE", "APPROVE_HOLIDAY_ATTENDANCE"]);
+  const [pending, setPending] = useState(0);
+
+  useEffect(() => {
+    if (!canHoliday) return;
+    API.get(API_ENDPOINTS.holiday_attendance_access)
+      .then((res) => setPending(Number(res?.data?.data?.pending || 0)))
+      .catch(() => {});
+  }, [canHoliday, params]);
+
+  if (!canHoliday) return <LeaveRequests />;
+
+  const holidayTab = params.get("tab") === "holiday-attendance" || !canLeave;
+  const select = (i) => {
+    const next = new URLSearchParams();
+    if (i === 1) next.set("tab", "holiday-attendance");
+    setParams(next, { replace: true });
+  };
+
+  return (
+    <Box>
+      {canLeave && (
+        <Tabs index={holidayTab ? 1 : 0} onChange={select} variant="soft-rounded" colorScheme="blue" size="sm" mt={{ base: 2, md: 4 }}>
+          <TabList gap={2}>
+            <Tab>Leave Requests</Tab>
+            <Tab>
+              Holiday Attendance
+              {pending > 0 && <Badge ml={2} colorScheme="orange" borderRadius="full">{pending}</Badge>}
+            </Tab>
+          </TabList>
+        </Tabs>
+      )}
+      {holidayTab ? (
+        <Box bg="white" mt={{ base: 2, md: 4 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
+          <Breadcrumb color="#8B8D97" mb={1}>
+            <BreadcrumbItem>
+              <BreadcrumbLink as={Link} to="/dashboard"><GoHomeFill color="#5570F1" /></BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbItem>
+              <BreadcrumbLink isCurrentPage color="#8B8D97" fontSize="13px">Holiday Attendance</BreadcrumbLink>
+            </BreadcrumbItem>
+          </Breadcrumb>
+          <Heading size="md" color="#1A202C" mb={2}>Holiday Attendance Requests</Heading>
+          <HolidayAttendanceRequests />
+        </Box>
+      ) : (
+        <LeaveRequests />
+      )}
+    </Box>
+  );
+};
+
+export default LeaveRequestsPage;

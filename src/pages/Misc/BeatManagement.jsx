@@ -345,9 +345,8 @@ const BeatEditor = ({ isOpen, beatId, members, onClose, onSaved }) => {
       name: form.name.trim(),
       market_area: form.market_area.trim(),
       district: form.district.trim(),
-      total_km: form.total_km === "" ? 0 : Number(form.total_km),
-      start_point: form.start_point.trim(),
-      end_point: form.end_point.trim(),
+      // CHANGED (Package W): Total km / Start point / End point are no longer in the form and are not
+      // sent, so the server keeps the values saved earlier (a new beat saves 0 / empty as before)
       assigned_user_id: Number(form.assigned_user_id),
       // CHANGED (Package U): legacy rows sent back in the old form are kept as they are; the rest
       // in the new form { territory_id, level, district_id, tehsil_id, village_id }
@@ -406,25 +405,11 @@ const BeatEditor = ({ isOpen, beatId, members, onClose, onSaved }) => {
                     ))}
                   </Select>
                 </FormControl>
-                <FormControl>
-                  <FormLabel fontSize="sm">Total km</FormLabel>
-                  <Input size="sm" type="number" min={0} value={form.total_km}
-                    onChange={(e) => set("total_km", e.target.value)} />
-                </FormControl>
+                {/* CHANGED (Package W): Total km, Start point and End point removed (no longer required) */}
                 <FormControl>
                   <FormLabel fontSize="sm">Market / Area</FormLabel>
                   <Input size="sm" value={form.market_area} maxLength={150}
                     onChange={(e) => set("market_area", e.target.value)} />
-                </FormControl>
-                <FormControl>
-                  <FormLabel fontSize="sm">Start point</FormLabel>
-                  <Input size="sm" value={form.start_point} maxLength={150}
-                    onChange={(e) => set("start_point", e.target.value)} />
-                </FormControl>
-                <FormControl>
-                  <FormLabel fontSize="sm">End point</FormLabel>
-                  <Input size="sm" value={form.end_point} maxLength={150}
-                    onChange={(e) => set("end_point", e.target.value)} />
                 </FormControl>
               </SimpleGrid>
 
@@ -528,15 +513,16 @@ export const ManageBeatsTab = () => {
 
   return (
     <Box>
-      <Flex gap={3} mb={4} flexWrap="wrap">
-        <Input size="sm" maxW="240px" placeholder="Search beat" value={search}
+      {/* CHANGED (Package X): toolbar look only */}
+      <Flex gap={3} mb={4} flexWrap="wrap" align="center" bg="gray.50" border="1px solid" borderColor="gray.100" borderRadius="12px" px={4} py={3}>
+        <Input size="sm" maxW="240px" bg="white" placeholder="Search beat" value={search}
           onChange={(e) => setSearch(e.target.value)} data-testid="beats-search" />
-        <Select size="sm" maxW="140px" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <Select size="sm" maxW="140px" bg="white" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
           <option value="all">All</option>
         </Select>
-        <Select size="sm" maxW="240px" placeholder="All employees" value={assignee}
+        <Select size="sm" maxW="240px" bg="white" placeholder="All employees" value={assignee}
           onChange={(e) => setAssignee(e.target.value)}>
           {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </Select>
@@ -551,7 +537,7 @@ export const ManageBeatsTab = () => {
       {rows === null ? (
         <Loading />
       ) : !rows.length ? (
-        <Text fontSize="sm" color="gray.500" textAlign="center" py={6}>No beats found.</Text>
+        <Text fontSize="sm" color="gray.500" textAlign="center" py={10} border="1px dashed" borderColor="gray.200" borderRadius="12px" bg="gray.50">No beats found.</Text>
       ) : (
         <TableContainer>
           <Table size="sm" data-testid="beats-table">
@@ -852,10 +838,11 @@ export const EmployeePlansTab = ({ userId }) => {
 
   return (
     <Box>
-      <Flex gap={3} mb={4} align="flex-end" flexWrap="wrap">
+      {/* CHANGED (Package X): toolbar look only */}
+      <Flex gap={3} mb={4} align="flex-end" flexWrap="wrap" bg="gray.50" border="1px solid" borderColor="gray.100" borderRadius="12px" px={4} py={3}>
         <FormControl maxW="200px">
           <FormLabel fontSize="sm">Any date of the week</FormLabel>
-          <Input size="sm" type="date" value={week} onChange={(e) => setWeek(e.target.value)} data-testid="plan-week" />
+          <Input size="sm" bg="white" type="date" value={week} onChange={(e) => setWeek(e.target.value)} data-testid="plan-week" />
         </FormControl>
         <AsyncButton size="sm" colorScheme="teal" onClick={openWeek} data-testid="plan-open-week">
           Open / create week plan
@@ -954,7 +941,7 @@ export const ApprovalsTab = () => {
   return (
     <Box>
       {!rows.length ? (
-        <Text fontSize="sm" color="gray.500" textAlign="center" py={6}>No weekly plans are waiting for your approval.</Text>
+        <Text fontSize="sm" color="gray.500" textAlign="center" py={10} border="1px dashed" borderColor="gray.200" borderRadius="12px" bg="gray.50">No weekly plans are waiting for your approval.</Text>
       ) : (
         <TableContainer>
           <Table size="sm" data-testid="approvals-table">
@@ -1116,13 +1103,13 @@ export const EmployeeBeatsTab = ({ compact = false }) => {
         ))}
       </SimpleGrid>
       {!compact && (
-        <Flex gap={3} wrap="wrap" mb={4}>
-          <Select size="sm" maxW="180px" value={action} onChange={(e) => { setAction(e.target.value); setPage(0); }} data-testid="ebeats-action">
+        <Flex gap={3} wrap="wrap" mb={4} bg="gray.50" border="1px solid" borderColor="gray.100" borderRadius="12px" px={4} py={3}>
+          <Select size="sm" maxW="180px" bg="white" value={action} onChange={(e) => { setAction(e.target.value); setPage(0); }} data-testid="ebeats-action">
             <option value="">All actions</option>
             {Object.keys(ACTION_TEXT).map((a) => <option key={a} value={a}>{ACTION_TEXT[a]}</option>)}
           </Select>
-          <Input size="sm" type="date" maxW="160px" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} />
-          <Input size="sm" type="date" maxW="160px" value={to} onChange={(e) => { setTo(e.target.value); setPage(0); }} />
+          <Input size="sm" type="date" maxW="160px" bg="white" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} />
+          <Input size="sm" type="date" maxW="160px" bg="white" value={to} onChange={(e) => { setTo(e.target.value); setPage(0); }} />
           <Input size="sm" maxW="240px" placeholder="Beat or employee" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} data-testid="ebeats-search" />
         </Flex>
       )}
@@ -1218,12 +1205,12 @@ export const LegacyBeatsTab = () => {
 
   return (
     <Box>
-      <Text fontSize="sm" color="gray.600" mb={3}>
+      <Text fontSize="sm" color="gray.600" mb={4} bg="blue.50" border="1px solid" borderColor="blue.100" borderRadius="10px" px={4} py={3}>
         These beats have areas saved before the new territory rules. They work exactly as before (tehsil name rule)
         until you convert them. Converting never happens by itself.
       </Text>
       {!rows.length ? (
-        <Text fontSize="sm" color="gray.500" textAlign="center" py={6}>No legacy beats.</Text>
+        <Text fontSize="sm" color="gray.500" textAlign="center" py={10} border="1px dashed" borderColor="gray.200" borderRadius="12px" bg="gray.50">No legacy beats.</Text>
       ) : (
         <TableContainer>
           <Table size="sm" data-testid="legacy-table">

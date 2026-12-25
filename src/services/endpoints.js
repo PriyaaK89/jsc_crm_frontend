@@ -468,6 +468,13 @@ export const API_ENDPOINTS = {
   leave_request_approve: (id) => `leave-requests/${id}/approve`,
   leave_request_reject: (id) => `leave-requests/${id}/reject`,
 
+  // NEW (Package X) — holiday attendance permission (VIEW_ / APPROVE_HOLIDAY_ATTENDANCE)
+  holiday_attendance_access: "holiday-attendance-requests/access",
+  holiday_attendance_requests: "holiday-attendance-requests",
+  holiday_attendance_request: (id) => `holiday-attendance-requests/${id}`,
+  holiday_attendance_request_approve: (id) => `holiday-attendance-requests/${id}/approve`,
+  holiday_attendance_request_reject: (id) => `holiday-attendance-requests/${id}/reject`,
+
   // NEW — distributor agreement requests
   agreement_requests: "distributor-agreement-requests",
   agreement_request: (id) => `distributor-agreement-requests/${id}`,

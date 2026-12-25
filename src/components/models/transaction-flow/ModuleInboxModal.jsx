@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import API from "../../../services/api";
+import { usePermissions } from "../../../context/PermissionContext"; // NEW (Package X): HOL links only where the user may go
 import { API_ENDPOINTS } from "../../../services/endpoints";
 
 // per category: header, empty text, label of each type, and where a row opens
@@ -113,18 +114,40 @@ export const INBOX_CATEGORIES = {
     route: () => "/misc/beatPlan?tab=employee-beats",
     actionTypes: [],
   },
+  // NEW (Package X) — holidays: HOL_REMINDER (everyone, the day before a non-Sunday holiday),
+  // HOL_ATT_SUBMITTED (approvers), HOL_ATT_INFO (reporting manager, information only),
+  // HOL_ATT_APPROVED / HOL_ATT_REJECTED (the employee). ref_id = holiday id (reminder) or request id.
+  HOL: {
+    title: "Holiday Notifications",
+    empty: "No holiday notifications",
+    emptyHint: "Holiday reminders and requests to work on a holiday appear here.",
+    gradient: "linear(to-r, orange.600, orange.400)",
+    accent: "orange",
+    // null = the user has no page for it (e.g. a manager informed without the permission): it is
+    // only marked read
+    route: (n, can = () => true) => {
+      const t = String(n.type || "");
+      if (t === "HOL_ATT_SUBMITTED" || t === "HOL_ATT_INFO") {
+        if (!can(["VIEW_HOLIDAY_ATTENDANCE", "APPROVE_HOLIDAY_ATTENDANCE"])) return null;
+        return n.ref_id ? `/hr-mgmt/leave-requests?tab=holiday-attendance&hid=${n.ref_id}` : "/hr-mgmt/leave-requests?tab=holiday-attendance";
+      }
+      return can(["VIEW_HOLIDAY", "CREATE_HOLIDAY", "UPDATE_HOLIDAY", "DELETE_HOLIDAY"]) ? "/hr-mgmt/yearly-holiday-calendar-list" : null;
+    },
+    actionTypes: ["HOL_ATT_SUBMITTED"],
+  },
 };
 
 const PAGE_SIZE = 30;
 
 const typeLabel = (type) =>
   String(type || "")
-    .replace(/^(ABS|BP|ADR|LEAVE|AGR|CAREER|INC|EBEAT)_/, "")
+    .replace(/^(ABS|BP|ADR|LEAVE|AGR|CAREER|INC|EBEAT|HOL)_/, "") // CHANGED (Package X): + HOL
     .replaceAll("_", " ")
     .toLowerCase();
 
 const ModuleInboxModal = ({ isOpen, onClose, category, onCountChange }) => {
   const cfg = INBOX_CATEGORIES[category] || null;
+  const { can } = usePermissions(); // NEW (Package X)
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -173,7 +196,9 @@ const ModuleInboxModal = ({ isOpen, onClose, category, onCountChange }) => {
   const open = async (item) => {
     await markRead(item);
     onClose();
-    navigate(cfg.route(item));
+    // CHANGED (Package X): a route may need the user's permissions; null = nothing to open
+    const to = cfg.route(item, can);
+    if (to) navigate(to);
   };
 
   const markAllRead = async () => {

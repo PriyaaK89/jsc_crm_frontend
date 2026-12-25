@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Box, Button, Flex, FormControl, FormLabel, Heading, Input, Select, SimpleGrid, Spinner, Table, Tbody, Td, Text, Th, Thead, Tr, useDisclosure, VStack, } from "@chakra-ui/react";
+import { Badge, Box, Button, Flex, FormControl, FormLabel, Heading, HStack, Input, Select, SimpleGrid, Spinner, Table, Tbody, Td, Text, Th, Thead, Tr, useDisclosure, useToast, VStack, } from "@chakra-ui/react";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import { Link } from "react-router-dom";
@@ -11,6 +11,35 @@ import ReceiptInvoice from "./Invoice/ReceiptInvoice";
 import DebitNoteInvoice from "./Invoice/DebitNoteInvoice";
 import JournalInvoice from "./Invoice/JournalInvoice";
 import ContraInvoice from "./Invoice/ContraInvoice";
+// NEW (Package X): statement download (PDF / Excel) + transaction type names
+import { downloadLedgerExcel, downloadLedgerPdf, TYPE_LABELS, typeLabel } from "./ledgerStatementExport";
+
+// NEW (Package X): date range presets. Financial year = 1 April .. 31 March (India).
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const presetRange = (preset) => {
+  const now = new Date();
+  const fyStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+  switch (preset) {
+    case "CURRENT_FY": return { from_date: `${fyStart}-04-01`, to_date: `${fyStart + 1}-03-31` };
+    case "PREVIOUS_FY": return { from_date: `${fyStart - 1}-04-01`, to_date: `${fyStart}-03-31` };
+    case "THIS_MONTH": return { from_date: ymd(new Date(now.getFullYear(), now.getMonth(), 1)), to_date: ymd(new Date(now.getFullYear(), now.getMonth() + 1, 0)) };
+    case "LAST_MONTH": return { from_date: ymd(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to_date: ymd(new Date(now.getFullYear(), now.getMonth(), 0)) };
+    case "ALL": return { from_date: "2000-01-01", to_date: ymd(now) };
+    default: return null; // CUSTOM: keep the dates the user typed
+  }
+};
+const RANGE_OPTIONS = [
+  ["CURRENT_FY", "Current Financial Year"],
+  ["PREVIOUS_FY", "Previous Financial Year"],
+  ["THIS_MONTH", "This Month"],
+  ["LAST_MONTH", "Last Month"],
+  ["ALL", "All Transactions"],
+  ["CUSTOM", "Custom Range"],
+];
+// the types the statement filter offers (the same codes the ledger stores)
+const TYPE_FILTER_OPTIONS = ["SALES", "PURCHASE", "CREDIT_NOTE", "DEBIT_NOTE", "RECEIPT", "PAYMENT", "JOURNAL", "CONTRA", "ADJUSTMENT"];
+const inr = (n) => Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const EXPORT_LIMIT = 100000; // statement = every matching row, not one page
 
 function PartyLedgerReport() {
   const [ledgerList, setLedgerList] = useState([]);
@@ -24,12 +53,16 @@ function PartyLedgerReport() {
   });
   const [filters, setFilters] = useState({
     ledger_id: "",
-    from_date: "",
-    to_date: "",
+    ...presetRange("CURRENT_FY"), // NEW (Package X): Current Financial Year by default (was empty)
     search: "",
+    transaction_type: "", // NEW (Package X): "" = all types
     page: 1,
     limit: 20,
   });
+  const [rangePreset, setRangePreset] = useState("CURRENT_FY"); // NEW (Package X)
+  const [exporting, setExporting] = useState(""); // NEW (Package X): "PDF" / "EXCEL" while downloading
+  const [loadedLedgerId, setLoadedLedgerId] = useState(""); // NEW (Package X): the report shown is for this party
+  const toast = useToast();
 
   const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
   const [selectedPaymentId, setSelectedPaymentId] = useState(null);
@@ -59,11 +92,23 @@ function PartyLedgerReport() {
     }
   };
 
-  const fetchPartyLedgerReport = async () => {
+  // NEW (Package X): only the parameters the API knows; transaction_type only when chosen
+  const queryParams = (f, extra = {}) => {
+    const p = { ledger_id: f.ledger_id, from_date: f.from_date, to_date: f.to_date, search: f.search, page: f.page, limit: f.limit, ...extra };
+    if (f.transaction_type) p.transaction_type = f.transaction_type;
+    return p;
+  };
+
+  const fetchPartyLedgerReport = async (override) => {
+    const f = { ...filters, ...(override || {}) }; // CHANGED (Package X): Apply Filters passes page 1 directly
+    if (!f.ledger_id || !f.from_date || !f.to_date) {
+      toast({ status: "warning", title: "Select a party and a date range", duration: 2500 });
+      return;
+    }
     try {
       setLoading(true);
       const response = await API.get(API_ENDPOINTS.GET_PARTY_LEDGER_REPORT, {
-        params: filters,
+        params: queryParams(f),
       });
       if (response.status === 200) {
         setReportData(response.data.data);
@@ -75,6 +120,7 @@ function PartyLedgerReport() {
             type: "Dr",
           },
         );
+        setLoadedLedgerId(String(f.ledger_id)); // NEW (Package X)
       }
     } catch (error) {
       console.log(error);
@@ -89,6 +135,52 @@ function PartyLedgerReport() {
       ...prev,
       [name]: value,
     }));
+    if (name === "from_date" || name === "to_date") setRangePreset("CUSTOM"); // NEW (Package X)
+  };
+
+  // NEW (Package X): date range preset
+  const handleRangePreset = (e) => {
+    const preset = e.target.value;
+    setRangePreset(preset);
+    const range = presetRange(preset);
+    if (range) setFilters((prev) => ({ ...prev, ...range }));
+  };
+
+  const applyFilters = () => {
+    setFilters((prev) => ({ ...prev, page: 1 }));
+    fetchPartyLedgerReport({ page: 1 });
+  };
+
+  const partyName = () =>
+    (ledgerList.find((l) => String(l.id) === String(filters.ledger_id)) || {}).ledger_name || "";
+
+  // NEW (Package X): statement = the complete history for the chosen filters (all pages)
+  const downloadStatement = async (format) => {
+    if (!filters.ledger_id || !filters.from_date || !filters.to_date) {
+      toast({ status: "warning", title: "Select a party and a date range first", duration: 2500 });
+      return;
+    }
+    try {
+      setExporting(format);
+      const response = await API.get(API_ENDPOINTS.GET_PARTY_LEDGER_REPORT, {
+        params: queryParams(filters, { page: 1, limit: EXPORT_LIMIT }),
+      });
+      const report = response.data || {};
+      const meta = {
+        partyName: partyName() || report.ledger?.ledger_name || "",
+        fromDate: filters.from_date,
+        toDate: filters.to_date,
+        typeText: filters.transaction_type ? typeLabel(filters.transaction_type) : "",
+        search: filters.search,
+      };
+      if (format === "PDF") downloadLedgerPdf(report, meta);
+      else await downloadLedgerExcel(report, meta);
+    } catch (error) {
+      console.log(error);
+      toast({ status: "error", title: "Could not download the statement", description: error?.response?.data?.message || error.message, duration: 3500 });
+    } finally {
+      setExporting("");
+    }
   };
 
   const handlePageChange = (newPage) => {
@@ -159,6 +251,7 @@ function PartyLedgerReport() {
       </Heading>
 
       <Box bg="white" p={5} borderRadius="md" boxShadow="sm" border="1px solid #dbdbdb">
+        <Text fontWeight="600" color="gray.700" mb={4}>Filters</Text>
         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={5}>
           <FormControl>
             <FormLabel>Select Party</FormLabel>
@@ -173,6 +266,23 @@ function PartyLedgerReport() {
             </Select>
           </FormControl>
 
+          {/* NEW (Package X): date range preset */}
+          <FormControl>
+            <FormLabel>Date Range</FormLabel>
+            <Select name="range_preset" height="40px" fontSize="14px" value={rangePreset} onChange={handleRangePreset}>
+              {RANGE_OPTIONS.map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
+            </Select>
+          </FormControl>
+
+          {/* NEW (Package X): transaction type */}
+          <FormControl>
+            <FormLabel>Transaction Type</FormLabel>
+            <Select name="transaction_type" height="40px" fontSize="14px" value={filters.transaction_type} onChange={handleChange}>
+              <option value="">All</option>
+              {TYPE_FILTER_OPTIONS.map((t) => (<option key={t} value={t}>{TYPE_LABELS[t]}</option>))}
+            </Select>
+          </FormControl>
+
           <FormControl>
             <FormLabel>From Date</FormLabel>
             <Input type="date" name="from_date" value={filters.from_date} onChange={handleChange} height="40px"/>
@@ -183,26 +293,55 @@ function PartyLedgerReport() {
             <Input type="date" name="to_date" value={filters.to_date} height="40px" onChange={handleChange}/>
           </FormControl>
 
+          {/* NEW (Package X): invoice / voucher number (same search the table box uses) */}
+          <FormControl>
+            <FormLabel>Invoice / Voucher No.</FormLabel>
+            <Input placeholder="Search invoice / voucher no." name="search" value={filters.search} onChange={handleChange} height="40px"
+              onKeyDown={(e) => { if (e.key === "Enter") applyFilters(); }} />
+          </FormControl>
+
         </SimpleGrid>
 
         {/* BUTTONS */}
-        <Flex justify="flex-end" mt={5} gap={3}>
+        <Flex justify="flex-end" mt={5} gap={3} wrap="wrap">
           <Button
             colorScheme="blue"
             fontSize="12px" height="34px"
             fontWeight="500"
-            onClick={() => {
-              setFilters((prev) => ({
-                ...prev,
-                page: 1,
-              }));
-
-              fetchPartyLedgerReport();
-            }}>
-            SEARCH
+            onClick={applyFilters}>
+            APPLY FILTERS
+          </Button>
+          {/* NEW (Package X): complete statement downloads */}
+          <Button colorScheme="red" variant="outline" fontSize="12px" height="34px" fontWeight="500"
+            isLoading={exporting === "PDF"} isDisabled={!!exporting} onClick={() => downloadStatement("PDF")}>
+            PDF
+          </Button>
+          <Button colorScheme="green" variant="outline" fontSize="12px" height="34px" fontWeight="500"
+            isLoading={exporting === "EXCEL"} isDisabled={!!exporting} onClick={() => downloadStatement("EXCEL")}>
+            EXCEL
           </Button>
         </Flex>
       </Box>
+
+      {/* NEW (Package X): opening / closing summary before the transaction history */}
+      {loadedLedgerId && !loading && (
+        <Box mt={6} bg="white" p={4} borderRadius="md" boxShadow="sm" border="1px solid #dbdbdb">
+          <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
+            <Box>
+              <Text fontWeight="600" color="gray.700">Transaction History{partyName() ? ` - ${partyName()}` : ""}</Text>
+              <HStack spacing={4} mt={1} fontSize="13px" color="gray.600" wrap="wrap">
+                <Text>Opening: <Text as="span" fontWeight="600" color={openingBalance?.type === "Cr" ? "green.600" : "red.500"}>₹{inr(openingBalance?.amount)} {openingBalance?.type}</Text></Text>
+                <Text>·</Text>
+                <Text>Closing: <Text as="span" fontWeight="600" color={totals.closing_type === "Cr" ? "green.600" : "red.500"}>₹{inr(totals.closing_balance)} {totals.closing_type}</Text></Text>
+                {filters.transaction_type && (<><Text>·</Text><Text>Type: {typeLabel(filters.transaction_type)}</Text></>)}
+              </HStack>
+            </Box>
+            <Badge colorScheme="blue" fontSize="12px" px={3} py={1} borderRadius="full">
+              {Number(pagination.total_records || 0)} entries
+            </Badge>
+          </Flex>
+        </Box>
+      )}
 
       <Box mt={6} bg="white" borderRadius="md" p={5} boxShadow="sm" overflowX="auto">
         {loading ? (

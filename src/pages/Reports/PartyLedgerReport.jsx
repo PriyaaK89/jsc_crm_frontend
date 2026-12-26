@@ -13,6 +13,7 @@ import JournalInvoice from "./Invoice/JournalInvoice";
 import ContraInvoice from "./Invoice/ContraInvoice";
 // NEW (Package X): statement download (PDF / Excel) + transaction type names
 import { downloadLedgerExcel, downloadLedgerPdf, TYPE_LABELS, typeLabel } from "./ledgerStatementExport";
+import LedgerExportDialog from "./LedgerExportDialog"; // NEW (Package Y): Tally-style export options
 
 // NEW (Package X): date range presets. Financial year = 1 April .. 31 March (India).
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -154,8 +155,19 @@ function PartyLedgerReport() {
   const partyName = () =>
     (ledgerList.find((l) => String(l.id) === String(filters.ledger_id)) || {}).ledger_name || "";
 
+  // NEW (Package Y): PDF / EXCEL open the Export Ledger dialog (format, page, details)
+  const [exportDialog, setExportDialog] = useState(null); // null | "PDF" | "EXCEL"
+  const openExportDialog = (format) => {
+    if (!filters.ledger_id || !filters.from_date || !filters.to_date) {
+      toast({ status: "warning", title: "Select a party and a date range first", duration: 2500 });
+      return;
+    }
+    setExportDialog(format);
+  };
+
   // NEW (Package X): statement = the complete history for the chosen filters (all pages)
-  const downloadStatement = async (format) => {
+  // CHANGED (Package Y): with item lines / narration / party details and the dialog's options
+  const downloadStatement = async (format, options) => {
     if (!filters.ledger_id || !filters.from_date || !filters.to_date) {
       toast({ status: "warning", title: "Select a party and a date range first", duration: 2500 });
       return;
@@ -163,7 +175,7 @@ function PartyLedgerReport() {
     try {
       setExporting(format);
       const response = await API.get(API_ENDPOINTS.GET_PARTY_LEDGER_REPORT, {
-        params: queryParams(filters, { page: 1, limit: EXPORT_LIMIT }),
+        params: queryParams(filters, { page: 1, limit: EXPORT_LIMIT, include_details: 1 }),
       });
       const report = response.data || {};
       const meta = {
@@ -173,8 +185,9 @@ function PartyLedgerReport() {
         typeText: filters.transaction_type ? typeLabel(filters.transaction_type) : "",
         search: filters.search,
       };
-      if (format === "PDF") downloadLedgerPdf(report, meta);
+      if (format === "PDF") await downloadLedgerPdf(report, meta, options);
       else await downloadLedgerExcel(report, meta);
+      setExportDialog(null);
     } catch (error) {
       console.log(error);
       toast({ status: "error", title: "Could not download the statement", description: error?.response?.data?.message || error.message, duration: 3500 });
@@ -313,15 +326,26 @@ function PartyLedgerReport() {
           </Button>
           {/* NEW (Package X): complete statement downloads */}
           <Button colorScheme="red" variant="outline" fontSize="12px" height="34px" fontWeight="500"
-            isLoading={exporting === "PDF"} isDisabled={!!exporting} onClick={() => downloadStatement("PDF")}>
+            isLoading={exporting === "PDF"} isDisabled={!!exporting} onClick={() => openExportDialog("PDF")}>
             PDF
           </Button>
           <Button colorScheme="green" variant="outline" fontSize="12px" height="34px" fontWeight="500"
-            isLoading={exporting === "EXCEL"} isDisabled={!!exporting} onClick={() => downloadStatement("EXCEL")}>
+            isLoading={exporting === "EXCEL"} isDisabled={!!exporting} onClick={() => openExportDialog("EXCEL")}>
             EXCEL
           </Button>
         </Flex>
       </Box>
+
+      {/* NEW (Package Y): Export Ledger dialog */}
+      <LedgerExportDialog
+        isOpen={!!exportDialog}
+        initialFormat={exportDialog || "PDF"}
+        onClose={() => setExportDialog(null)}
+        partyName={partyName()}
+        period={filters.from_date && filters.to_date ? `${filters.from_date.split("-").reverse().join("-")} to ${filters.to_date.split("-").reverse().join("-")}` : ""}
+        busy={!!exporting}
+        onExport={(format, options) => downloadStatement(format, options)}
+      />
 
       {/* NEW (Package X): opening / closing summary before the transaction history */}
       {loadedLedgerId && !loading && (

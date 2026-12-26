@@ -392,15 +392,34 @@ const GenerateCreditNote = ({ salesLedger }) => {
     });
   }, []);
 
+  // ─── Original invoice is optional ─────────────────────────────────────────
+  // Clears the invoice and starts with one blank row for manual entry
+  const clearInvoice = (ledgerId = customerLedgerId) => {
+    setOriginalSaleId("");
+    setOriginalInvoiceNo("");
+    setSelectedInvoice(null);
+    setInvoiceSearchQuery("");
+    setShowInvoiceDropdown(false);
+    setBillReferences([]);
+    setBillRefRows([emptyBillRef()]);
+    const rows = ledgerId ? [emptyItem()] : [];
+    setItems(rows);
+    recalcTotals(rows);
+    setShowItemsTable(!!ledgerId);
+  };
+
+  const closeInvoiceDropdown = () => {
+    setShowInvoiceDropdown(false);
+    setInvoiceSearchQuery(
+      originalSaleId ? selectedInvoice?.voucher_no || String(originalSaleId) : ""
+    );
+  };
+
   // ─── Customer select ──────────────────────────────────────────────────────
   const handleCustomerSelect = async (ledgerId) => {
     setCustomerLedgerId(ledgerId);
-    setOriginalSaleId("");
-    setOriginalInvoiceNo("");
-    setInvoiceSearchQuery("");
-    setShowItemsTable(false);
-    setItems([]);
-    recalcTotals([]);
+    setInvoiceSearchList([]);
+    clearInvoice(ledgerId);
 
     if (!ledgerId) {
       setCustomerInfo({
@@ -443,6 +462,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
     setOriginalSaleId(sale.id);
     setInvoiceSearchQuery(sale.voucher_no || sale.reference_no || String(sale.id));
     setShowInvoiceDropdown(false);
+    setBillRefRows([emptyBillRef()]); // drop adjustments of a previous invoice
 
     // setOriginalSaleId(sale.id);
     // setOriginalInvoiceNo(sale.voucher_no || sale.reference_no || sale.id);
@@ -480,6 +500,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
     } catch (e) {
       console.error("fetch sale items error:", e);
       setItems([emptyItem()]);
+      recalcTotals([]);
     }
 
     // Fetch bill references for this sale
@@ -510,7 +531,8 @@ const GenerateCreditNote = ({ salesLedger }) => {
       const details = await fetchStockItemDetailsByID(stockItemId);
       if (!details) return;
 
-      const gstDuty = details.rate_of_duty || 0;
+      const gstDuty = Number(details.rate_of_duty || 0);
+      const isInterState = false; // TODO: use the same logic as the Sales screen
       const newItem = {
         ...emptyItem(),
         stock_item_id: stockItemId,
@@ -522,9 +544,9 @@ const GenerateCreditNote = ({ salesLedger }) => {
         alt_unit_qty: details.alt_unit_qty || "",
         gst_applicable: details.gst_applicable || 0,
         rate_of_duty: gstDuty,
-        igst_percent: gstDuty,
-        cgst_percent: gstDuty / 2,
-        sgst_percent: gstDuty / 2,
+        igst_percent: isInterState ? gstDuty : 0,
+        cgst_percent: isInterState ? 0 : gstDuty / 2,
+        sgst_percent: isInterState ? 0 : gstDuty / 2,
       };
 
       const computed = computeItemAmounts(newItem);
@@ -653,10 +675,6 @@ const GenerateCreditNote = ({ salesLedger }) => {
   const handleSave = async () => {
     if (!customerLedgerId) {
       toast({ description: "Please select Party A/c Name!", status: "error", duration: 2000 });
-      return;
-    }
-    if (!originalSaleId) {
-      toast({ description: "Please select Original Invoice!", status: "error", duration: 2000 });
       return;
     }
     if (!creditNoteDate) {
@@ -894,6 +912,9 @@ const GenerateCreditNote = ({ salesLedger }) => {
     setOriginalSaleId("");
     setOriginalInvoiceNo("");
     setInvoiceSearchQuery("");
+    setSelectedInvoice(null);
+    setInvoiceSearchList([]);
+    setBillReferences([]);
     setAssignEmployee("");
     setEmployeeUnderId("");
     setNarration("");
@@ -1013,9 +1034,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
 
             {/* Original Invoice No. */}
             <GridItem>
-              <Text {...labelStyle} color="#c0392b">
-                Original Invoice No. <Text as="span" color="red.500">*</Text>
-              </Text>
+              <Text {...labelStyle}>Original Invoice No. (Optional)</Text>
               <Box position="relative">
                 <Input
                   value={invoiceSearchQuery}
@@ -1041,6 +1060,16 @@ const GenerateCreditNote = ({ salesLedger }) => {
                     w="100%"
                     top="42px"
                   >
+                    <Box
+                      px={3}
+                      py={2}
+                      fontSize="12px"
+                      cursor="pointer"
+                      _hover={{ bg: "#f0f4f0" }}
+                      onClick={() => (originalSaleId ? clearInvoice() : closeInvoiceDropdown())}
+                    >
+                      No invoice (direct credit note)
+                    </Box>
                     {invoiceSearchList
                       .filter((s) =>
                         !invoiceSearchQuery ||
@@ -1073,7 +1102,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
                   position="fixed"
                   inset={0}
                   zIndex={998}
-                  onClick={() => setShowInvoiceDropdown(false)}
+                  onClick={closeInvoiceDropdown}
                 />
               )}
             </GridItem>
@@ -1275,7 +1304,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
           </Grid>
         </Box>
 
-        {/* ── Section 5: Items Table (shown after invoice selected) ── */}
+        {/* ── Section 5: Items Table (shown after party selected) ── */}
         {showItemsTable && (
           <Box {...sectionStyle} overflowX="auto">
             <Flex
@@ -1484,7 +1513,11 @@ const GenerateCreditNote = ({ salesLedger }) => {
                     <Td {...tdStyle}>
                       <Input
                         {...readonlyInputStyle}
-                        value={Number(item.igst_amount || 0).toFixed(2)}
+                        value={(
+                          Number(item.igst_amount || 0) +
+                          Number(item.cgst_amount || 0) +
+                          Number(item.sgst_amount || 0)
+                        ).toFixed(2)}
                         readOnly
                         textAlign="right"
                         minW="60px"

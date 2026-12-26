@@ -1,10 +1,17 @@
-// pages/Reports/ledgerStatementExport.js — NEW (Package X, Dec 2026)
-// Party Ledger statement: PDF (jsPDF, already used by the CRM) and Excel (ExcelJS + file-saver,
-// as in EmpSalaryReport). Input = the /get-party-ledger-report response for the WHOLE filter
-// (page 1, every row). The PDF table is drawn with jsPDF only (no autotable plugin needed).
+// pages/Reports/ledgerStatementExport.js — NEW (Package X), REWRITTEN (Package Y, Dec 2026)
+// Party Ledger statement in the style of Tally's "Ledger Account":
+//   PDF  (jsPDF): company logo + name + address, party block, period, Date / Particulars /
+//         Vch Type / Vch No. / Debit / Credit / Balance, item lines and narration under each
+//         voucher, Current Total + Closing Balance, page numbers. What appears is chosen in the
+//         Export Ledger dialog (options below); A4 portrait or landscape.
+//   Excel (ExcelJS + file-saver): logo + company header, party block, and EVERY detail
+//         (voucher rows + item rows with qty / unit / rate / amount + narration), real numbers.
+// Input = the /get-party-ledger-report response for the whole filter with include_details=1
+// (page 1, every row: ledger, party, opening_balance, totals, data[].items, data[].narration).
 import jsPDF from "jspdf";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
+import companyLogo from "../../assets/images/jsc_logo_.png";
 
 export const TYPE_LABELS = {
   OPENING: "Opening",
@@ -20,195 +27,506 @@ export const TYPE_LABELS = {
 };
 export const typeLabel = (t) => TYPE_LABELS[String(t || "").toUpperCase()] || String(t || "-");
 
+// the company block printed on the vouchers (same text as the APK / CRM invoices)
+export const COMPANY = {
+  name: "JAMIDARA SEEDS CORPORATION",
+  lines: [
+    "P.B. Road Rane Bannure Distric-HAVERI, KARNATAKA",
+    "REG. ADD. 73, GANESH NAGAR-MURLIPURA JAIPUR",
+    "Phone: +91 9414429966  ·  Email: jamidaraseedscorporation@gmail.com",
+    "GSTIN: 08AANFJ6936B1Z7  ·  State: Rajasthan",
+  ],
+};
+
+// the Export Ledger dialog's choices (Tally-like); all on by default
+export const DEFAULT_EXPORT_OPTIONS = {
+  orientation: "portrait", // "portrait" | "landscape" (A4)
+  showPartyAddress: true,
+  showVoucherNumbers: true,
+  showInventory: true,
+  showNarrations: true,
+  showRunningBalance: true,
+  includeOpeningBalance: true,
+};
+
+// app theme (APK AppColors)
+const C = {
+  green900: [14, 47, 33],
+  green700: [24, 107, 69],
+  green100: [225, 245, 233],
+  green050: [240, 251, 244],
+  gold500: [239, 180, 49],
+  gold100: [251, 239, 210],
+  ink: [28, 42, 34],
+  slate600: [87, 99, 94],
+  line: [228, 224, 208],
+};
+const hex = (rgb) => rgb.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+
 const money = (n) =>
   Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const qtyText = (n) => Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 3 });
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dmy = (v) => {
   const s = String(v || "").slice(0, 10);
   const [y, m, d] = s.split("-");
   return y && m && d ? `${d}-${m}-${y}` : s || "-";
 };
+const tallyDate = (v) => {
+  const s = String(v || "").slice(0, 10);
+  const [y, m, d] = s.split("-");
+  return y && m && d ? `${Number(d)}-${MONTHS[Number(m) - 1]}-${y}` : s;
+};
 const safeName = (s) => String(s || "party").replace(/[^A-Za-z0-9 _.-]+/g, "").trim().replace(/\s+/g, "_") || "party";
 const fileBase = (meta) => `Ledger_Statement_${safeName(meta.partyName)}_${meta.fromDate}_to_${meta.toDate}`;
+const balText = (amount, type) => `${money(amount)} ${type || ""}`.trim();
 
-// rows for both formats: opening balance first, then every transaction
+// logo as data URL (cached); null when it cannot be read - the export then goes on without it
+let logoCache;
+const loadLogo = async () => {
+  if (logoCache !== undefined) return logoCache;
+  try {
+    const blob = await (await fetch(companyLogo)).blob();
+    const dataUrl = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+    const size = await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve({ w: img.naturalWidth || 436, h: img.naturalHeight || 141 });
+      img.onerror = () => resolve({ w: 436, h: 141 });
+      img.src = dataUrl;
+    });
+    logoCache = { dataUrl, base64: String(dataUrl).split(",")[1], ...size };
+  } catch (e) {
+    logoCache = null;
+  }
+  return logoCache;
+};
+
+// the statement lines: opening, vouchers (with items / narration), shared by PDF and Excel
 export const statementRows = (report, meta) => {
   const opening = report.opening_balance || { amount: 0, type: "Cr" };
   const rows = [
     {
-      date: dmy(meta.fromDate),
+      kind: "opening",
+      date: tallyDate(meta.fromDate),
       particulars: "Opening Balance",
-      type: "Opening",
-      voucher: "-",
+      type: "",
+      voucher: "",
       debit: opening.type === "Dr" ? Number(opening.amount || 0) : 0,
       credit: opening.type === "Cr" ? Number(opening.amount || 0) : 0,
-      balance: `${money(opening.amount)} ${opening.type || ""}`.trim(),
-      opening: true,
+      balance: balText(opening.amount, opening.type),
+      items: [],
+      narration: null,
     },
   ];
   for (const r of report.data || []) {
     rows.push({
-      date: dmy(r.transaction_date),
+      kind: "voucher",
+      date: tallyDate(r.transaction_date),
       particulars: r.purchase_ledger_name || r.particulars || "-",
       type: typeLabel(r.transaction_type),
-      voucher: r.voucher_no || "-",
+      voucher: r.voucher_no || "",
       debit: Number(r.debit || 0),
       credit: Number(r.credit || 0),
-      balance: `${money(r.balance)} ${r.balance_type || ""}`.trim(),
+      balance: balText(r.balance, r.balance_type),
+      items: Array.isArray(r.items) ? r.items : [],
+      narration: r.narration || null,
     });
   }
   return rows;
 };
 
-const headerLines = (report, meta) => {
-  const t = report.totals || {};
+const partyLines = (report, meta, withAddress) => {
   const ledger = report.ledger || {};
-  return {
-    title: "Party Ledger Statement",
-    party: meta.partyName || ledger.ledger_name || "",
-    period: `Period: ${dmy(meta.fromDate)} to ${dmy(meta.toDate)}`,
-    filter: meta.typeText ? `Transaction type: ${meta.typeText}` : "",
-    search: meta.search ? `Voucher search: ${meta.search}` : "",
-    totals: `Total Debit: ${money(t.total_debit)}    Total Credit: ${money(t.total_credit)}    Closing Balance: ${money(t.closing_balance)} ${t.closing_type || ""}`,
-  };
+  const party = report.party || {};
+  const lines = [];
+  if (withAddress) {
+    if (party.firm_name && party.firm_name !== (meta.partyName || ledger.ledger_name)) lines.push(party.firm_name);
+    const addr = [party.address, ledger.location, ledger.state].filter((x) => x && String(x).trim()).join(", ");
+    if (addr) lines.push(addr);
+    const ids = [ledger.gst_no ? `GSTIN: ${ledger.gst_no}` : "", party.contact ? `Mobile: ${party.contact}` : ""].filter(Boolean);
+    if (ids.length) lines.push(ids.join("   ·   "));
+  }
+  return lines;
 };
 
-// ------------------------------------------------------------------ PDF
-export const downloadLedgerPdf = (report, meta) => {
-  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+const filterText = (meta) =>
+  [meta.typeText ? `Type: ${meta.typeText}` : "", meta.search ? `Voucher search: ${meta.search}` : ""].filter(Boolean).join("   ·   ");
+
+// =====================================================================================
+// PDF
+// =====================================================================================
+export const downloadLedgerPdf = async (report, meta, options = {}) => {
+  const o = { ...DEFAULT_EXPORT_OPTIONS, ...options };
+  const doc = new jsPDF({ orientation: o.orientation === "landscape" ? "landscape" : "portrait", unit: "mm", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
   const M = 10;
-  const cols = [
-    { key: "date", label: "Date", w: 24 },
-    { key: "particulars", label: "Particulars", w: 78 },
-    { key: "type", label: "Type", w: 26 },
-    { key: "voucher", label: "Voucher No", w: 38 },
-    { key: "debit", label: "Debit", w: 34, right: true, money: true },
-    { key: "credit", label: "Credit", w: 34, right: true, money: true },
-    { key: "balance", label: "Balance", w: 43, right: true },
+  const usable = W - 2 * M;
+  const logo = await loadLogo();
+  const totals = report.totals || {};
+  const ledgerName = meta.partyName || report.ledger?.ledger_name || "";
+
+  // columns (relative widths, scaled to the page); unticked options drop their column
+  const defs = [
+    { key: "date", label: "Date", w: 20 },
+    { key: "particulars", label: "Particulars", w: 62, grow: true },
+    { key: "type", label: "Vch Type", w: 20 },
+    ...(o.showVoucherNumbers ? [{ key: "voucher", label: "Vch No.", w: 24 }] : []),
+    { key: "debit", label: "Debit", w: 23, right: true, money: true },
+    { key: "credit", label: "Credit", w: 23, right: true, money: true },
+    ...(o.showRunningBalance ? [{ key: "balance", label: "Balance", w: 27, right: true }] : []),
   ];
-  const h = headerLines(report, meta);
-  const rows = statementRows(report, meta);
-  let y = M;
-  let page = 1;
-
-  const drawHeader = (first) => {
-    if (first) {
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(14);
-      doc.text(h.title, M, y + 5);
-      doc.setFontSize(11);
-      doc.text(h.party, M, y + 11);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      doc.text([h.period, h.filter, h.search].filter(Boolean).join("     "), M, y + 16);
-      doc.text(`Generated: ${new Date().toLocaleString("en-IN")}`, W - M, y + 5, { align: "right" });
-      y += 21;
-    }
-    doc.setFillColor(237, 242, 247);
-    doc.rect(M, y, W - 2 * M, 7, "F");
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.5);
-    let x = M;
-    for (const c of cols) {
-      doc.text(c.label, c.right ? x + c.w - 2 : x + 2, y + 4.8, { align: c.right ? "right" : "left" });
-      x += c.w;
-    }
-    y += 7;
-    doc.setFont("helvetica", "normal");
-  };
-  const footer = () => {
-    doc.setFontSize(8);
-    doc.setTextColor(120);
-    doc.text(`Page ${page}`, W - M, H - 5, { align: "right" });
-    doc.setTextColor(0);
-  };
-
-  drawHeader(true);
-  for (const r of rows) {
-    const lines = doc.splitTextToSize(String(r.particulars), cols[1].w - 4);
-    const rowH = Math.max(6, lines.length * 3.8 + 2.2);
-    if (y + rowH > H - 22) {
-      footer();
-      doc.addPage();
-      page += 1;
-      y = M;
-      drawHeader(false);
-    }
-    if (r.opening) {
-      doc.setFillColor(247, 250, 252);
-      doc.rect(M, y, W - 2 * M, rowH, "F");
-      doc.setFont("helvetica", "bold");
-    }
-    doc.setFontSize(8.5);
-    let x = M;
-    for (const c of cols) {
-      let v = r[c.key];
-      if (c.money) v = Number(v) > 0 ? money(v) : "-";
-      if (c.key === "particulars") doc.text(lines, x + 2, y + 4);
-      else doc.text(String(v), c.right ? x + c.w - 2 : x + 2, y + 4, { align: c.right ? "right" : "left" });
-      x += c.w;
-    }
-    doc.setFont("helvetica", "normal");
-    doc.setDrawColor(226, 232, 240);
-    doc.line(M, y + rowH, W - M, y + rowH);
-    y += rowH;
+  const fixed = defs.filter((d) => !d.grow).reduce((s, d) => s + d.w, 0);
+  const grow = defs.find((d) => d.grow);
+  grow.w = Math.max(40, usable - fixed);
+  const scale = usable / defs.reduce((s, d) => s + d.w, 0);
+  let x = M;
+  for (const d of defs) {
+    d.x = x;
+    d.w *= scale;
+    x += d.w;
   }
-  if (y > H - 22) {
-    footer();
+  const col = (k) => defs.find((d) => d.key === k);
+  // item / narration lines span Particulars .. last column before Debit
+  const spanStart = col("particulars").x;
+  const spanEnd = col("debit").x;
+
+  let y = M;
+  const setText = (size, bold = false, color = C.ink, italic = false) => {
+    doc.setFont("helvetica", bold ? (italic ? "bolditalic" : "bold") : italic ? "italic" : "normal");
+    doc.setFontSize(size);
+    doc.setTextColor(...color);
+  };
+
+  const drawCompanyHeader = () => {
+    const logoH = 14;
+    let textX = M;
+    if (logo) {
+      const lw = Math.min(46, (logo.w / logo.h) * logoH);
+      try {
+        doc.addImage(logo.dataUrl, "PNG", M, y, lw, logoH);
+        textX = M + lw + 6;
+      } catch (e) {
+        textX = M;
+      }
+    }
+    setText(13, true, C.green900);
+    doc.text(COMPANY.name, W - M, y + 4.5, { align: "right" });
+    setText(7.5, false, C.slate600);
+    COMPANY.lines.forEach((l, i) => doc.text(l, W - M, y + 8.6 + i * 3.4, { align: "right" }));
+    y += Math.max(logoH, 8.6 + COMPANY.lines.length * 3.4) + 2;
+    if (textX === M && !logo) y += 0;
+    doc.setDrawColor(...C.gold500);
+    doc.setLineWidth(0.8);
+    doc.line(M, y, W - M, y);
+    doc.setLineWidth(0.2);
+    y += 6;
+
+    setText(12, true, C.green900);
+    doc.text("Ledger Account", W / 2, y, { align: "center" });
+    y += 6;
+
+    // party block (left) + period (right)
+    setText(11, true, C.ink);
+    doc.text(ledgerName, M, y);
+    setText(9, true, C.green700);
+    doc.text(`${tallyDate(meta.fromDate)} to ${tallyDate(meta.toDate)}`, W - M, y, { align: "right" });
+    y += 4.4;
+    setText(8.2, false, C.slate600);
+    for (const l of partyLines(report, meta, o.showPartyAddress)) {
+      const wrapped = doc.splitTextToSize(l, usable * 0.7);
+      doc.text(wrapped, M, y);
+      y += wrapped.length * 3.6;
+    }
+    const ft = filterText(meta);
+    if (ft) {
+      doc.text(ft, W - M, y - 0.2, { align: "right" });
+    }
+    y += 2;
+  };
+
+  const drawTableHeader = () => {
+    doc.setFillColor(...C.green900);
+    doc.rect(M, y, usable, 7.2, "F");
+    setText(8.5, true, [255, 255, 255]);
+    for (const d of defs) {
+      doc.text(d.label, d.right ? d.x + d.w - 1.8 : d.x + 1.8, y + 4.8, { align: d.right ? "right" : "left" });
+    }
+    y += 7.2;
+  };
+
+  let page = 1;
+  const pageBreak = (need) => {
+    if (y + need <= H - 16) return;
     doc.addPage();
     page += 1;
     y = M;
+    setText(8, true, C.green900);
+    doc.text(`${COMPANY.name}  ·  Ledger: ${ledgerName}  ·  ${tallyDate(meta.fromDate)} to ${tallyDate(meta.toDate)}`, M, y + 3);
+    y += 6;
+    drawTableHeader();
+  };
+
+  drawCompanyHeader();
+  drawTableHeader();
+
+  const rows = statementRows(report, meta).filter((r) => r.kind !== "opening" || o.includeOpeningBalance);
+  let zebra = false;
+  for (const r of rows) {
+    const partLines = doc.splitTextToSize(String(r.particulars), col("particulars").w - 3.6);
+    const mainH = Math.max(6, partLines.length * 3.7 + 2.4);
+    const items = o.showInventory ? r.items : [];
+    const narr = o.showNarrations && r.narration ? doc.splitTextToSize(`Narration: ${r.narration}`, spanEnd - spanStart - 8) : [];
+    const subH = items.length * 4.2 + narr.length * 3.6 + (items.length || narr.length ? 1.4 : 0);
+    pageBreak(mainH + Math.min(subH, 40));
+
+    const blockH = mainH + subH;
+    if (r.kind === "opening") {
+      doc.setFillColor(...C.gold100);
+      doc.rect(M, y, usable, blockH, "F");
+    } else if (zebra) {
+      doc.setFillColor(...C.green050);
+      doc.rect(M, y, usable, Math.min(blockH, H - 16 - y), "F");
+    }
+    zebra = r.kind === "opening" ? false : !zebra;
+
+    const bold = r.kind === "opening";
+    setText(8.4, bold, C.ink);
+    for (const d of defs) {
+      let v = r[d.key];
+      if (d.key === "particulars") {
+        setText(8.4, true, C.ink);
+        doc.text(partLines, d.x + 1.8, y + 4);
+        setText(8.4, bold, C.ink);
+        continue;
+      }
+      if (d.money) v = Number(v) > 0 ? money(v) : "";
+      doc.text(String(v ?? ""), d.right ? d.x + d.w - 1.8 : d.x + 1.8, y + 4, { align: d.right ? "right" : "left" });
+    }
+    y += mainH;
+
+    // item lines: name (left) ... qty unit x rate = amount (right), Tally's inventory style
+    for (const it of items) {
+      pageBreak(4.2);
+      setText(7.6, false, C.slate600, true);
+      const right = `${qtyText(it.qty)} ${it.unit || ""}  @ ${money(it.rate)}  = ${money(it.amount)}`;
+      const rightW = doc.getTextWidth(right);
+      const name = doc.splitTextToSize(`•  ${it.item_name || "-"}`, Math.max(20, spanEnd - spanStart - rightW - 10))[0];
+      doc.text(name, spanStart + 5, y + 2.9);
+      doc.text(right, spanEnd - 1.8, y + 2.9, { align: "right" });
+      y += 4.2;
+    }
+    if (narr.length) {
+      pageBreak(narr.length * 3.6);
+      setText(7.6, false, C.slate600, true);
+      doc.text(narr, spanStart + 5, y + 2.8);
+      y += narr.length * 3.6;
+    }
+    if (items.length || narr.length) y += 1.4;
+    doc.setDrawColor(...C.line);
+    doc.line(M, y, W - M, y);
   }
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.5);
-  doc.text(h.totals, W - M, y + 8, { align: "right" });
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.text(`${rows.length - 1} transaction(s). Amounts in Rs.`, M, y + 8);
-  footer();
+
+  // totals (Tally: Current Total / Closing Balance)
+  pageBreak(16);
+  y += 1.5;
+  const dr = col("debit");
+  const cr = col("credit");
+  const openingRow = rows.find((r) => r.kind === "opening");
+  const totalDr = Number(totals.total_debit || 0) + (openingRow ? openingRow.debit : 0);
+  const totalCr = Number(totals.total_credit || 0) + (openingRow ? openingRow.credit : 0);
+  doc.setDrawColor(...C.green900);
+  doc.setLineWidth(0.4);
+  doc.line(dr.x, y, cr.x + cr.w, y);
+  doc.setLineWidth(0.2);
+  setText(8.8, true, C.ink);
+  doc.text("Current Total", dr.x - 3, y + 4.6, { align: "right" });
+  doc.text(money(totalDr), dr.x + dr.w - 1.8, y + 4.6, { align: "right" });
+  doc.text(money(totalCr), cr.x + cr.w - 1.8, y + 4.6, { align: "right" });
+  y += 6.4;
+  const closingType = totals.closing_type || "";
+  const closingAmt = Number(totals.closing_balance || 0);
+  setText(9.2, true, C.green900);
+  doc.text("Closing Balance", dr.x - 3, y + 4.6, { align: "right" });
+  doc.text(money(closingAmt), (closingType === "Dr" ? dr : cr).x + (closingType === "Dr" ? dr : cr).w - 1.8, y + 4.6, { align: "right" });
+  doc.text(closingType, (closingType === "Dr" ? dr : cr).x + 1.5, y + 4.6);
+  y += 7;
+  setText(7.5, false, C.slate600);
+  doc.text(`${rows.filter((r) => r.kind === "voucher").length} voucher(s). Amounts in Rs.`, M, y);
+
+  // footer on every page
+  const pages = doc.internal.getNumberOfPages();
+  const stamp = new Date().toLocaleString("en-IN");
+  for (let i = 1; i <= pages; i += 1) {
+    doc.setPage(i);
+    doc.setDrawColor(...C.line);
+    doc.line(M, H - 10, W - M, H - 10);
+    setText(7, false, C.slate600);
+    doc.text(`${COMPANY.name}  ·  Generated on ${stamp}`, M, H - 6);
+    doc.text(`Page ${i} of ${pages}`, W - M, H - 6, { align: "right" });
+  }
   doc.save(`${fileBase(meta)}.pdf`);
 };
 
-// ------------------------------------------------------------------ Excel
+// =====================================================================================
+// Excel (always every detail)
+// =====================================================================================
 export const downloadLedgerExcel = async (report, meta) => {
-  const h = headerLines(report, meta);
   const rows = statementRows(report, meta);
+  const totals = report.totals || {};
+  const ledgerName = meta.partyName || report.ledger?.ledger_name || "";
+  const logo = await loadLogo();
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet("Statement");
-  ws.columns = [
-    { key: "date", width: 13 },
-    { key: "particulars", width: 42 },
-    { key: "type", width: 14 },
-    { key: "voucher", width: 22 },
-    { key: "debit", width: 16 },
-    { key: "credit", width: 16 },
-    { key: "balance", width: 20 },
-  ];
-  ws.addRow([h.title]).font = { bold: true, size: 14 };
-  ws.addRow([h.party]).font = { bold: true, size: 12 };
-  ws.addRow([h.period]);
-  if (h.filter) ws.addRow([h.filter]);
-  if (h.search) ws.addRow([h.search]);
-  ws.addRow([]);
-  const head = ws.addRow(["Date", "Particulars", "Type", "Voucher No", "Debit", "Credit", "Balance"]);
-  head.font = { bold: true };
-  head.eachCell((c) => {
-    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEDF2F7" } };
-    c.border = { bottom: { style: "thin" } };
+  wb.creator = COMPANY.name;
+  const ws = wb.addWorksheet("Ledger Statement", {
+    pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+    views: [{ showGridLines: false }],
   });
-  for (const r of rows) {
-    const row = ws.addRow([r.date, r.particulars, r.type, r.voucher, r.debit || null, r.credit || null, r.balance]);
-    if (r.opening) row.font = { bold: true };
+  const COLS = [
+    { key: "date", header: "Date", width: 13 },
+    { key: "particulars", header: "Particulars", width: 38 },
+    { key: "type", header: "Vch Type", width: 13 },
+    { key: "voucher", header: "Vch No.", width: 18 },
+    { key: "item", header: "Item", width: 32 },
+    { key: "batch", header: "Batch", width: 12 },
+    { key: "qty", header: "Qty", width: 10 },
+    { key: "unit", header: "Unit", width: 8 },
+    { key: "rate", header: "Rate", width: 12 },
+    { key: "itemAmount", header: "Item Amount", width: 14 },
+    { key: "debit", header: "Debit", width: 15 },
+    { key: "credit", header: "Credit", width: 15 },
+    { key: "balance", header: "Balance", width: 18 },
+    { key: "narration", header: "Narration", width: 36 },
+  ];
+  ws.columns = COLS.map((c) => ({ key: c.key, width: c.width }));
+  const last = COLS.length;
+  const font = (extra = {}) => ({ name: "Calibri", size: 10, color: { argb: `FF${hex(C.ink)}` }, ...extra });
+  const fill = (rgb) => ({ type: "pattern", pattern: "solid", fgColor: { argb: `FF${hex(rgb)}` } });
+
+  // header block: logo (A1:B4) + company (right)
+  for (let i = 1; i <= 5; i += 1) ws.getRow(i).height = 15;
+  if (logo) {
+    try {
+      const id = wb.addImage({ base64: logo.base64, extension: "png" });
+      ws.addImage(id, { tl: { col: 0, row: 0 }, ext: { width: 190, height: Math.round((190 * logo.h) / logo.w) } });
+    } catch (e) {
+      /* goes on without the logo */
+    }
   }
-  ws.getColumn(5).numFmt = "#,##0.00";
-  ws.getColumn(6).numFmt = "#,##0.00";
-  ws.getColumn(7).alignment = { horizontal: "right" };
-  ws.addRow([]);
-  const t = report.totals || {};
-  const tr = ws.addRow(["", "Totals", "", "", Number(t.total_debit || 0), Number(t.total_credit || 0),
-    `${money(t.closing_balance)} ${t.closing_type || ""}`.trim()]);
-  tr.font = { bold: true };
+  const put = (r, c, value, f, align) => {
+    const cell = ws.getCell(r, c);
+    cell.value = value;
+    if (f) cell.font = f;
+    if (align) cell.alignment = align;
+    return cell;
+  };
+  ws.mergeCells(1, 4, 1, last);
+  put(1, 4, COMPANY.name, font({ bold: true, size: 15, color: { argb: `FF${hex(C.green900)}` } }), { horizontal: "right" });
+  COMPANY.lines.forEach((l, i) => {
+    ws.mergeCells(2 + i, 4, 2 + i, last);
+    put(2 + i, 4, l, font({ size: 9, color: { argb: `FF${hex(C.slate600)}` } }), { horizontal: "right" });
+  });
+  let r = 2 + COMPANY.lines.length;
+  for (let c = 1; c <= last; c += 1) ws.getCell(r, c).border = { bottom: { style: "medium", color: { argb: `FF${hex(C.gold500)}` } } };
+  r += 2;
+  ws.mergeCells(r, 1, r, last);
+  put(r, 1, "Ledger Account", font({ bold: true, size: 13, color: { argb: `FF${hex(C.green900)}` } }), { horizontal: "center" });
+  r += 1;
+  ws.mergeCells(r, 1, r, 8);
+  put(r, 1, ledgerName, font({ bold: true, size: 12 }));
+  ws.mergeCells(r, 9, r, last);
+  put(r, 9, `${tallyDate(meta.fromDate)} to ${tallyDate(meta.toDate)}`, font({ bold: true, color: { argb: `FF${hex(C.green700)}` } }), { horizontal: "right" });
+  for (const l of [...partyLines(report, meta, true), filterText(meta)].filter(Boolean)) {
+    r += 1;
+    ws.mergeCells(r, 1, r, last);
+    put(r, 1, l, font({ size: 9, color: { argb: `FF${hex(C.slate600)}` } }));
+  }
+  r += 2;
+
+  // table header
+  const headRow = ws.getRow(r);
+  COLS.forEach((c, i) => {
+    const cell = headRow.getCell(i + 1);
+    cell.value = c.header;
+    cell.font = font({ bold: true, color: { argb: "FFFFFFFF" } });
+    cell.fill = fill(C.green900);
+    cell.alignment = { horizontal: ["qty", "rate", "itemAmount", "debit", "credit", "balance"].includes(c.key) ? "right" : "left", vertical: "middle" };
+  });
+  headRow.height = 20;
+  ws.views = [{ state: "frozen", ySplit: r, showGridLines: false }];
+  const firstDataRow = r + 1;
+
+  const numFmt = "#,##0.00";
+  let zebra = false;
+  for (const row of rows) {
+    const v = ws.addRow({
+      date: row.date,
+      particulars: row.particulars,
+      type: row.type,
+      voucher: row.voucher,
+      debit: row.debit || null,
+      credit: row.credit || null,
+      balance: row.balance,
+      narration: row.narration || "",
+    });
+    v.font = font({ bold: row.kind === "opening" });
+    if (row.kind === "opening") v.eachCell({ includeEmpty: true }, (c) => { c.fill = fill(C.gold100); });
+    else if (zebra) v.eachCell({ includeEmpty: true }, (c) => { c.fill = fill(C.green050); });
+    zebra = row.kind === "opening" ? false : !zebra;
+    for (const it of row.items) {
+      const ir = ws.addRow({
+        particulars: "",
+        item: `   ${it.item_name || "-"}`,
+        batch: it.batch_no || "",
+        qty: Number(it.qty || 0),
+        unit: it.unit || "",
+        rate: Number(it.rate || 0),
+        itemAmount: Number(it.amount || 0),
+      });
+      ir.font = font({ italic: true, size: 9, color: { argb: `FF${hex(C.slate600)}` } });
+    }
+  }
+  for (let i = firstDataRow; i <= ws.rowCount; i += 1) {
+    const row = ws.getRow(i);
+    ["rate", "itemAmount", "debit", "credit"].forEach((k) => { row.getCell(k).numFmt = numFmt; });
+    row.getCell("qty").numFmt = "#,##0.###";
+    ["qty", "rate", "itemAmount", "debit", "credit", "balance"].forEach((k) => { row.getCell(k).alignment = { horizontal: "right" }; });
+    row.getCell("narration").alignment = { wrapText: true, vertical: "top" };
+    for (let c = 1; c <= last; c += 1) row.getCell(c).border = { bottom: { style: "hair", color: { argb: `FF${hex(C.line)}` } } };
+  }
+
+  // totals
+  const opening = rows[0];
+  ws.addRow({});
+  const t1 = ws.addRow({
+    voucher: "Current Total",
+    debit: Number(totals.total_debit || 0) + opening.debit,
+    credit: Number(totals.total_credit || 0) + opening.credit,
+  });
+  const t2 = ws.addRow({
+    voucher: "Closing Balance",
+    [totals.closing_type === "Dr" ? "debit" : "credit"]: Number(totals.closing_balance || 0),
+    balance: balText(totals.closing_balance, totals.closing_type),
+  });
+  for (const t of [t1, t2]) {
+    t.font = font({ bold: true, color: { argb: `FF${hex(C.green900)}` } });
+    ["debit", "credit"].forEach((k) => { t.getCell(k).numFmt = numFmt; });
+    ["debit", "credit", "balance"].forEach((k) => { t.getCell(k).alignment = { horizontal: "right" }; });
+    t.getCell("voucher").alignment = { horizontal: "right" };
+  }
+  t1.getCell("debit").border = { top: { style: "thin" } };
+  t1.getCell("credit").border = { top: { style: "thin" } };
+  ws.addRow({});
+  const foot = ws.addRow({ particulars: `${COMPANY.name}  ·  Generated on ${new Date().toLocaleString("en-IN")}` });
+  foot.font = font({ size: 8, italic: true, color: { argb: `FF${hex(C.slate600)}` } });
+
   const buf = await wb.xlsx.writeBuffer();
   saveAs(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `${fileBase(meta)}.xlsx`);
 };
+
+export { dmy };

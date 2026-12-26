@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton, ModalBody, ModalFooter,
-    Button, VStack, FormControl, FormLabel, Input, Select, Text, useToast, Spinner, Flex, Box, HStack,} from "@chakra-ui/react";
+    Button, VStack, FormControl, FormLabel, Input, Select, Text, useToast, Spinner, Flex, Box, HStack, Alert, AlertIcon,} from "@chakra-ui/react";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
+import ReactSelect from "react-select";
+import CollectionAreaSelector from "../../pages/BusinessDevelopment/CollectionAreasInfo";
+
+const SELECT_ALL_OPTION = { value: "ALL", label: "Select All Categories" };
 
 const EditEmpIndividualTargetModal = ({
     isEditModalOpen,
@@ -19,6 +23,14 @@ const EditEmpIndividualTargetModal = ({
     const [loading, setLoading] = useState(false);
 
     const [btnLoading, setBtnLoading] = useState(false);
+
+    const [categories, setCategories] = useState([]);
+
+    // collection areas (ids of the employee's ASSIGNED area rows)
+    const [collectionAreaIds, setCollectionAreaIds] = useState([]);
+    const [collectionAreaCount, setCollectionAreaCount] = useState(0);
+    // saved on this target but no longer assigned to the employee
+    const [removedAreaLabels, setRemovedAreaLabels] = useState([]);
 
     const [empTargetInfo, setEmpTargetInfo] = useState({
         // user_name,
@@ -45,6 +57,10 @@ const EditEmpIndividualTargetModal = ({
             target_amount: "",
             categories: [],
         });
+
+        setCollectionAreaIds([]);
+        setCollectionAreaCount(0);
+        setRemovedAreaLabels([]);
     };
 
 
@@ -55,6 +71,31 @@ const EditEmpIndividualTargetModal = ({
         resetForm();
 
         onEditModalClose();
+    };
+
+
+
+    // ================= FETCH STOCK CATEGORIES =================
+    const getStockCategories = async () => {
+
+        try {
+
+            const response = await API.get(API_ENDPOINTS.View_stock_category);
+
+            setCategories(response?.data?.data || []);
+
+        } catch (error) {
+
+            console.log(error, "Error");
+
+            toast({
+                title: "Error",
+                description: "Failed to fetch categories",
+                status: "error",
+                duration: 3000,
+                isClosable: true,
+            });
+        }
     };
 
 
@@ -87,6 +128,17 @@ const EditEmpIndividualTargetModal = ({
                     : [],
             });
 
+            // pre-select the areas saved on this target
+            const savedAreas = data?.collection_areas || [];
+
+            setCollectionAreaIds([
+                ...new Set(savedAreas.map((a) => a.assigned_area_id).filter(Boolean)),
+            ]);
+
+            setRemovedAreaLabels(
+                savedAreas.filter((a) => !a.assigned_area_id).map((a) => a.label)
+            );
+
         } catch (error) {
 
             console.log(error, "Error");
@@ -117,6 +169,15 @@ const EditEmpIndividualTargetModal = ({
     }, [selectedId, isEditModalOpen]);
 
 
+    useEffect(() => {
+
+        if (isEditModalOpen) {
+            getStockCategories();
+        }
+
+    }, [isEditModalOpen]);
+
+
 
     // ================= HANDLE CHANGE =================
     const handleChange = (e) => {
@@ -131,8 +192,74 @@ const EditEmpIndividualTargetModal = ({
 
 
 
+    // ================= CATEGORY SELECT =================
+    const categoryOptions = categories.map((cat) => ({
+        value: Number(cat.id),
+        label: cat.name,
+    }));
+
+    // show the saved ids as selected options
+    const selectedCategoryOptions = categoryOptions.filter((opt) =>
+        empTargetInfo.categories.includes(opt.value)
+    );
+
+    const allSelected =
+        categoryOptions.length > 0 &&
+        selectedCategoryOptions.length === categoryOptions.length;
+
+    // hide the "Select All" option once everything is selected
+    const selectOptions = allSelected
+        ? categoryOptions
+        : [SELECT_ALL_OPTION, ...categoryOptions];
+
+    const handleCategoryChange = (selected) => {
+
+        const picked = selected || [];
+
+        const selectAll = picked.some(
+            (opt) => opt.value === SELECT_ALL_OPTION.value
+        );
+
+        setEmpTargetInfo((prev) => ({
+            ...prev,
+            categories: (selectAll ? categoryOptions : picked).map((opt) => opt.value),
+        }));
+    };
+
+
+
     // ================= HANDLE UPDATE =================
     const handleEditEmpTargets = async () => {
+
+        const isSale = empTargetInfo.target_type === "SALE";
+
+        if (isSale && empTargetInfo.categories.length === 0) {
+
+            toast({
+                title: "Validation Error",
+                description: "Please select at least one category",
+                status: "warning",
+                duration: 3000,
+                isClosable: true,
+            });
+
+            return;
+        }
+
+        const isCollection = empTargetInfo.target_type === "COLLECTION";
+
+        if (isCollection && collectionAreaCount > 0 && collectionAreaIds.length === 0) {
+
+            toast({
+                title: "Validation Error",
+                description: "Please select at least one collection area",
+                status: "warning",
+                duration: 3000,
+                isClosable: true,
+            });
+
+            return;
+        }
 
         try {
 
@@ -140,7 +267,13 @@ const EditEmpIndividualTargetModal = ({
 
             await API.put(
                 `${API_ENDPOINTS.edit_individual_target}/${selectedId}`,
-                empTargetInfo
+                {
+                    ...empTargetInfo,
+                    // categories only apply to SALE targets
+                    categories: isSale ? empTargetInfo.categories : [],
+                    // areas only apply to COLLECTION targets
+                    collection_area_ids: isCollection ? collectionAreaIds : [],
+                }
             );
 
             toast({
@@ -179,7 +312,7 @@ const EditEmpIndividualTargetModal = ({
 
     return (
         <>
-            <Modal isOpen={isEditModalOpen} onClose={handleClose} isCentered size="lg" >
+            <Modal isOpen={isEditModalOpen} onClose={handleClose} isCentered size="lg" scrollBehavior="inside">
                 <ModalOverlay />
                 <ModalContent borderRadius="20px" overflow="hidden" >
                     <Box bg="#c3dae0" px={6} py={6} borderBottom="1px solid" borderColor="gray.100" >
@@ -221,6 +354,7 @@ const EditEmpIndividualTargetModal = ({
                                         <option value=""> Select Target Type </option>
                                         <option value="SALE"> SALES </option>
                                         <option value="COLLECTION"> COLLECTION </option>
+                                        <option value="NEW_DISTRIBUTOR"> NEW DISTRIBUTOR </option>
                                     </Select>
 
                                 </FormControl>
@@ -255,6 +389,45 @@ const EditEmpIndividualTargetModal = ({
 
                                 </FormControl>
 
+                                {/* ASSIGNED AREAS (COLLECTION only) */}
+                                {empTargetInfo.target_type === "COLLECTION" && empTargetInfo.user_id && (
+                                    <>
+                                        {removedAreaLabels.length > 0 && (
+                                            <Alert status="warning" borderRadius="8px" fontSize="13px">
+                                                <AlertIcon />
+                                                No longer assigned to this employee, and will be removed
+                                                from this target if you update: {removedAreaLabels.join(", ")}
+                                            </Alert>
+                                        )}
+                                        <CollectionAreaSelector
+                                            employeeId={empTargetInfo.user_id}
+                                            value={collectionAreaIds}
+                                            onChange={setCollectionAreaIds}
+                                            onLoaded={(list) => setCollectionAreaCount(list.length)}
+                                        />
+                                    </>
+                                )}
+
+                                {/* PRODUCT CATEGORIES (SALE only) */}
+                                {empTargetInfo.target_type === "SALE" && (
+                                    <FormControl isRequired>
+                                        <FormLabel fontSize="14px" fontWeight="600" color="gray.700">
+                                            Product Categories
+                                        </FormLabel>
+                                        <ReactSelect
+                                            isMulti
+                                            options={selectOptions}
+                                            value={selectedCategoryOptions}
+                                            onChange={handleCategoryChange}
+                                            placeholder="Select Categories"
+                                            closeMenuOnSelect={false}
+                                            styles={{
+                                                menu: (base) => ({ ...base, position: "static" }),
+                                            }}
+                                        />
+                                    </FormControl>
+                                )}
+
                             </VStack>
                         )}
 
@@ -266,7 +439,7 @@ const EditEmpIndividualTargetModal = ({
                             Cancel
                         </Button>
 
-                        <Button  onClick={handleEditEmpTargets} isLoading={btnLoading} loadingText="Updating"  
+                        <Button  onClick={handleEditEmpTargets} isLoading={btnLoading} loadingText="Updating"
                         bg="#237086" color="white"
                         _hover={{ bg: "#1B5A6B" }} fontWeight="500"
                         borderRadius="12px"

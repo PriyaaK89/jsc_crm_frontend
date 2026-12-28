@@ -392,34 +392,15 @@ const GenerateCreditNote = ({ salesLedger }) => {
     });
   }, []);
 
-  // ─── Original invoice is optional ─────────────────────────────────────────
-  // Clears the invoice and starts with one blank row for manual entry
-  const clearInvoice = (ledgerId = customerLedgerId) => {
-    setOriginalSaleId("");
-    setOriginalInvoiceNo("");
-    setSelectedInvoice(null);
-    setInvoiceSearchQuery("");
-    setShowInvoiceDropdown(false);
-    setBillReferences([]);
-    setBillRefRows([emptyBillRef()]);
-    const rows = ledgerId ? [emptyItem()] : [];
-    setItems(rows);
-    recalcTotals(rows);
-    setShowItemsTable(!!ledgerId);
-  };
-
-  const closeInvoiceDropdown = () => {
-    setShowInvoiceDropdown(false);
-    setInvoiceSearchQuery(
-      originalSaleId ? selectedInvoice?.voucher_no || String(originalSaleId) : ""
-    );
-  };
-
   // ─── Customer select ──────────────────────────────────────────────────────
   const handleCustomerSelect = async (ledgerId) => {
     setCustomerLedgerId(ledgerId);
-    setInvoiceSearchList([]);
-    clearInvoice(ledgerId);
+    setOriginalSaleId("");
+    setOriginalInvoiceNo("");
+    setInvoiceSearchQuery("");
+    setShowItemsTable(false);
+    setItems([]);
+    recalcTotals([]);
 
     if (!ledgerId) {
       setCustomerInfo({
@@ -454,6 +435,38 @@ const GenerateCreditNote = ({ salesLedger }) => {
       console.error("fetch invoices error:", e);
       setInvoiceSearchList([]);
     }
+
+    // CHANGED (Dec 2026): the original invoice is optional - items can be entered straight away,
+    // and the party's pending bills can (optionally) be adjusted
+    setItems([emptyItem()]);
+    recalcTotals([emptyItem()]);
+    setShowItemsTable(true);
+    loadPartyBillReferences(ledgerId);
+  };
+
+  // NEW (Dec 2026): credit note without an original invoice -> the party's pending bills
+  const loadPartyBillReferences = async (ledgerId) => {
+    try {
+      const res = await API.get(`${API_ENDPOINTS.GET_SALES_BILL_REFERENCES}?customer_ledger_id=${ledgerId}`);
+      setBillReferences(res?.data?.data || []);
+    } catch (e) {
+      console.error("fetch party bill references error:", e);
+      setBillReferences([]);
+    }
+  };
+
+  // NEW (Dec 2026): remove the chosen original invoice -> back to a credit note without invoice
+  const handleInvoiceClear = () => {
+    setSelectedInvoice(null);
+    setOriginalSaleId("");
+    setOriginalInvoiceNo("");
+    setInvoiceSearchQuery("");
+    setShowInvoiceDropdown(false);
+    setItems([emptyItem()]);
+    recalcTotals([emptyItem()]);
+    setBillRefRows([emptyBillRef()]);
+    setShowItemsTable(!!customerLedgerId);
+    if (customerLedgerId) loadPartyBillReferences(customerLedgerId);
   };
 
   // ─── Invoice (original sale) select ──────────────────────────────────────
@@ -462,7 +475,6 @@ const GenerateCreditNote = ({ salesLedger }) => {
     setOriginalSaleId(sale.id);
     setInvoiceSearchQuery(sale.voucher_no || sale.reference_no || String(sale.id));
     setShowInvoiceDropdown(false);
-    setBillRefRows([emptyBillRef()]); // drop adjustments of a previous invoice
 
     // setOriginalSaleId(sale.id);
     // setOriginalInvoiceNo(sale.voucher_no || sale.reference_no || sale.id);
@@ -500,7 +512,6 @@ const GenerateCreditNote = ({ salesLedger }) => {
     } catch (e) {
       console.error("fetch sale items error:", e);
       setItems([emptyItem()]);
-      recalcTotals([]);
     }
 
     // Fetch bill references for this sale
@@ -531,8 +542,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
       const details = await fetchStockItemDetailsByID(stockItemId);
       if (!details) return;
 
-      const gstDuty = Number(details.rate_of_duty || 0);
-      const isInterState = false; // TODO: use the same logic as the Sales screen
+      const gstDuty = details.rate_of_duty || 0;
       const newItem = {
         ...emptyItem(),
         stock_item_id: stockItemId,
@@ -544,9 +554,9 @@ const GenerateCreditNote = ({ salesLedger }) => {
         alt_unit_qty: details.alt_unit_qty || "",
         gst_applicable: details.gst_applicable || 0,
         rate_of_duty: gstDuty,
-        igst_percent: isInterState ? gstDuty : 0,
-        cgst_percent: isInterState ? 0 : gstDuty / 2,
-        sgst_percent: isInterState ? 0 : gstDuty / 2,
+        igst_percent: gstDuty,
+        cgst_percent: gstDuty / 2,
+        sgst_percent: gstDuty / 2,
       };
 
       const computed = computeItemAmounts(newItem);
@@ -677,6 +687,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
       toast({ description: "Please select Party A/c Name!", status: "error", duration: 2000 });
       return;
     }
+    // CHANGED (Dec 2026): Original Invoice is optional (credit note without invoice allowed)
     if (!creditNoteDate) {
       toast({ description: "Date is required!", status: "error", duration: 2000 });
       return;
@@ -912,9 +923,6 @@ const GenerateCreditNote = ({ salesLedger }) => {
     setOriginalSaleId("");
     setOriginalInvoiceNo("");
     setInvoiceSearchQuery("");
-    setSelectedInvoice(null);
-    setInvoiceSearchList([]);
-    setBillReferences([]);
     setAssignEmployee("");
     setEmployeeUnderId("");
     setNarration("");
@@ -1034,9 +1042,29 @@ const GenerateCreditNote = ({ salesLedger }) => {
 
             {/* Original Invoice No. */}
             <GridItem>
-              <Text {...labelStyle}>Original Invoice No. (Optional)</Text>
+              {/* CHANGED (Dec 2026): optional */}
+              <Text {...labelStyle} color="#c0392b">
+                Original Invoice No. <Text as="span" color="gray.500" fontWeight="400">(optional)</Text>
+              </Text>
               <Box position="relative">
+                {originalSaleId ? (
+                  <Text
+                    position="absolute"
+                    right="10px"
+                    top="9px"
+                    zIndex={2}
+                    fontSize="13px"
+                    color="gray.500"
+                    cursor="pointer"
+                    title="Remove invoice (credit note without invoice)"
+                    onClick={handleInvoiceClear}
+                    data-testid="cn-invoice-clear"
+                  >
+                    ✕
+                  </Text>
+                ) : null}
                 <Input
+                  placeholder="Without invoice - or pick one"
                   value={invoiceSearchQuery}
                   onChange={(e) => {
                     setInvoiceSearchQuery(e.target.value);
@@ -1060,16 +1088,6 @@ const GenerateCreditNote = ({ salesLedger }) => {
                     w="100%"
                     top="42px"
                   >
-                    <Box
-                      px={3}
-                      py={2}
-                      fontSize="12px"
-                      cursor="pointer"
-                      _hover={{ bg: "#f0f4f0" }}
-                      onClick={() => (originalSaleId ? clearInvoice() : closeInvoiceDropdown())}
-                    >
-                      No invoice (direct credit note)
-                    </Box>
                     {invoiceSearchList
                       .filter((s) =>
                         !invoiceSearchQuery ||
@@ -1102,7 +1120,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
                   position="fixed"
                   inset={0}
                   zIndex={998}
-                  onClick={closeInvoiceDropdown}
+                  onClick={() => setShowInvoiceDropdown(false)}
                 />
               )}
             </GridItem>
@@ -1304,7 +1322,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
           </Grid>
         </Box>
 
-        {/* ── Section 5: Items Table (shown after party selected) ── */}
+        {/* ── Section 5: Items Table (shown after invoice selected) ── */}
         {showItemsTable && (
           <Box {...sectionStyle} overflowX="auto">
             <Flex
@@ -1513,11 +1531,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
                     <Td {...tdStyle}>
                       <Input
                         {...readonlyInputStyle}
-                        value={(
-                          Number(item.igst_amount || 0) +
-                          Number(item.cgst_amount || 0) +
-                          Number(item.sgst_amount || 0)
-                        ).toFixed(2)}
+                        value={Number(item.igst_amount || 0).toFixed(2)}
                         readOnly
                         textAlign="right"
                         minW="60px"

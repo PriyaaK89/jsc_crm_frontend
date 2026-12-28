@@ -12,6 +12,10 @@ export const TASK_ASSIGNER = "__task_assigner__";
 // (an RSM acts on the RSM stage without any permission code — Additional Discount decision 5)
 export const ADR_RSM = "__adr_rsm__";
 
+// NEW (Dec 2026) set from /holiday-attendance-requests/access: a reporting manager (with a team)
+// who approves his team's holiday attendance requests without the holiday permission
+export const HOL_TEAM_APPROVER = "__hol_team_approver__";
+
 const FIN = "VIEW_FINANCIAL_REPORT";
 const INV = "VIEW_INVENTORY_REPORT";
 const EMP = "VIEW_EMPLOYEE_REPORT";
@@ -56,7 +60,7 @@ export const ROUTE_PERMISSIONS = [
   ["/hr-mgmt/assign-permissions/:userId", ["MANAGE_USER_PERMISSIONS"]],
   ["/hr-mgmt/permission-management", [SUPER_ADMIN_ONLY]],
   // CHANGED (Package X): + holiday attendance codes (the page's "Holiday Attendance" tab)
-  ["/hr-mgmt/leave-requests", ["VIEW_LEAVE_REQUEST", "APPROVE_LEAVE_REQUEST", "VIEW_HOLIDAY_ATTENDANCE", "APPROVE_HOLIDAY_ATTENDANCE"]],
+  ["/hr-mgmt/leave-requests", ["VIEW_LEAVE_REQUEST", "APPROVE_LEAVE_REQUEST", "VIEW_HOLIDAY_ATTENDANCE", "APPROVE_HOLIDAY_ATTENDANCE", HOL_TEAM_APPROVER]], // CHANGED (Dec 2026): + reporting managers
   // NEW (careers) — Career & Recruitment
   ["/hr-mgmt/careers/jobs", ["VIEW_JOB_OPENINGS", "MANAGE_JOB_OPENINGS", "DELETE_JOB_OPENINGS"]],
   ["/hr-mgmt/careers/applications", ["VIEW_JOB_APPLICATIONS"]],

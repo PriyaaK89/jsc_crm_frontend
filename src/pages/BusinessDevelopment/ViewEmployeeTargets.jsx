@@ -10,9 +10,10 @@ import MobileTopbar from "../../components/layout/MobileTopbar";
 import NotificationBtn from "../../components/NotificationBtn/NotificationBtn";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
-import { FiEdit2, FiTrash2 } from "react-icons/fi";
+import { FiCalendar, FiEdit2, FiTrash2 } from "react-icons/fi";
 import EditEmpIndividualTargetModal from "../../components/models/EditEmpIndividualTarget";
 import DeleteEmployeeTarget from "../../components/models/DeleteEmpIndividualTarget";
+import TargetMonthsModal from "../../components/models/TargetMonthsModal"; // NEW (Target Management)
 import { usePermissions } from "../../context/PermissionContext";
 
 const ViewEmployeeTargets = () => {
@@ -43,6 +44,10 @@ const ViewEmployeeTargets = () => {
   } = useDisclosure();
 
 
+
+  // NEW (Target Management): month-by-month plan of Quarterly / Half-Yearly / Yearly targets
+  const monthsModal = useDisclosure();
+  const [monthsId, setMonthsId] = useState(null);
 
   // ================= DELETE MODAL =================
   const {
@@ -282,6 +287,17 @@ const ViewEmployeeTargets = () => {
 
                           <HStack justifyContent="center">
 
+                            {/* NEW (Target Management): monthly plan of multi-month targets */}
+                            {["QUARTERLY", "HALF_YEARLY", "YEARLY"].includes(item?.duration_type) && (<IconButton
+                              icon={<FiCalendar />}
+                              size="sm"
+                              colorScheme="teal"
+                              variant="ghost"
+                              aria-label="Monthly targets"
+                              title="Monthly targets"
+                              onClick={() => { setMonthsId(item?.id); monthsModal.onOpen(); }}
+                            />)}
+
                             {can("UPDATE_TARGET") && (<IconButton
                               icon={<FiEdit2 />}
                               size="sm"
@@ -391,6 +407,15 @@ const ViewEmployeeTargets = () => {
           onDeleteModalClose={onDeleteModalClose}
           selectedId={selectedId}
           getEmployeeTargets={getEmployeeTargets}
+        />
+
+        {/* NEW (Target Management): MONTHLY TARGETS MODAL */}
+        <TargetMonthsModal
+          isOpen={monthsModal.isOpen}
+          onClose={monthsModal.onClose}
+          targetId={monthsId}
+          canEdit={can("UPDATE_TARGET")}
+          onSaved={getEmployeeTargets}
         />
 
       </Box>

@@ -20,6 +20,7 @@ import CustomDatePicker from "../../components/common/CustomDatepicker";
 import { usePermissions } from "../../context/PermissionContext";
 // NEW (Package X): holiday attendance requests, shown as a second tab of this page
 import HolidayAttendanceRequests from "./HolidayAttendanceRequests";
+import { HOL_TEAM_APPROVER } from "../../routes/routePermission"; // NEW (Dec 2026)
 import { Tab, TabList, Tabs } from "@chakra-ui/react";
 
 const STATUS_COLOR = { PENDING: "orange", APPROVED: "green", REJECTED: "red", CANCELLED: "gray" };
@@ -378,7 +379,8 @@ const LeaveRequestsPage = () => {
   const { can } = usePermissions();
   const [params, setParams] = useSearchParams();
   const canLeave = can(["VIEW_LEAVE_REQUEST", "APPROVE_LEAVE_REQUEST"]);
-  const canHoliday = can(["VIEW_HOLIDAY_ATTENDANCE", "APPROVE_HOLIDAY_ATTENDANCE"]);
+  // CHANGED (Dec 2026): + reporting managers (their team's requests only; the server scopes the list)
+  const canHoliday = can(["VIEW_HOLIDAY_ATTENDANCE", "APPROVE_HOLIDAY_ATTENDANCE", HOL_TEAM_APPROVER]);
   const [pending, setPending] = useState(0);
 
   useEffect(() => {

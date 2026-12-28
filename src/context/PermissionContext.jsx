@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import API, { PERMISSIONS_CHANGED_EVENT } from "../services/api";
 import { API_ENDPOINTS } from "../services/endpoints";
 import { AuthContext } from "./AuthContext";
-import { ADR_RSM, SUPER_ADMIN_ONLY, TASK_ASSIGNER } from "../routes/routePermission";
+import { ADR_RSM, HOL_TEAM_APPROVER, SUPER_ADMIN_ONLY, TASK_ASSIGNER } from "../routes/routePermission";
 
 
 const PermissionContext = createContext({
@@ -34,6 +34,17 @@ const loadAdr = async () => {
   }
 };
 
+// NEW (Dec 2026): a reporting manager approves his team's holiday attendance requests even
+// without the holiday permission; the server says so (team_only) on /holiday-attendance-requests/access
+const loadHolidayTeam = async () => {
+  try {
+    const res = await API.get("/holiday-attendance-requests/access");
+    return !!res?.data?.data?.team_only;
+  } catch (_) {
+    return false;
+  }
+};
+
 // The server decides what a user may do. This only keeps the screens in step.
 export const PermissionProvider = ({ children }) => {
   const { auth } = useContext(AuthContext);
@@ -54,6 +65,7 @@ export const PermissionProvider = ({ children }) => {
       const res = await API.get(API_ENDPOINTS.permissions_me);
       const data = res?.data?.data;
       const adrMe = await loadAdr();
+      const holidayTeam = await loadHolidayTeam(); // NEW (Dec 2026)
       setAdr(adrMe);
       setAccess({
         isAdmin: !!data?.is_admin,
@@ -68,6 +80,7 @@ export const PermissionProvider = ({ children }) => {
           ...(data?.permissions || []),
           ...(data?.can_assign_tasks ? [TASK_ASSIGNER] : []),
           ...(adrMe?.can_rsm_approve ? [ADR_RSM] : []),
+          ...(holidayTeam ? [HOL_TEAM_APPROVER] : []), // NEW (Dec 2026)
         ]),
       });
     } catch (err) {

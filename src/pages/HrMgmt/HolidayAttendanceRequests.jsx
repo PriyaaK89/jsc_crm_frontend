@@ -172,8 +172,9 @@ const HolidayAttendanceRequests = () => {
                   <Td fontSize="13px">{fmtDateTime(r.created_at)}</Td>
                   <Td><Badge colorScheme={STATUS_COLOR[r.status] || "gray"}>{r.status}</Badge></Td>
                   <Td textAlign="right">
-                    <Button size="xs" colorScheme={r.status === "PENDING" && canApprove ? "blue" : "gray"} variant={r.status === "PENDING" && canApprove ? "solid" : "outline"} onClick={() => openRequest(r)}>
-                      {r.status === "PENDING" && canApprove ? "Review" : "View"}
+                    {/* CHANGED (Dec 2026): per-request can_approve (a reporting manager decides only his team's) */}
+                    <Button size="xs" colorScheme={r.status === "PENDING" && (r.can_approve ?? canApprove) ? "blue" : "gray"} variant={r.status === "PENDING" && (r.can_approve ?? canApprove) ? "solid" : "outline"} onClick={() => openRequest(r)}>
+                      {r.status === "PENDING" && (r.can_approve ?? canApprove) ? "Review" : "View"}
                     </Button>
                   </Td>
                 </Tr>

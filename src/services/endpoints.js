@@ -363,6 +363,9 @@ export const API_ENDPOINTS = {
   SEND_CREDIT_NOTE_WHATSAPP: (id) => `/send-credit-note-whatsapp/${id}`,
 
   get_all_targets: "/all-targets",
+  // NEW (Target Management, Dec 2026)
+  assign_combined_targets: "/assign-employee-targets-combined",
+  TARGET_MONTHS: (id) => `/employee-targets/${id}/months`,
   TASK_ASSIGNABLE_ROLES: "/get-assignable-roles",
   TASK_ASSIGNABLE_USERS: "/get-assignable-users",
   CREATE_TASK: "/assign-task",

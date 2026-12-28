@@ -2,10 +2,13 @@ import React, { useState } from "react";
 
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Heading, HStack, Tabs, TabList, TabPanels, TabPanel, Tab, Text, Flex} from "@chakra-ui/react";
 import { GoHomeFill } from "react-icons/go";
-import { FiUsers, FiUser } from "react-icons/fi";
+import { FiUsers, FiLayers } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import AssignTargetRSM from "../HrMgmt/AssignTargetRSM";
-import AssignTargetIndividual from "./AssignTargetIndividual";
+// CHANGED (Dec 2026): the separate Individual Target tab is removed; targets for one employee are
+// assigned under "All Targets" (Sales / Collection / New Distributor, each optional).
+// pages/BusinessDevelopment/AssignTargetIndividual.jsx is kept in the project but no longer shown.
+import AssignAllTargets from "./AssignAllTargets"; // NEW (Target Management, Dec 2026)
 
 const AssignTarget = () => {
 
@@ -16,10 +19,10 @@ const AssignTarget = () => {
       subtitle:
         "Assign and manage sales targets for teams"
     },
+    // NEW (Target Management, Dec 2026)
     {
-      title: "Individual Target Assignment",
-      subtitle:
-        "Assign targets directly to employees"
+      title: "Assign All Targets",
+      subtitle: "Sales, Collection and New Distributor targets for one employee - assign any one, two or all three"
     }
   ];
 
@@ -115,35 +118,16 @@ const AssignTarget = () => {
             </HStack>
           </Tab>
 
-          {/* INDIVIDUAL TAB */}
-
+          {/* NEW (Target Management): ALL TARGETS TAB */}
           <Tab
-            bg="white"
-            border="1px solid"
-            borderColor="gray.300"
-            borderRadius="10px"
-            px={5}
-            py={3}
-            fontWeight="500"
-            color="gray.600"
-            transition="0.2s"
-
-            _selected={{
-              bg: "#EDF2F7",
-              color: "#1A202C",
-              borderColor: "#CBD5E0"
-            }}
-
-            _hover={{
-              bg: "#F7FAFC"
-            }}
+            bg="white" border="1px solid" borderColor="gray.300" borderRadius="10px"
+            px={5} py={3} fontWeight="500" color="gray.600" transition="0.2s"
+            _selected={{ bg: "#EDF2F7", color: "#1A202C", borderColor: "#CBD5E0" }}
+            _hover={{ bg: "#F7FAFC" }}
           >
             <HStack spacing={2}>
-              <FiUser size={16} />
-
-              <Text fontSize="14px">
-                Individual Target
-              </Text>
+              <FiLayers size={16} />
+              <Text fontSize="14px">All Targets</Text>
             </HStack>
           </Tab>
 
@@ -168,18 +152,10 @@ const AssignTarget = () => {
             </Box>
           </TabPanel>
 
-          {/* INDIVIDUAL FORM BOX */}
-
+          {/* NEW (Target Management): ALL TARGETS FORM BOX */}
           <TabPanel p={0}>
-            <Box
-              bg="#f2f1f1"
-              borderRadius="14px"
-              border="1px solid"
-              borderColor="gray.300"
-              p={{ base: 4, md: 6 }}
-              boxShadow="sm"
-            >
-              <AssignTargetIndividual />
+            <Box bg="#f2f1f1" borderRadius="14px" border="1px solid" borderColor="gray.300" p={{ base: 4, md: 6 }} boxShadow="sm">
+              <AssignAllTargets />
             </Box>
           </TabPanel>
 

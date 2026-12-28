@@ -7,7 +7,7 @@ import AlertTabModal from "../models/transaction-flow/AlertModal";
 import DemoNotificationModal from "../models/transaction-flow/DemoNotificationModal";
 import ModuleInboxModal from "../models/transaction-flow/ModuleInboxModal";
 import { usePermissions } from "../../context/PermissionContext";
-import { getRoutePermissions } from "../../routes/routePermission";
+import { getRoutePermissions, HOL_TEAM_APPROVER } from "../../routes/routePermission";
 
 // Central config: add a new module here and it "just works" everywhere
 const NOTIFICATION_MODULES = {
@@ -200,7 +200,7 @@ const NotificationBtn = () => {
       ? [{ label: "Employee Beats", count: counts.ebeat || 0, inbox: "EBEAT" }]
       : []),
     // NEW (Package X) — holidays: anybody with an unread one, plus holiday attendance approvers / viewers
-    ...(counts.hol > 0 || can(["VIEW_HOLIDAY_ATTENDANCE", "APPROVE_HOLIDAY_ATTENDANCE"])
+    ...(counts.hol > 0 || can(["VIEW_HOLIDAY_ATTENDANCE", "APPROVE_HOLIDAY_ATTENDANCE", HOL_TEAM_APPROVER]) // + reporting managers (Dec 2026)
       ? [{ label: "Holidays", count: counts.hol || 0, inbox: "HOL" }]
       : []),
     { label: "E-Way Bill" },

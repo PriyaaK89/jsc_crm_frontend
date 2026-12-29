@@ -19,7 +19,7 @@ import {
   Grid,
   GridItem,
   CloseButton,
-  useToast
+  useToast, LightMode
 } from "@chakra-ui/react";
 import { AsyncButton } from "../../../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { CheckIcon } from "@chakra-ui/icons";
@@ -84,9 +84,9 @@ const { pan, aadhar } = getPanAadharDetails(formData, partner1,ownerAddress);
 
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="5xl">
+    <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose} size="5xl">
       <ModalOverlay />
-      <ModalContent maxW="850px" bg="gray.100">
+      <ModalContent data-theme="light" maxW="850px" bg="gray.100">
         <ModalBody p="0">
           <Flex justifyContent="flex-end" p={2} bg="white" borderTopRadius="12px">
             <CloseButton onClick={onClose} />
@@ -585,7 +585,7 @@ const { pan, aadhar } = getPanAadharDetails(formData, partner1,ownerAddress);
           </Flex>
         </ModalBody>
       </ModalContent>
-    </Modal>
+    </Modal></LightMode>
   );
 };
 

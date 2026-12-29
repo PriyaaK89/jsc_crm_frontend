@@ -635,15 +635,15 @@ const ReceiptApproval = () => {
   const inputStyle = {
     size: "sm",
     borderRadius: "6px",
-    borderColor: "#c8d0d8",
-    bg: "white",
+    borderColor: "var(--chakra-colors-dkbd-hc8d0d8)",
+    bg: "var(--chakra-colors-surface-card)",
     fontSize: "12px",
     height: "40px",
     _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" },
   };
-  const readonlyInputStyle = { ...inputStyle, bg: "#f0f4f0", color: "#555" };
+  const readonlyInputStyle = { ...inputStyle, bg: "var(--chakra-colors-dkbg-hf0f4f0)", color: "var(--chakra-colors-dktx-h555555)" };
   const thStyle = {
-    borderColor: "#c8d8cc",
+    borderColor: "var(--chakra-colors-dkbd-hc8d8cc)",
     p: "6px 4px",
     fontWeight: "700",
     letterSpacing: "0.3px",
@@ -923,7 +923,7 @@ const ReceiptApproval = () => {
                   minW="80px"
                   minH="60px"
                   borderRadius="8px"
-                  border="1px solid #ddd"
+                  border="1px solid var(--chakra-colors-dkbd-hdddddd)"
                   cursor="zoom-in"
                   onClick={onPreviewOpen}
                 />
@@ -949,20 +949,20 @@ const ReceiptApproval = () => {
                 wrap="wrap"
                 gap={3}
                 p={3}
-                border="1px solid #c8d0d8"
+                border="1px solid var(--chakra-colors-dkbd-hc8d0d8)"
                 borderRadius="8px"
-                bg="#f0f4f0"
+                bg="dkbg.hf0f4f0"
               >
                 <HStack spacing={3} minW={0}>
                   <Badge colorScheme={isPdfAttachment ? "red" : "blue"} px={2} py={1}>
                     {attachmentExt || "file"}
                   </Badge>
-                  <Text fontSize="14px" color="#333" wordBreak="break-all">
+                  <Text fontSize="14px" color="var(--chakra-colors-dktx-h333333)" wordBreak="break-all">
                     {attachmentName}
                   </Text>
                 </HStack>
                 <HStack spacing={3}>
-                  <Button size="sm" variant="outline" colorScheme="blue" bg="white" onClick={handleOpenAttachment}>
+                  <Button size="sm" variant="outline" colorScheme="blue" bg="surface.card" onClick={handleOpenAttachment}>
                     Open in new tab
                   </Button>
                   <Button
@@ -1005,8 +1005,8 @@ const ReceiptApproval = () => {
           <Box mb={5}>
             <FormLabel>Previous Remarks</FormLabel>
             <Box p={3} borderRadius="6px"
-              bg="#f0f4f0" border="1px solid #c8d0d8"
-              fontSize="14px" color="#333" >
+              bg="dkbg.hf0f4f0" border="1px solid var(--chakra-colors-dkbd-hc8d0d8)"
+              fontSize="14px" color="var(--chakra-colors-dktx-h333333)" >
               {approval.remarks}
             </Box>
           </Box>
@@ -1055,7 +1055,7 @@ const ReceiptApproval = () => {
         <Modal isOpen={isPreviewOpen} onClose={onPreviewClose} size="6xl" isCentered>
           <ModalOverlay bg="blackAlpha.700" />
           <ModalContent borderRadius="12px" mx={4}>
-            <ModalHeader bg="#b0d1cf" borderRadius="12px 12px 0px 0px" fontSize="16px" pr={12}>
+            <ModalHeader bg="dkbg.hb0d1cf" borderRadius="12px 12px 0px 0px" fontSize="16px" pr={12}>
               {/* <Text noOfLines={1}>{attachmentName}</Text> */}
               <Text>View Image</Text>
             </ModalHeader>
@@ -1094,12 +1094,12 @@ const ReceiptApproval = () => {
         <Modal isOpen={billModal} onClose={() => setBillModal(false)} size="5xl" scrollBehavior="inside">
           <ModalOverlay />
           <ModalContent borderRadius="12px">
-            <ModalHeader bg="#b0d1cf" borderRadius="12px 12px 0px 0px" padding="21px">
+            <ModalHeader bg="dkbg.hb0d1cf" borderRadius="12px 12px 0px 0px" padding="21px">
               <HStack gap={0}>
                 <Text fontSize="16px">Bill Wise Details</Text>
                 {selectedEntryIndex !== null &&
                   formData.entries[selectedEntryIndex]?.ledger_id && (
-                    <Text as="span" fontWeight="normal" fontSize="13px" ml={2} color="gray.600">
+                    <Text as="span" fontWeight="normal" fontSize="13px" ml={2} color="var(--chakra-colors-tx-gray-600)">
                       —{" "}
                       {ledger.find((l) => String(l.id) ===
                         String(formData.entries[selectedEntryIndex].ledger_id))?.ledger_name}
@@ -1128,7 +1128,7 @@ const ReceiptApproval = () => {
                       <Text color="gray.500">Difference</Text>
                       <Text
                         fontWeight="semibold"
-                        color={billDiff === 0 ? "green.600" : billDiff < 0 ? "red.600" : "orange.600"}
+                        color={billDiff === 0 ? "var(--chakra-colors-tx-green-600)" : billDiff < 0 ? "var(--chakra-colors-tx-red-600)" : "var(--chakra-colors-tx-orange-600)"}
                       >
                         {billDiff.toFixed(2)}
                       </Text>
@@ -1186,7 +1186,7 @@ const ReceiptApproval = () => {
                             <Input type="number" min={0}
                               value={bill.reference_amount}
                               isReadOnly={bill.reference_type === "AGST REF"}
-                              bg={bill.reference_type === "AGST REF" ? "gray.50" : "white"}
+                              bg={bill.reference_type === "AGST REF" ? "gray.50" : "var(--chakra-colors-surface-card)"}
                               onChange={(e) => handleBillReferenceChange(rowIndex, "reference_amount", e.target.value)}
                               w="100px" />
                           </Td>
@@ -1224,7 +1224,7 @@ const ReceiptApproval = () => {
         <Modal isOpen={!!reasonModal} onClose={() => setReasonModal(null)}>
           <ModalOverlay />
           <ModalContent>
-            <ModalHeader bg="#e4eced" borderBottom="2px solid #c0d4c8" fontSize="13px" fontWeight="700" color="#c57e14" pl={3}>
+            <ModalHeader bg="dkbg.he4eced" borderBottom="2px solid var(--chakra-colors-dkbd-hc0d4c8)" fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-hc57e14)" pl={3}>
               {reasonModal === "REJECT" ? "Reject Receipt Request" : "Return Receipt Request"}
             </ModalHeader>
             <ModalCloseButton top={0} right={0} />

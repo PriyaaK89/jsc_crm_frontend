@@ -48,7 +48,7 @@ const CreateTeam = () => {
   const labelStyles = {
     fontSize: "14px",
     fontWeight: "600",
-    color: "#4A5568",
+    color: "var(--chakra-colors-dktx-h4a5568)",
     marginBottom: "6px",
   };
 
@@ -220,7 +220,7 @@ const CreateTeam = () => {
 
   return (
     <Box
-      bg="white"
+      bg="surface.card"
       mt={{ base: 2, md: 5 }}
       px={{ base: 3, md: 6 }}
       py={{ base: 3, md: 4 }}
@@ -243,7 +243,7 @@ const CreateTeam = () => {
       </HStack>
 
       <Box mb={6}>
-        <Heading size="md" color="gray.600" fontSize="18px" height="36px">
+        <Heading size="md" color="var(--chakra-colors-tx-gray-600)" fontSize="18px" height="36px">
           {isEditMode
             ? "Edit Business Development Team"
             : "Create Business Development Team"}
@@ -259,10 +259,10 @@ const CreateTeam = () => {
       {/* ================= FORM CARD ================= */}
 
       <Box
-        bg="#f2f1f1"
+        bg="dkbg.hf2f1f1"
         borderRadius="18px"
         border="1px solid"
-        borderColor="gray.300"
+        borderColor="bd.gray.300"
         boxShadow="sm"
         p={{
           base: 5,
@@ -281,9 +281,9 @@ const CreateTeam = () => {
                 value={formData.name}
                 onChange={handleChange}
                 h="40px"
-                bg="white"
+                bg="surface.card"
                 borderRadius="12px"
-                borderColor="gray.300"
+                borderColor="bd.gray.300"
                 _focus={{
                   borderColor: "#237086",
                   boxShadow: "0 0 0 1px #237086",
@@ -303,9 +303,9 @@ const CreateTeam = () => {
                 value={formData.target_amount}
                 onChange={handleChange}
                 h="40px"
-                bg="white"
+                bg="surface.card"
                 borderRadius="12px"
-                borderColor="gray.300"
+                borderColor="bd.gray.300"
                 _focus={{
                   borderColor: "#237086",
                   boxShadow: "0 0 0 1px #237086",
@@ -318,7 +318,7 @@ const CreateTeam = () => {
             <HStack pt={2} justify="flex-end">
               <Button
                 variant="outline"
-                border="1px solid #b7b7b7"
+                border="1px solid var(--chakra-colors-dkbd-hb7b7b7)"
                 fontSize="14px"
                 fontWeight="500"
                 onClick={() => navigate(-1)}

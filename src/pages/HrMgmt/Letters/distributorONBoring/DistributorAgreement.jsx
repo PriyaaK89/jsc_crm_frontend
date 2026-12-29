@@ -1584,7 +1584,7 @@ function DistributorAgreementPage() {
 
             <FormControl
               gridColumn={{ base: "span 1", md: "span 2" }}
-              border="1px solid #b6c0c9"
+              border="1px solid var(--chakra-colors-dkbd-hb6c0c9)"
               p={4}
               borderRadius="lg">
               <FormLabel>Other Company Detail</FormLabel>
@@ -1642,7 +1642,7 @@ function DistributorAgreementPage() {
             </FormControl>
           </SimpleGrid>
 
-          <Box border="1px solid #b6c0c9" mt={5} p={5} borderRadius="lg">
+          <Box border="1px solid var(--chakra-colors-dkbd-hb6c0c9)" mt={5} p={5} borderRadius="lg">
             <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>
               <FormControl isInvalid={!!errors.approver_name}>
                 <FormLabel>Approver Name</FormLabel>
@@ -1708,10 +1708,10 @@ function DistributorAgreementPage() {
                 <Button
                   onClick={() =>
                     document.getElementById("cameraUpload").click()
-                  } bg="#d1d9da"
+                  } bg="dkbg.hd1d9da"
                   fontSize="14px" gap={1}>
                     <Text fontSize="22px !important" mb="6px">📷</Text>
-                  <Text color="gray.700"> Upload Approver Image </Text>
+                  <Text color="var(--chakra-colors-tx-gray-700)"> Upload Approver Image </Text>
                 </Button>
               </FormControl>
             </SimpleGrid>

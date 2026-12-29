@@ -192,7 +192,7 @@ const AddFieldModal = ({ isOpen, onClose, onCreated }) => {
 
             <GridItem colSpan={{ base: 1, md: 2 }}>
               <Text {...labelStyle}>Description</Text>
-              <Textarea rows={2} fontSize="12px" borderColor="#c8d0d8" maxLength={255} value={form.description}
+              <Textarea rows={2} fontSize="12px" borderColor="dkbd.hc8d0d8" maxLength={255} value={form.description}
                 onChange={(e) => setF("description", e.target.value)} />
             </GridItem>
             <GridItem colSpan={{ base: 1, md: 2 }}>

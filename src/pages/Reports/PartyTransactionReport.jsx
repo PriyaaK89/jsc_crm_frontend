@@ -1,4 +1,4 @@
-import { Box, Button, FormControl, FormLabel, Heading, Input, Select, SimpleGrid, Table, Thead, Tbody, Tr, Th, Td, TableContainer, Text, Spinner, Center, } from "@chakra-ui/react";
+import { Badge, Box, Button, FormControl, FormLabel, Heading, Input, Select, SimpleGrid, Table, Thead, Tbody, Tr, Th, Td, TableContainer, Text, Spinner, Center, Tooltip, } from "@chakra-ui/react";
 import { useState, useEffect } from "react";
 import useUsersapi from "../../Apis/GetUsersapi";
 import { fetchLedgerDropdown } from "../../Apis/commanApi";
@@ -7,7 +7,7 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import Pagination from "../../Pagination/Pagination";
 import CustomDatePicker from "../../components/common/CustomDatepicker";
 import { useDisclosure } from "@chakra-ui/react";
-import CanclePartyTransactionModal from "../../components/models/CancelPartyTransactionModal";
+import CancelVoucherModal from "../../components/models/CancelVoucherModal"; // NEW (Dec 2026): Tally-like cancellation
 import ContraInvoice from "./Invoice/ContraInvoice";
 import JournalInvoice from "./Invoice/JournalInvoice";
 import DebitNoteInvoice from "./Invoice/DebitNoteInvoice";
@@ -45,6 +45,7 @@ function PartyTransactionReport() {
     bill_id: "",
     startDate: null,
     endDate: null,
+    voucher_status: "ACTIVE", // NEW (Dec 2026): ACTIVE | CANCELLED | ALL
   });
 
   const [page, setPage] = useState(1);
@@ -146,6 +147,7 @@ function PartyTransactionReport() {
           bill_id: formData.bill_id || undefined,
           from_date: formatDate(formData.startDate) || undefined,
           to_date: formatDate(formData.endDate) || undefined,
+          voucher_status: formData.voucher_status || "ACTIVE", // NEW (Dec 2026)
           page: pageToFetch,
           limit: limitToUse,
         },
@@ -235,7 +237,7 @@ function PartyTransactionReport() {
   return (
     <Box>
       {/* Form Card */}
-      <Box bg="white" p={6} borderRadius="md" border="1px solid" borderColor="gray.300">
+      <Box bg="surface.card" p={6} borderRadius="md" border="1px solid" borderColor="bd.gray.300">
 
         <PurchaseInvoice isOpen={isPurchaseModalOpen} onClose={onPurchaseModalClose} invoiceId={selectedInvoiceId} />
         <PaymentInvoice isOpen={isPaymentModalOpen} onClose={onPaymentModalClose} paymentId={selectedPaymentId} />
@@ -247,11 +249,12 @@ function PartyTransactionReport() {
         <ContraInvoice isOpen={isContraModalOpen} onClose={onContraModalClose} contraId={selectContra} />
 
 
-        <CanclePartyTransactionModal
+        <CancelVoucherModal
           isOpen={isOpen}
           onClose={onClose}
           transactionType={selectedRow?.transaction_type}
           referenceId={selectedRow?.reference_id}
+          voucherNo={selectedRow?.voucher_no}
           onSuccess={handleDeleteSuccess}
         />
 
@@ -326,6 +329,16 @@ function PartyTransactionReport() {
             </Select>
           </FormControl>
 
+          {/* NEW (Dec 2026): cancelled vouchers are hidden unless asked for */}
+          <FormControl>
+            <FormLabel>Voucher Status</FormLabel>
+            <Select value={formData.voucher_status} onChange={(e) => handleChange("voucher_status", e.target.value)} data-testid="voucher-status">
+              <option value="ACTIVE">Active vouchers</option>
+              <option value="CANCELLED">Cancelled vouchers</option>
+              <option value="ALL">All (cancelled marked)</option>
+            </Select>
+          </FormControl>
+
           <FormControl>
             <SimpleGrid columns={2} spacing={4}>
               <CustomDatePicker
@@ -359,7 +372,7 @@ function PartyTransactionReport() {
       </Box>
 
       {/* Results Table */}
-      <Box bg="white" mt={10}>
+      <Box bg="surface.card" mt={10}>
         <Heading fontSize="18px" mb={4}> Transaction Report </Heading>
 
         {loading ? (
@@ -370,7 +383,7 @@ function PartyTransactionReport() {
           <>
             <TableContainer borderRadius="8px">
               <Table size="sm" variant="simple" className="productsTable" borderRadius="8px">
-                <Thead bg="#ecf1f1">
+                <Thead bg="dkbg.hecf1f1">
                   <Tr>
                     <Th>Bill Date</Th>
                     <Th>Ledger Name</Th>
@@ -406,34 +419,50 @@ function PartyTransactionReport() {
                         <Td></Td>
                         <Td></Td>
                         <Td></Td>
-                        <Td color="red.500" textAlign="right"> Tota Amount </Td>
+                        <Td color="red.500" textAlign="right"> Total Amount{formData.voucher_status !== "ACTIVE" ? " (cancelled not added)" : ""} </Td>
                         <Td isNumeric> {grandTotal.toFixed(2)} </Td>
                         <Td></Td>
                         <Td></Td>
                       </Tr>
 
                       {reportData.map((row) => (
-                        <Tr key={row.id}>
+                        <Tr key={`${row.transaction_type}-${row.id}`} opacity={row.is_cancelled ? 0.75 : 1} bg={row.is_cancelled ? "cancelled.rowBg" : undefined}>
                           <Td> {row.bill_date ? formatDate(row.bill_date) : ""} </Td>
                           <Td>{row.ledger_name}</Td>
                           <Td> {row.employee_name || "-"} </Td>
                           <Td>{row.transaction_type}</Td>
                           <Td>{row.sub_ledger}</Td>
-                          <Td color='blue.700 !important' fontWeight="600">
+                          <Td color='var(--chakra-colors-tx-blue-700) !important' fontWeight="600">
                             {/* {row.voucher_no} */}
                             <Link
                               onClick={() => openVoucher(row.transaction_type, row.reference_id,)}>
                               {row.voucher_no}
-                            </Link></Td>
+                            </Link>
+                            {/* NEW (Dec 2026): cancelled voucher, Tally-like */}
+                            {row.is_cancelled && (
+                              <Tooltip
+                                hasArrow
+                                label={`Cancelled${row.cancelled_by_name ? ` by ${row.cancelled_by_name}` : ""}${row.cancelled_at ? ` on ${String(row.cancelled_at).slice(0, 16).replace("T", " ")}` : ""}${row.cancel_reason ? ` — ${row.cancel_reason}` : ""}`}
+                              >
+                                <Badge ml={2} colorScheme="red" variant="solid" fontSize="9px" data-testid="cancelled-badge">CANCELLED</Badge>
+                              </Tooltip>
+                            )}
+                          </Td>
                           <Td>{row.reference_type}</Td>
                           <Td>{row.bill_used}</Td>
-                          <Td isNumeric> {Number(row.bill_amount).toFixed(2)} </Td>
+                          <Td isNumeric textDecoration={row.is_cancelled ? "line-through" : undefined}> {Number(row.bill_amount).toFixed(2)} </Td>
                           <Td isNumeric> {Number(row.bill_due_amount).toFixed(2)} </Td>
                           <Td>{row.entry_type}</Td>
                           <Td>
-                            {can("DELETE_TRANSACTION") && (<Button size="xs" colorScheme="red" onClick={() => handleDeleteClick(row)}>
-                              Delete
+                            {/* CHANGED (Dec 2026): Tally-like Cancel (CANCEL_VOUCHER, or the old DELETE_TRANSACTION) */}
+                            {!row.is_cancelled && (can("CANCEL_VOUCHER") || can("DELETE_TRANSACTION")) && (<Button size="xs" colorScheme="red" variant="outline" onClick={() => handleDeleteClick(row)}>
+                              Cancel
                             </Button>)}
+                            {row.is_cancelled && (
+                              <Text as="span" fontSize="10px" color="text.muted" noOfLines={2} maxW="160px" whiteSpace="normal">
+                                {row.cancel_reason || "Cancelled"}
+                              </Text>
+                            )}
                           </Td>
                         </Tr>
                       ))}

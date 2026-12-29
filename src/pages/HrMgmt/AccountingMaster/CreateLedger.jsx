@@ -43,14 +43,14 @@ const CreateLedger = () => {
   //    ..................custom style .............
   const labelStyles = {
     fontSize: "12px",
-    color: "#494949",
+    color: "var(--chakra-colors-dktx-h494949)",
     marginBottom: "3px",
   };
 
 
   return (
     <>
-      <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
+      <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
         <HStack justifyContent='space-between'>
           <Breadcrumb color="#8B8D97" padding='10px 0px 1rem 0px' >
             <BreadcrumbItem>
@@ -188,10 +188,10 @@ const CreateLedger = () => {
           {Gst_un_Panno && (<CreateLedgerGst />)}
           {OnlyGst && (
             <Box w="100%" borderRadius="lg" mt={5} border="1px" >
-              <HStack justifyContent='space-between' bg="#e9f2ff" borderBottom="1px solid #d9e5f8" borderTopRadius="lg" pt={1} pl={6}>
+              <HStack justifyContent='space-between' bg="dkbg.he9f2ff" borderBottom="1px solid var(--chakra-colors-dkbd-hd9e5f8)" borderTopRadius="lg" pt={1} pl={6}>
                 <Breadcrumb padding='5px 0px 1rem 0px' >
                   <BreadcrumbItem>
-                    <BreadcrumbLink color='#000000' size="lg" >Tax Registration Details :</BreadcrumbLink>
+                    <BreadcrumbLink color='var(--chakra-colors-dktx-h000000)' size="lg" >Tax Registration Details :</BreadcrumbLink>
                   </BreadcrumbItem>
                 </Breadcrumb>
               </HStack>
@@ -204,7 +204,7 @@ const CreateLedger = () => {
 
           )}
           {/* date  current blancr and cr/dr  */}
-          <Box w="100%" bg="#fffdfd" borderRadius="lg" border="1px" mt={5}>
+          <Box w="100%" bg="dkbg.hfffdfd" borderRadius="lg" border="1px" mt={5}>
             <FormControl isRequired mt={5} p={3}>
               <SimpleGrid columns={{ base: 1, md: 3 }} spacing={5}>
                 <FormControl isRequired >

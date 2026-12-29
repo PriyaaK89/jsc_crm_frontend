@@ -21,7 +21,7 @@ import {
   ModalCloseButton,
   Text,
   Divider,
-  useDisclosure,
+  useDisclosure, LightMode
 } from "@chakra-ui/react";
 import { GoHomeFill } from "react-icons/go";
 
@@ -276,11 +276,11 @@ const pdfBlob = doc.output("dataurlstring");
 
       {/* PREVIEW MODAL */}
 
-      <Modal isOpen={isOpen} onClose={onClose} size="md">
+      <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose} size="md">
 
         <ModalOverlay />
 
-        <ModalContent>
+        <ModalContent data-theme="light">
 
           <ModalHeader>
             Shipping Label Preview
@@ -315,7 +315,7 @@ const pdfBlob = doc.output("dataurlstring");
 
         </ModalContent>
 
-      </Modal>
+      </Modal></LightMode>
 
     </Box>
   );

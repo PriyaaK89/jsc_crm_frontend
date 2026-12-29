@@ -45,24 +45,24 @@ const formatDateForInput = (isoDate) => {
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
 const sectionStyle = {
-  bg: "white", border: "1px solid #d0d7de", borderRadius: "6px",
+  bg: "var(--chakra-colors-surface-card)", border: "1px solid var(--chakra-colors-dkbd-hd0d7de)", borderRadius: "6px",
   p: 0, mb: 3, boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
 };
 const sectionHeaderStyle = {
   bg: "#4f9190", color: "white", px: 4, py: 2, borderTopRadius: "md",
 };
-const labelStyle = { fontSize: "12px", color: "#494949", marginBottom: "3px" };
+const labelStyle = { fontSize: "12px", color: "var(--chakra-colors-dktx-h494949)", marginBottom: "3px" };
 const inputStyle = {
-  size: "sm", borderRadius: "6px", borderColor: "#c8d0d8", bg: "white",
+  size: "sm", borderRadius: "6px", borderColor: "var(--chakra-colors-dkbd-hc8d0d8)", bg: "var(--chakra-colors-surface-card)",
   fontSize: "12px", height: "40px",
   _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" },
 };
-const readonlyInputStyle = { ...inputStyle, bg: "#f0f4f0", color: "#555" };
+const readonlyInputStyle = { ...inputStyle, bg: "var(--chakra-colors-dkbg-hf0f4f0)", color: "var(--chakra-colors-dktx-h555555)" };
 const thStyle = {
-  borderColor: "#c8d8cc", p: "6px 4px", fontWeight: "700",
+  borderColor: "var(--chakra-colors-dkbd-hc8d8cc)", p: "6px 4px", fontWeight: "700",
   letterSpacing: "0.3px", whiteSpace: "nowrap", fontSize: "11px",
 };
-const tdStyle = { p: "2px 3px", borderColor: "#e0e8e2", verticalAlign: "middle" };
+const tdStyle = { p: "2px 3px", borderColor: "var(--chakra-colors-dkbd-he0e8e2)", verticalAlign: "middle" };
 
 // ─── Godown modal initial state ───────────────────────────────────────────────
 const emptyGodownModal = {
@@ -924,7 +924,7 @@ const handleSkipWhatsapp = () => {
   };
 
   if (loading) {
-    return <Center h="60vh"><Spinner size="xl" color="#4f9190" /></Center>;
+    return <Center h="60vh"><Spinner size="xl" color="var(--chakra-colors-dktx-h4f9190)" /></Center>;
   }
 
   // ─── Render ────────────────────────────────────────────────────────────────
@@ -948,7 +948,7 @@ const handleSkipWhatsapp = () => {
           />
           <Text fontSize="12px" color="gray.500">
             Created by{" "}
-            <Text as="span" fontWeight="600" color="#333">{approval.created_by_name}</Text>
+            <Text as="span" fontWeight="600" color="var(--chakra-colors-dktx-h333333)">{approval.created_by_name}</Text>
             &nbsp;&middot;&nbsp;{approval.current_status_message}
           </Text>
           <Badge
@@ -966,7 +966,7 @@ const handleSkipWhatsapp = () => {
       {/* NEW (stock-ledger): the party was deactivated after this order was raised */}
       {approval?.ledger_status_warning?.message && (
         <Box mb={3} px={3} py={2} borderRadius="md" bg="orange.50" border="1px solid" borderColor="orange.300">
-          <Text fontSize="13px" color="orange.800">{approval.ledger_status_warning.message} Existing orders can still be approved.</Text>
+          <Text fontSize="13px" color="var(--chakra-colors-tx-orange-800)">{approval.ledger_status_warning.message} Existing orders can still be approved.</Text>
         </Box>
       )}
       {/* ── Section 1: Voucher Details ── */}
@@ -1035,7 +1035,7 @@ const handleSkipWhatsapp = () => {
                 colorScheme="teal"
                 size="sm"
               />
-              <Text fontSize="12px" color="green.600" fontWeight="500">Set Default OverDue Reminder</Text>
+              <Text fontSize="12px" color="var(--chakra-colors-tx-green-600)" fontWeight="500">Set Default OverDue Reminder</Text>
             </Flex>
           </GridItem>
         </Grid>
@@ -1057,7 +1057,7 @@ const handleSkipWhatsapp = () => {
                 </Tr>
               </Thead>
               <Tbody>
-                <Tr bg="white">
+                <Tr bg="surface.card">
                   <Td {...tdStyle}><Input {...inputStyle} value={formData.dealerName} onChange={(e) => setFormData((prev) => ({ ...prev, dealerName: e.target.value }))} minW="140px" /></Td>
                   <Td {...tdStyle}><Input {...inputStyle} value={formData.proprietorName} onChange={(e) => setFormData((prev) => ({ ...prev, proprietorName: e.target.value }))} minW="140px" /></Td>
                   <Td {...tdStyle}><Input {...inputStyle} value={formData.consigneeContactNo} onChange={(e) => setFormData((prev) => ({ ...prev, consigneeContactNo: e.target.value }))} minW="120px" /></Td>
@@ -1078,7 +1078,7 @@ const handleSkipWhatsapp = () => {
           </Box>
           <Grid templateColumns={{ base: "1fr", md: "repeat(3,1fr)" }} gap={4} p={4}>
             <Box>
-              <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>Current Balance</Text>
+              <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Current Balance</Text>
               <Flex gap={1} align="center">
                 <Input {...readonlyInputStyle} value={formData.currentBalance} readOnly />
                 <Badge colorScheme={formData.balanceType === "Cr" ? "green" : "red"} fontSize="10px" px={2} py={1}>
@@ -1087,11 +1087,11 @@ const handleSkipWhatsapp = () => {
               </Flex>
             </Box>
             <Box>
-              <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>Security Amount</Text>
+              <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Security Amount</Text>
               <Input {...readonlyInputStyle} value={formData.securityAmount} readOnly />
             </Box>
             <Box>
-              <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>Credit Limit</Text>
+              <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Credit Limit</Text>
               <Input {...readonlyInputStyle} value={formData.creditLimit} readOnly />
             </Box>
           </Grid>
@@ -1145,7 +1145,7 @@ const handleSkipWhatsapp = () => {
         <Box {...sectionStyle}>
           <Box {...sectionHeaderStyle} bg="#7b5ea7">
             <Flex align="center" gap={2}>
-              <Box w="8px" h="8px" bg="white" borderRadius="50%" opacity={0.8} />
+              <Box w="8px" h="8px" bg="surface.card" borderRadius="50%" opacity={0.8} />
               <Text fontWeight="500" fontSize="sm">
                 Dispatch & Transport Details
                 <Text as="span" fontSize="10px" fontWeight="400" ml={2} opacity={0.85}>
@@ -1256,7 +1256,7 @@ const handleSkipWhatsapp = () => {
 
             {/* Dispatch Doc Image */}
             <Box gridColumn={{ md: "1 / -1" }}>
-              <Divider my={2} borderColor="#d8d0e8" />
+              <Divider my={2} borderColor="dkbd.hd8d0e8" />
               <Grid templateColumns={{ base: "1fr", md: "repeat(2,1fr)" }} gap={4}>
                 <Box>
                   <FormControl
@@ -1287,7 +1287,7 @@ const handleSkipWhatsapp = () => {
                     {/* {errors.dispatchDocImage && ( <Text fontSize="11px" color="red.500" mt="2px">{errors.dispatchDocImage}</Text> )} */}
                   </FormControl>
                   {dispatchData.dispatchDocImage && (
-                    <Box mt={2} border="1px solid #d0d7de" borderRadius="6px" overflow="hidden" maxW="200px">
+                    <Box mt={2} border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden" maxW="200px">
                       <img src={dispatchData.dispatchDocImage} alt="Dispatch Doc" style={{ width: "100%", objectFit: "cover" }} />
                     </Box>
                   )}
@@ -1321,7 +1321,7 @@ const handleSkipWhatsapp = () => {
                     )}
                   </FormControl>
                   {dispatchData.billTImage && (
-                    <Box mt={2} border="1px solid #d0d7de" borderRadius="6px" overflow="hidden" maxW="200px">
+                    <Box mt={2} border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden" maxW="200px">
                       <img src={dispatchData.billTImage} alt="Bill-T" style={{ width: "100%", objectFit: "cover" }} />
                     </Box>
                   )}
@@ -1395,13 +1395,13 @@ const handleSkipWhatsapp = () => {
             {items.map((item, index) => (
               <Tr
                 key={`${item.stock_item_id}-${index}`}
-                bg={index % 2 === 0 ? "white" : "#f7faf8"}
-                _hover={{ bg: "#edf5ef" }}
+                bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}
+                _hover={{ bg: "var(--chakra-colors-dkbg-hedf5ef)" }}
               >
                 <Td {...tdStyle}>
                   <Input {...readonlyInputStyle} value={item.item_name} readOnly minW="160px" />
                   {item.adr_request_item_id ? (
-                    <Text fontSize="10px" color="teal.600" mt={1} whiteSpace="normal">
+                    <Text fontSize="10px" color="var(--chakra-colors-tx-teal-600)" mt={1} whiteSpace="normal">
                       Additional discount {item.adr_request_no || ""}: ₹{Number(item.adr_discount_per_unit || 0).toFixed(2)}/unit on ₹{Number(item.adr_gross_rate || 0).toFixed(2)} (checked again by the server)
                     </Text>
                   ) : null}
@@ -1450,7 +1450,7 @@ const handleSkipWhatsapp = () => {
                     ))}
                   </Select>
                   {item.batch_no && item.batch_no !== "Not Applicable" && (
-                    <Text fontSize="10px" color="purple.600" mt="1px" fontStyle="italic">
+                    <Text fontSize="10px" color="var(--chakra-colors-tx-purple-600)" mt="1px" fontStyle="italic">
                       Batch: {item.batch_no}
                     </Text>
                   )}
@@ -1479,8 +1479,8 @@ const handleSkipWhatsapp = () => {
                 <Td {...tdStyle}>
                   <Input
                     value={Number(item.total_amount || 0).toFixed(2)}
-                    readOnly size="sm" borderRadius="6px" bg="#e8f5ec"
-                    textAlign="right" fontWeight="600" color="#1e4a2e" minW="100px"
+                    readOnly size="sm" borderRadius="6px" bg="dkbg.he8f5ec"
+                    textAlign="right" fontWeight="600" color="var(--chakra-colors-dktx-h1e4a2e)" minW="100px"
                   />
                 </Td>
                 <Td {...tdStyle} textAlign="center">
@@ -1505,7 +1505,7 @@ const handleSkipWhatsapp = () => {
             )}
           </Tbody>
         </Table>
-        <Flex mt={2} justify="flex-end" gap={4} bg="#e4ede6" p={2} borderRadius="4px" fontSize="12px" fontWeight="600" color="#2d5a3d">
+        <Flex mt={2} justify="flex-end" gap={4} bg="dkbg.he4ede6" p={2} borderRadius="4px" fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h2d5a3d)">
           <Text>Subtotal: ₹{round2(items.reduce((s, i) => s + Number(i.amount || 0), 0)).toFixed(2)}</Text>
           <Text>|</Text>
           <Text>Tax: ₹{round2(totals.igst + totals.cgst + totals.sgst).toFixed(2)}</Text>
@@ -1547,7 +1547,7 @@ const handleSkipWhatsapp = () => {
                   const isNegative = amt < 0;
                   const isPositive = amt > 0;
                   return (
-                    <Tr key={index} bg={index % 2 === 0 ? "white" : "#f7faf8"}>
+                    <Tr key={index} bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                       <Td {...tdStyle}>
                         <Select
                           {...inputStyle}
@@ -1570,7 +1570,7 @@ const handleSkipWhatsapp = () => {
                           value={row.amount}
                           onChange={(e) => handleExtraLedgerChange(index, "amount", e.target.value)}
                           textAlign="right"
-                          color={isNegative ? "red.600" : isPositive ? "green.600" : "inherit"}
+                          color={isNegative ? "var(--chakra-colors-tx-red-600)" : isPositive ? "var(--chakra-colors-tx-green-600)" : "inherit"}
                           fontWeight={amt !== 0 ? "600" : "400"}
                           placeholder="e.g. 100 or -50"
                         />
@@ -1611,16 +1611,16 @@ const handleSkipWhatsapp = () => {
 
           {/* Running impact summary */}
           {extraLedgerTotal !== 0 && (
-            <Flex justify="flex-end" gap={4} px={3} py={2} bg="#f0f4f0"
-              fontSize="12px" fontWeight="600" borderTop="1px solid #e0e8e2">
-              <Text color="gray.600">
+            <Flex justify="flex-end" gap={4} px={3} py={2} bg="dkbg.hf0f4f0"
+              fontSize="12px" fontWeight="600" borderTop="1px solid var(--chakra-colors-dkbd-he0e8e2)">
+              <Text color="var(--chakra-colors-tx-gray-600)">
                 Ledger Adjustment:
-                <Text as="span" color={extraLedgerTotal < 0 ? "red.600" : "green.600"} ml={1}>
+                <Text as="span" color={extraLedgerTotal < 0 ? "var(--chakra-colors-tx-red-600)" : "var(--chakra-colors-tx-green-600)"} ml={1}>
                   {extraLedgerTotal < 0 ? "-" : "+"}₹{Math.abs(extraLedgerTotal).toFixed(2)}
                 </Text>
               </Text>
               <Text>|</Text>
-              <Text color="#1e4a2e">
+              <Text color="var(--chakra-colors-dktx-h1e4a2e)">
                 Grand Total: ₹{grandTotal.toFixed(2)}
               </Text>
             </Flex>
@@ -1639,7 +1639,7 @@ const handleSkipWhatsapp = () => {
               size="sm" placeholder="Enter narration / remarks..."
               value={formData.narration}
               onChange={(e) => setFormData((prev) => ({ ...prev, narration: e.target.value }))}
-              rows={4} borderColor="#c8d0d8" bg="white"
+              rows={4} borderColor="dkbd.hc8d0d8" bg="surface.card"
               _focus={{ borderColor: "#3d7a52" }} resize="vertical" mt={0}
             />
             <Flex align="center" gap={3} mt={3}>
@@ -1648,7 +1648,7 @@ const handleSkipWhatsapp = () => {
               </Text>
             </Flex>
             <Flex align="center" gap={3} mt={2}>
-              <Text fontSize="12px" fontWeight="600" color="#555">Order Document:</Text>
+              <Text fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)">Order Document:</Text>
               <Button size="xs" variant="outline" colorScheme="blue" onClick={handleViewDocument} fontSize="11px" px={4}>
                 VIEW DOCUMENT
               </Button>
@@ -1659,7 +1659,7 @@ const handleSkipWhatsapp = () => {
               <>
                 {approval?.payload_json?.dispatchDocImageUrl && (
                   <Flex align="center" gap={3} mt={2}>
-                    <Text fontSize="12px" fontWeight="600" color="#555">Dispatch Doc:</Text>
+                    <Text fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)">Dispatch Doc:</Text>
                     <Button
                       size="xs" variant="outline" colorScheme="orange" fontSize="11px" px={4}
                       onClick={() => setDispatchPreview({
@@ -1674,7 +1674,7 @@ const handleSkipWhatsapp = () => {
                 )}
                 {approval?.payload_json?.billTImageUrl && (
                   <Flex align="center" gap={3} mt={2}>
-                    <Text fontSize="12px" fontWeight="600" color="#555">Bill-T Document:</Text>
+                    <Text fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)">Bill-T Document:</Text>
                     <Button
                       size="xs" variant="outline" colorScheme="purple" fontSize="11px" px={4}
                       onClick={() => setDispatchPreview({
@@ -1695,7 +1695,7 @@ const handleSkipWhatsapp = () => {
             <Box {...sectionHeaderStyle} borderTopRadius="md">
               <Text fontWeight="500" fontSize="sm">Tax Summary</Text>
             </Box>
-            <Box bg="white" border="1px solid #d0d7de" borderRadius="6px" overflow="hidden">
+            <Box bg="surface.card" border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden">
               {[
                 { label: `IGST${totals.igstPercent !== null ? ` (${totals.igstPercent}%)` : ""}`, value: totals.igst },
                 { label: `CGST${totals.cgstPercent !== null ? ` (${totals.cgstPercent}%)` : ""}`, value: totals.cgst },
@@ -1703,10 +1703,10 @@ const handleSkipWhatsapp = () => {
                 { label: "Subtotal", value: round2(items.reduce((s, i) => s + Number(i.amount || 0), 0)), divider: true },
               ].map(({ label, value, divider }) => (
                 <React.Fragment key={label}>
-                  {divider && <Divider borderColor="#e0e8e2" />}
-                  <Flex justify="space-between" align="center" px={3} py="6px" borderBottom="1px solid #f0f4f0">
-                    <Text fontSize="12px" color="#555" fontWeight="500">{label}</Text>
-                    <Text fontSize="12px" color="#555" fontWeight="600">₹{Number(value || 0).toFixed(2)}</Text>
+                  {divider && <Divider borderColor="dkbd.he0e8e2" />}
+                  <Flex justify="space-between" align="center" px={3} py="6px" borderBottom="1px solid var(--chakra-colors-dkbd-hf0f4f0)">
+                    <Text fontSize="12px" color="var(--chakra-colors-dktx-h555555)" fontWeight="500">{label}</Text>
+                    <Text fontSize="12px" color="var(--chakra-colors-dktx-h555555)" fontWeight="600">₹{Number(value || 0).toFixed(2)}</Text>
                   </Flex>
                 </React.Fragment>
               ))}
@@ -1787,24 +1787,24 @@ const handleSkipWhatsapp = () => {
       {/*  NEW: No godown select inside modal — shows selected godown as readonly, only batch is chosen here */}
       <Modal isOpen={godownModal.isOpen} onClose={() => setGodownModal(emptyGodownModal)} size="2xl" isCentered>
         <ModalOverlay bg="blackAlpha.500" backdropFilter="blur(2px)" />
-        <ModalContent borderRadius="8px" border="1px solid #c0cfc4" overflow="hidden">
-          <ModalHeader bg="#e4eced" borderBottom="2px solid #c0d4c8" fontSize="13px" fontWeight="700" color="#1e4a2e">
+        <ModalContent borderRadius="8px" border="1px solid var(--chakra-colors-dkbd-hc0cfc4)" overflow="hidden">
+          <ModalHeader bg="dkbg.he4eced" borderBottom="2px solid var(--chakra-colors-dkbd-hc0d4c8)" fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-h1e4a2e)">
             <Flex align="center" gap={2}>
               <Box w="10px" h="10px" bg="#31848f" borderRadius="50%" />
               Select Batch — {godownModal.godownName}
             </Flex>
             <ModalCloseButton />
           </ModalHeader>
-          <ModalBody p={4} bg="white">
+          <ModalBody p={4} bg="surface.card">
             {/* Godown shown as readonly info */}
-            <Box mb={4} p={3} bg="#f0f7f7" borderRadius="6px" border="1px solid #c0d4c8">
-              <Text fontSize="12px" fontWeight="600" color="#555" mb={1}>Selected Godown</Text>
-              <Text fontSize="13px" color="#1e4a2e" fontWeight="700">{godownModal.godownName}</Text>
+            <Box mb={4} p={3} bg="dkbg.hf0f7f7" borderRadius="6px" border="1px solid var(--chakra-colors-dkbd-hc0d4c8)">
+              <Text fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Selected Godown</Text>
+              <Text fontSize="13px" color="var(--chakra-colors-dktx-h1e4a2e)" fontWeight="700">{godownModal.godownName}</Text>
             </Box>
 
             <Grid templateColumns="repeat(2, 1fr)" gap={4} mb={4}>
               <FormControl>
-                <FormLabel fontSize="12px" fontWeight="600" color="#555">Batch No.</FormLabel>
+                <FormLabel fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)">Batch No.</FormLabel>
                 <Select
                   {...inputStyle}
                   value={godownModal.batchNo}
@@ -1820,27 +1820,27 @@ const handleSkipWhatsapp = () => {
 
             <Grid templateColumns="repeat(2, 1fr)" gap={4}>
               <FormControl>
-                <FormLabel fontSize="12px" fontWeight="600" color="#555">Mfg Dt.</FormLabel>
+                <FormLabel fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)">Mfg Dt.</FormLabel>
                 <Input {...inputStyle} type="date" value={godownModal.mfgDate} onChange={(e) => setGodownModal((prev) => ({ ...prev, mfgDate: e.target.value }))} />
               </FormControl>
               <FormControl>
-                <FormLabel fontSize="12px" fontWeight="600" color="#555">Expiry Dt.</FormLabel>
+                <FormLabel fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)">Expiry Dt.</FormLabel>
                 <Input {...inputStyle} type="date" value={godownModal.expiryDate} onChange={(e) => setGodownModal((prev) => ({ ...prev, expiryDate: e.target.value }))} />
               </FormControl>
               <FormControl>
-                <FormLabel fontSize="12px" fontWeight="600" color="#555">Remind Expiry</FormLabel>
+                <FormLabel fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)">Remind Expiry</FormLabel>
                 <Select {...inputStyle} value={godownModal.remindExpiry} onChange={(e) => setGodownModal((prev) => ({ ...prev, remindExpiry: e.target.value }))}>
                   <option value="No">No</option>
                   <option value="Yes">Yes</option>
                 </Select>
               </FormControl>
               <FormControl>
-                <FormLabel fontSize="12px" fontWeight="600" color="#555">Remind Date</FormLabel>
+                <FormLabel fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)">Remind Date</FormLabel>
                 <Input {...inputStyle} type="date" value={godownModal.remindDate} onChange={(e) => setGodownModal((prev) => ({ ...prev, remindDate: e.target.value }))} isDisabled={godownModal.remindExpiry !== "Yes"} />
               </FormControl>
             </Grid>
           </ModalBody>
-          <ModalFooter bg="#f7f9f8" borderTop="1px solid #e0e8e2">
+          <ModalFooter bg="dkbg.hf7f9f8" borderTop="1px solid var(--chakra-colors-dkbd-he0e8e2)">
             <Flex gap={3}>
               {/* <Button variant="outline" colorScheme="gray" size="sm" onClick={() => setGodownModal(emptyGodownModal)}>Cancel</Button> */}
 
@@ -1869,20 +1869,20 @@ const handleSkipWhatsapp = () => {
       {/* ══ Document Preview Modal ══ */}
       <Modal isOpen={docPreviewOpen} onClose={() => setDocPreviewOpen(false)} size="4xl" isCentered>
         <ModalOverlay bg="blackAlpha.600" backdropFilter="blur(2px)" />
-        <ModalContent borderRadius="8px" border="1px solid #c0cfc4" overflow="hidden" maxH="90vh">
-          <ModalHeader bg="#e4eced" borderBottom="2px solid #c0d4c8" fontSize="13px" fontWeight="700" color="#1e4a2e">
+        <ModalContent borderRadius="8px" border="1px solid var(--chakra-colors-dkbd-hc0cfc4)" overflow="hidden" maxH="90vh">
+          <ModalHeader bg="dkbg.he4eced" borderBottom="2px solid var(--chakra-colors-dkbd-hc0d4c8)" fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-h1e4a2e)">
             <Flex align="center" gap={2}>
               <Box w="10px" h="10px" bg="#31848f" borderRadius="50%" />
               Order Document Preview
             </Flex>
             <ModalCloseButton />
           </ModalHeader>
-          <ModalBody p={4} bg="white" overflowY="auto">
+          <ModalBody p={4} bg="surface.card" overflowY="auto">
             {formData.orderDocumentUrl ? (
               isImageDoc() ? (
                 <Box textAlign="center">
                   <img src={formData.orderDocumentUrl} alt="Order Document"
-                    style={{ maxWidth: "100%", objectFit: "contain", borderRadius: "6px", border: "1px solid #d0d7de" }} />
+                    style={{ maxWidth: "100%", objectFit: "contain", borderRadius: "6px", border: "1px solid var(--chakra-colors-dkbd-hd0d7de)" }} />
                 </Box>
               ) : isPdfDoc() ? (
                 <Box h="70vh">
@@ -1903,7 +1903,7 @@ const handleSkipWhatsapp = () => {
               </Center>
             )}
           </ModalBody>
-          <ModalFooter bg="#f7f9f8" borderTop="1px solid #e0e8e2">
+          <ModalFooter bg="dkbg.hf7f9f8" borderTop="1px solid var(--chakra-colors-dkbd-he0e8e2)">
             <Flex gap={3} justify="flex-end" w="100%">
               {formData.orderDocumentUrl && (
                 <Button as="a" href={formData.orderDocumentUrl} target="_blank" rel="noopener noreferrer"
@@ -1920,23 +1920,23 @@ const handleSkipWhatsapp = () => {
       {/* ══ Reject Modal ══ */}
       <Modal isOpen={rejectModalOpen} onClose={() => setRejectModalOpen(false)} isCentered>
         <ModalOverlay bg="blackAlpha.500" />
-        <ModalContent borderRadius="8px" border="1px solid #c0cfc4" overflow="hidden">
-          <ModalHeader bg="#e4eced" borderBottom="2px solid #c0d4c8" fontSize="13px" fontWeight="700" color="#e6210c" pl={3}>
+        <ModalContent borderRadius="8px" border="1px solid var(--chakra-colors-dkbd-hc0cfc4)" overflow="hidden">
+          <ModalHeader bg="dkbg.he4eced" borderBottom="2px solid var(--chakra-colors-dkbd-hc0d4c8)" fontSize="13px" fontWeight="700" color="#e6210c" pl={3}>
             Reject Sales Order
             <ModalCloseButton top={0} right={0} />
           </ModalHeader>
-          <ModalBody p={4} bg="white">
+          <ModalBody p={4} bg="surface.card">
             <FormControl>
-              <FormLabel fontSize="12px" fontWeight="600" color="#555">Reason for rejection</FormLabel>
+              <FormLabel fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)">Reason for rejection</FormLabel>
               <Textarea
                 value={rejectRemarks}
                 onChange={(e) => setRejectRemarks(e.target.value)}
                 placeholder="Let the employee know what needs to change"
-                borderColor="#c8d0d8" bg="white" _focus={{ borderColor: "#e53e3e" }} rows={4}
+                borderColor="dkbd.hc8d0d8" bg="surface.card" _focus={{ borderColor: "#e53e3e" }} rows={4}
               />
             </FormControl>
           </ModalBody>
-          <ModalFooter bg="#f7f9f8" borderTop="1px solid #e0e8e2">
+          <ModalFooter bg="dkbg.hf7f9f8" borderTop="1px solid var(--chakra-colors-dkbd-he0e8e2)">
             <Flex gap={3}>
               <Button variant="ghost" colorScheme="gray" size="sm" onClick={() => setRejectModalOpen(false)}>Cancel</Button>
               <Button colorScheme="red" size="sm" px={6} borderRadius="12px" onClick={handleReject} isLoading={submitting}>
@@ -1950,29 +1950,29 @@ const handleSkipWhatsapp = () => {
       {/* ══ Return Modal ══ */}
       <Modal isOpen={returnModalOpen} onClose={() => { setReturnModalOpen(false); setReturnRemarks(""); setReturnImageFile(null); }} isCentered>
         <ModalOverlay bg="blackAlpha.500" />
-        <ModalContent borderRadius="8px" border="1px solid #c0cfc4" overflow="hidden">
-          <ModalHeader bg="#e4eced" borderBottom="2px solid #c0d4c8" fontSize="13px" fontWeight="700" color="#c57e14" pl={3}>
+        <ModalContent borderRadius="8px" border="1px solid var(--chakra-colors-dkbd-hc0cfc4)" overflow="hidden">
+          <ModalHeader bg="dkbg.he4eced" borderBottom="2px solid var(--chakra-colors-dkbd-hc0d4c8)" fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-hc57e14)" pl={3}>
             Return Sales Order
             <ModalCloseButton top={0} right={0} />
           </ModalHeader>
-          <ModalBody p={4} bg="white">
+          <ModalBody p={4} bg="surface.card">
             <FormControl mb={4}>
-              <FormLabel fontSize="12px" fontWeight="600" color="#555">
+              <FormLabel fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)">
                 Reason for return <Text as="span" color="red.500">*</Text>
               </FormLabel>
               <Textarea
                 value={returnRemarks}
                 onChange={(e) => setReturnRemarks(e.target.value)}
                 placeholder="Describe what needs to be corrected"
-                borderColor="#c8d0d8"
-                bg="white"
+                borderColor="dkbd.hc8d0d8"
+                bg="surface.card"
                 _focus={{ borderColor: "#d69e2e" }}
                 rows={4}
               />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="12px" fontWeight="600" color="#555">
+              <FormLabel fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)">
                 Attach Image <Text as="span" color="red.500">*</Text>
               </FormLabel>
               <Flex align="center" gap={2}>
@@ -1985,7 +1985,7 @@ const handleSkipWhatsapp = () => {
                 >
                   Choose File
                 </Button>
-                <Text fontSize="11px" color={returnImageFile ? "green.600" : "gray.400"}>
+                <Text fontSize="11px" color={returnImageFile ? "var(--chakra-colors-tx-green-600)" : "gray.400"}>
                   {returnImageFile ? returnImageFile.name : "No file chosen"}
                 </Text>
                 <input
@@ -2002,7 +2002,7 @@ const handleSkipWhatsapp = () => {
 
               {/* Preview if image */}
               {returnImageFile && returnImageFile.type.startsWith("image/") && (
-                <Box mt={2} border="1px solid #d0d7de" borderRadius="6px" overflow="hidden" maxW="200px">
+                <Box mt={2} border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden" maxW="200px">
                   <img
                     src={URL.createObjectURL(returnImageFile)}
                     alt="Return attachment"
@@ -2012,7 +2012,7 @@ const handleSkipWhatsapp = () => {
               )}
             </FormControl>
           </ModalBody>
-          <ModalFooter bg="#f7f9f8" borderTop="1px solid #e0e8e2">
+          <ModalFooter bg="dkbg.hf7f9f8" borderTop="1px solid var(--chakra-colors-dkbd-he0e8e2)">
             <Flex gap={3}>
               <Button
                 variant="ghost"
@@ -2039,22 +2039,22 @@ const handleSkipWhatsapp = () => {
       {/* ══ Dispatch / Bill-T Document Preview Modal ══ */}
       <Modal isOpen={dispatchPreview.isOpen} onClose={() => setDispatchPreview({ isOpen: false, url: "", title: "" })} size="4xl" isCentered>
         <ModalOverlay bg="blackAlpha.600" backdropFilter="blur(2px)" />
-        <ModalContent borderRadius="8px" border="1px solid #c0cfc4" overflow="hidden" maxH="90vh">
-          <ModalHeader bg="#e4eced" borderBottom="2px solid #c0d4c8" fontSize="13px" fontWeight="700" color="#1e4a2e">
+        <ModalContent borderRadius="8px" border="1px solid var(--chakra-colors-dkbd-hc0cfc4)" overflow="hidden" maxH="90vh">
+          <ModalHeader bg="dkbg.he4eced" borderBottom="2px solid var(--chakra-colors-dkbd-hc0d4c8)" fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-h1e4a2e)">
             <Flex align="center" gap={2}>
               <Box w="10px" h="10px" bg="#31848f" borderRadius="50%" />
               {dispatchPreview.title}
             </Flex>
             <ModalCloseButton />
           </ModalHeader>
-          <ModalBody p={4} bg="white" overflowY="auto">
+          <ModalBody p={4} bg="surface.card" overflowY="auto">
             {dispatchPreview.url ? (
               /\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?|$)/i.test(dispatchPreview.url) ? (
                 <Box textAlign="center">
                   <img
                     src={dispatchPreview.url}
                     alt={dispatchPreview.title}
-                    style={{ maxWidth: "100%", objectFit: "contain", borderRadius: "6px", border: "1px solid #d0d7de" }}
+                    style={{ maxWidth: "100%", objectFit: "contain", borderRadius: "6px", border: "1px solid var(--chakra-colors-dkbd-hd0d7de)" }}
                   />
                 </Box>
               ) : /\.pdf(\?|$)/i.test(dispatchPreview.url) ? (
@@ -2076,7 +2076,7 @@ const handleSkipWhatsapp = () => {
               </Center>
             )}
           </ModalBody>
-          <ModalFooter bg="#f7f9f8" borderTop="1px solid #e0e8e2">
+          <ModalFooter bg="dkbg.hf7f9f8" borderTop="1px solid var(--chakra-colors-dkbd-he0e8e2)">
             <Flex gap={3} justify="flex-end" w="100%">
               {dispatchPreview.url && (
                 <Button as="a" href={dispatchPreview.url} target="_blank" rel="noopener noreferrer"
@@ -2095,20 +2095,20 @@ const handleSkipWhatsapp = () => {
         onClose={() => setRemoveItemModal({ isOpen: false, index: null, itemName: "" })}
         isCentered >
         <ModalOverlay bg="blackAlpha.500" />
-        <ModalContent borderRadius="8px" border="1px solid #c0cfc4" overflow="hidden">
-          <ModalHeader bg="#e4eced" borderBottom="2px solid #c0d4c8" fontSize="13px" fontWeight="700" color="#e6210c" pl={3}>
+        <ModalContent borderRadius="8px" border="1px solid var(--chakra-colors-dkbd-hc0cfc4)" overflow="hidden">
+          <ModalHeader bg="dkbg.he4eced" borderBottom="2px solid var(--chakra-colors-dkbd-hc0d4c8)" fontSize="13px" fontWeight="700" color="#e6210c" pl={3}>
             Remove Item
             <ModalCloseButton top={0} right={0} />
           </ModalHeader>
-          <ModalBody p={4} bg="white">
-            <Text fontSize="13px" color="#333">
+          <ModalBody p={4} bg="surface.card">
+            <Text fontSize="13px" color="var(--chakra-colors-dktx-h333333)">
               Are you sure you want to remove <b>"{removeItemModal.itemName}"</b> from this order?
             </Text>
             <Text fontSize="12px" color="red.500" mt={2}>
               This action can't be undone.
             </Text>
           </ModalBody>
-          <ModalFooter bg="#f7f9f8" borderTop="1px solid #e0e8e2">
+          <ModalFooter bg="dkbg.hf7f9f8" borderTop="1px solid var(--chakra-colors-dkbd-he0e8e2)">
             <Flex gap={3}>
               <Button variant="ghost" colorScheme="gray" size="sm"
                 onClick={() => setRemoveItemModal({ isOpen: false, index: null, itemName: "" })}>

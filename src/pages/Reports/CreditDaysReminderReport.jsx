@@ -61,7 +61,7 @@ function CreditDaysReminderReport() {
 
   return (
  <Box
-      bg="white"
+      bg="surface.card"
       mt={{base:2, md:5}}
       px={{base:3, md:6}}
       py={{base:3, md:4}}
@@ -88,11 +88,11 @@ function CreditDaysReminderReport() {
 
       {/* Form Card */}
       <Box
-        bg="white"
+        bg="surface.card"
         p={6}
         borderRadius="md"
         border="1px solid"
-        borderColor="gray.300"
+        borderColor="bd.gray.300"
       >
 
         <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>

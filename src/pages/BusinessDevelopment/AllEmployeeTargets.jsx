@@ -18,9 +18,9 @@ import TargetMonthsModal from "../../components/models/TargetMonthsModal";
 import {
   STATUS_META, TYPE_META, formatDate, formatValue, labelDuration, progressColor, targetFigures
 } from "./targetUi";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const PAGE_SIZE = 10;
-const CARD_PAGE_SIZE = 6;
 const TYPES = ["SALE", "COLLECTION", "NEW_DISTRIBUTOR"];
 
 const LEVEL_OPTIONS = [
@@ -35,7 +35,7 @@ const initialFilters = {
 };
 
 // ---------- one figure inside a target tile ----------
-const Fig = ({ label, value, color = "gray.800", hint }) => (
+const Fig = ({ label, value, color = "var(--chakra-colors-tx-gray-800)", hint }) => (
   <Box>
     <Text fontSize="10px" color="gray.500" textTransform="uppercase" letterSpacing="0.04em">{label}</Text>
     <Tooltip label={hint} isDisabled={!hint} hasArrow>
@@ -51,7 +51,7 @@ const TargetTile = ({ t, onMonths }) => {
   const st = STATUS_META[t.status] || null;
   const v = (n) => formatValue(t.target_type, n, true);
   return (
-    <Box borderWidth="1px" borderColor="gray.100" borderRadius="8px" p={3} bg="white" data-testid={`tile-${t.id}`}>
+    <Box borderWidth="1px" borderColor="gray.100" borderRadius="8px" p={3} bg="surface.card" data-testid={`tile-${t.id}`}>
       <Flex justify="space-between" align="center" mb={1} gap={2}>
         <HStack spacing={1}>
           <Badge variant="subtle" fontSize="10px">{labelDuration(t.duration_type)}</Badge>
@@ -63,8 +63,8 @@ const TargetTile = ({ t, onMonths }) => {
 
       <SimpleGrid columns={4} spacing={2}>
         <Fig label="Assigned" value={v(f.assigned)} hint={f.multi && t.plan?.plan_differs ? `Original ${v(t.plan.original_amount)}` : undefined} />
-        <Fig label="Achieved" value={v(f.achieved)} color="#237086" />
-        <Fig label="Pending" value={v(f.pending)} color={f.pending > 0 ? "red.500" : "green.600"} />
+        <Fig label="Achieved" value={v(f.achieved)} color="var(--chakra-colors-dktx-h237086)" />
+        <Fig label="Pending" value={v(f.pending)} color={f.pending > 0 ? "red.500" : "var(--chakra-colors-tx-green-600)"} />
         <Fig label="Carried fwd" value={f.carried > 0 ? `+${v(f.carried)}` : "—"} color={f.carried > 0 ? "orange.500" : "gray.400"}
           hint="Unachieved amount from last month, added to this month" />
       </SimpleGrid>
@@ -83,7 +83,7 @@ const TargetTile = ({ t, onMonths }) => {
 
       {f.thisMonth && f.multi && (
         <Box mt={2} bg="blue.50" borderRadius="6px" px={2} py={1.5}>
-          <Text fontSize="11px" color="gray.600">
+          <Text fontSize="11px" color="var(--chakra-colors-tx-gray-600)">
             <b>{f.thisMonth.label}:</b> target {v(f.thisMonth.target)}
             {f.thisMonth.carried > 0 && <> (incl. {v(f.thisMonth.carried)} carried)</>}
             {" · "}achieved {v(f.thisMonth.achieved)} · pending {v(f.thisMonth.pending)}
@@ -92,7 +92,7 @@ const TargetTile = ({ t, onMonths }) => {
       )}
       {f.thisMonth && !f.multi && f.thisMonth.carried > 0 && (
         <Box mt={2} bg="orange.50" borderRadius="6px" px={2} py={1.5}>
-          <Text fontSize="11px" color="gray.600">
+          <Text fontSize="11px" color="var(--chakra-colors-tx-gray-600)">
             With carried forward: target {v(f.thisMonth.target)} · pending {v(f.thisMonth.pending)}
           </Text>
         </Box>
@@ -123,6 +123,7 @@ const AllEmployeeTargets = () => {
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [view, setView] = useState("cards"); // cards | table
+  const [pageSize, setPageSize] = useState(PAGE_SIZE); // NEW (Dec 2026): Items per page
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
@@ -186,7 +187,7 @@ const AllEmployeeTargets = () => {
 
   useEffect(() => { setPage(1); }, [targets, filters.status, view]);
 
-  const size = view === "cards" ? CARD_PAGE_SIZE : PAGE_SIZE;
+  const size = pageSize; // CHANGED (Dec 2026): Items per page (employees in the card view, targets in the table)
   const total = view === "cards" ? employees.length : visible.length;
   const totalPages = Math.max(Math.ceil(total / size), 1);
   const pagedEmployees = employees.slice((page - 1) * size, page * size);
@@ -200,7 +201,7 @@ const AllEmployeeTargets = () => {
       <VStack spacing={5} align="stretch">
         <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
           <Box>
-            <Heading size="md" color="gray.700">Employee Targets</Heading>
+            <Heading size="md" color="var(--chakra-colors-tx-gray-700)">Employee Targets</Heading>
             <Text fontSize="xs" color="gray.500">Assigned, achieved, pending and carried-forward targets</Text>
           </Box>
           <ButtonGroup size="sm" isAttached variant="outline">
@@ -215,14 +216,14 @@ const AllEmployeeTargets = () => {
             {summary.map((s) => {
               const pct = s.achievement_percent || 0;
               return (
-                <Box key={`${s.target_type}-${s.duration_type}`} bg="white" p={4} borderRadius="10px" borderWidth="1px" borderColor="gray.100" boxShadow="sm"
+                <Box key={`${s.target_type}-${s.duration_type}`} bg="surface.card" p={4} borderRadius="10px" borderWidth="1px" borderColor="gray.100" boxShadow="sm"
                   borderLeftWidth="4px" borderLeftColor={`${TYPE_META[s.target_type]?.color || "gray"}.400`}>
                   <HStack justify="space-between" mb={2}>
-                    <Text fontWeight="600" color="gray.700">{TYPE_META[s.target_type]?.long || s.target_type}</Text>
+                    <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)">{TYPE_META[s.target_type]?.long || s.target_type}</Text>
                     <Badge colorScheme="gray">{labelDuration(s.duration_type)}</Badge>
                   </HStack>
                   <HStack align="baseline" spacing={2}>
-                    <Text fontSize="2xl" fontWeight="700" color="#237086">{formatValue(s.target_type, s.achieved_amount, true)}</Text>
+                    <Text fontSize="2xl" fontWeight="700" color="var(--chakra-colors-dktx-h237086)">{formatValue(s.target_type, s.achieved_amount, true)}</Text>
                     <Text fontSize="sm" color="gray.500">of {formatValue(s.target_type, s.target_amount, true)}</Text>
                   </HStack>
                   <Progress mt={3} size="sm" borderRadius="full" value={Math.min(pct, 100)} colorScheme={progressColor(pct)} />
@@ -252,7 +253,7 @@ const AllEmployeeTargets = () => {
         )}
 
         {/* ---------- FILTERS ---------- */}
-        <Box bg="white" p={4} borderRadius="10px" borderWidth="1px" borderColor="gray.100">
+        <Box bg="surface.card" p={4} borderRadius="10px" borderWidth="1px" borderColor="gray.100">
           <SimpleGrid columns={{ base: 1, md: 3, xl: 6 }} spacing={4}>
             <FormControl>
               <FormLabel fontSize="sm">Search Employee</FormLabel>
@@ -260,13 +261,13 @@ const AllEmployeeTargets = () => {
             </FormControl>
             <FormControl>
               <FormLabel fontSize="sm">Role</FormLabel>
-              <Select name="level" placeholder="All roles" value={filters.level} onChange={handleFilterChange} color="gray.700" fontSize="15px">
+              <Select name="level" placeholder="All roles" value={filters.level} onChange={handleFilterChange} color="var(--chakra-colors-tx-gray-700)" fontSize="15px">
                 {LEVEL_OPTIONS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
               </Select>
             </FormControl>
             <FormControl>
               <FormLabel fontSize="sm">Target Type</FormLabel>
-              <Select name="target_type" placeholder="All types" value={filters.target_type} onChange={handleFilterChange} color="gray.700" fontSize="15px">
+              <Select name="target_type" placeholder="All types" value={filters.target_type} onChange={handleFilterChange} color="var(--chakra-colors-tx-gray-700)" fontSize="15px">
                 <option value="SALE">SALE</option>
                 <option value="COLLECTION">COLLECTION</option>
                 <option value="NEW_DISTRIBUTOR">NEW DISTRIBUTOR</option>
@@ -274,7 +275,7 @@ const AllEmployeeTargets = () => {
             </FormControl>
             <FormControl>
               <FormLabel fontSize="sm">Duration</FormLabel>
-              <Select name="duration_type" placeholder="All durations" value={filters.duration_type} onChange={handleFilterChange} color="gray.700" fontSize="15px">
+              <Select name="duration_type" placeholder="All durations" value={filters.duration_type} onChange={handleFilterChange} color="var(--chakra-colors-tx-gray-700)" fontSize="15px">
                 <option value="MONTHLY">MONTHLY</option>
                 <option value="QUARTERLY">QUARTERLY</option>
                 <option value="HALF_YEARLY">HALF YEARLY</option>
@@ -283,7 +284,7 @@ const AllEmployeeTargets = () => {
             </FormControl>
             <FormControl>
               <FormLabel fontSize="sm">Period</FormLabel>
-              <Select name="period" value={filters.period} onChange={handleFilterChange} color="gray.700" fontSize="15px">
+              <Select name="period" value={filters.period} onChange={handleFilterChange} color="var(--chakra-colors-tx-gray-700)" fontSize="15px">
                 <option value="current">Current (running)</option>
                 <option value="all">All time</option>
                 <option value="custom">Custom range</option>
@@ -308,24 +309,24 @@ const AllEmployeeTargets = () => {
         </Box>
 
         {/* ---------- LIST ---------- */}
-        <Box bg={view === "cards" ? "transparent" : "white"} borderRadius="10px" borderWidth={view === "cards" ? 0 : "1px"} borderColor="gray.100">
+        <Box bg={view === "cards" ? "transparent" : "var(--chakra-colors-surface-card)"} borderRadius="10px" borderWidth={view === "cards" ? 0 : "1px"} borderColor="gray.100">
           {loading && targets.length === 0 ? (
-            <Flex justify="center" py={12}><Spinner color="#237086" /></Flex>
+            <Flex justify="center" py={12}><Spinner color="var(--chakra-colors-dktx-h237086)" /></Flex>
           ) : visible.length === 0 ? (
-            <Flex justify="center" py={12} bg="white" borderRadius="10px"><Text color="gray.500">No targets found</Text></Flex>
+            <Flex justify="center" py={12} bg="surface.card" borderRadius="10px"><Text color="gray.500">No targets found</Text></Flex>
           ) : (
             <>
               {view === "cards" ? (
                 <VStack spacing={4} align="stretch" opacity={loading ? 0.6 : 1}>
                   {pagedEmployees.map((e) => (
-                    <Box key={e.user_id} bg="white" borderRadius="12px" borderWidth="1px" borderColor="gray.100" boxShadow="sm" p={4} data-testid={`emp-card-${e.user_id}`}>
+                    <Box key={e.user_id} bg="surface.card" borderRadius="12px" borderWidth="1px" borderColor="gray.100" boxShadow="sm" p={4} data-testid={`emp-card-${e.user_id}`}>
                       <Flex justify="space-between" align="center" mb={3} wrap="wrap" gap={2}>
                         <HStack spacing={3}>
                           <Flex w="36px" h="36px" borderRadius="full" bg="#237086" color="white" align="center" justify="center" fontWeight="700" fontSize="sm">
                             {String(e.user_name || "?").trim().charAt(0).toUpperCase()}
                           </Flex>
                           <Box>
-                            <Text fontWeight="600" color="gray.800">{e.user_name}</Text>
+                            <Text fontWeight="600" color="var(--chakra-colors-tx-gray-800)">{e.user_name}</Text>
                             <Text fontSize="xs" color="gray.500">{[e.role_name, e.contact_no].filter(Boolean).join(" · ")}</Text>
                           </Box>
                         </HStack>
@@ -335,7 +336,7 @@ const AllEmployeeTargets = () => {
                           <Box key={type}>
                             <HStack mb={2} spacing={2}>
                               <Box w="8px" h="8px" borderRadius="full" bg={`${TYPE_META[type].color}.400`} />
-                              <Text fontSize="sm" fontWeight="600" color="gray.700">{TYPE_META[type].long}</Text>
+                              <Text fontSize="sm" fontWeight="600" color="var(--chakra-colors-tx-gray-700)">{TYPE_META[type].long}</Text>
                             </HStack>
                             {e.byType[type].length === 0 ? (
                               <Flex borderWidth="1px" borderStyle="dashed" borderColor="gray.200" borderRadius="8px" p={4} justify="center">
@@ -413,19 +414,22 @@ const AllEmployeeTargets = () => {
                 </TableContainer>
               )}
 
-              {/* ---------- PAGINATION ---------- */}
-              <Flex justify="space-between" align="center" p={4}>
-                <Text fontSize="sm" color="gray.500">
+              {/* ---------- PAGINATION — CHANGED (Dec 2026): shared, Items per page 10 / 20 / 50 / 100 ---------- */}
+              <Box p={4}>
+                <Text fontSize="xs" color="gray.500" mb={1}>
                   {view === "cards"
                     ? `${employees.length} employee${employees.length === 1 ? "" : "s"} · ${visible.length} target${visible.length === 1 ? "" : "s"}`
                     : `${visible.length} target${visible.length === 1 ? "" : "s"}`}
                 </Text>
-                <HStack>
-                  <Button size="sm" variant="outline" onClick={() => setPage((p) => Math.max(p - 1, 1))} isDisabled={page === 1}>Previous</Button>
-                  <Text fontSize="sm">Page {page} of {totalPages}</Text>
-                  <Button size="sm" variant="outline" onClick={() => setPage((p) => Math.min(p + 1, totalPages))} isDisabled={page === totalPages}>Next</Button>
-                </HStack>
-              </Flex>
+                <Pagination
+                  page={page}
+                  limit={size}
+                  totalItems={total}
+                  totalPages={totalPages}
+                  onPageChange={(p) => setPage(Math.min(Math.max(p, 1), totalPages))}
+                  onLimitChange={(n) => { setPageSize(n); setPage(1); }}
+                />
+              </Box>
             </>
           )}
         </Box>

@@ -184,24 +184,24 @@ const AssignAllTargets = () => {
     <Box p={0}>
       <VStack spacing={5} align="stretch">
         {/* ---------- employee + period ---------- */}
-        <Box bg="white" borderRadius="12px" borderWidth="1px" borderColor="gray.200" p={{ base: 4, md: 5 }}>
-          <Text fontWeight="600" color="gray.700" mb={3}>1. Employee and period</Text>
+        <Box bg="surface.card" borderRadius="12px" borderWidth="1px" borderColor="gray.200" p={{ base: 4, md: 5 }}>
+          <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)" mb={3}>1. Employee and period</Text>
           <Grid templateColumns={{ base: "1fr", md: "repeat(4, 1fr)" }} gap={4}>
             <FormControl isRequired>
               <FormLabel fontSize="sm">Role</FormLabel>
-              <Select name="role" placeholder="Select Role" value={common.role} onChange={handleCommon} bg="white" fontSize="15px">
+              <Select name="role" placeholder="Select Role" value={common.role} onChange={handleCommon} bg="surface.card" fontSize="15px">
                 {Object.keys(roleLevelMap).map((r) => <option key={r} value={r}>{r}</option>)}
               </Select>
             </FormControl>
             <FormControl isRequired>
               <FormLabel fontSize="sm">Employee</FormLabel>
-              <Select name="user_id" placeholder={loadingEmployees ? "Loading..." : "Select Employee"} value={common.user_id} onChange={handleCommon} bg="white" fontSize="15px" data-testid="all-employee">
+              <Select name="user_id" placeholder={loadingEmployees ? "Loading..." : "Select Employee"} value={common.user_id} onChange={handleCommon} bg="surface.card" fontSize="15px" data-testid="all-employee">
                 {employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
               </Select>
             </FormControl>
             <FormControl isRequired>
               <FormLabel fontSize="sm">Duration</FormLabel>
-              <Select name="duration_type" placeholder="Select Duration" value={common.duration_type} onChange={handleCommon} bg="white" fontSize="15px">
+              <Select name="duration_type" placeholder="Select Duration" value={common.duration_type} onChange={handleCommon} bg="surface.card" fontSize="15px">
                 <option value="MONTHLY">MONTHLY</option>
                 <option value="QUARTERLY">QUARTERLY</option>
                 <option value="HALF_YEARLY">HALF YEARLY</option>
@@ -210,15 +210,15 @@ const AssignAllTargets = () => {
             </FormControl>
             <FormControl isRequired>
               <FormLabel fontSize="sm">Start Date</FormLabel>
-              <Input type="date" name="start_date" value={common.start_date} onChange={handleCommon} bg="white" fontSize="15px" />
+              <Input type="date" name="start_date" value={common.start_date} onChange={handleCommon} bg="surface.card" fontSize="15px" />
               {endDate && <FormHelperText fontSize="xs">Ends {formatDate(endDate)}{months > 1 ? ` · ${months} months` : ""}</FormHelperText>}
             </FormControl>
           </Grid>
         </Box>
 
         {/* ---------- the three targets: one tab each (CHANGED Dec 2026) ---------- */}
-        <Box bg="white" borderRadius="12px" borderWidth="1px" borderColor="gray.200" p={{ base: 4, md: 5 }}>
-          <Text fontWeight="600" color="gray.700" mb={1}>2. Targets</Text>
+        <Box bg="surface.card" borderRadius="12px" borderWidth="1px" borderColor="gray.200" p={{ base: 4, md: 5 }}>
+          <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)" mb={1}>2. Targets</Text>
           <Text fontSize="xs" color="gray.500" mb={3}>
             Each target is optional: assign any one, two or all three. Typing an amount turns the target on.
           </Text>
@@ -245,11 +245,11 @@ const AssignAllTargets = () => {
                   <TabPanel key={s.type} px={0} pt={4} data-testid={`section-${s.type}`}>
                     <Flex justify="space-between" align="center" mb={1} gap={3}>
                       <Box>
-                        <Text fontWeight="600" color="gray.700">{s.title}</Text>
+                        <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)">{s.title}</Text>
                         <Text fontSize="xs" color="gray.500">{s.hint}</Text>
                       </Box>
                       <HStack spacing={2}>
-                        <Text fontSize="sm" color={st.enabled ? "gray.700" : "gray.500"}>{st.enabled ? "Included" : "Not included"}</Text>
+                        <Text fontSize="sm" color={st.enabled ? "var(--chakra-colors-tx-gray-700)" : "gray.500"}>{st.enabled ? "Included" : "Not included"}</Text>
                         <Switch colorScheme={s.color} isChecked={st.enabled}
                           onChange={(e) => setSection(s.type, { enabled: e.target.checked })}
                           aria-label={`Assign ${s.title}`} data-testid={`toggle-${s.type}`} />
@@ -259,7 +259,7 @@ const AssignAllTargets = () => {
                     <VStack align="stretch" spacing={3} mt={3} opacity={st.enabled ? 1 : 0.65}>
                       <FormControl isRequired={st.enabled} maxW={{ base: "100%", md: "420px" }}>
                         <FormLabel fontSize="sm">{s.type === "NEW_DISTRIBUTOR" ? "Number of distributors" : "Target amount (₹)"}</FormLabel>
-                        <Input type="number" min={1} step={s.type === "NEW_DISTRIBUTOR" ? 1 : "any"} bg="white"
+                        <Input type="number" min={1} step={s.type === "NEW_DISTRIBUTOR" ? 1 : "any"} bg="surface.card"
                           value={st.amount}
                           onChange={(e) => setSection(s.type, { amount: e.target.value, ...(e.target.value !== "" ? { enabled: true } : {}) })}
                           placeholder={s.type === "NEW_DISTRIBUTOR" ? "e.g. 12" : "e.g. 1200000"} data-testid={`amount-${s.type}`} />
@@ -269,7 +269,7 @@ const AssignAllTargets = () => {
                       {s.type === "SALE" && (
                         <FormControl isRequired={st.enabled}>
                           <FormLabel fontSize="sm">Product categories</FormLabel>
-                          <ReactSelect isMulti closeMenuOnSelect={false} placeholder="Select Categories"
+                          <ReactSelect classNamePrefix="crm-rs" /* NEW (Dec 2026): dark theme styles in App.css */ isMulti closeMenuOnSelect={false} placeholder="Select Categories"
                             options={allCategories ? categoryOptions : [SELECT_ALL_OPTION, ...categoryOptions]}
                             value={selectedCategories} onChange={handleCategories} />
                         </FormControl>
@@ -291,9 +291,9 @@ const AssignAllTargets = () => {
         </Box>
 
         {/* ---------- review + save ---------- */}
-        <Box bg="white" borderRadius="12px" borderWidth="1px" borderColor="gray.200" p={{ base: 4, md: 5 }}>
-          <Text fontWeight="600" color="gray.700" mb={2}>3. Review</Text>
-          <Text fontSize="sm" color="gray.600" mb={3}>
+        <Box bg="surface.card" borderRadius="12px" borderWidth="1px" borderColor="gray.200" p={{ base: 4, md: 5 }}>
+          <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)" mb={2}>3. Review</Text>
+          <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)" mb={3}>
             {employeeName ? <b>{employeeName}</b> : "No employee selected"}
             {common.duration_type && ` · ${common.duration_type.replace("_", " ")}`}
             {common.start_date && ` · ${formatDate(common.start_date)} → ${formatDate(endDate)}`}

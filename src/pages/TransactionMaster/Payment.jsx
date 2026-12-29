@@ -70,8 +70,8 @@ const PaymentTransaction = () => {
 
     // ─── Styles ───────────────────────────────────────────────────────────────────
     const sectionStyle = {
-        bg: "white",
-        border: "1px solid #d0d7de",
+        bg: "var(--chakra-colors-surface-card)",
+        border: "1px solid var(--chakra-colors-dkbd-hd0d7de)",
         borderRadius: "6px",
         p: 0,
         mb: 3,
@@ -82,15 +82,15 @@ const PaymentTransaction = () => {
 
     const labelStyle = {
         fontSize: "12px",
-        color: "#494949",
+        color: "var(--chakra-colors-dktx-h494949)",
         marginBottom: "3px",
     };
 
     const inputStyle = {
         size: "sm",
         borderRadius: "6px",
-        borderColor: "#c8d0d8",
-        bg: "white",
+        borderColor: "var(--chakra-colors-dkbd-hc8d0d8)",
+        bg: "var(--chakra-colors-surface-card)",
         fontSize: "12px",
         height: "40px",
         _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" },
@@ -98,15 +98,15 @@ const PaymentTransaction = () => {
 
     const readonlyInputStyle = {
         ...inputStyle,
-        bg: "#f0f4f0",
-        color: "#555",
+        bg: "var(--chakra-colors-dkbg-hf0f4f0)",
+        color: "var(--chakra-colors-dktx-h555555)",
     };
 
     const thStyle = {
         // fontSize: "11px",
-        // bg: "#e4ede6",
-        // color: "#2d5a3d",
-        borderColor: "#c8d8cc",
+        // bg: "var(--chakra-colors-dkbg-he4ede6)",
+        // color: "var(--chakra-colors-dktx-h2d5a3d)",
+        borderColor: "var(--chakra-colors-dkbd-hc8d8cc)",
         p: "6px 4px",
         // textAlign: "center",
         fontWeight: "700",
@@ -116,7 +116,7 @@ const PaymentTransaction = () => {
 
     const tdStyle = {
         p: "2px 3px",
-        borderColor: "#e0e8e2",
+        borderColor: "var(--chakra-colors-dkbd-he0e8e2)",
         verticalAlign: "middle",
 
     };
@@ -889,7 +889,7 @@ const PaymentTransaction = () => {
                 scrollBehavior="inside" >
                 <ModalOverlay />
                 <ModalContent borderRadius='12px'>
-                    <ModalHeader bg='#b0d1cf' borderRadius='12px 12px 0px 0px' padding='21px'>
+                    <ModalHeader bg='dkbg.hb0d1cf' borderRadius='12px 12px 0px 0px' padding='21px'>
                         <HStack gap={0}>
                             <Text fontSize="16px">
                                 Bill Wise Details</Text>
@@ -929,7 +929,7 @@ const PaymentTransaction = () => {
                                     <Box>
                                         <Text color="gray.500">Difference</Text>
                                         <Text fontWeight="semibold"
-                                            color={billDiff === 0 ? "green.600" : billDiff < 0 ? "red.600" : "orange.600"} >
+                                            color={billDiff === 0 ? "var(--chakra-colors-tx-green-600)" : billDiff < 0 ? "var(--chakra-colors-tx-red-600)" : "var(--chakra-colors-tx-orange-600)"} >
                                             {billDiff.toFixed(2)}
                                         </Text>
                                     </Box>
@@ -1050,7 +1050,7 @@ const PaymentTransaction = () => {
                                                         <Input size="sm" type="number" min={0}
                                                             value={bill.reference_amount}
                                                             isReadOnly={bill.reference_type === "AGST REF"}
-                                                            bg={bill.reference_type === "AGST REF" ? "gray.50" : "white"}
+                                                            bg={bill.reference_type === "AGST REF" ? "gray.50" : "var(--chakra-colors-surface-card)"}
                                                             onChange={(e) => handleBillReferenceChange(rowIndex, "reference_amount", e.target.value)}
                                                             w="100px" textAlign="right" />
                                                     </Td>

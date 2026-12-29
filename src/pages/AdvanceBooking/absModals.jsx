@@ -92,7 +92,7 @@ export const ConfirmModal = ({ booking, isOpen, onClose, onDone }) => {
     <Frame title={`Confirm order — ${booking.booking_no}`} isOpen={isOpen} onClose={onClose} busy={busy} yes="Confirm order" size="xl"
             disabled={toVerify > 0 && !(override && remark.trim().length >= 3)}
       onSubmit={() => run(() => absApi.action(booking.id, "confirm", { items: Object.entries(lines).map(([id, q]) => ({ id: Number(id), confirmed_qty: q })), advance_due_date: due || undefined, remark, override_advance: override || undefined }))}>
-      <Text fontSize="sm" color="gray.600" mb={3}>Check the production / stock position. Enter less than booked for short supply.</Text>
+      <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)" mb={3}>Check the production / stock position. Enter less than booked for short supply.</Text>
       {toVerify > 0 && (
         <Alert status="warning" borderRadius="md" fontSize="sm" mb={3} alignItems="flex-start">
           <AlertIcon />
@@ -224,7 +224,7 @@ export const AllocateModal = ({ booking, isOpen, onClose, onDone }) => {
     );
   return (
     <Frame title={`Allocate stock — ${booking.booking_no}`} isOpen={isOpen} onClose={onClose} busy={busy} yes="Reserve stock" size="3xl" onSubmit={submit}>
-      <Text fontSize="sm" color="gray.600" mb={3}>Free stock = godown stock − stock already reserved for other bookings.</Text>
+      <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)" mb={3}>Free stock = godown stock − stock already reserved for other bookings.</Text>
       <Table size="sm">
         <Thead><Tr><Th>Variety</Th><Th isNumeric>To allocate</Th><Th>Godown / batch (free)</Th><Th isNumeric>Qty</Th><Th /></Tr></Thead>
         <Tbody>

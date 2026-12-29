@@ -64,7 +64,7 @@ const ApproveIpUserList = () => {
         refreshData={fetchUserList}
       />
 
-      <Box bg="white" mt="1rem" p="3" borderRadius="md">
+      <Box bg="surface.card" mt="1rem" p="3" borderRadius="md">
         <HStack justifyContent="space-between" flexWrap="wrap">
           <Breadcrumb color="#8B8D97" padding="10px 0px 1rem 0px">
             <BreadcrumbItem>
@@ -94,7 +94,7 @@ const ApproveIpUserList = () => {
             </Center>
           ) : (
             <Box overflowX="auto">
-              <TableContainer border="1px solid" borderColor="gray.300" borderRadius="xl">
+              <TableContainer border="1px solid" borderColor="bd.gray.300" borderRadius="xl">
 
             <Table
               className="productsTable"

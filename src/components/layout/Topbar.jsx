@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 
 import NotifictionBarModel from './NotifictionBarModel'
 import CustomeAvater from "./CustomeAvater";
+import ColorModeToggle from "../common/ColorModeToggle"; // NEW (Dec 2026): Light / Dark theme
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 
@@ -92,15 +93,18 @@ const Topbar = ({ profileImage }) => {
         left="280px"
         w="calc(100% - 280px)"
         h="72px"
-        bg="white"
+        bg="surface.card"
         align="center"
         px={6}
         zIndex="1000"
-        border="1px solid #e5e7eb"
+        border="1px solid var(--chakra-colors-dkbd-he5e7eb)"
         boxShadow="sm" >
 
 
         <Spacer />
+
+        {/* NEW (Dec 2026): Light / Dark theme */}
+        <ColorModeToggle mr={2} />
 
         {/* Fullscreen Button */}
         <Button
@@ -207,9 +211,9 @@ const Topbar = ({ profileImage }) => {
                   border="1px solid gray"
                   onClick={logout}
                   _hover={{
-                    bgColor: "#f4bfbf",
+                    bgColor: "var(--chakra-colors-dkbg-hf4bfbf)",
                     border: "1px solid #e48f8f",
-                    color: "#971345"
+                    color: "var(--chakra-colors-dktx-h971345)"
                   }}
                 >
                   Logout

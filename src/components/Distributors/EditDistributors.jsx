@@ -51,10 +51,10 @@ const AddressForm = ({ data, onChange, index = 0, label }) => {
       <Text
         fontWeight="bold"
         mb={3}
-        bg="#e9f2ff"
+        bg="dkbg.he9f2ff"
         p={3}
         borderTopRadius="lg"
-        borderBottom="1px solid #F4F4F4"
+        borderBottom="1px solid var(--chakra-colors-dkbd-hf4f4f4)"
       >
         {" "}
         {label}
@@ -738,7 +738,7 @@ function DistributorAgreement() {
         }}
       />
       <Box
-        bg="white"
+        bg="surface.card"
         mt={{ base: 2, md: 5 }}
         px={{ base: 3, md: 6 }}
         py={{ base: 3, md: 4 }}
@@ -1500,7 +1500,7 @@ function DistributorAgreement() {
           Genrate distributor  Aggrement Letter
         </Button>
         {!agreementApproved && agreementStatus !== "LOADING" && (
-          <Text mt={2} fontSize="sm" color="gray.600">
+          <Text mt={2} fontSize="sm" color="var(--chakra-colors-tx-gray-600)">
             Agreement request status: {agreementStatus.replace("_", " ")}. The letter is available after final approval.
           </Text>
         )}

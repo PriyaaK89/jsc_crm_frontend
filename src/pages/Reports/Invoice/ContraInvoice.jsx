@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalCloseButton,
   Box, Flex, Text, Table, Thead, Tbody, Tr, Td, Th, Button, Spinner,
-  Divider, VStack, Img, HStack,
+  Divider, VStack, Img, HStack, LightMode
 } from "@chakra-ui/react";
 import API from "../../../services/api";
 import { API_ENDPOINTS } from "../../../services/endpoints";
@@ -364,9 +364,9 @@ const ContraInvoice = ({ isOpen, onClose, contraId }) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="5xl">
+    <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose} size="5xl">
       <ModalOverlay />
-      <ModalContent maxW="960px">
+      <ModalContent data-theme="light" maxW="960px">
 
         {/* MODAL HEADER */}
         <ModalHeader borderBottom="1px solid #e2e8f0" py={3}>
@@ -408,7 +408,7 @@ const ContraInvoice = ({ isOpen, onClose, contraId }) => {
         </ModalBody>
 
       </ModalContent>
-    </Modal>
+    </Modal></LightMode>
   );
 };
 

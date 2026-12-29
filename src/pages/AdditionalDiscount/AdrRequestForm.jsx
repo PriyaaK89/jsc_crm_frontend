@@ -250,11 +250,11 @@ const AdrRequestForm = () => {
             cursor={i < step ? "pointer" : "default"}
             onClick={() => (i < step ? setStep(i) : undefined)}
             bg={i === step ? "teal.500" : i < step ? "teal.50" : "gray.50"}
-            color={i === step ? "white" : i < step ? "teal.700" : "gray.500"}
+            color={i === step ? "white" : i < step ? "var(--chakra-colors-tx-teal-700)" : "gray.500"}
             border="1px solid"
             borderColor={i <= step ? "teal.200" : "gray.200"}
           >
-            <Box w="20px" h="20px" borderRadius="full" bg={i === step ? "whiteAlpha.300" : "white"} fontSize="11px" fontWeight="800" display="flex" alignItems="center" justifyContent="center">
+            <Box w="20px" h="20px" borderRadius="full" bg={i === step ? "whiteAlpha.300" : "var(--chakra-colors-surface-card)"} fontSize="11px" fontWeight="800" display="flex" alignItems="center" justifyContent="center">
               {i < step ? "✓" : i + 1}
             </Box>
             <Text fontSize="xs" fontWeight="700">{s}</Text>
@@ -279,7 +279,7 @@ const AdrRequestForm = () => {
           {party && (
             <Box mt={4} p={3} bg="gray.50" borderRadius="10px">
               <Text fontWeight="700">{party.ledger_name}</Text>
-              <Text fontSize="sm" color="gray.600">{party.state || ""}{party.gst_no ? ` · GSTIN ${party.gst_no}` : ""}{party.employee_name ? ` · ${party.employee_name}` : ""}</Text>
+              <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)">{party.state || ""}{party.gst_no ? ` · GSTIN ${party.gst_no}` : ""}{party.employee_name ? ` · ${party.employee_name}` : ""}</Text>
               <Button size="xs" mt={2} variant="link" onClick={() => window.open(`/additional-discount/party-history?party=${party.id}`, "_blank")}>Party discount history →</Button>
             </Box>
           )}
@@ -348,7 +348,7 @@ const AdrRequestForm = () => {
               <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3} mt={4}>
                 <Box p={3} bg="gray.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Gross value</Text><Text fontWeight="800">{rs(calc.totals.gross_value)}</Text></Box>
                 <Box p={3} bg="gray.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Regular discount</Text><Text fontWeight="800">{rs(calc.totals.regular_discount_value)}</Text></Box>
-                <Box p={3} bg="orange.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Additional discount requested</Text><Text fontWeight="800" color="orange.700">{rs(calc.totals.requested_discount_value)}</Text></Box>
+                <Box p={3} bg="orange.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Additional discount requested</Text><Text fontWeight="800" color="var(--chakra-colors-tx-orange-700)">{rs(calc.totals.requested_discount_value)}</Text></Box>
                 <Box p={3} bg="gray.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Total quantity</Text><Text fontWeight="800">{calc.totals.total_qty}</Text></Box>
               </SimpleGrid>
               {calc.in_approval.length > 0 && (

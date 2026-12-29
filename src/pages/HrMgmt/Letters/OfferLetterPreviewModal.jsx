@@ -1,4 +1,4 @@
-import { Box, Button, HStack, Image, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, VStack, Divider, Flex, useToast, Table, Thead, Tr, Th, Tbody, Td, SimpleGrid } from "@chakra-ui/react";
+import { Box, Button, HStack, Image, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, VStack, Divider, Flex, useToast, Table, Thead, Tr, Th, Tbody, Td, SimpleGrid, LightMode } from "@chakra-ui/react";
 import { toJpeg } from "html-to-image";
 import jsPDF from "jspdf";
 import top_ele1 from "../../../assets/images/pdf_logo__1.png";
@@ -132,9 +132,9 @@ const OfferLetterPreviewModal = ({ isOpen, onClose, employee, formData }) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="5xl">
+    <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose} size="5xl">
       <ModalOverlay />
-      <ModalContent maxW="793px">
+      <ModalContent data-theme="light" maxW="793px">
         <ModalBody p="0">
           <Box id="offer-letter-preview" fontFamily="serif">
 
@@ -602,7 +602,7 @@ const OfferLetterPreviewModal = ({ isOpen, onClose, employee, formData }) => {
           </Button>
         </ModalFooter>
       </ModalContent>
-    </Modal>
+    </Modal></LightMode>
   );
 };
 

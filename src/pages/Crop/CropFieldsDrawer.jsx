@@ -125,11 +125,11 @@ const CropFieldsDrawer = ({ crop, isOpen, onClose }) => {
             <DrawerOverlay />
             <DrawerContent>
                 <DrawerCloseButton />
-                <DrawerHeader fontSize="md" borderBottom="1px solid #e2e8f0">
+                <DrawerHeader fontSize="md" borderBottom="1px solid var(--chakra-colors-dkbd-he2e8f0)">
                     Configure Result Fields – {crop?.crop_name}
                 </DrawerHeader>
 
-                <DrawerBody bg="#f7f9f9">
+                <DrawerBody bg="dkbg.hf7f9f9">
                     <Tabs index={stage === 2 ? 0 : 1} onChange={(i) => setStage(i === 0 ? 2 : 3)} colorScheme="teal" size="sm" pt={2}>
                         <TabList>
                             <Tab fontSize="13px">Result 2 – Crop Growth</Tab>
@@ -142,7 +142,7 @@ const CropFieldsDrawer = ({ crop, isOpen, onClose }) => {
                         </Text>
                     )}
                     {loading ? (
-                        <Center py={20}><Spinner size="lg" color="#4f9190" /></Center>
+                        <Center py={20}><Spinner size="lg" color="var(--chakra-colors-dktx-h4f9190)" /></Center>
                     ) : (
                         <>
                             {/* Section A: fields selected for this crop */}
@@ -246,7 +246,7 @@ const CropFieldsDrawer = ({ crop, isOpen, onClose }) => {
                                     </Text>
                                 ) : (
                                     <>
-                                        <Box p={3} borderBottom="1px solid #e0e8e2">
+                                        <Box p={3} borderBottom="1px solid var(--chakra-colors-dkbd-he0e8e2)">
                                             <Checkbox colorScheme="teal" isChecked={allSelected}
                                                 isIndeterminate={selected.length > 0 && !allSelected} onChange={toggleAll}>
                                                 <Text fontSize="12px" fontWeight="600">Select all</Text>
@@ -254,7 +254,7 @@ const CropFieldsDrawer = ({ crop, isOpen, onClose }) => {
                                         </Box>
                                         {available.map((f) => (
                                             <Flex key={f.id} px={3} py={2} align="center" justify="space-between"
-                                                borderBottom="1px solid #eef2ef" _hover={{ bg: "#f4f9f8" }}>
+                                                borderBottom="1px solid var(--chakra-colors-dkbd-heef2ef)" _hover={{ bg: "var(--chakra-colors-dkbg-hf4f9f8)" }}>
                                                 <Checkbox colorScheme="teal" isChecked={selected.includes(f.id)}
                                                     onChange={() => toggleSelect(f.id)}>
                                                     <Text fontSize="12px" fontWeight="600">{f.field_name}</Text>
@@ -278,7 +278,7 @@ const CropFieldsDrawer = ({ crop, isOpen, onClose }) => {
                     )}
                 </DrawerBody>
 
-                <DrawerFooter borderTop="1px solid #e2e8f0">
+                <DrawerFooter borderTop="1px solid var(--chakra-colors-dkbd-he2e8f0)">
                     <Button size="sm" variant="outline" onClick={onClose}>Close</Button>
                 </DrawerFooter>
                 <AddFieldModal isOpen={addModal.isOpen} onClose={addModal.onClose} onCreated={handleFieldCreated} />

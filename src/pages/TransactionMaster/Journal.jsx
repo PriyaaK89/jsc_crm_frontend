@@ -71,8 +71,8 @@ const Journal = () => {
     // ─── styles ───────────────────────────────────────────────────────────────
 
     const sectionStyle = {
-        bg: "white",
-        border: "1px solid #d0d7de",
+        bg: "var(--chakra-colors-surface-card)",
+        border: "1px solid var(--chakra-colors-dkbd-hd0d7de)",
         borderRadius: "6px",
         p: 0,
         mb: 3,
@@ -82,8 +82,8 @@ const Journal = () => {
     const inputStyle = {
         size: "sm",
         borderRadius: "6px",
-        borderColor: "#c8d0d8",
-        bg: "white",
+        borderColor: "var(--chakra-colors-dkbd-hc8d0d8)",
+        bg: "var(--chakra-colors-surface-card)",
         fontSize: "12px",
         height: "40px",
         _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" },
@@ -467,14 +467,14 @@ const Journal = () => {
                     <Grid templateColumns="repeat(3, 1fr)" gap={4} mb={4}>
                         <GridItem>
                             <FormControl>
-                                <FormLabel fontSize="13px" color="#494949" mb="3px">
+                                <FormLabel fontSize="13px" color="var(--chakra-colors-dktx-h494949)" mb="3px">
                                     Journal No.
                                 </FormLabel>
                                 <Input
                                     {...inputStyle}
                                     value={formData.voucher_no || ""}
                                     readOnly
-                                    bg="#f0f4f0"
+                                    bg="dkbg.hf0f4f0"
                                     fontWeight="semibold"
                                 />
                             </FormControl>
@@ -483,7 +483,7 @@ const Journal = () => {
                         {/* Date */}
                         <GridItem>
                             <FormControl isRequired>
-                                <FormLabel fontSize="13px" color="#494949" mb="3px">
+                                <FormLabel fontSize="13px" color="var(--chakra-colors-dktx-h494949)" mb="3px">
                                     Date
                                 </FormLabel>
                                 <Input
@@ -499,7 +499,7 @@ const Journal = () => {
                         {/* Employee Under */}
                         <GridItem>
                             <FormControl>
-                                <FormLabel fontSize="13px" color="#494949" mb="3px">
+                                <FormLabel fontSize="13px" color="var(--chakra-colors-dktx-h494949)" mb="3px">
                                     Employee Under
                                 </FormLabel>
                                 <Select
@@ -548,7 +548,7 @@ const Journal = () => {
                                               }}
                                                 value={entry.entry_type}
                                                 onChange={(e) => handleEntryTypeChange(index, e.target.value) }
-                                                w="62px" borderColor="#c8d0d8" fontSize="12px">
+                                                w="62px" borderColor="dkbd.hc8d0d8" fontSize="12px">
                                                 <option value="Dr">Dr</option>
                                                 <option value="Cr">Cr</option>
                                             </Select>
@@ -561,7 +561,7 @@ const Journal = () => {
                                                 value={entry.ledger_id}
                                                 onChange={(e) => handleLedgerSelect(index, e.target.value)}
                                                 placeholder="End Of List"
-                                                borderColor="#c8d0d8"
+                                                borderColor="dkbd.hc8d0d8"
                                                 fontSize="12px" >
                                                 {ledgerList.map((l) => (
                                                     <option key={l.id} value={l.id}>
@@ -578,7 +578,7 @@ const Journal = () => {
                                                   
                                                     value={entry.current_balance || ""}
                                                     readOnly
-                                                    bg="#f0f4f0" w="140px" textAlign="right" fontSize="12px" borderColor="#c8d0d8" />
+                                                    bg="dkbg.hf0f4f0" w="140px" textAlign="right" fontSize="12px" borderColor="dkbd.hc8d0d8" />
                                                 <Text fontSize="11px" color="gray.500" minW="20px" >
                                                     {entry.balance_type}
                                                 </Text>
@@ -599,11 +599,11 @@ const Journal = () => {
                                                 }
                                                 onBlur={index === 0 ? handleDebitBlur : undefined}
                                                 isDisabled={entry.entry_type === "Cr"}
-                                                bg={entry.entry_type === "Cr" ? "#f0f4f0" : "white"}
+                                                bg={entry.entry_type === "Cr" ? "var(--chakra-colors-dkbg-hf0f4f0)" : "var(--chakra-colors-surface-card)"}
                                                 w="140px"
                                                 textAlign="right"
                                                 fontSize="12px"
-                                                borderColor="#c8d0d8"
+                                                borderColor="dkbd.hc8d0d8"
                                             />
                                         </Td>
 
@@ -620,11 +620,11 @@ const Journal = () => {
                                                     handleAmountChange(index, "credit", e.target.value)
                                                 }
                                                 isDisabled={entry.entry_type === "Dr"}
-                                                bg={entry.entry_type === "Dr" ? "#f0f4f0" : "white"}
+                                                bg={entry.entry_type === "Dr" ? "var(--chakra-colors-dkbg-hf0f4f0)" : "var(--chakra-colors-surface-card)"}
                                                 w="140px"
                                                 textAlign="right"
                                                 fontSize="12px"
-                                                borderColor="#c8d0d8"
+                                                borderColor="dkbd.hc8d0d8"
                                             />
                                         </Td>
                                     </Tr>
@@ -633,15 +633,15 @@ const Journal = () => {
                                 {/* TOTALS ROW */}
                                 <Tr bg="gray.50" fontWeight="semibold">
                                     <Td px={2} py={3} colSpan={3}>
-                                        <Text fontSize="12px" color="gray.600">Total</Text>
+                                        <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">Total</Text>
                                     </Td>
                                     <Td px={2} py={3} isNumeric>
                                         <Text
                                             fontSize="13px"
                                             color={
                                                 showSecondRow && totalDebit !== totalCredit
-                                                    ? "red.600"
-                                                    : "green.700"
+                                                    ? "var(--chakra-colors-tx-red-600)"
+                                                    : "var(--chakra-colors-tx-green-700)"
                                             }
                                             textAlign="right"
                                             pr={2}
@@ -654,8 +654,8 @@ const Journal = () => {
                                             fontSize="13px"
                                             color={
                                                 showSecondRow && totalDebit !== totalCredit
-                                                    ? "red.600"
-                                                    : "green.700"
+                                                    ? "var(--chakra-colors-tx-red-600)"
+                                                    : "var(--chakra-colors-tx-green-700)"
                                             }
                                             textAlign="right"
                                             pr={2}
@@ -670,7 +670,7 @@ const Journal = () => {
 
                     {/* ── NARRATION ── */}
                     <FormControl mb={4}>
-                        <FormLabel fontSize="13px" color="#494949" mb="3px">
+                        <FormLabel fontSize="13px" color="var(--chakra-colors-dktx-h494949)" mb="3px">
                             Narration
                         </FormLabel>
                         <Textarea
@@ -678,7 +678,7 @@ const Journal = () => {
                             value={formData.narration}
                             onChange={handleChange}
                             size="sm"
-                            borderColor="#c8d0d8"
+                            borderColor="dkbd.hc8d0d8"
                             borderRadius="4px"
                             fontSize="13px"
                             rows={2}
@@ -718,7 +718,7 @@ const Journal = () => {
                 <ModalOverlay />
                 <ModalContent borderRadius="12px">
                     <ModalHeader
-                        bg="#b0d1cf"
+                        bg="dkbg.hb0d1cf"
                         borderRadius="12px 12px 0 0"
                         padding="16px 21px"
                     >
@@ -728,7 +728,7 @@ const Journal = () => {
                             </Text>
                             {selectedEntryIndex !== null &&
                                 formData.entries[selectedEntryIndex]?.ledger_id && (
-                                    <Text fontSize="14px" fontWeight="normal" color="gray.700">
+                                    <Text fontSize="14px" fontWeight="normal" color="var(--chakra-colors-tx-gray-700)">
                                         {ledgerList.find(
                                             (l) =>
                                                 String(l.id) ===
@@ -772,10 +772,10 @@ const Journal = () => {
                                             fontWeight="semibold"
                                             color={
                                                 billDiff === 0
-                                                    ? "green.600"
+                                                    ? "var(--chakra-colors-tx-green-600)"
                                                     : billDiff < 0
-                                                        ? "red.600"
-                                                        : "orange.600"
+                                                        ? "var(--chakra-colors-tx-red-600)"
+                                                        : "var(--chakra-colors-tx-orange-600)"
                                             }
                                         >
                                             {billDiff.toFixed(2)}

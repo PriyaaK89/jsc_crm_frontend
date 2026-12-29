@@ -15,7 +15,7 @@ import {
   STATUS_META, TYPE_META, formatDate, formatValue, labelDuration
 } from "../../pages/BusinessDevelopment/targetUi";
 
-const Stat = ({ label, value, sub, color = "gray.800" }) => (
+const Stat = ({ label, value, sub, color = "var(--chakra-colors-tx-gray-800)" }) => ( // CHANGED (Dec 2026): dark theme
   <Box bg="gray.50" borderRadius="8px" px={3} py={2}>
     <Text fontSize="11px" color="gray.500" textTransform="uppercase" letterSpacing="0.03em">{label}</Text>
     <Text fontSize="lg" fontWeight="700" color={color}>{value}</Text>
@@ -113,7 +113,7 @@ const TargetMonthsModal = ({ isOpen, onClose, targetId, canEdit = false, onSaved
           <Text fontSize="lg">Monthly targets</Text>
           {data && (
             <HStack spacing={2} mt={1} flexWrap="wrap">
-              <Text fontSize="sm" fontWeight="500" color="gray.700">{data.user_name}</Text>
+              <Text fontSize="sm" fontWeight="500" color="var(--chakra-colors-tx-gray-700)">{data.user_name}</Text>
               <Badge colorScheme={TYPE_META[type]?.color}>{TYPE_META[type]?.label || type}</Badge>
               <Badge>{labelDuration(data.duration_type)}</Badge>
               <Text fontSize="sm" color="gray.500">{formatDate(data.start_date)} → {formatDate(data.end_date)}</Text>
@@ -123,16 +123,16 @@ const TargetMonthsModal = ({ isOpen, onClose, targetId, canEdit = false, onSaved
         </ModalHeader>
         <ModalCloseButton />
         <ModalBody>
-          {loading && !data && <Flex justify="center" py={10}><Spinner color="#237086" /></Flex>}
+          {loading && !data && <Flex justify="center" py={10}><Spinner color="var(--chakra-colors-dktx-h237086)" /></Flex>}
           {error && <Alert status="error" borderRadius="md"><AlertIcon />{error}</Alert>}
 
           {data && plan && (
             <>
               <SimpleGrid columns={{ base: 2, md: 5 }} spacing={3} mb={4}>
                 <Stat label="Original target" value={fv(plan.original_amount)} sub="as assigned" />
-                <Stat label="Monthly plan total" value={fv(shownTotal)} color={differs ? "orange.600" : "gray.800"}
+                <Stat label="Monthly plan total" value={fv(shownTotal)} color={differs ? "var(--chakra-colors-tx-orange-600)" : "var(--chakra-colors-tx-gray-800)"}
                   sub={differs ? `${Number(shownTotal) > Number(plan.original_amount) ? "+" : "−"}${fv(Math.abs(Number(shownTotal) - Number(plan.original_amount)))} vs original` : "same as original"} />
-                <Stat label="Achieved" value={fv(data.achieved_amount)} color="#237086"
+                <Stat label="Achieved" value={fv(data.achieved_amount)} color="var(--chakra-colors-dktx-h237086)"
                   sub={Number(data.sale_return_amount) > 0
                     ? `sales ${fv(data.sale_gross_amount)} − returns ${fv(data.sale_return_amount)}`
                     : `${plan.total_achievement_percent}% of plan`} />
@@ -190,7 +190,7 @@ const TargetMonthsModal = ({ isOpen, onClose, targetId, canEdit = false, onSaved
                               <Text>{fv(m.planned_amount)}{m.is_edited && <Badge ml={1} colorScheme="orange" fontSize="9px">edited</Badge>}</Text>
                             )}
                           </Td>
-                          <Td isNumeric color={m.carried_in > 0 ? "orange.600" : "gray.400"}>{m.carried_in > 0 ? `+${fv(m.carried_in)}` : "—"}</Td>
+                          <Td isNumeric color={m.carried_in > 0 ? "var(--chakra-colors-tx-orange-600)" : "gray.400"}>{m.carried_in > 0 ? `+${fv(m.carried_in)}` : "—"}</Td>
                           <Td isNumeric fontWeight="600">{fv(m.effective_target)}</Td>
                           <Td isNumeric>
                             {m.state === "UPCOMING" ? "—" : fv(m.achieved_amount)}

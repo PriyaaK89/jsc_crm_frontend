@@ -119,7 +119,7 @@ const AssignPermissions = () => {
       <Flex justify="space-between" align="center" mb={5} wrap="wrap" gap={2}>
         <Box>
           <Heading size="md">Assign Permissions</Heading>
-          <Text fontSize="sm" color="gray.600">
+          <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)">
             {onboarding
               ? "Step 4 of 4: choose what this employee can access"
               : "Choose what this employee can access"}
@@ -132,8 +132,8 @@ const AssignPermissions = () => {
 
       {!isAdminUser && autoIds.size > 0 && (
         <Box bg="green.50" border="1px solid" borderColor="green.200" borderRadius="lg" px={4} py={3} mb={4}>
-          <Text fontSize="sm" fontWeight="700" color="green.800">Marketing department</Text>
-          <Text fontSize="sm" color="green.800">
+          <Text fontSize="sm" fontWeight="700" color="var(--chakra-colors-tx-green-800)">Marketing department</Text>
+          <Text fontSize="sm" color="var(--chakra-colors-tx-green-800)">
             {autoIds.size} Marketing APK permissions are automatic for this employee (ticked and locked below).
             Approvals, settings and other office work still need to be assigned.
           </Text>
@@ -141,7 +141,7 @@ const AssignPermissions = () => {
       )}
 
       {isAdminUser ? (
-        <Text color="gray.600" mb={4}>
+        <Text color="var(--chakra-colors-tx-gray-600)" mb={4}>
           Admin and Super Admin users already have full access.
         </Text>
       ) : (

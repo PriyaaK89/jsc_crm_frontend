@@ -99,7 +99,7 @@ const CanclePartyTransactionModal = ({
                 <Text fontSize="xl" fontWeight="bold">
                   Are you sure?
                 </Text>
-                <Text color="gray.600" textAlign="center">
+                <Text color="var(--chakra-colors-tx-gray-600)" textAlign="center">
                   Once Delete, you will not be able to undo the entry!
                 </Text>
               </VStack>

@@ -8,13 +8,13 @@ import { AuthContext } from "../../context/AuthContext";
 import useUsersapi from "../../Apis/GetUsersapi";
 
 // ── Design tokens (matched to SalesCreate) ──
-const sectionStyle = { bg: "white", border: "1px solid #d0d7de", borderRadius: "6px", p: 0, mb: 3, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" };
+const sectionStyle = { bg: "var(--chakra-colors-surface-card)", border: "1px solid var(--chakra-colors-dkbd-hd0d7de)", borderRadius: "6px", p: 0, mb: 3, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" };
 const sectionHeaderStyle = { bg: "#4f9190", color: "white", px: 4, py: 2, borderTopRadius: "md" };
-const labelStyle = { fontSize: "12px", color: "#494949", marginBottom: "3px" };
-const inputStyle = { size: "sm", borderRadius: "6px", borderColor: "#c8d0d8", bg: "white", fontSize: "12px", height: "40px", _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" } };
-const readonlyInputStyle = { ...inputStyle, bg: "#f0f4f0", color: "#555" };
-const thStyle = { borderColor: "#c8d8cc", p: "6px 4px", fontWeight: "700", letterSpacing: "0.3px", whiteSpace: "nowrap", fontSize: "11px" };
-const tdStyle = { p: "2px 3px", borderColor: "#e0e8e2", verticalAlign: "middle" };
+const labelStyle = { fontSize: "12px", color: "var(--chakra-colors-dktx-h494949)", marginBottom: "3px" };
+const inputStyle = { size: "sm", borderRadius: "6px", borderColor: "var(--chakra-colors-dkbd-hc8d0d8)", bg: "var(--chakra-colors-surface-card)", fontSize: "12px", height: "40px", _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" } };
+const readonlyInputStyle = { ...inputStyle, bg: "var(--chakra-colors-dkbg-hf0f4f0)", color: "var(--chakra-colors-dktx-h555555)" };
+const thStyle = { borderColor: "var(--chakra-colors-dkbd-hc8d8cc)", p: "6px 4px", fontWeight: "700", letterSpacing: "0.3px", whiteSpace: "nowrap", fontSize: "11px" };
+const tdStyle = { p: "2px 3px", borderColor: "var(--chakra-colors-dkbd-he0e8e2)", verticalAlign: "middle" };
 
 const emptyEntry = () => ({
   ledger_id: "",
@@ -337,7 +337,7 @@ const ReceiptOrderRequest = () => {
 
             <Tbody>
               {entries.map((entry, index) => (
-                <Tr key={index} bg={index % 2 === 0 ? "white" : "#f7faf8"}>
+                <Tr key={index} bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                   <Td {...tdStyle}>
                     <Text fontSize="11px" color="#888" textAlign="center">{index + 1}</Text>
                   </Td>
@@ -421,10 +421,10 @@ const ReceiptOrderRequest = () => {
       </Box>
 
       {/* Totals row */}
-      <Box bg="#f0f4f0" p={3} border="1px solid #d0d7de" my={4} borderRadius="8px">
+      <Box bg="dkbg.hf0f4f0" p={3} border="1px solid var(--chakra-colors-dkbd-hd0d7de)" my={4} borderRadius="8px">
         <Grid templateColumns={{ base: "1fr", md: "repeat(4,1fr)" }} gap={3}>
           <Box>
-            <Text fontSize="11px" color="#555" fontWeight="600">Total Amount</Text>
+            <Text fontSize="11px" color="var(--chakra-colors-dktx-h555555)" fontWeight="600">Total Amount</Text>
             <Input {...readonlyInputStyle} value={totalAmount.toFixed(2)} readOnly textAlign="right" />
           </Box>
         </Grid>
@@ -438,8 +438,8 @@ const ReceiptOrderRequest = () => {
             <Textarea
               value={narration}
               rows={3}
-              borderColor="#c8d0d8"
-              bg="white"
+              borderColor="dkbd.hc8d0d8"
+              bg="surface.card"
               onChange={(e) => setNarration(e.target.value)}
               placeholder="Enter narration..."
               fontSize="12px"
@@ -456,8 +456,8 @@ const ReceiptOrderRequest = () => {
               onChange={handleFileChange}
               size="sm"
               borderRadius="6px"
-              borderColor="#c8d0d8"
-              bg="white"
+              borderColor="dkbd.hc8d0d8"
+              bg="surface.card"
               fontSize="12px"
               height="40px"
             />

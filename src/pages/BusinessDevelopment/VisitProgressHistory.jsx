@@ -9,6 +9,7 @@ import Sidebar from "../../components/layout/Sidebar";
 import Topbar from "../../components/layout/Topbar";
 import MobileTopbar from "../../components/layout/MobileTopbar";
 import NotificationBtn from "../../components/NotificationBtn/NotificationBtn";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const VISIT_TYPES = ["farmer", "retailer", "distributor"];
 
@@ -121,7 +122,7 @@ const ProgressHistory=() =>{
   return (
 
     <Box
-      bg="white"
+      bg="surface.card"
       mt={{ base: 2, md: 5 }}
       px={{ base: 3, md: 6 }}
       py={{ base: 3, md: 5 }}
@@ -139,7 +140,7 @@ const ProgressHistory=() =>{
             </BreadcrumbItem>
           </Breadcrumb>
 
-          <Heading size="md" color="#1A202C"> Past Periods </Heading>
+          <Heading size="md" color="var(--chakra-colors-dktx-h1a202c)"> Past Periods </Heading>
         </Box>
       </Flex>
 
@@ -178,9 +179,9 @@ const ProgressHistory=() =>{
         </Flex>
       ) : (
         <>
-          <TableContainer border="1px solid #E2E8F0" borderRadius="14px" overflowX="auto">
+          <TableContainer border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="14px" overflowX="auto">
             <Table variant="simple" size="sm" className="productsTable">
-              <Thead bg="#F8FAFC">
+              <Thead bg="dkbg.hf8fafc">
                 <Tr>
                   <Th>S.No</Th>
                   <Th>Employee</Th>
@@ -212,7 +213,7 @@ const ProgressHistory=() =>{
                         <Td fontWeight="600">{(currentPage - 1) * perPage + index + 1}</Td>
 
                         <Td minW="160px">
-                          <Text fontWeight="700" color="#1A202C"> {assignment?.employee_name || "-"} </Text>
+                          <Text fontWeight="700" color="var(--chakra-colors-dktx-h1a202c)"> {assignment?.employee_name || "-"} </Text>
                         </Td>
 
                         <Td minW="160px">{assignment?.template_name || "-"}</Td>
@@ -245,43 +246,17 @@ const ProgressHistory=() =>{
             </Table>
           </TableContainer>
 
-          <Flex justifyContent="space-between" alignItems="center" mt={6} flexWrap="wrap" gap={4}>
-            <HStack w="80%">
-              <FormControl maxW="120px">
-                <Select
-                  value={perPage}
-                  onChange={(e) => {
-                    setPerPage(Number(e.target.value));
-                    setCurrentPage(1);
-                  }}>
-                  <option value={10}>10</option>
-                  <option value={20}>20</option>
-                  <option value={50}>50</option>
-                  <option value={100}>100</option>
-                </Select>
-              </FormControl>
-
-              <Text fontSize="14px" color="gray.600" fontWeight="500"> Showing Page {currentPage} of {totalPages} </Text>
-            </HStack>
-
-            <HStack>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setCurrentPage((prev) => prev - 1)}
-                isDisabled={currentPage === 1}>
-                Previous
-              </Button>
-
-              <Button
-                size="sm"
-                colorScheme="blue"
-                onClick={() => setCurrentPage((prev) => prev + 1)}
-                isDisabled={currentPage === totalPages}>
-                Next
-              </Button>
-            </HStack>
-          </Flex>
+          {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+          <Box mt={6}>
+            <Pagination
+              page={currentPage}
+              limit={perPage}
+              totalItems={totalRecords}
+              totalPages={totalPages}
+              onPageChange={(p) => { if (p >= 1 && p <= totalPages) setCurrentPage(p); }}
+              onLimitChange={(n) => { setPerPage(n); setCurrentPage(1); }}
+            />
+          </Box>
         </>
       )}
     </Box>

@@ -44,7 +44,7 @@ const CATEGORICAL = Object.values(SERIES);
 
 // Reserved for order state. Always shown with its label, never by colour alone.
 export const STATUS = {
-  APPROVED: { label: "Approved", color: "#0ca30c" },
+  APPROVED: { label: "Approved", color: "var(--chakra-colors-dktx-h0ca30c)" },
   PENDING: { label: "Pending", color: "#fab219" },
   RETURNED: { label: "Returned", color: "#ec835a" },
   REJECTED: { label: "Rejected", color: "#d03b3b" },
@@ -126,7 +126,7 @@ export const StatCard = ({ label, value, hint, tone = "blue", progress, loading 
         mt={2}
         borderRadius="full"
         bg="whiteAlpha.300"
-        sx={{ "& > div": { background: "white" } }}
+        sx={{ "& > div": { background: "var(--chakra-colors-surface-card)" } }}
         aria-label={label}
       />
     )}
@@ -156,7 +156,7 @@ export const Section = ({ title, subtitle, accent = "blue", children }) => (
     <Flex align="center" gap={3} mb={3}>
       <Box w="5px" h="34px" borderRadius="full" bgGradient={CARD_TONES[accent]} flexShrink={0} />
       <Box minW={0}>
-        <Text fontSize="md" fontWeight="800" color="gray.800">
+        <Text fontSize="md" fontWeight="800" color="var(--chakra-colors-tx-gray-800)">
           {title}
         </Text>
         {subtitle && (
@@ -178,7 +178,7 @@ const CenterState = ({ children, height }) => (
 
 export const ChartCard = ({ title, subtitle, loading, isEmpty, height = 280, span = 6, children }) => (
   <Box
-    bg="white"
+    bg="surface.card"
     borderRadius="14px"
     p={{ base: 3, md: 4 }}
     minW={0}
@@ -187,7 +187,7 @@ export const ChartCard = ({ title, subtitle, loading, isEmpty, height = 280, spa
     border="1px solid"
     borderColor="gray.100"
   >
-    <Text fontSize="sm" fontWeight="700" color="gray.800">
+    <Text fontSize="sm" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">
       {title}
     </Text>
     {subtitle && (
@@ -232,7 +232,7 @@ const LegendRow = ({ items }) => (
     {items.map((item) => (
       <HStack key={item.name} spacing={1.5}>
         <Box w="10px" h="10px" borderRadius="3px" bg={item.color} />
-        <Text fontSize="xs" color="gray.600">
+        <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)">
           {item.name}
         </Text>
       </HStack>
@@ -241,9 +241,9 @@ const LegendRow = ({ items }) => (
 );
 
 const TooltipBox = ({ title, rows }) => (
-  <Box bg="white" border="1px solid" borderColor="gray.200" borderRadius="10px" boxShadow="lg" px={3} py={2} maxW="240px">
+  <Box bg="surface.card" border="1px solid" borderColor="gray.200" borderRadius="10px" boxShadow="lg" px={3} py={2} maxW="240px">
     {title && (
-      <Text fontSize="xs" fontWeight="700" color="gray.800" mb={1}>
+      <Text fontSize="xs" fontWeight="700" color="var(--chakra-colors-tx-gray-800)" mb={1}>
         {title}
       </Text>
     )}
@@ -251,11 +251,11 @@ const TooltipBox = ({ title, rows }) => (
       <Flex key={row.name} align="center" justify="space-between" gap={4}>
         <HStack spacing={1.5}>
           {row.color && <Box w="8px" h="8px" borderRadius="2px" bg={row.color} />}
-          <Text fontSize="xs" color="gray.600">
+          <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)">
             {row.name}
           </Text>
         </HStack>
-        <Text fontSize="xs" fontWeight="700" color="gray.800">
+        <Text fontSize="xs" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">
           {row.value}
         </Text>
       </Flex>
@@ -451,7 +451,7 @@ export const Donut = ({ items, format = formatNumber, centerLabel = "Total" }) =
           </RechartsPie>
         </ResponsiveContainer>
         <Flex position="absolute" inset={0} direction="column" align="center" justify="center" pointerEvents="none">
-          <Text fontSize="lg" fontWeight="800" color="gray.800">
+          <Text fontSize="lg" fontWeight="800" color="var(--chakra-colors-tx-gray-800)">
             {format(total)}
           </Text>
           <Text fontSize="xs" color="gray.500">

@@ -176,7 +176,7 @@ const VoucherListByType = () => {
 
   return (
     <Box
-      bg="white"
+      bg="surface.card"
       mt={{ base: 2, md: 5 }}
       px={{ base: 3, md: 6 }}
       py={{ base: 3, md: 5 }}
@@ -208,10 +208,10 @@ const VoucherListByType = () => {
       {/* ================= FILTER SECTION ================= */}
 
       <Box
-        border="1px solid #E2E8F0"
+        border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
         borderRadius="8px"
         p={5}
-        bg="white"
+        bg="surface.card"
         mb={6}
       >
 
@@ -255,8 +255,8 @@ const VoucherListByType = () => {
 
       {/* ================= TABLE SECTION ================= */}
 
-      <Box py={5} bg="white">
-        <Heading fontSize="17px" mb={3} ml={2.5} color='#4d4d4d'>
+      <Box py={5} bg="surface.card">
+        <Heading fontSize="17px" mb={3} ml={2.5} color='var(--chakra-colors-dktx-h4d4d4d)'>
           Voucher List
         </Heading>
 
@@ -265,9 +265,9 @@ const VoucherListByType = () => {
             <Spinner size="lg" />
           </Flex>
         ) : (
-          <Box overflowX="auto" borderRadius="12px" shadow='sm' border='1px solid #d7d7d7'>
+          <Box overflowX="auto" borderRadius="12px" shadow='sm' border='1px solid var(--chakra-colors-dkbd-hd7d7d7)'>
             <Table variant="simple" className="productsTable">
-              <Thead bg="#e8ecef;" height='48px !important' borderBottom="1px solid #d7d7d7">
+              <Thead bg="var(--chakra-colors-dkbg-he8ecef)" height='48px !important' borderBottom="1px solid var(--chakra-colors-dkbd-hd7d7d7)">
                 <Tr>
                   <Th>Voucher Name</Th>
                   <Th>Voucher Type</Th>

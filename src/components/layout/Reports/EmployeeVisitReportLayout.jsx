@@ -29,7 +29,7 @@ import { GoHomeFill } from "react-icons/go";
 const EmployeeVisitReportLayout = () => {
   const [tabIndex, setTabIndex] = useState(0);
   return (
-    <Box bg="#f2f1f1" minH="100vh">
+    <Box bg="dkbg.hf2f1f1" minH="100vh">
 
       {/* Sidebar */}
       <Box display={{ base: "none", md: "block" }}>
@@ -56,7 +56,7 @@ const EmployeeVisitReportLayout = () => {
         <NotificationBtn />
 
         <Box
-          bg="white"
+          bg="surface.card"
           mt={{ base: 2, md: 5 }}
           px={{ base: 3, md: 6 }}
           py={{ base: 3, md: 4 }}
@@ -85,7 +85,7 @@ const EmployeeVisitReportLayout = () => {
           </HStack>
 
           {/* Heading */}
-          <Heading size="md" mb={6} mt={3} color="#4d4d4d">
+          <Heading size="md" mb={6} mt={3} color="var(--chakra-colors-dktx-h4d4d4d)">
             View Visit Report
           </Heading>
 
@@ -97,43 +97,43 @@ const EmployeeVisitReportLayout = () => {
             <TabList mb={6}
               gap={3}
               borderBottom="1px solid"
-              borderColor="gray.300"
+              borderColor="bd.gray.300"
               pb={3} justifyContent="center">
               <Tab
-                bg="white"
+                bg="surface.card"
                 border="1px solid"
-                borderColor="gray.300"
+                borderColor="bd.gray.300"
                 borderRadius="10px"
                 px={5}
                 py={3}
                 fontWeight="500"
-                color="gray.600"
+                color="var(--chakra-colors-tx-gray-600)"
                 transition="0.2s"
-                _selected={{ bg: "#EDF2F7", color: "#1A202C", borderColor: "#CBD5E0" }}
-                _hover={{ bg: "#F7FAFC" }}
+                _selected={{ bg: "var(--chakra-colors-dkbg-hedf2f7)", color: "var(--chakra-colors-dktx-h1a202c)", borderColor: "var(--chakra-colors-dkbd-hcbd5e0)" }}
+                _hover={{ bg: "var(--chakra-colors-dkbg-hf7fafc)" }}
               >
                 All Visits
               </Tab>
 
               <Tab
-                bg="white"
+                bg="surface.card"
                 border="1px solid"
-                borderColor="gray.300"
+                borderColor="bd.gray.300"
                 borderRadius="10px"
                 px={5}
                 py={3}
                 fontWeight="500"
-                color="gray.600"
+                color="var(--chakra-colors-tx-gray-600)"
                 transition="0.2s"
 
                 _selected={{
-                  bg: "#EDF2F7",
-                  color: "#1A202C",
-                  borderColor: "#CBD5E0"
+                  bg: "var(--chakra-colors-dkbg-hedf2f7)",
+                  color: "var(--chakra-colors-dktx-h1a202c)",
+                  borderColor: "var(--chakra-colors-dkbd-hcbd5e0)"
                 }}
 
                 _hover={{
-                  bg: "#F7FAFC"
+                  bg: "var(--chakra-colors-dkbg-hf7fafc)"
                 }}
               >
                 Visits by Employee

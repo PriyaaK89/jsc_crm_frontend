@@ -141,7 +141,7 @@ const SubGroups = () => {
   };
 
   return (
-    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
+    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
       <Breadcrumb color="#8B8D97" mb={1}>
         <BreadcrumbItem>
           <BreadcrumbLink as={Link} to="/dashboard"><GoHomeFill color="#5570F1" /></BreadcrumbLink>
@@ -150,15 +150,15 @@ const SubGroups = () => {
           <BreadcrumbLink isCurrentPage color="#8B8D97" fontSize="13px">Ledger Sub-Groups</BreadcrumbLink>
         </BreadcrumbItem>
       </Breadcrumb>
-      <Heading size="md" color="#1A202C" mb={1}>Ledger Sub-Groups</Heading>
-      <Text fontSize="13px" color="gray.600" mb={5}>
+      <Heading size="md" color="var(--chakra-colors-dktx-h1a202c)" mb={1}>Ledger Sub-Groups</Heading>
+      <Text fontSize="13px" color="var(--chakra-colors-tx-gray-600)" mb={5}>
         A sub-group sits directly under an account group (for example Sundry Debtors &gt; Local Dealers). A ledger keeps its
         account group, so every report and voucher that works by account group is unchanged; the sub-group is an extra,
         optional level for grouping and filtering ledgers.
       </Text>
 
       {canCreate && (
-        <Box border="1px solid #E2E8F0" borderRadius="12px" p={4} mb={6}>
+        <Box border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="12px" p={4} mb={6}>
           <Text fontWeight="600" mb={3}>Create sub-group</Text>
           <SimpleGrid columns={{ base: 1, md: 4 }} spacing={4} alignItems="end">
             <FormControl isRequired>
@@ -193,9 +193,9 @@ const SubGroups = () => {
       {loading ? (
         <Flex justify="center" py={10}><Spinner /></Flex>
       ) : (
-        <TableContainer border="1px solid #E2E8F0" borderRadius="14px">
+        <TableContainer border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="14px">
           <Table size="sm">
-            <Thead bg="#F8FAFC">
+            <Thead bg="dkbg.hf8fafc">
               <Tr>
                 <Th>S.No</Th><Th>Account Group</Th><Th>Sub-Group</Th><Th>Description</Th>
                 <Th isNumeric>Ledgers</Th><Th>Status</Th><Th>Created</Th><Th>Actions</Th>

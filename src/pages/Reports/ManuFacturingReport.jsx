@@ -5,6 +5,7 @@ import { GoHomeFill } from "react-icons/go";
 import { Link } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 function ManuFacturingReport() {
 
@@ -48,7 +49,7 @@ function ManuFacturingReport() {
     }
   };
 
-  const getMfgMaterialReport = async (currentPage = 1, searchText = search) => {
+  const getMfgMaterialReport = async (currentPage = 1, searchText = search, currentLimit = limit) => {
     try {
       setLoading(true);
 
@@ -59,7 +60,7 @@ function ManuFacturingReport() {
             : "GODOWN_WISE",
 
         page: currentPage,
-        limit,
+        limit: currentLimit, // CHANGED (Dec 2026): the newly chosen page size is used at once
         search: searchText,
       };
 
@@ -116,7 +117,7 @@ function ManuFacturingReport() {
   }, [search]);
 
   return (
-    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
+    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
 
       <HStack justifyContent="space-between">
         <Breadcrumb color="#8B8D97" padding="10px 0px 1rem 0px" >
@@ -295,23 +296,7 @@ function ManuFacturingReport() {
 
             <HStack spacing={3} w={{ base: "100%", md: "auto" }}>
 
-              {/* LIMIT DROPDOWN */}
-
-              <Select
-                w="120px"
-                value={limit}
-                onChange={(e) => {
-                  const newLimit = Number(e.target.value);
-                  setLimit(newLimit);
-                  setPage(1);
-                  getMfgMaterialReport(1, search);
-                }}
-              >
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </Select>
+              {/* (Dec 2026) the page-size dropdown moved to the pagination at the bottom */}
 
               {/* SEARCH */}
 
@@ -337,7 +322,7 @@ function ManuFacturingReport() {
       <Box
         mt={5}
         overflowX="auto"
-        border="1px solid #E2E8F0"
+        border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
         borderRadius="md"
       >
 
@@ -407,34 +392,17 @@ function ManuFacturingReport() {
 
       </Box>
 
-      {/* PAGINATION */}
-
-      <HStack justify="end" mt={6} spacing={3}>
-        <AsyncButton
-          size="sm"
-          isDisabled={page === 1}
-          onClick={() => {
-            const prev = page - 1;
-            setPage(prev);
-            return getMfgMaterialReport(prev);
-          }}>
-          Previous
-        </AsyncButton>
-
-        <Text> Page {page} of {totalPages} </Text>
-
-        <AsyncButton
-          size="sm"
-          isDisabled={page === totalPages}
-          onClick={() => {
-            const next = page + 1;
-            setPage(next);
-            return getMfgMaterialReport(next);
-          }}>
-          Next
-        </AsyncButton>
-
-      </HStack>
+      {/* PAGINATION — CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      <Box mt={6}>
+        <Pagination
+          page={page}
+          limit={limit}
+          totalItems={totalRecords}
+          totalPages={totalPages}
+          onPageChange={(p) => { if (p >= 1 && p <= totalPages) { setPage(p); getMfgMaterialReport(p); } }}
+          onLimitChange={(n) => { setLimit(n); setPage(1); getMfgMaterialReport(1, search, n); }}
+        />
+      </Box>
 
 
     </Box>

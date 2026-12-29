@@ -113,7 +113,7 @@ const ModuleCard = ({ module, selected, toggle, readOnly, autoIds = EMPTY_SET })
 
   return (
     <Box
-      bg="white"
+      bg="surface.card"
       border="1px solid"
       borderColor={count ? "blue.200" : "gray.200"}
       borderRadius="xl"
@@ -123,7 +123,7 @@ const ModuleCard = ({ module, selected, toggle, readOnly, autoIds = EMPTY_SET })
       _hover={{ boxShadow: "md" }}
     >
       <Flex align="center" gap={3}>
-        <Flex w="40px" h="40px" flexShrink={0} align="center" justify="center" borderRadius="lg" bg="blue.50" color="blue.600">
+        <Flex w="40px" h="40px" flexShrink={0} align="center" justify="center" borderRadius="lg" bg="blue.50" color="var(--chakra-colors-tx-blue-600)">
           <Icon as={moduleIcon(module.module)} boxSize={5} />
         </Flex>
         <Box flex="1" minW={0}>
@@ -245,7 +245,7 @@ const PermissionEditor = ({ modules, selected, onChange, readOnly = false, autoI
           placeholder="Search modules or permissions"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          bg="white"
+          bg="surface.card"
         />
       </InputGroup>
 
@@ -268,12 +268,12 @@ export const PermissionSummary = ({ modules, selected, emptyText, autoIds = EMPT
     .map((m) => ({ module: m.module, items: m.permissions.filter((p) => selected.has(p.id) || autoIds.has(p.id)) }))
     .filter((m) => m.items.length);
 
-  if (!chosen.length) return <Text color="gray.600">{emptyText}</Text>;
+  if (!chosen.length) return <Text color="var(--chakra-colors-tx-gray-600)">{emptyText}</Text>;
 
   return chosen.map((m) => (
     <Box key={m.module} mb={3}>
       <Flex align="center" gap={2} mb={1}>
-        <Icon as={moduleIcon(m.module)} color="blue.600" />
+        <Icon as={moduleIcon(m.module)} color="var(--chakra-colors-tx-blue-600)" />
         <Text fontWeight="700" fontSize="sm">{moduleLabel(m.module)}</Text>
         <Badge borderRadius="full">{m.items.length}</Badge>
       </Flex>

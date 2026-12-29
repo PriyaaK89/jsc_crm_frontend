@@ -11,7 +11,7 @@ import AgreementRequests from '../../../pages/Distributors/AgreementRequests';
 // NEW — same frame as the other pages (sidebar, top bar, bell)
 const AgreementRequestsLayout = () => {
   return (
-    <Box bg="#f2f1f1" minH="100vh">
+    <Box bg="dkbg.hf2f1f1" minH="100vh">
       <Box display={{ base: "none", md: "block" }}>
         <Sidebar />
       </Box>

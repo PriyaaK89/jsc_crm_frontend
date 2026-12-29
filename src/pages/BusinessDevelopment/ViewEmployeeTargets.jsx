@@ -15,6 +15,7 @@ import EditEmpIndividualTargetModal from "../../components/models/EditEmpIndivid
 import DeleteEmployeeTarget from "../../components/models/DeleteEmpIndividualTarget";
 import TargetMonthsModal from "../../components/models/TargetMonthsModal"; // NEW (Target Management)
 import { usePermissions } from "../../context/PermissionContext";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const ViewEmployeeTargets = () => {
 
@@ -31,6 +32,7 @@ const ViewEmployeeTargets = () => {
   const [limit, setLimit] = useState(10);
 
   const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0); // NEW (Dec 2026)
 
   const [selectedId, setSelectedId] = useState(null);
 
@@ -73,6 +75,7 @@ const ViewEmployeeTargets = () => {
       setEmpTarget(response?.data?.data || []);
 
       setTotalPages(response?.data?.totalPages || 1);
+      setTotalItems(Number(response?.data?.total) || 0); // NEW (Dec 2026)
 
     } catch (error) {
 
@@ -133,7 +136,7 @@ const ViewEmployeeTargets = () => {
 
   return (
     <>
-      <Box bg="#F4F6F9" minH="100vh">
+      <Box bg="dkbg.hf4f6f9" minH="100vh">
 
         <Box display={{ base: "none", md: "block" }}>
           <Sidebar />
@@ -157,7 +160,7 @@ const ViewEmployeeTargets = () => {
           <NotificationBtn />
 
           <Box
-            bg="white"
+            bg="surface.card"
             mt={{ base: 2, md: 5 }}
             px={{ base: 3, md: 6 }}
             py={{ base: 3, md: 4 }}
@@ -195,7 +198,7 @@ const ViewEmployeeTargets = () => {
             >
 
               <Text fontSize={{ base: "15px", md: "16px" }}
-                fontWeight="600" color="gray.700" >
+                fontWeight="600" color="var(--chakra-colors-tx-gray-700)" >
                 Employee Target List
               </Text>
 
@@ -212,7 +215,7 @@ const ViewEmployeeTargets = () => {
                     value={search}
                     onChange={(e) => { setSearch(e.target.value); setPage(1);}}
                     bg="gray.50"
-                    border="1px solid #E2E8F0"
+                    border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
                     _focus={{ borderColor: "#3182CE", boxShadow: "0 0 0 1px #3182CE",}}/>
                 </InputGroup>
               </Flex>
@@ -222,7 +225,7 @@ const ViewEmployeeTargets = () => {
 
             {/* ================= TABLE ================= */}
 
-            <TableContainer border="1px solid #E2E8F0" borderRadius="lg">
+            <TableContainer border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="lg">
               <Table variant="simple" className="productsTable">
                 <Thead bg="gray.50">
                   <Tr>
@@ -335,55 +338,17 @@ const ViewEmployeeTargets = () => {
 
 
 
-            {/* ================= PAGINATION ================= */}
-
-            <Flex
-              justify="space-between"
-              align="center"
-              mt={6}
-              flexWrap="wrap"
-              gap={4}
-            >
-
-              <HStack>
-
-                <Select
-                  w={{ base: "100%", md: "120px" }}
-                  bg="gray.50"
-                  value={limit}
-                  onChange={(e) => {
-                    setLimit(Number(e.target.value));
-                    setPage(1); }} >
-
-                  <option value={10}>10</option>
-                  <option value={20}>20</option>
-                  <option value={50}>50</option>
-                  <option value={100}>100</option>
-                </Select>
-
-                <Text fontSize="14px" color="gray.600" fontWeight="500">
-                  Showing Page {page} of {totalPages}
-                </Text>
-
-              </HStack>
-
-              <HStack spacing={3}>
-
-                <Button size="sm" bg="gray.100"
-                  _hover={{ bg: "gray.200" }}
-                  onClick={() => setPage(page - 1)}
-                  isDisabled={page === 1 || loading} >
-                  Previous
-                </Button>
-
-                <Button size="sm"
-                  colorScheme="blue"
-                  onClick={() => setPage(page + 1)}
-                  isDisabled={page === totalPages || loading}>
-                  Next
-                </Button>
-              </HStack>
-            </Flex>
+            {/* ================= PAGINATION — CHANGED (Dec 2026): shared, Items per page 10 / 20 / 50 / 100 ================= */}
+            <Box mt={6}>
+              <Pagination
+                page={page}
+                limit={limit}
+                totalItems={totalItems}
+                totalPages={totalPages}
+                onPageChange={(p) => { if (!loading && p >= 1 && p <= totalPages) setPage(p); }}
+                onLimitChange={(n) => { setLimit(n); setPage(1); }}
+              />
+            </Box>
           </Box>
         </Box>
 

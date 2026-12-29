@@ -9,7 +9,7 @@ import CreateGodown from "../../../pages/InventoryMaster/CreateGodown";
 const CreateGodownLayout = ()=>{
     return(
         <>
-         <Box bg="#f2f1f1" minH="100vh" >
+         <Box bg="dkbg.hf2f1f1" minH="100vh" >
                  <Box display={{ base: "none", md: "block" }}>
                    <Sidebar />
            

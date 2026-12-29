@@ -402,7 +402,7 @@ const CreateGodown = () => {
   return (
 
     <Box
-      bg="white"
+      bg="surface.card"
       mt={{ base: 2, md: 5 }}
       px={{ base: 3, md: 6 }}
       py={{ base: 3, md: 4 }}
@@ -466,7 +466,7 @@ const CreateGodown = () => {
 
           <Heading
             size="md"
-            color="gray.600"
+            color="var(--chakra-colors-tx-gray-600)"
             fontSize="18px"
           >
 
@@ -509,10 +509,10 @@ const CreateGodown = () => {
       {/* ================================= */}
 
       <Card
-        bg="#f8f9f9"
+        bg="dkbg.hf8f9f9"
         borderRadius="18px"
         border="1px solid"
-        borderColor="gray.300"
+        borderColor="bd.gray.300"
         boxShadow="sm"
         p={{
           base: 3,
@@ -555,11 +555,11 @@ const CreateGodown = () => {
                   }
                   onChange={handleChange}
                   h="40px"
-                  bg="white"
+                  bg="surface.card"
                   borderRadius="12px"
-                  color="gray.700"
+                  color="var(--chakra-colors-tx-gray-700)"
                   fontSize="15px"
-                  borderColor="gray.300"
+                  borderColor="bd.gray.300"
                   _focus={{
                     borderColor: "#237086",
                     boxShadow:
@@ -585,11 +585,11 @@ const CreateGodown = () => {
                   }
                   onChange={handleChange}
                   h="40px"
-                  bg="white"
+                  bg="surface.card"
                   borderRadius="12px"
-                  color="gray.700"
+                  color="var(--chakra-colors-tx-gray-700)"
                   fontSize="15px"
-                  borderColor="gray.300"
+                  borderColor="bd.gray.300"
                   _focus={{
                     borderColor: "#237086",
                     boxShadow:
@@ -634,11 +634,11 @@ const CreateGodown = () => {
                   }
                   onChange={handleChange}
                   h="40px"
-                  bg="white"
+                  bg="surface.card"
                   borderRadius="12px"
-                  color="gray.700"
+                  color="var(--chakra-colors-tx-gray-700)"
                   fontSize="15px"
-                  borderColor="gray.300"
+                  borderColor="bd.gray.300"
                   _focus={{
                     borderColor: "#237086",
                     boxShadow:
@@ -674,11 +674,11 @@ const CreateGodown = () => {
                   }
                   onChange={handleChange}
                   h="40px"
-                  bg="white"
+                  bg="surface.card"
                   borderRadius="12px"
-                  color="gray.700"
+                  color="var(--chakra-colors-tx-gray-700)"
                   fontSize="15px"
-                  borderColor="gray.300"
+                  borderColor="bd.gray.300"
                   _focus={{
                     borderColor: "#237086",
                     boxShadow:
@@ -714,11 +714,11 @@ const CreateGodown = () => {
                   }
                   onChange={handleChange}
                   h="40px"
-                  bg="white"
+                  bg="surface.card"
                   borderRadius="12px"
-                  color="gray.700"
+                  color="var(--chakra-colors-tx-gray-700)"
                   fontSize="15px"
-                  borderColor="gray.300"
+                  borderColor="bd.gray.300"
                   _focus={{
                     borderColor: "#237086",
                     boxShadow:

@@ -30,8 +30,8 @@ const NotificationModel = ({ isOpen, onClose, notifications }) => {
                   key={n.id}
                   p={2}
                   mb={2}
-                  borderBottom="1px solid #eee"
-                  bg={n.read ? "white" : "gray.100"}
+                  borderBottom="1px solid var(--chakra-colors-dkbd-heeeeee)"
+                  bg={n.read ? "var(--chakra-colors-surface-card)" : "gray.100"}
                   borderRadius="6px"
                 >
                   <Text fontWeight="medium">{n.message}</Text>

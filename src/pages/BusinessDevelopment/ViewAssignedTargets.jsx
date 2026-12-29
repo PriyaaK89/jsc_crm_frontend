@@ -43,6 +43,7 @@ import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import EditAssignTargetForm from "../../components/models/EditAssignTargetModal";
 import DeleteAssignTarget from "../../components/models/DeleteAssignTarget";
 import { usePermissions } from "../../context/PermissionContext";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const ViewAssignedTargets = () => {
 
@@ -52,6 +53,7 @@ const ViewAssignedTargets = () => {
     const [page, setPage] = useState(1);
     const [limit, setLimit] = useState(10);
     const [totalPages, setTotalPages] = useState(1);
+    const [totalItems, setTotalItems] = useState(0); // NEW (Dec 2026)
     const [search, setSearch] = useState("");
     const {isOpen: isEditModalOpen, onOpen: onEditModalOpen, onClose: onEditModalClose} = useDisclosure();
     const {isOpen: isDeleteModalOpen, onOpen: onDeleteModalOpen, onClose: onDeleteModalClose} = useDisclosure();
@@ -67,6 +69,7 @@ const ViewAssignedTargets = () => {
             if (response?.status === 200) {
                 setTargetList(response?.data?.data || []);
                 setTotalPages(response?.data?.totalPages || 1);
+                setTotalItems(Number(response?.data?.total) || 0); // NEW (Dec 2026)
             }
 
         } catch (error) {
@@ -123,7 +126,7 @@ const ViewAssignedTargets = () => {
 
     return (
         <>
-            <Box bg="#F4F6F9" minH="100vh">
+            <Box bg="dkbg.hf4f6f9" minH="100vh">
 
                 {/* SIDEBAR */}
 
@@ -152,7 +155,7 @@ const ViewAssignedTargets = () => {
 
                     <NotificationBtn />
 
-                    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
+                    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
 
                         <HStack justifyContent="space-between">
                             <Breadcrumb
@@ -185,7 +188,7 @@ const ViewAssignedTargets = () => {
                             <Text
                                 fontSize={{ base: "15px", md: "16px" }}
                                 fontWeight="600"
-                                color="gray.700"
+                                color="var(--chakra-colors-tx-gray-700)"
                             >
                                 Assigned Targets List
                             </Text>
@@ -209,7 +212,7 @@ const ViewAssignedTargets = () => {
                                             setPage(1);
                                         }}
                                         bg="gray.50"
-                                        border="1px solid #E2E8F0"
+                                        border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
                                         _focus={{
                                             borderColor: "#3182CE",
                                             boxShadow: "0 0 0 1px #3182CE",
@@ -227,14 +230,14 @@ const ViewAssignedTargets = () => {
                         {/* TABLE */}
 
                         <TableContainer
-                            border="1px solid #EDF2F7"
+                            border="1px solid var(--chakra-colors-dkbd-hedf2f7)"
                             borderRadius="16px"
                             overflowX="auto"
                         >
 
                             <Table variant="simple" className="productsTable">
 
-                                <Thead bg="#F8FAFC">
+                                <Thead bg="dkbg.hf8fafc">
 
                                     <Tr>
 
@@ -277,7 +280,7 @@ const ViewAssignedTargets = () => {
                                                 <Td>
                                                     <HStack spacing={3}>
                                                         <Box>
-                                                            <Text fontWeight="500" color="gray.700" >
+                                                            <Text fontWeight="500" color="var(--chakra-colors-tx-gray-700)" >
                                                                 {item?.name || "-"}
                                                             </Text>
 
@@ -319,7 +322,7 @@ const ViewAssignedTargets = () => {
                                                 {/* SUB TEAM */}
 
                                                 <Td>
-                                                    <Text color="gray.600">
+                                                    <Text color="var(--chakra-colors-tx-gray-600)">
                                                         {item?.sub_team_name || "-"}
                                                     </Text>
                                                 </Td>
@@ -330,7 +333,7 @@ const ViewAssignedTargets = () => {
 
                                                     <Text
                                                         fontWeight="600"
-                                                        color="#3059b1" fontSize="14px" >
+                                                        color="var(--chakra-colors-dktx-h3059b1)" fontSize="14px" >
                                                         ₹ {item?.total_target || 0}
                                                     </Text>
 
@@ -362,7 +365,7 @@ const ViewAssignedTargets = () => {
 
                                                     <Badge
                                                         bg="gray.100"
-                                                        color="gray.700"
+                                                        color="var(--chakra-colors-tx-gray-700)"
                                                         px={3}
                                                         py={1}
                                                         borderRadius="full"
@@ -428,63 +431,17 @@ const ViewAssignedTargets = () => {
 
                         </TableContainer>
 
-                        {/* PAGINATION */}
-
-                        <Flex
-                            justify="space-between"
-                            align="center"
-                            mt={6}
-                            flexWrap="wrap"
-                            gap={4}
-                        >
-                            <HStack>
-                                <Select
-                                    w={{ base: "100%", md: "120px" }}
-                                    bg="gray.50"
-                                    value={limit}
-                                    onChange={(e) => {
-                                        setLimit(Number(e.target.value));
-                                        setPage(1);
-                                    }}
-                                >
-                                    <option value={10}>10</option>
-                                    <option value={20}>20</option>
-                                    <option value={50}>50</option>
-                                    <option value={100}>100</option>
-                                </Select>
-
-                                <Text
-                                    fontSize="14px"
-                                    color="gray.600"
-                                    fontWeight="500"
-                                >
-                                    Showing Page {page} of {totalPages}
-                                </Text>
-                            </HStack>
-
-
-                            <HStack spacing={3}>
-
-                                <Button
-                                    size="sm"
-                                    bg="gray.100"
-                                    _hover={{ bg: "gray.200" }}
-                                    onClick={() => setPage(page - 1)}
-                                    isDisabled={page === 1 || loading}
-                                >
-                                    Previous
-                                </Button>
-
-                                <Button
-                                    size="sm"
-                                    colorScheme="blue"
-                                    onClick={() => setPage(page + 1)}
-                                    isDisabled={page === totalPages || loading}
-                                >
-                                    Next
-                                </Button>
-                            </HStack>
-                        </Flex>
+                        {/* PAGINATION — CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+                        <Box mt={6}>
+                            <Pagination
+                                page={page}
+                                limit={limit}
+                                totalItems={totalItems}
+                                totalPages={totalPages}
+                                onPageChange={(p) => { if (!loading && p >= 1 && p <= totalPages) setPage(p); }}
+                                onLimitChange={(n) => { setLimit(n); setPage(1); }}
+                            />
+                        </Box>
                     </Box>
                 </Box>
 

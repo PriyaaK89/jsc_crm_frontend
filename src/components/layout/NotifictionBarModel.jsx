@@ -211,7 +211,7 @@ const NotifictionBarModel = ({ setUnreadCount }) => {
   return (
     <>
       {/* HEADER */}
-      <Box p={4} borderBottom="1px solid #eee">
+      <Box p={4} borderBottom="1px solid var(--chakra-colors-dkbd-heeeeee)">
         <Flex justify="space-between" align="center">
           <Text fontWeight="bold">Notifications</Text>
 
@@ -231,8 +231,8 @@ const NotifictionBarModel = ({ setUnreadCount }) => {
           <Button
             size="xs"
             borderRadius="full"
-            bg={tab === "all" ? "white" : "transparent"}
-            color={tab === "all" ? "black" : "gray.600"}
+            bg={tab === "all" ? "var(--chakra-colors-surface-card)" : "transparent"}
+            color={tab === "all" ? "var(--chakra-colors-tx-black)" : "var(--chakra-colors-tx-gray-600)"}
             _hover={{
               bg: tab === "all" ? "white" : "gray.700",
               color: tab === "all" ? "black" : "white"
@@ -245,7 +245,7 @@ const NotifictionBarModel = ({ setUnreadCount }) => {
           <Button
             size="xs"
             borderRadius="full"
-            bg={tab === "unread" ? "white" : "transparent"}
+            bg={tab === "unread" ? "var(--chakra-colors-surface-card)" : "transparent"}
             _hover={{
               bg: "gray.700",
               color: "white"
@@ -264,7 +264,7 @@ const NotifictionBarModel = ({ setUnreadCount }) => {
         align="center"
         px={4}
         py={2}
-        borderBottom="1px solid #ffffff"
+        borderBottom="1px solid var(--chakra-colors-dkbd-hffffff)"
       >
         <AsyncButton
           size="xs"
@@ -303,7 +303,7 @@ const NotifictionBarModel = ({ setUnreadCount }) => {
           list.map((n, i) => (
             <Box
               key={n.id ?? i}
-              borderBottom="1px solid #f1f1f1"
+              borderBottom="1px solid var(--chakra-colors-dkbd-hf1f1f1)"
               _hover={{ bg: "gray.50" }}
             >
               <Flex p={3} gap={3} align="center">
@@ -344,7 +344,7 @@ const NotifictionBarModel = ({ setUnreadCount }) => {
                       size="xs"
                       variant="ghost"
                       borderColor="green.400"
-                      color="green.600"
+                      color="var(--chakra-colors-tx-green-600)"
                       _hover={{
                         bg: "green.500",
                         color: "white"
@@ -363,7 +363,7 @@ const NotifictionBarModel = ({ setUnreadCount }) => {
                     size="xs"
                     variant="ghost"
                     borderColor="red.400"
-                    color="red.600"
+                    color="var(--chakra-colors-tx-red-600)"
                     _hover={{
                       bg: "red.600",
                       color: "white",

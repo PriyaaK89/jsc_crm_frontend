@@ -107,11 +107,11 @@ const ConfirmActionModal = ({
               <Icon as={icon || t.icon} boxSize="22px" />
             </Flex>
             <Box flex="1" minW={0} pr={6}>
-              <Text fontSize="17px" fontWeight="700" color="gray.800" lineHeight="1.35">
+              <Text fontSize="17px" fontWeight="700" color="var(--chakra-colors-tx-gray-800)" lineHeight="1.35">
                 {title}
               </Text>
               {message ? (
-                <Box mt={2} fontSize="14px" color="gray.600" lineHeight="1.6">
+                <Box mt={2} fontSize="14px" color="var(--chakra-colors-tx-gray-600)" lineHeight="1.6">
                   {message}
                 </Box>
               ) : null}
@@ -125,7 +125,7 @@ const ConfirmActionModal = ({
           </Flex>
         </ModalBody>
         <ModalFooter bg="gray.50" borderTop="1px solid" borderColor="gray.100" gap={3} py={3.5} px={{ base: 5, md: 6 }}>
-          <Button variant="outline" bg="white" onClick={safeClose} isDisabled={working} minW="96px" fontWeight="500">
+          <Button variant="outline" bg="surface.card" onClick={safeClose} isDisabled={working} minW="96px" fontWeight="500">
             {cancelLabel}
           </Button>
           <Button

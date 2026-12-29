@@ -199,7 +199,7 @@ useEffect(() => {
     py: 2,
     px: 3,
     whiteSpace: "nowrap",
-    color: "gray.600",
+    color: "var(--chakra-colors-tx-gray-600)",
   };
 
   const cellStyle = {
@@ -215,7 +215,7 @@ useEffect(() => {
 
   return (
     <Box
-      bg="white"
+      bg="surface.card"
       mt={{ base: 2, md: 5 }}
       px={{ base: 3, md: 6 }}
       py={{ base: 3, md: 4 }}
@@ -250,7 +250,7 @@ useEffect(() => {
 
         <Flex justify="space-between" align="center" flexWrap="wrap" gap={2} mt={4}>
           <Box>
-            <Heading size="md" color="gray.800" fontWeight="700"> Stock Transfer Report </Heading>
+            <Heading size="md" color="var(--chakra-colors-tx-gray-800)" fontWeight="700"> Stock Transfer Report </Heading>
           </Box>
         </Flex>
 
@@ -261,7 +261,7 @@ useEffect(() => {
           borderColor="gray.200" borderRadius="16px">
           <SimpleGrid columns={{ base: 1, sm: 2, md: 3 }} spacing={4}>
             <FormControl>
-              <FormLabel fontSize="xs" fontWeight="600" color="gray.600" mb={1}>
+              <FormLabel fontSize="xs" fontWeight="600" color="var(--chakra-colors-tx-gray-600)" mb={1}>
                 Select Item
               </FormLabel>
               <Select
@@ -270,7 +270,7 @@ useEffect(() => {
                 value={filters.item_id}
                 onChange={handleChange}
                 size="sm"
-                bg="white" height="40px"
+                bg="surface.card" height="40px"
                 borderColor="gray.200"
                 borderRadius="md"
                 _focus={{ borderColor: "blue.400", boxShadow: "0 0 0 1px #63b3ed" }}
@@ -515,16 +515,16 @@ useEffect(() => {
                 </Th>
 
                 {/* TOTAL cols */}
-                <Th {...colThStyle} bg="gray.100" isNumeric borderTop="1px solid" borderTopColor="gray.300">
+                <Th {...colThStyle} bg="gray.100" isNumeric borderTop="1px solid" borderTopColor="bd.gray.300">
                   Src Amt
                 </Th>
-                <Th {...colThStyle} bg="gray.100" isNumeric borderTop="1px solid" borderTopColor="gray.300">
+                <Th {...colThStyle} bg="gray.100" isNumeric borderTop="1px solid" borderTopColor="bd.gray.300">
                   Dest Amt
                 </Th>
-                <Th {...colThStyle} bg="gray.100" isNumeric borderTop="1px solid" borderTopColor="gray.300">
+                <Th {...colThStyle} bg="gray.100" isNumeric borderTop="1px solid" borderTopColor="bd.gray.300">
                   Add. Cost
                 </Th>
-                <Th {...colThStyle} bg="gray.100" isNumeric borderTop="1px solid" borderTopColor="gray.300">
+                <Th {...colThStyle} bg="gray.100" isNumeric borderTop="1px solid" borderTopColor="bd.gray.300">
                   Trans. Cost
                 </Th>
                 <Th
@@ -556,7 +556,7 @@ useEffect(() => {
                 stockTransfer.map((row, index) => (
                   <Tr
                     key={index}
-                    bg={index % 2 === 0 ? "white" : "gray.50"}
+                    bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "gray.50"}
                     _hover={{ bg: "blue.50", transition: "background 0.15s ease" }}
                     sx={{ "& td": { borderColor: "gray.100" } }}
                   >
@@ -564,8 +564,8 @@ useEffect(() => {
                     <Td
                       {...cellStyle}
                       fontWeight="600"
-                      color="gray.700"
-                      bg={index % 2 === 0 ? "white" : "gray.50"}
+                      color="var(--chakra-colors-tx-gray-700)"
+                      bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "gray.50"}
                       borderRight="2px solid"
                       borderColor="gray.200 !important"
                       position="sticky"
@@ -579,29 +579,29 @@ useEffect(() => {
                     {/* SOURCE */}
                     <Td
                       {...cellStyle}
-                      color="green.700"
+                      color="var(--chakra-colors-tx-green-700)"
                       fontWeight="600"
                       borderLeft="2px solid"
                       borderColor="green.100 !important"
                     >
                       {joinField(row.source_items, "item_name")}
                     </Td>
-                    <Td {...cellStyle} color="green.600">
+                    <Td {...cellStyle} color="var(--chakra-colors-tx-green-600)">
                       {joinField(row.source_items, "godown")}
                     </Td>
-                    <Td {...cellStyle} color="green.600">
+                    <Td {...cellStyle} color="var(--chakra-colors-tx-green-600)">
                       {joinField(row.source_items, "batch")}
                     </Td>
                     <Td {...cellStyle} isNumeric color="red.500" fontWeight="500">
                       {joinNum(row.source_items, "qty")}
                     </Td>
-                    <Td {...cellStyle} isNumeric color="gray.600">
+                    <Td {...cellStyle} isNumeric color="var(--chakra-colors-tx-gray-600)">
                       {joinNum(row.source_items, "rate")}
                     </Td>
                     <Td
                       {...cellStyle}
                       isNumeric
-                      color="green.700"
+                      color="var(--chakra-colors-tx-green-700)"
                       fontWeight="600"
                       borderRight="2px solid"
                       borderColor="green.100 !important"
@@ -610,25 +610,25 @@ useEffect(() => {
                     </Td>
 
                     {/* DESTINATION */}
-                    <Td {...cellStyle} color="blue.700" fontWeight="600">
+                    <Td {...cellStyle} color="var(--chakra-colors-tx-blue-700)" fontWeight="600">
                       {joinField(row.destination_items, "item_name")}
                     </Td>
-                    <Td {...cellStyle} color="blue.600">
+                    <Td {...cellStyle} color="var(--chakra-colors-tx-blue-600)">
                       {joinField(row.destination_items, "godown")}
                     </Td>
-                    <Td {...cellStyle} color="blue.600">
+                    <Td {...cellStyle} color="var(--chakra-colors-tx-blue-600)">
                       {joinField(row.destination_items, "batch")}
                     </Td>
                     <Td {...cellStyle} isNumeric color="red.500" fontWeight="500">
                       {joinNum(row.destination_items, "qty")}
                     </Td>
-                    <Td {...cellStyle} isNumeric color="gray.600">
+                    <Td {...cellStyle} isNumeric color="var(--chakra-colors-tx-gray-600)">
                       {joinNum(row.destination_items, "rate")}
                     </Td>
                     <Td
                       {...cellStyle}
                       isNumeric
-                      color="blue.700"
+                      color="var(--chakra-colors-tx-blue-700)"
                       fontWeight="600"
                       borderRight="2px solid"
                       borderColor="blue.100 !important"
@@ -637,13 +637,13 @@ useEffect(() => {
                     </Td>
 
                     {/* COST COMPONENTS */}
-                    <Td {...cellStyle} color="purple.700">
+                    <Td {...cellStyle} color="var(--chakra-colors-tx-purple-700)">
                       {joinField(row.cost_components, "item")}
                     </Td>
                     <Td
                       {...cellStyle}
                       isNumeric
-                      color="purple.700"
+                      color="var(--chakra-colors-tx-purple-700)"
                       fontWeight="500"
                       borderRight="2px solid"
                       borderColor="purple.100 !important"
@@ -652,25 +652,25 @@ useEffect(() => {
                     </Td>
 
                     {/* TRANSPORT */}
-                    <Td {...cellStyle} color="orange.700"> {row.transport?.name || "-"} </Td>
-                    <Td {...cellStyle} color="orange.600"> {row.transport?.vehicle_no || "-"}
-                    </Td>  <Td {...cellStyle} isNumeric color="gray.600"> {fmt(row.transport?.transport_freight)}  </Td>
-                    <Td {...cellStyle} isNumeric color="gray.600"> {fmt(row.transport?.local_freight)} </Td>
-                    <Td {...cellStyle} isNumeric color="gray.600" borderRight="2px solid" borderColor="orange.100 !important">
+                    <Td {...cellStyle} color="var(--chakra-colors-tx-orange-700)"> {row.transport?.name || "-"} </Td>
+                    <Td {...cellStyle} color="var(--chakra-colors-tx-orange-600)"> {row.transport?.vehicle_no || "-"}
+                    </Td>  <Td {...cellStyle} isNumeric color="var(--chakra-colors-tx-gray-600)"> {fmt(row.transport?.transport_freight)}  </Td>
+                    <Td {...cellStyle} isNumeric color="var(--chakra-colors-tx-gray-600)"> {fmt(row.transport?.local_freight)} </Td>
+                    <Td {...cellStyle} isNumeric color="var(--chakra-colors-tx-gray-600)" borderRight="2px solid" borderColor="orange.100 !important">
                       {fmt(row.transport?.load_unload_freight)}
                     </Td>
 
                     {/* TOTALS */}
-                    <Td {...cellStyle} isNumeric fontWeight="600" color="green.700">
+                    <Td {...cellStyle} isNumeric fontWeight="600" color="var(--chakra-colors-tx-green-700)">
                       {fmt(row.total_source_amount)}
                     </Td>
-                    <Td {...cellStyle} isNumeric fontWeight="600" color="blue.700">
+                    <Td {...cellStyle} isNumeric fontWeight="600" color="var(--chakra-colors-tx-blue-700)">
                       {fmt(row.total_destination_amount)}
                     </Td>
-                    <Td {...cellStyle} isNumeric color="gray.600">
+                    <Td {...cellStyle} isNumeric color="var(--chakra-colors-tx-gray-600)">
                       {fmt(row.total_additional_cost)}
                     </Td>
-                    <Td {...cellStyle} isNumeric color="gray.600">
+                    <Td {...cellStyle} isNumeric color="var(--chakra-colors-tx-gray-600)">
                       {fmt(row.total_transport_cost)}
                     </Td>
                     <Td

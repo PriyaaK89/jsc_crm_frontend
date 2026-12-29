@@ -104,7 +104,7 @@ const EmpCard = () => {
   }, [summaryFilter]);
 
   return (
-    <Box bg="white" >
+    <Box bg="surface.card" >
       <Heading size="md" mb={2}>
         Employee Attendance Summary Report
       </Heading>
@@ -180,11 +180,11 @@ const EmpCard = () => {
         </Flex>
       ) : (
         <SimpleGrid columns={{ base: 1, md: 3, lg:5 }} spacing={4}>
-          <Card><CardHeader bg="green.100" py={1}><Heading fontSize="14px" color="gray.700">Full Days</Heading></CardHeader><CardBody><Text fontSize="14px">{attendanceSummary.full_days}</Text></CardBody></Card>
-          <Card><CardHeader bg="blue.100" py={1} ><Heading fontSize="14px" color="gray.700">Half Days</Heading></CardHeader><CardBody><Text fontSize="14px">{attendanceSummary.half_days}</Text></CardBody></Card>
-          <Card><CardHeader bg="orange.100" py={1}><Heading fontSize="14px" color="gray.700">Absent</Heading></CardHeader><CardBody><Text fontSize="14px">{attendanceSummary.absent_days}</Text></CardBody></Card>
-          <Card><CardHeader bg="purple.100" py={1}><Heading fontSize="14px" color="gray.700">Leave Days</Heading></CardHeader><CardBody><Text fontSize="14px">{attendanceSummary.leave_days}</Text></CardBody></Card>
-          <Card><CardHeader bg="yellow.100" py={1}><Heading fontSize="14px" color="gray.700">Total Working Days</Heading></CardHeader><CardBody><Text fontSize="14px">{attendanceSummary.total_working_days}</Text></CardBody></Card>
+          <Card><CardHeader bg="green.100" py={1}><Heading fontSize="14px" color="var(--chakra-colors-tx-gray-700)">Full Days</Heading></CardHeader><CardBody><Text fontSize="14px">{attendanceSummary.full_days}</Text></CardBody></Card>
+          <Card><CardHeader bg="blue.100" py={1} ><Heading fontSize="14px" color="var(--chakra-colors-tx-gray-700)">Half Days</Heading></CardHeader><CardBody><Text fontSize="14px">{attendanceSummary.half_days}</Text></CardBody></Card>
+          <Card><CardHeader bg="orange.100" py={1}><Heading fontSize="14px" color="var(--chakra-colors-tx-gray-700)">Absent</Heading></CardHeader><CardBody><Text fontSize="14px">{attendanceSummary.absent_days}</Text></CardBody></Card>
+          <Card><CardHeader bg="purple.100" py={1}><Heading fontSize="14px" color="var(--chakra-colors-tx-gray-700)">Leave Days</Heading></CardHeader><CardBody><Text fontSize="14px">{attendanceSummary.leave_days}</Text></CardBody></Card>
+          <Card><CardHeader bg="yellow.100" py={1}><Heading fontSize="14px" color="var(--chakra-colors-tx-gray-700)">Total Working Days</Heading></CardHeader><CardBody><Text fontSize="14px">{attendanceSummary.total_working_days}</Text></CardBody></Card>
         </SimpleGrid>
       )}
     </Box>

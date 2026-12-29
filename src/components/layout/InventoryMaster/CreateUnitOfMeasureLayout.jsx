@@ -9,7 +9,7 @@ import CreateUnitOfMeasure from "../../../pages/InventoryMaster/CreateUnitofMeas
 const CreateUnitLayout = ()=>{
     return(
         <>
-         <Box bg="#f2f1f1" minH="100vh" >
+         <Box bg="dkbg.hf2f1f1" minH="100vh" >
                  <Box display={{ base: "none", md: "block" }}>
                    <Sidebar />
            

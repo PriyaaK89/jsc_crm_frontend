@@ -135,7 +135,7 @@ const ComapnyList = () => {
             />
 
             <Box
-                bg="white"
+                bg="surface.card"
                 mt={{ base: 2, md: 5 }}
                 px={{ base: 3, md: 6 }}
                 py={{ base: 3, md: 4 }}
@@ -144,7 +144,7 @@ const ComapnyList = () => {
 
                 <Flex justifyContent="space-between" mb={4} alignItems="center" gap={4}>
                     {/* TITLE */}
-                    <Text color="#45464E" fontSize="15px" fontWeight="500">
+                    <Text color="var(--chakra-colors-dktx-h45464e)" fontSize="15px" fontWeight="500">
                         Company List Management
                     </Text>
                     <Box w="20%">
@@ -156,7 +156,7 @@ const ComapnyList = () => {
                             <Input
                                 pl="40px"
                                 placeholder="Search by Company name/GSTIN NO"
-                                border="1px solid #CFD3D4"
+                                border="1px solid var(--chakra-colors-dkbd-hcfd3d4)"
                                 borderRadius="32px"
                                 value={search || ""}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -177,7 +177,7 @@ const ComapnyList = () => {
                             borderRadius: "4px",
                         },
                         "&::-webkit-scrollbar-track": {
-                            background: "#E8E8E8",
+                            background: "var(--chakra-colors-dkbg-he8e8e8)",
                             borderRadius: "4px",
                         },
                     }}
@@ -190,14 +190,14 @@ const ComapnyList = () => {
                         className="productsTable"
                     >
                         {/* THEAD */}
-                        <Thead bg="#F9FAFB">
+                        <Thead bg="dkbg.hf9fafb">
                             <Tr>
                                 {headers.map((header, index) => (
                                     <Th
                                         key={index}
                                         fontSize="14px"
                                         fontWeight="500"
-                                        color="#2C2D33"
+                                        color="var(--chakra-colors-dktx-h2c2d33)"
                                         textTransform="capitalize"
                                         width={widthMap[header]}
                                     >
@@ -261,7 +261,7 @@ const ComapnyList = () => {
                                                         icon={<FaEye />}
                                                         size="md"
                                                         variant="ghost"
-                                                        color="blue.600"
+                                                        color="var(--chakra-colors-tx-blue-600)"
                                                         _hover={{ bg: "blue.50" }}
                                                         aria-label="view Company"
                                                         onClick={() =>
@@ -275,7 +275,7 @@ const ComapnyList = () => {
                                                         icon={<FiEdit2 />}
                                                         size="sm"
                                                         variant="ghost"
-                                                        color="blue.600"
+                                                        color="var(--chakra-colors-tx-blue-600)"
                                                         _hover={{ bg: "blue.50" }}
                                                         aria-label="Edit"
                                                         onClick={() =>
@@ -288,7 +288,7 @@ const ComapnyList = () => {
                                                         icon={<FiTrash2 />}
                                                         size="sm"
                                                         variant="ghost"
-                                                        color="red.600"
+                                                        color="var(--chakra-colors-tx-red-600)"
                                                         _hover={{ bg: "red.50" }}
                                                         aria-label="Delete"
                                                         onClick={() => handleDelete(item?.id)}

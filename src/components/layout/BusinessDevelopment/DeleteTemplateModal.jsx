@@ -88,7 +88,7 @@ const DeleteTemplateModal = ({ isOpen, onClose, templateId, onSuccess }) => {
           <Text
             fontSize="18px"
             fontWeight="600"
-            color="gray.800"
+            color="var(--chakra-colors-tx-gray-800)"
             textAlign="center"
           >
             Deactivate Template?
@@ -100,7 +100,7 @@ const DeleteTemplateModal = ({ isOpen, onClose, templateId, onSuccess }) => {
       <AlertDialogBody px={8} pb={2}>
         <Text
           textAlign="center"
-          color="gray.600"
+          color="var(--chakra-colors-tx-gray-600)"
           fontSize="13px"
           lineHeight="1.8"
         >

@@ -48,7 +48,7 @@ function UserLogin() {
   };
 
   return (
-    <Flex direction={{ base: "column", md: "row" }} minH="100dvh" w="100%" bg="white" overflow="hidden">
+    <Flex direction={{ base: "column", md: "row" }} minH="100dvh" w="100%" bg="surface.card" overflow="hidden">
       {/* --- MOBILE VIEW --- */}
       <Box
         display={{ base: "block", md: "none" }}
@@ -91,7 +91,7 @@ function UserLogin() {
               placeholder="Enter email"
               size="sm"
               h="40px"
-              bg="white"
+              bg="surface.card"
               borderRadius="6px"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -104,7 +104,7 @@ function UserLogin() {
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
                 h="40px"
-                bg="white"
+                bg="surface.card"
                 borderRadius="6px"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -131,7 +131,7 @@ function UserLogin() {
       </Box>
 
       {/* --- DESKTOP VIEW --- */}
-      <Flex display={{ base: "none", md: "flex" }} flex="1" bg="white" align="center" justify="flex-start">
+      <Flex display={{ base: "none", md: "flex" }} flex="1" bg="surface.card" align="center" justify="flex-start">
         <Image src={login_img} alt="CRM Illustration" maxW="94%" />
       </Flex>
 
@@ -140,26 +140,26 @@ function UserLogin() {
         align="center"
         justify="center"
         p={10}
-        bg="white" onKeyDown={(e) => {if (e.key === "Enter") { handleLogin();} }}>
-        <Box w="100%" maxW="400px" bg="white">
+        bg="surface.card" onKeyDown={(e) => {if (e.key === "Enter") { handleLogin();} }}>
+        <Box w="100%" maxW="400px" bg="surface.card">
           <Image src={logoRemovebgPreview} maxW="200px" mx="auto" mb={7} />
 
-          <Text fontSize="xl" fontWeight="bold" color="blue.600" > Welcome Back! </Text>
+          <Text fontSize="xl" fontWeight="bold" color="var(--chakra-colors-tx-blue-600)" > Welcome Back! </Text>
           <Text fontSize="sm" color="gray.500" mb={6}> Sign in to continue to CRM. </Text>
 
           <Box textAlign="left">
-            <Text mb={1} fontWeight="500" fontSize="sm" color="gray.700"> E-mail </Text>
-            <Input mb={4} placeholder="Enter email" value={email} bg="white" onChange={(e) => setEmail(e.target.value)}/>
+            <Text mb={1} fontWeight="500" fontSize="sm" color="var(--chakra-colors-tx-gray-700)"> E-mail </Text>
+            <Input mb={4} placeholder="Enter email" value={email} bg="surface.card" onChange={(e) => setEmail(e.target.value)}/>
 
             <Flex justify="space-between" mb={1}>
-              <Text fontWeight="500" fontSize="sm" color="gray.700"> Password </Text>
+              <Text fontWeight="500" fontSize="sm" color="var(--chakra-colors-tx-gray-700)"> Password </Text>
               <Link fontSize="xs" color="blue.500"> Forgot password? </Link>
             </Flex>
 
             <InputGroup mb={6}>
               <Input type={showPassword ? "text" : "password"}
                 placeholder="Enter password"
-                value={password} bg="white"
+                value={password} bg="surface.card"
                 onChange={(e) => setPassword(e.target.value)}/>
 
               <InputRightElement h="100%" onClick={() => setShowPassword(!showPassword)} >

@@ -78,7 +78,7 @@ const DistributorLinkPicker = ({ ledgerId, linkedDistributorId, canManage = fals
 
   return (
     <Box>
-      <Text fontSize="12px" color="gray.600" mb={2}>
+      <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" mb={2}>
         {current ? `Linked to onboarding form #${current}.` : "No onboarding form is linked."} Matches are suggestions —
         pick the right form and save.
       </Text>

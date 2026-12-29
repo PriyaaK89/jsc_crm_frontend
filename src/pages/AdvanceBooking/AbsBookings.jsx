@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { absApi, apiError } from "../../services/absApi";
 import { toRecordId } from "../../services/businessPlanApi";
 import { AbsBadge, DataTable, ErrorBox, PageTitle, SeasonSelect, fmtDate, money, qty, useAbsMasters, useAbsToast } from "./absShared";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const TABS = [
   ["approval", "Pending My Approval", { scope: "pending" }],
@@ -28,6 +29,7 @@ const AbsBookings = () => {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20); // NEW (Dec 2026): Items per page (was a fixed 25)
   const [result, setResult] = useState({ items: [], total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -47,8 +49,8 @@ const AbsBookings = () => {
 
   const filters = useMemo(() => {
     const base = TABS.find(([k]) => k === tab)[2];
-    return { ...base, season_id: seasonId || undefined, status: base.status || status || undefined, search: query || undefined, page, limit: 25 };
-  }, [tab, seasonId, status, query, page]);
+    return { ...base, season_id: seasonId || undefined, status: base.status || status || undefined, search: query || undefined, page, limit };
+  }, [tab, seasonId, status, query, page, limit]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -119,13 +121,17 @@ const AbsBookings = () => {
           { key: "status", label: "Status", render: (b) => <Box><AbsBadge status={b.status} />{b.pending_level ? <Text fontSize="xs" color="gray.500">L{b.pending_level} · {b.pending_with}</Text> : null}</Box> },
         ]}
       />
-      <Flex justify="space-between" align="center" mt={3}>
-        <Text fontSize="sm" color="gray.500">{result.total} booking(s) · page {page} of {result.totalPages || 1}</Text>
-        <HStack>
-          <Button size="sm" onClick={() => setPage((p) => p - 1)} isDisabled={page <= 1 || loading}>Previous</Button>
-          <Button size="sm" onClick={() => setPage((p) => p + 1)} isDisabled={page >= (result.totalPages || 1) || loading}>Next</Button>
-        </HStack>
-      </Flex>
+      {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      <Box mt={3}>
+        <Pagination
+          page={page}
+          limit={limit}
+          totalItems={result.total || 0}
+          totalPages={result.totalPages || 1}
+          onPageChange={(p) => { if (!loading && p >= 1 && p <= (result.totalPages || 1)) setPage(p); }}
+          onLimitChange={(n) => { setLimit(n); setPage(1); }}
+        />
+      </Box>
     </Box>
   );
 };

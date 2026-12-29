@@ -49,7 +49,7 @@ const ViewPartnersModal = ({ isOpen, onClose, partners }) => {
             businessPartners.map((partner, index) => (
               <Box
                 key={index}
-                border="1px solid #E2E8F0"
+                border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
                 borderRadius="10px"
                 p={4}
                 mb={4}

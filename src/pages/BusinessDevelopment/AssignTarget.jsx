@@ -28,7 +28,7 @@ const AssignTarget = () => {
 
   return (
     <Box
-      bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md"
+      bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md"
     >
 
       <HStack justifyContent="space-between">
@@ -62,7 +62,7 @@ const AssignTarget = () => {
       <Box mb={5}>
         <Heading
          size="md"
-          color="gray.600" fontSize="18px" height="36px"
+          color="var(--chakra-colors-tx-gray-600)" fontSize="18px" height="36px"
         >
           {headings[tabIndex].title}
         </Heading>
@@ -90,24 +90,24 @@ const AssignTarget = () => {
           mb={6}
           gap={3}
           borderBottom="1px solid"
-          borderColor="gray.300"
+          borderColor="bd.gray.300"
           pb={3} justifyContent="center"
         >
 
           {/* TEAM TAB */}
 
           <Tab
-            bg="white"
+            bg="surface.card"
             border="1px solid"
-            borderColor="gray.300"
+            borderColor="bd.gray.300"
             borderRadius="10px"
             px={5}
             py={3}
             fontWeight="500"
-            color="gray.600"
+            color="var(--chakra-colors-tx-gray-600)"
             transition="0.2s"
-            _selected={{ bg: "#EDF2F7", color: "#1A202C", borderColor: "#CBD5E0" }}
-            _hover={{ bg: "#F7FAFC" }}
+            _selected={{ bg: "var(--chakra-colors-dkbg-hedf2f7)", color: "var(--chakra-colors-dktx-h1a202c)", borderColor: "var(--chakra-colors-dkbd-hcbd5e0)" }}
+            _hover={{ bg: "var(--chakra-colors-dkbg-hf7fafc)" }}
           >
             <HStack spacing={2} justifyContent="center">
               <FiUsers size={16} />
@@ -120,10 +120,10 @@ const AssignTarget = () => {
 
           {/* NEW (Target Management): ALL TARGETS TAB */}
           <Tab
-            bg="white" border="1px solid" borderColor="gray.300" borderRadius="10px"
-            px={5} py={3} fontWeight="500" color="gray.600" transition="0.2s"
-            _selected={{ bg: "#EDF2F7", color: "#1A202C", borderColor: "#CBD5E0" }}
-            _hover={{ bg: "#F7FAFC" }}
+            bg="surface.card" border="1px solid" borderColor="bd.gray.300" borderRadius="10px"
+            px={5} py={3} fontWeight="500" color="var(--chakra-colors-tx-gray-600)" transition="0.2s"
+            _selected={{ bg: "var(--chakra-colors-dkbg-hedf2f7)", color: "var(--chakra-colors-dktx-h1a202c)", borderColor: "var(--chakra-colors-dkbd-hcbd5e0)" }}
+            _hover={{ bg: "var(--chakra-colors-dkbg-hf7fafc)" }}
           >
             <HStack spacing={2}>
               <FiLayers size={16} />
@@ -141,10 +141,10 @@ const AssignTarget = () => {
 
           <TabPanel p={0}>
             <Box
-              bg="#f2f1f1"
+              bg="dkbg.hf2f1f1"
               borderRadius="14px"
               border="1px solid"
-              borderColor="gray.300"
+              borderColor="bd.gray.300"
               p={{ base: 4, md: 6 }}
               boxShadow="sm"
             >
@@ -154,7 +154,7 @@ const AssignTarget = () => {
 
           {/* NEW (Target Management): ALL TARGETS FORM BOX */}
           <TabPanel p={0}>
-            <Box bg="#f2f1f1" borderRadius="14px" border="1px solid" borderColor="gray.300" p={{ base: 4, md: 6 }} boxShadow="sm">
+            <Box bg="dkbg.hf2f1f1" borderRadius="14px" border="1px solid" borderColor="bd.gray.300" p={{ base: 4, md: 6 }} boxShadow="sm">
               <AssignAllTargets />
             </Box>
           </TabPanel>

@@ -15,7 +15,7 @@ const UploadSalarySlip = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({ employeeId: "", employeeName: "", month: "", });
   const [file, setFile] = useState(null);
-  const labelStyles = { fontSize: "12px", color: "#494949", marginBottom: "3px", };
+  const labelStyles = { fontSize: "12px", color: "var(--chakra-colors-dktx-h494949)", marginBottom: "3px", };
 
   //  Handle File
   const handleFileChange = (e) => {
@@ -123,7 +123,7 @@ const UploadSalarySlip = () => {
     }
   };
   return (
-    <Box bg="white" borderRadius="lg" p={6}>
+    <Box bg="surface.card" borderRadius="lg" p={6}>
       <HStack justifyContent="space-between" flexWrap="wrap">
         <Breadcrumb color="#8B8D97" padding="10px 0px 1rem 0px">
           <BreadcrumbItem>
@@ -168,7 +168,7 @@ const UploadSalarySlip = () => {
           <FormControl isRequired>
             <FormLabel {...labelStyles}> Upload Salary Slip (PDF/Image) </FormLabel>
 
-            <Box border="2px dashed #CBD5E0" borderRadius="lg" p={6}
+            <Box border="2px dashed var(--chakra-colors-dkbd-hcbd5e0)" borderRadius="lg" p={6}
               textAlign="center" cursor="pointer" _hover={{ borderColor: "blue.400" }} position="relative" >
               {/* Hidden Input */}
               <Input
@@ -186,9 +186,9 @@ const UploadSalarySlip = () => {
 
               {/* UI Content */}
               <VStack spacing={2}>
-                <FiUpload size={24} color="#4A5568" />
+                <FiUpload size={24} color="var(--chakra-colors-dktx-h4a5568)" />
 
-                <Text fontSize="sm" color="gray.600">
+                <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)">
                   {file ? file.name : "Click to upload or drag & drop"}
                 </Text>
 

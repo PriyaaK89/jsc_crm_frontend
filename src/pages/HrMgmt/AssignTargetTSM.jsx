@@ -11,12 +11,12 @@ const AssignTargetTSM = () => {
 
    const labelStyles = {
         fontSize: "12px",
-        color: "#494949",
+        color: "var(--chakra-colors-dktx-h494949)",
         marginBottom: "3px",
     };
 
     return (
-    <Box w="100%" bg="white" p={6} borderRadius="lg" >
+    <Box w="100%" bg="surface.card" p={6} borderRadius="lg" >
                 <HStack justifyContent='space-between'>
                       <Breadcrumb color="#8B8D97" padding='10px 0px 1rem 0px' >
                         <BreadcrumbItem>
@@ -45,7 +45,7 @@ const AssignTargetTSM = () => {
   <FormControl isRequired>
               <FormLabel {...labelStyles}>Select SUB Team</FormLabel>
 
-                  <Select placeholder="Select" fontSize="12px" color='gray.600'>
+                  <Select placeholder="Select" fontSize="12px" color='var(--chakra-colors-tx-gray-600)'>
                   <option value="sales">--please Select-- </option>
                       <option value="ssgsiker2021">S.S.G siker 2021  </option>
                      
@@ -58,7 +58,7 @@ const AssignTargetTSM = () => {
                     <FormControl isRequired>
               <FormLabel {...labelStyles}>Select Under RSM</FormLabel>
 
-                  <Select placeholder="Select" fontSize="12px" color='gray.600'>
+                  <Select placeholder="Select" fontSize="12px" color='var(--chakra-colors-tx-gray-600)'>
                   <option value="sales">--please Select-- </option>
                       <option value="ramlal">RAMLAL  </option>
                       <option value="ramlal">RAMLAL  </option>
@@ -71,7 +71,7 @@ const AssignTargetTSM = () => {
                  <FormControl isRequired>
               <FormLabel {...labelStyles}>Select TSM </FormLabel>
 
-                  <Select placeholder="Select" fontSize="12px" color='gray.600'>
+                  <Select placeholder="Select" fontSize="12px" color='var(--chakra-colors-tx-gray-600)'>
                   <option value="Primary">--please Select--</option>
                       <option value="monu">MONU GUPTA</option>
                        <option value="devendra">DEVENDRA </option>

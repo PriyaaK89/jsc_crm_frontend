@@ -42,15 +42,15 @@ const EmojiPanel = ({ onPick }) => {
 
   return (
     <Box
-      bg="white"
-      border="1px solid #e5e5e5"
+      bg="surface.card"
+      border="1px solid var(--chakra-colors-dkbd-he5e5e5)"
       borderRadius="lg"
       boxShadow="0 8px 24px rgba(0,0,0,0.12)"
       w={{ base: "100%", md: "360px" }}
       overflow="hidden"
       data-testid="emoji-panel"
     >
-      <Flex borderBottom="1px solid #f0f0f0" px={1} overflowX="auto">
+      <Flex borderBottom="1px solid var(--chakra-colors-dkbd-hf0f0f0)" px={1} overflowX="auto">
         {tabs.map((t) => (
           <Tooltip key={t.key} label={t.label} openDelay={400}>
             <Box

@@ -16,11 +16,11 @@ const ContactInfoCard = ({ data }) => {
     
   return (
 <Box
-      bg="white"
+      bg="surface.card"
       p={6}
       rounded="2xl"
       shadow="md"
-      border="1px solid #eee"
+      border="1px solid var(--chakra-colors-dkbd-heeeeee)"
       maxW="100%"      // Ensures it doesn't exceed parent width
       w="full"         // Fills available space up to maxW
       overflow="hidden" // Prevents internal grid from pushing width out

@@ -9,7 +9,7 @@ import ProgressHistory from "../../../pages/BusinessDevelopment/VisitProgressHis
 
 const VisitTargetAssignmentLayout = () => {
   return (
-          <Box bg="#f2f1f1" minH="100vh" >
+          <Box bg="dkbg.hf2f1f1" minH="100vh" >
                         <Box display={{ base: "none", md: "block" }}> <Sidebar /> </Box>
                         <Box display={{ base: "none", md: "block" }}> <Topbar /> </Box>
                         <Box display={{ base: "block", md: "none" }}> <MobileTopbar /> </Box>

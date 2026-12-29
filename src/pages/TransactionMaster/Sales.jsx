@@ -22,30 +22,30 @@ import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Pack
 
 // ─── Styles (matching Purchase) ───────────────────────────────────────────────
 const sectionStyle = {
-    bg: "white",
-    border: "1px solid #d0d7de",
+    bg: "var(--chakra-colors-surface-card)",
+    border: "1px solid var(--chakra-colors-dkbd-hd0d7de)",
     borderRadius: "6px",
     p: 0,
     mb: 3,
     boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
 };
 
-const labelStyle = { fontSize: "12px", color: "#494949", marginBottom: "3px" };
+const labelStyle = { fontSize: "12px", color: "var(--chakra-colors-dktx-h494949)", marginBottom: "3px" };
 
 const inputStyle = {
     size: "sm",
     borderRadius: "6px",
-    borderColor: "#c8d0d8",
-    bg: "white",
+    borderColor: "var(--chakra-colors-dkbd-hc8d0d8)",
+    bg: "var(--chakra-colors-surface-card)",
     fontSize: "12px",
     height: "40px",
     _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" },
 };
 
-const readonlyInputStyle = { ...inputStyle, bg: "#f0f4f0", color: "#555" };
+const readonlyInputStyle = { ...inputStyle, bg: "var(--chakra-colors-dkbg-hf0f4f0)", color: "var(--chakra-colors-dktx-h555555)" };
 
 const thStyle = {
-    borderColor: "#c8d8cc",
+    borderColor: "var(--chakra-colors-dkbd-hc8d8cc)",
     p: "6px 4px",
     fontWeight: "700",
     letterSpacing: "0.3px",
@@ -54,7 +54,7 @@ const thStyle = {
 
 const tdStyle = {
     p: "2px 3px",
-    borderColor: "#e0e8e2",
+    borderColor: "var(--chakra-colors-dkbd-he0e8e2)",
     verticalAlign: "middle",
 };
 
@@ -1170,7 +1170,7 @@ const SalesTransaction = () => {
                                 </Tr>
                             </Thead>
                             <Tbody>
-                                <Tr bg="white">
+                                <Tr bg="surface.card">
                                     <Td>
                                         <Input
                                             value={dealerName}
@@ -1279,7 +1279,7 @@ const SalesTransaction = () => {
                             gap={4}
                             p={4}>
                             <Box>
-                                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>
+                                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                                     Current Balance
                                 </Text>
                                 <Flex gap={1} align="center">
@@ -1300,7 +1300,7 @@ const SalesTransaction = () => {
                                 </Flex>
                             </Box>
                             <Box>
-                                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>
+                                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                                     Security Amount
                                 </Text>
                                 <Input
@@ -1310,7 +1310,7 @@ const SalesTransaction = () => {
                                 />
                             </Box>
                             <Box>
-                                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>
+                                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                                     Credit Limit
                                 </Text>
                                 <Input
@@ -1332,7 +1332,7 @@ const SalesTransaction = () => {
                     </Box>
                     <Grid templateColumns="1fr 1fr 1fr 1fr" gap={3} mt={4} px={4}>
                         <Box>
-                            <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>
+                            <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                                 Dispatch Doc No
                             </Text>
 
@@ -1345,7 +1345,7 @@ const SalesTransaction = () => {
                         </Box>
 
                         <Box>
-                            <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>Dispatch Doc Image</Text>
+                            <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Dispatch Doc Image</Text>
                             <Input key={`dispatch-${fileResetKey}`}
                                 type="file"
                                 accept="image/*,.pdf"
@@ -1358,9 +1358,9 @@ const SalesTransaction = () => {
                                         <Flex
                                             align="center" justify="center"
                                             w="50px" h="50px" bg="gray.100" borderRadius="4px"
-                                            border="1px solid #d0d7de" cursor="pointer"
+                                            border="1px solid var(--chakra-colors-dkbd-hd0d7de)" cursor="pointer"
                                             onClick={() => window.open(dispatchDocPreview, "_blank")}>
-                                            <Text fontSize="10px" fontWeight="700" color="red.600">PDF</Text>
+                                            <Text fontSize="10px" fontWeight="700" color="var(--chakra-colors-tx-red-600)">PDF</Text>
                                         </Flex>
                                     ) : (
                                         <Box
@@ -1370,11 +1370,11 @@ const SalesTransaction = () => {
                                             w="50px" h="50px"
                                             objectFit="cover"
                                             borderRadius="4px"
-                                            border="1px solid #d0d7de"
+                                            border="1px solid var(--chakra-colors-dkbd-hd0d7de)"
                                             cursor="pointer"
                                             onClick={() => handleViewLarger(dispatchDocPreview, "Dispatch Doc Image")} />
                                     )}
-                                    <Text fontSize="10px" color="gray.600" noOfLines={1} maxW="90px">
+                                    <Text fontSize="10px" color="var(--chakra-colors-tx-gray-600)" noOfLines={1} maxW="90px">
                                         {dispatchDocImage.name}
                                     </Text>
                                 </Flex>
@@ -1382,7 +1382,7 @@ const SalesTransaction = () => {
                         </Box>
 
                         <Box>
-                            <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>
+                            <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                                 Transport Name
                             </Text>
 
@@ -1395,7 +1395,7 @@ const SalesTransaction = () => {
                         </Box>
 
                         <Box>
-                            <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>
+                            <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                                 Destination
                             </Text>
 
@@ -1412,7 +1412,7 @@ const SalesTransaction = () => {
                             <Text
                                 fontSize="11px"
                                 fontWeight="600"
-                                color="#555"
+                                color="var(--chakra-colors-dktx-h555555)"
                                 mb={1}
                             >
                                 Bill-T No.
@@ -1427,7 +1427,7 @@ const SalesTransaction = () => {
                         </Box>
 
                         <Box>
-                            <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>Bill-T Image</Text>
+                            <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Bill-T Image</Text>
                             <Input key={`billt-${fileResetKey}`} type="file" accept="image/*,.pdf" p={1}
                                 onChange={(e) => setBillTImage(e.target.files?.[0] || null)} />
 
@@ -1437,9 +1437,9 @@ const SalesTransaction = () => {
                                         <Flex
                                             align="center" justify="center"
                                             w="50px" h="50px" bg="gray.100" borderRadius="4px"
-                                            border="1px solid #d0d7de" cursor="pointer"
+                                            border="1px solid var(--chakra-colors-dkbd-hd0d7de)" cursor="pointer"
                                             onClick={() => window.open(billTPreview, "_blank")}>
-                                            <Text fontSize="10px" fontWeight="700" color="red.600">PDF</Text>
+                                            <Text fontSize="10px" fontWeight="700" color="var(--chakra-colors-tx-red-600)">PDF</Text>
                                         </Flex>
                                     ) : (
                                         <Box
@@ -1449,11 +1449,11 @@ const SalesTransaction = () => {
                                             w="50px" h="50px"
                                             objectFit="cover"
                                             borderRadius="4px"
-                                            border="1px solid #d0d7de"
+                                            border="1px solid var(--chakra-colors-dkbd-hd0d7de)"
                                             cursor="pointer"
                                             onClick={() => handleViewLarger(billTPreview, "Bill-T Image")} />
                                     )}
-                                    <Text fontSize="10px" color="gray.600" noOfLines={1} maxW="90px">
+                                    <Text fontSize="10px" color="var(--chakra-colors-tx-gray-600)" noOfLines={1} maxW="90px">
                                         {billTImage.name}
                                     </Text>
                                 </Flex>
@@ -1499,7 +1499,7 @@ const SalesTransaction = () => {
                             },
                         ].map(({ label, val, set, type }) => (
                             <Box key={label}>
-                                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>
+                                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                                     {label}
                                 </Text>
                                 <Input
@@ -1525,7 +1525,7 @@ const SalesTransaction = () => {
                         <Text fontWeight="500" fontSize="sm">
                             Stock Items
                             {isSuperCashSale && (
-                                <Badge ml={2} colorScheme="yellow" color="yellow.800">
+                                <Badge ml={2} colorScheme="yellow" color="var(--chakra-colors-tx-yellow-800)">
                                     ⚡ SuperCash Active
                                 </Badge>
                             )}
@@ -1558,7 +1558,7 @@ const SalesTransaction = () => {
                             <Text
                                 fontSize="12px"
                                 fontWeight="700"
-                                color="green.600"
+                                color="var(--chakra-colors-tx-green-600)"
                                 display="inline-block"
                                 sx={{
                                     animation: "marquee 20s linear infinite",
@@ -1634,8 +1634,8 @@ const SalesTransaction = () => {
                             {items.map((item, index) => (
                                 <Tr
                                     key={index}
-                                    bg={index % 2 === 0 ? "white" : "#f7faf8"}
-                                    _hover={{ bg: "#edf5ef" }}>
+                                    bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}
+                                    _hover={{ bg: "var(--chakra-colors-dkbg-hedf5ef)" }}>
                                     {/* NEW (Package G): Stock Group of this row (not saved; filters the item list) */}
                                     <Td {...tdStyle}>
                                         <Select {...inputStyle} fontSize="11px" minW="120px" aria-label="Select Stock Group"
@@ -1751,14 +1751,14 @@ const SalesTransaction = () => {
                                             minW="60px"
                                             bg={
                                                 item.adr_request_item_id
-                                                    ? "#e6f4ea"
+                                                    ? "var(--chakra-colors-dkbg-he6f4ea)"
                                                     : isSuperCashSale && item.supercash_price > 0
-                                                        ? "#fffde7"
-                                                        : "white"
+                                                        ? "var(--chakra-colors-dkbg-hfffde7)"
+                                                        : "var(--chakra-colors-surface-card)"
                                             }
                                         />
                                         {item.adr_request_item_id && (
-                                            <Text fontSize="10px" color="green.700" textAlign="right" whiteSpace="nowrap">
+                                            <Text fontSize="10px" color="var(--chakra-colors-tx-green-700)" textAlign="right" whiteSpace="nowrap">
                                                 ₹{Number(item.rate || 0).toFixed(2)} − ₹{Number(item.adr_discount_per_unit || 0).toFixed(2)}
                                             </Text>
                                         )}
@@ -1881,10 +1881,10 @@ const SalesTransaction = () => {
                                             value={Number(item.total_amount || 0).toFixed(2)}
                                             readOnly
                                             borderRadius="6px"
-                                            bg="#e8f5ec"
+                                            bg="dkbg.he8f5ec"
                                             textAlign="right"
                                             fontWeight="600"
-                                            color="#1e4a2e"
+                                            color="var(--chakra-colors-dktx-h1e4a2e)"
                                             minW="60px"
                                         />
                                     </Td>
@@ -1908,12 +1908,12 @@ const SalesTransaction = () => {
                         mt={2}
                         justify="flex-end"
                         gap={4}
-                        bg="#e4ede6"
+                        bg="dkbg.he4ede6"
                         p={2}
                         borderRadius="4px"
                         fontSize="12px"
                         fontWeight="600"
-                        color="#2d5a3d">
+                        color="var(--chakra-colors-dktx-h2d5a3d)">
                         <Text>Subtotal: ₹{totals.subtotal.toFixed(2)}</Text>
                         <Text>|</Text>
                         <Text>Tax: ₹{totals.tax_total.toFixed(2)}</Text>
@@ -2050,8 +2050,8 @@ const SalesTransaction = () => {
                                 value={narration}
                                 onChange={(e) => setNarration(e.target.value)}
                                 rows={6}
-                                borderColor="#c8d0d8"
-                                bg="white"
+                                borderColor="dkbd.hc8d0d8"
+                                bg="surface.card"
                                 _focus={{ borderColor: "#3d7a52" }}
                                 resize="vertical"
                             />
@@ -2062,7 +2062,7 @@ const SalesTransaction = () => {
                             <Box bg="#4f9190" color="white" px={4} py={2} borderTopRadius="md">
                                 <Text fontWeight="500" fontSize="sm"> Tax Summary </Text>
                             </Box>
-                            <Box bg="white" border="1px solid #d0d7de" borderRadius="6px" overflow="hidden">
+                            <Box bg="surface.card" border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden">
                                 {[
                                     {
                                         label: `IGST (${items.find((i) => i.igst_percent > 0)?.igst_percent ?? 0}%)`,
@@ -2079,11 +2079,11 @@ const SalesTransaction = () => {
                                     { label: "Subtotal", value: totals.subtotal, divider: true },
                                 ].map(({ label, value, divider }) => (
                                     <React.Fragment key={label}>
-                                        {divider && <Divider borderColor="#e0e8e2" />}
+                                        {divider && <Divider borderColor="dkbd.he0e8e2" />}
                                         <Flex justify="space-between" align="center" px={3} py="6px"
-                                            borderBottom="1px solid #f0f4f0">
-                                            <Text fontSize="12px" color="#555" fontWeight="500"> {label} </Text>
-                                            <Text fontSize="12px" color="#555" fontWeight="600"> ₹{Number(value || 0).toFixed(2)} </Text>
+                                            borderBottom="1px solid var(--chakra-colors-dkbd-hf0f4f0)">
+                                            <Text fontSize="12px" color="var(--chakra-colors-dktx-h555555)" fontWeight="500"> {label} </Text>
+                                            <Text fontSize="12px" color="var(--chakra-colors-dktx-h555555)" fontWeight="600"> ₹{Number(value || 0).toFixed(2)} </Text>
                                         </Flex>
                                     </React.Fragment>
                                 ))}
@@ -2096,12 +2096,12 @@ const SalesTransaction = () => {
                                         const isPlus = row.operation === "PLUS";
                                         return (
                                             <Flex key={i} justify="space-between" align="center" px={3} py="6px"
-                                                borderBottom="1px solid #f0f4f0"
-                                                bg={isPlus ? "#f0fdf4" : "#fff5f5"}>
-                                                <Text fontSize="12px" color={isPlus ? "green.600" : "red.500"} fontWeight="500">
+                                                borderBottom="1px solid var(--chakra-colors-dkbd-hf0f4f0)"
+                                                bg={isPlus ? "var(--chakra-colors-dkbg-hf0fdf4)" : "var(--chakra-colors-dkbg-hfff5f5)"}>
+                                                <Text fontSize="12px" color={isPlus ? "var(--chakra-colors-tx-green-600)" : "red.500"} fontWeight="500">
                                                     {isPlus ? "＋" : "－"} {ledgerName}
                                                 </Text>
-                                                <Text fontSize="12px" color={isPlus ? "green.600" : "red.500"} fontWeight="600">
+                                                <Text fontSize="12px" color={isPlus ? "var(--chakra-colors-tx-green-600)" : "red.500"} fontWeight="600">
                                                     {isPlus ? "+" : "-"}₹{Number(row.amount || 0).toFixed(2)}
                                                 </Text>
                                             </Flex>
@@ -2217,23 +2217,23 @@ const SalesTransaction = () => {
                 <ModalOverlay bg="blackAlpha.500" backdropFilter="blur(2px)" />
                 <ModalContent
                     borderRadius="8px"
-                    border="1px solid #c0cfc4"
+                    border="1px solid var(--chakra-colors-dkbd-hc0cfc4)"
                     overflow="hidden">
                     <ModalHeader
-                        bg="#e4eced"
-                        borderBottom="2px solid #c0d4c8"
+                        bg="dkbg.he4eced"
+                        borderBottom="2px solid var(--chakra-colors-dkbd-hc0d4c8)"
                         fontSize="13px"
                         fontWeight="700"
-                        color="#1e4a2e">
+                        color="var(--chakra-colors-dktx-h1e4a2e)">
                         <Flex align="center" gap={2}>
                             <Box w="10px" h="10px" bg="#31848f" borderRadius="50%" />
                             Godown — Select Batch
                         </Flex>
                         <ModalCloseButton />
                     </ModalHeader>
-                    <ModalBody p={4} bg="white">
+                    <ModalBody p={4} bg="surface.card">
                         <Box
-                            border="1px solid #E2E8F0"
+                            border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
                             borderRadius="8px"
                             overflow="hidden"
                             mb={4}>
@@ -2252,7 +2252,7 @@ const SalesTransaction = () => {
                                 <Tbody>
                                     {/* Not Applicable row */}
                                     <Tr
-                                        bg={selectedBatchNo === "NOT_APPLICABLE" ? "blue.50" : "white"}
+                                        bg={selectedBatchNo === "NOT_APPLICABLE" ? "blue.50" : "var(--chakra-colors-surface-card)"}
                                         cursor="pointer"
                                         _hover={{ bg: "blue.50" }}
                                         onClick={() => handleBatchSelect("NOT_APPLICABLE")}>
@@ -2298,13 +2298,13 @@ const SalesTransaction = () => {
                                                 key={i}
                                                 bg={
                                                     selectedBatchNo === b.batch_no
-                                                        ? "#d4e8d8"
+                                                        ? "var(--chakra-colors-dkbg-hd4e8d8)"
                                                         : i % 2 === 0
-                                                            ? "white"
-                                                            : "#f7faf8"
+                                                            ? "var(--chakra-colors-surface-card)"
+                                                            : "var(--chakra-colors-dkbg-hf7faf8)"
                                                 }
                                                 cursor="pointer"
-                                                _hover={{ bg: "#edf5ef" }}
+                                                _hover={{ bg: "var(--chakra-colors-dkbg-hedf5ef)" }}
                                                 onClick={() => handleBatchSelect(b.batch_no)}>
                                                 <Td {...tdStyle}>
                                                     <input
@@ -2318,7 +2318,7 @@ const SalesTransaction = () => {
                                                     {...tdStyle}
                                                     fontSize="12px"
                                                     fontWeight="600"
-                                                    color="#2d5a3d">
+                                                    color="var(--chakra-colors-dktx-h2d5a3d)">
                                                     {b.batch_no || (
                                                         <Text as="span" color="gray.400" fontStyle="italic">
                                                             No Batch
@@ -2354,12 +2354,12 @@ const SalesTransaction = () => {
                         {/* Selected batch preview */}
                         {selectedBatchNo && selectedBatchNo !== "NOT_APPLICABLE" && (
                             <Box
-                                bg="#e8f5ec"
-                                border="1px solid #a8d5b8"
+                                bg="dkbg.he8f5ec"
+                                border="1px solid var(--chakra-colors-dkbd-ha8d5b8)"
                                 borderRadius="6px"
                                 p={3}
                                 mb={4}>
-                                <Text fontSize="12px" fontWeight="700" color="#2d5a3d">
+                                <Text fontSize="12px" fontWeight="700" color="var(--chakra-colors-dktx-h2d5a3d)">
                                     Selected: {selectedBatchNo}
                                     {" — "}
                                     Qty:{" "}

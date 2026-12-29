@@ -87,14 +87,14 @@ const HoldUnholdTemplateModal = ({ isOpen, onClose, templateId, onSuccess, actio
               <Flex w="70px" h="70px" borderRadius="full" bg={`${config.color}.50`} align="center" justify="center">
                 <Icon as={config.icon} boxSize={9} color={`${config.color}.500`} />
               </Flex>
-              <Text fontSize="18px" fontWeight="600" color="gray.800" textAlign="center">
+              <Text fontSize="18px" fontWeight="600" color="var(--chakra-colors-tx-gray-800)" textAlign="center">
                 {config.title}
               </Text>
             </Flex>
           </AlertDialogHeader>
 
           <AlertDialogBody px={8} pb={2}>
-            <Text textAlign="center" color="gray.600" fontSize="13px" lineHeight="1.8">
+            <Text textAlign="center" color="var(--chakra-colors-tx-gray-600)" fontSize="13px" lineHeight="1.8">
               This template will be marked as{" "}
               <Text as="span" fontWeight="600" color={`${config.color}.500`}>
                 {config.statusLabel}

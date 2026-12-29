@@ -14,6 +14,7 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import ReactivateTemplateModal from "../../components/models/visit/ReactivateTemplate";
 import PermanentDeleteTemplateModal from "../../components/layout/BusinessDevelopment/PermanentDeleteTemplateModal";
 import HoldUnholdTemplateModal from "../../components/layout/BusinessDevelopment/HoldUnholdTemplateModal ";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 
 const TemplateList = () => {
@@ -131,7 +132,7 @@ const TemplateList = () => {
 
   return (
     <Box
-      bg="white"
+      bg="surface.card"
       mt={{ base: 2, md: 5 }}
       px={{ base: 3, md: 6 }}
       py={{ base: 3, md: 5 }}
@@ -154,7 +155,7 @@ const TemplateList = () => {
             </BreadcrumbItem>
           </Breadcrumb>
 
-          <Heading size="md" color="#1A202C"> Target Templates </Heading>
+          <Heading size="md" color="var(--chakra-colors-dktx-h1a202c)"> Target Templates </Heading>
         </Box>
 
         <Button leftIcon={<FiPlus />} colorScheme="blue" fontSize="14px" fontWeight="500" onClick={handleCreate}> Create Target </Button>
@@ -167,7 +168,7 @@ const TemplateList = () => {
               placeholder="Search by template name"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              bg="white"
+              bg="surface.card"
             />
           </FormControl>
 
@@ -209,9 +210,9 @@ const TemplateList = () => {
         </Flex>
       ) : (
         <>
-          <TableContainer border="1px solid #E2E8F0" borderRadius="14px" overflowX="auto">
+          <TableContainer border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="14px" overflowX="auto">
             <Table variant="simple" size="sm" className="productsTable">
-              <Thead bg="#F8FAFC">
+              <Thead bg="dkbg.hf8fafc">
                 <Tr>
                   <Th>S.No</Th>
                   <Th>Template</Th>
@@ -232,7 +233,7 @@ const TemplateList = () => {
                       <Td fontWeight="600">{(currentPage - 1) * perPage + index + 1}</Td>
 
                       <Td minW="200px">
-                        <Text fontWeight="700" color="#1A202C"> {item?.template_name || "-"} </Text>
+                        <Text fontWeight="700" color="var(--chakra-colors-dktx-h1a202c)"> {item?.template_name || "-"} </Text>
                         <Text fontSize="12px" color="gray.500"> ID : {item?.id} </Text>
                       </Td>
 
@@ -255,7 +256,7 @@ const TemplateList = () => {
                               icon={<FiEdit2 />}
                               size="md"
                               variant="ghost"
-                              color="blue.600"
+                              color="var(--chakra-colors-tx-blue-600)"
                               _hover={{ bg: "blue.50" }}
                               aria-label="Edit Template"
                               onClick={() => handleEdit(item?.id)}
@@ -280,7 +281,7 @@ const TemplateList = () => {
                                   icon={<FiTrash2 />}
                                   size="md"
                                   variant="ghost"
-                                  color="red.600"
+                                  color="var(--chakra-colors-tx-red-600)"
                                   _hover={{ bg: "red.50" }}
                                   aria-label="Deactivate Template"
                                   onClick={() => handleDelete(item?.id)}
@@ -291,7 +292,7 @@ const TemplateList = () => {
                                   icon={<FiXCircle />}
                                   size="md"
                                   variant="ghost"
-                                  color="red.700"
+                                  color="var(--chakra-colors-tx-red-700)"
                                   _hover={{ bg: "red.100" }}
                                   aria-label="Delete Permanently"
                                   onClick={() => handlePermanentDelete(item?.id)}
@@ -307,7 +308,7 @@ const TemplateList = () => {
                                   icon={<FiPlay />}
                                   size="md"
                                   variant="ghost"
-                                  color="green.600"
+                                  color="var(--chakra-colors-tx-green-600)"
                                   _hover={{ bg: "green.50" }}
                                   aria-label="Resume Template"
                                   onClick={() => handleUnholdClick(item?.id)}
@@ -318,7 +319,7 @@ const TemplateList = () => {
                                   icon={<FiTrash2 />}
                                   size="md"
                                   variant="ghost"
-                                  color="red.600"
+                                  color="var(--chakra-colors-tx-red-600)"
                                   _hover={{ bg: "red.50" }}
                                   aria-label="Deactivate Template"
                                   onClick={() => handleDelete(item?.id)}
@@ -329,7 +330,7 @@ const TemplateList = () => {
                                   icon={<FiXCircle />}
                                   size="md"
                                   variant="ghost"
-                                  color="red.700"
+                                  color="var(--chakra-colors-tx-red-700)"
                                   _hover={{ bg: "red.100" }}
                                   aria-label="Delete Permanently"
                                   onClick={() => handlePermanentDelete(item?.id)}
@@ -345,7 +346,7 @@ const TemplateList = () => {
                                   icon={<FiRefreshCw />}
                                   size="md"
                                   variant="ghost"
-                                  color="green.600"
+                                  color="var(--chakra-colors-tx-green-600)"
                                   _hover={{ bg: "green.50" }}
                                   aria-label="Reactivate Template"
                                   onClick={() => handleReactivate(item?.id)}
@@ -356,7 +357,7 @@ const TemplateList = () => {
                                   icon={<FiXCircle />}
                                   size="md"
                                   variant="ghost"
-                                  color="red.700"
+                                  color="var(--chakra-colors-tx-red-700)"
                                   _hover={{ bg: "red.100" }}
                                   aria-label="Delete Permanently"
                                   onClick={() => handlePermanentDelete(item?.id)}
@@ -377,47 +378,17 @@ const TemplateList = () => {
             </Table>
           </TableContainer>
 
-          <Flex justifyContent="space-between" alignItems="center" mt={6} flexWrap="wrap" gap={4}>
-            <HStack w="80%">
-              <FormControl maxW="120px">
-                <Select
-                  value={perPage}
-                  onChange={(e) => {
-                    setPerPage(Number(e.target.value));
-                    setCurrentPage(1);
-                  }}
-                >
-                  <option value={10}>10</option>
-                  <option value={20}>20</option>
-                  <option value={50}>50</option>
-                  <option value={100}>100</option>
-                </Select>
-              </FormControl>
-
-              <Text fontSize="14px" color="gray.600" fontWeight="500">
-                Showing Page {currentPage} of {totalPages}
-              </Text>
-            </HStack>
-
-            <HStack>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setCurrentPage((prev) => prev - 1)}
-                isDisabled={currentPage === 1}>
-                Previous
-              </Button>
-
-              <Button
-                size="sm"
-                colorScheme="blue"
-                onClick={() => setCurrentPage((prev) => prev + 1)}
-                isDisabled={currentPage === totalPages}
-              >
-                Next
-              </Button>
-            </HStack>
-          </Flex>
+          {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+          <Box mt={6}>
+            <Pagination
+              page={currentPage}
+              limit={perPage}
+              totalItems={totalRecords}
+              totalPages={totalPages}
+              onPageChange={(p) => { if (p >= 1 && p <= totalPages) setCurrentPage(p); }}
+              onLimitChange={(n) => { setPerPage(n); setCurrentPage(1); }}
+            />
+          </Box>
         </>
       )}
 

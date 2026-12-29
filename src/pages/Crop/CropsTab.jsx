@@ -102,7 +102,7 @@ const CropsTab = () => {
           </GridItem>
           <GridItem>
             <Text {...labelStyle}>Description</Text>
-            <Textarea rows={2} fontSize="12px" borderColor="#c8d0d8" bg="white" value={form.description}
+            <Textarea rows={2} fontSize="12px" borderColor="dkbd.hc8d0d8" bg="surface.card" value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
           </GridItem>
           <GridItem colSpan={{ base: 1, md: 2 }}>
@@ -137,7 +137,7 @@ const CropsTab = () => {
       <Box {...sectionStyle}>
         <Box {...sectionHeaderStyle}><Text fontWeight="500" fontSize="sm">Crops</Text></Box>
         {loading ? (
-          <Center py={10}><Spinner color="#4f9190" /></Center>
+          <Center py={10}><Spinner color="var(--chakra-colors-dktx-h4f9190)" /></Center>
         ) : (
           <Box overflowX="auto">
             <Table size="sm">
@@ -157,7 +157,7 @@ const CropsTab = () => {
                   <Tr><Td colSpan={7} textAlign="center" py={6} fontSize="12px" color="gray.500">No crops yet</Td></Tr>
                 )}
                 {crops.map((c, i) => (
-                  <Tr key={c.id} bg={i % 2 === 0 ? "white" : "#f7faf8"}>
+                  <Tr key={c.id} bg={i % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                     <Td {...tdStyle} fontSize="12px">{i + 1}</Td>
                     <Td {...tdStyle} fontSize="12px" fontWeight="600">{c.crop_name}</Td>
                     <Td {...tdStyle} fontSize="12px">{c.description || "-"}</Td>

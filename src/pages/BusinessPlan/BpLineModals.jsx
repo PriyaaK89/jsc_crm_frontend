@@ -238,7 +238,7 @@ export const DistributorModal = ({ isOpen, onClose, plan, line, onSaved }) => {
       ) : null}
       {profile && (
         <Box bg="green.50" borderRadius="10px" p={3} my={3}>
-          <Text fontSize="xs" fontWeight="700" color="green.700" mb={2}>
+          <Text fontSize="xs" fontWeight="700" color="var(--chakra-colors-tx-green-700)" mb={2}>
             Auto-fetched from Distributor Master
           </Text>
           <InfoGrid
@@ -494,6 +494,8 @@ export const ProductModal = ({ isOpen, onClose, plan, line, onSaved }) => {
       value_target: line?.value_target ?? "",
       prev_year_qty: line?.prev_year_qty ?? "",
       prev_year_value: line?.prev_year_value ?? "",
+      abs_qty: line?.abs_qty ? line.abs_qty : "", // NEW (Dec 2026)
+      abs_value: line?.abs_value ? line.abs_value : "",
     });
     setAlloc(
       line
@@ -522,6 +524,8 @@ export const ProductModal = ({ isOpen, onClose, plan, line, onSaved }) => {
       value_target: num(form.value_target),
       prev_year_qty: num(form.prev_year_qty),
       prev_year_value: num(form.prev_year_value),
+      abs_qty: num(form.abs_qty), // NEW (Dec 2026); per kg ABS is calculated by the server
+      abs_value: num(form.abs_value),
       allocations: alloc.map((a) => ({ state_id: a.state_id, qty: num(a.qty) })),
     };
     setSaving(true);
@@ -562,6 +566,15 @@ export const ProductModal = ({ isOpen, onClose, plan, line, onSaved }) => {
         <Amount label="Sales Value Target (₹)" isRequired value={form.value_target} onChange={setF("value_target")} />
         <Amount label="Previous Year Qty" value={form.prev_year_qty} onChange={setF("prev_year_qty")} />
         <Amount label="Previous Year Value (₹)" value={form.prev_year_value} onChange={setF("prev_year_value")} />
+        {/* NEW (Dec 2026): ABS targets of the product */}
+        <Amount label="ABS Quantity" value={form.abs_qty} onChange={setF("abs_qty")} />
+        <Amount label="ABS Value (₹)" value={form.abs_value} onChange={setF("abs_value")} />
+        <FormControl gridColumn={{ md: "span 2" }}>
+          <FormLabel fontSize="sm">Per Kg ABS (₹)</FormLabel>
+          <Input size="sm" isReadOnly bg="gray.50" data-testid="per-kg-abs"
+            value={num(form.abs_qty) > 0 ? (Math.round((num(form.abs_value) / num(form.abs_qty)) * 100) / 100).toLocaleString("en-IN") : "—"} />
+          <Text fontSize="xs" color="gray.500" mt={1}>Calculated: ABS Value ÷ ABS Quantity</Text>
+        </FormControl>
       </SimpleGrid>
       <Text fontWeight="700" fontSize="sm" mt={5} mb={1}>
         Allocate Across States (Rule: child ≤ parent)
@@ -572,8 +585,8 @@ export const ProductModal = ({ isOpen, onClose, plan, line, onSaved }) => {
       </Text>
       {alloc.length > 0 && (
         <Flex gap={2} mb={1}>
-          <Text flex="1" fontSize="xs" fontWeight="700" color="gray.600">State</Text>
-          <Text w="140px" fontSize="xs" fontWeight="700" color="gray.600">Allocated Qty</Text>
+          <Text flex="1" fontSize="xs" fontWeight="700" color="var(--chakra-colors-tx-gray-600)">State</Text>
+          <Text w="140px" fontSize="xs" fontWeight="700" color="var(--chakra-colors-tx-gray-600)">Allocated Qty</Text>
           <Box w="24px" />
         </Flex>
       )}
@@ -903,7 +916,7 @@ export const AbsMonthModal = ({ isOpen, onClose, plan, row, onSaved }) => {
 
   const save = async (useDefault) => {
     if (!useDefault && num(advance) > num(booking)) {
-      notify.fail("ABS advance target cannot be more than the ABS booking target");
+      notify.fail("ABS collection target cannot be more than the ABS sales target");
       return;
     }
     setSaving(true);
@@ -939,8 +952,9 @@ export const AbsMonthModal = ({ isOpen, onClose, plan, row, onSaved }) => {
       }
     >
       <SimpleGrid columns={1} spacing={3}>
-        <Amount label="ABS Booking Target (₹)" value={booking} onChange={setBooking} />
-        <Amount label="ABS Advance Target (₹)" value={advance} onChange={setAdvance} helper="Advances are receipts: they are counted inside collection once." />
+        {/* RENAMED (Dec 2026): Booking -> Sales, Advance -> Collection (labels only) */}
+        <Amount label="ABS Sales Target (₹)" value={booking} onChange={setBooking} />
+        <Amount label="ABS Collection Target (₹)" value={advance} onChange={setAdvance} helper="ABS collections are receipts: they are counted inside collection once." />
       </SimpleGrid>
     </Frame>
   );

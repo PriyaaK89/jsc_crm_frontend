@@ -147,7 +147,7 @@ const AgreementRequests = () => {
   const pending = selected?.status === "PENDING";
 
   return (
-    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
+    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
       <Breadcrumb color="#8B8D97" mb={1}>
         <BreadcrumbItem>
           <BreadcrumbLink as={Link} to="/dashboard"><GoHomeFill color="#5570F1" /></BreadcrumbLink>
@@ -157,7 +157,7 @@ const AgreementRequests = () => {
         </BreadcrumbItem>
       </Breadcrumb>
       <Flex justify="space-between" align="center" mb={4} wrap="wrap" gap={2}>
-        <Heading size="md" color="#1A202C">Distributor Agreement Requests</Heading>
+        <Heading size="md" color="var(--chakra-colors-dktx-h1a202c)">Distributor Agreement Requests</Heading>
         <Button as={Link} to="/distributor/approved-distributors" size="sm" colorScheme="green" variant="outline">
           Approved Distributors
         </Button>
@@ -191,9 +191,9 @@ const AgreementRequests = () => {
       {loading ? (
         <Flex justify="center" py={10}><Spinner /></Flex>
       ) : (
-        <TableContainer border="1px solid #E2E8F0" borderRadius="14px">
+        <TableContainer border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="14px">
           <Table size="sm">
-            <Thead bg="#F8FAFC">
+            <Thead bg="dkbg.hf8fafc">
               <Tr>
                 <Th>S.No</Th><Th>Distributor</Th><Th>Mobile / GST</Th><Th>Firm Type</Th><Th>Requested By</Th>
                 <Th>Requested On</Th><Th>Status</Th><Th>Decided By</Th><Th>Action</Th>
@@ -281,12 +281,12 @@ const AgreementRequests = () => {
                   <Text fontSize="12px" color="gray.500">{detailLoading ? "Loading..." : "No history"}</Text>
                 ) : (
                   history.map((h) => (
-                    <Flex key={h.id} justify="space-between" border="1px solid #eee" borderRadius="md" p={2} gap={2}>
+                    <Flex key={h.id} justify="space-between" border="1px solid var(--chakra-colors-dkbd-heeeeee)" borderRadius="md" p={2} gap={2}>
                       <Box>
                         <Text fontWeight="600">{ACTION_TEXT[h.action] || h.action}</Text>
-                        {h.remarks && <Text fontSize="12px" color="gray.600">{h.remarks}</Text>}
+                        {h.remarks && <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">{h.remarks}</Text>}
                       </Box>
-                      <Text fontSize="12px" color="gray.600" textAlign="right">
+                      <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" textAlign="right">
                         {h.action_by_name || "-"}<br />{fmtDateTime(h.created_at)}
                       </Text>
                     </Flex>

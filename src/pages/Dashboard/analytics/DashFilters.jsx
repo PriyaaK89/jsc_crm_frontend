@@ -90,7 +90,7 @@ const Field = ({ label, children, width = { base: "100%", sm: "150px" } }) => (
   </FormControl>
 );
 
-const controlProps = { size: "sm", bg: "white", borderRadius: "8px" };
+const controlProps = { size: "sm", bg: "var(--chakra-colors-surface-card)", borderRadius: "8px" };
 
 export default function DashboardFilters({ filters, setFilters, range, employees = [] }) {
   const set = (changes) => setFilters((prev) => ({ ...prev, ...changes }));
@@ -103,7 +103,7 @@ export default function DashboardFilters({ filters, setFilters, range, employees
       gap={3}
       wrap="wrap"
       align="flex-end"
-      bg="white"
+      bg="surface.card"
       p={3}
       borderRadius="12px"
       border="1px solid"

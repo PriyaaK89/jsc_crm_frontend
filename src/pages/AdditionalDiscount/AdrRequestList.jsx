@@ -36,14 +36,15 @@ const AdrRequestList = ({ view = "all" }) => {
   const [filters, setFilters] = useState({ search: "", status: "", date_from: "", date_to: "" });
   const [sort, setSort] = useState("created_at");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20); // NEW (Dec 2026): Items per page (was a fixed 25)
   const [result, setResult] = useState({ rows: [], pagination: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => setPage(1), [view, filters, sort]);
   const params = useMemo(
-    () => ({ tab: cfg.tab, ...filters, sort, dir: sort === "created_at" ? "desc" : sort.endsWith("value") ? "desc" : "asc", page, limit: 25 }),
-    [cfg.tab, filters, sort, page],
+    () => ({ tab: cfg.tab, ...filters, sort, dir: sort === "created_at" ? "desc" : sort.endsWith("value") ? "desc" : "asc", page, limit }),
+    [cfg.tab, filters, sort, page, limit],
   );
   const load = useCallback(async () => {
     setLoading(true);
@@ -99,7 +100,7 @@ const AdrRequestList = ({ view = "all" }) => {
           { key: "status", label: "Status", render: (r) => <AdrBadge status={r.status} /> },
         ]}
       />
-      <Pager pagination={result.pagination} onPage={setPage} loading={loading} />
+      <Pager pagination={result.pagination} onPage={setPage} loading={loading} limit={limit} onLimit={(n) => { setLimit(n); setPage(1); }} />
     </Box>
   );
 };

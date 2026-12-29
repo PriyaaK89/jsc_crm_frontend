@@ -31,7 +31,7 @@ const CustomeAvater = React.forwardRef(({ name, src, size = "40px", ...props }, 
           }}
         />
       ) : (
-        <Text fontSize="sm" fontWeight="bold" color="gray.600">
+        <Text fontSize="sm" fontWeight="bold" color="var(--chakra-colors-tx-gray-600)">
           {initials}
         </Text>
       )}

@@ -6,14 +6,15 @@ import {
 import { useNavigate } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const ALL_STATUSES = "APPROVED,IN_PROGRESS,COMPLETED";
 const STATUS_COLOR = { APPROVED: "blue", IN_PROGRESS: "orange", COMPLETED: "green" };
 const LIMIT = 20;
 
-const thStyle = { borderColor: "#c8d8cc", p: "8px 6px", fontWeight: "700", whiteSpace: "nowrap", fontSize: "11px" };
-const tdStyle = { p: "6px", borderColor: "#e0e8e2", verticalAlign: "middle", fontSize: "12px" };
-const filterInput = { size: "sm", height: "40px", fontSize: "12px", borderRadius: "6px", borderColor: "#c8d0d8", bg: "white" };
+const thStyle = { borderColor: "var(--chakra-colors-dkbd-hc8d8cc)", p: "8px 6px", fontWeight: "700", whiteSpace: "nowrap", fontSize: "11px" };
+const tdStyle = { p: "6px", borderColor: "var(--chakra-colors-dkbd-he0e8e2)", verticalAlign: "middle", fontSize: "12px" };
+const filterInput = { size: "sm", height: "40px", fontSize: "12px", borderRadius: "6px", borderColor: "var(--chakra-colors-dkbd-hc8d0d8)", bg: "var(--chakra-colors-surface-card)" };
 
 const DemoResultsList = () => {
   const navigate = useNavigate();
@@ -29,6 +30,7 @@ const DemoResultsList = () => {
   const [status, setStatus] = useState("");
   const [cropId, setCropId] = useState("");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(LIMIT); // NEW (Dec 2026): Items per page
 
   // debounce the search box
   useEffect(() => {
@@ -51,7 +53,7 @@ const DemoResultsList = () => {
           search: search || undefined,
           crop_id: cropId || undefined,
           page,
-          limit: LIMIT,
+          limit,
         },
       });
       setDemos(res?.data?.data || []);
@@ -64,11 +66,11 @@ const DemoResultsList = () => {
     } finally {
       setLoading(false);
     }
-  }, [status, search, cropId, page, toast]);
+  }, [status, search, cropId, page, limit, toast]);
 
   useEffect(() => { fetchDemos(); }, [fetchDemos]);
 
-  const totalPages = Math.max(1, Math.ceil(total / LIMIT));
+  const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
     <>
@@ -89,9 +91,9 @@ const DemoResultsList = () => {
         </Select>
       </Grid>
 
-      <Box border="1px solid #d0d7de" borderRadius="6px" overflow="hidden">
+      <Box border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden">
         {loading ? (
-          <Center py={16}><Spinner size="lg" color="#4f9190" /></Center>
+          <Center py={16}><Spinner size="lg" color="var(--chakra-colors-dktx-h4f9190)" /></Center>
         ) : (
           <Box overflowX="auto">
             <Table size="sm">
@@ -122,7 +124,7 @@ const DemoResultsList = () => {
                   const done = Number(d.completed_customer_count) || 0;
                   const pct = customers ? Math.round((done / customers) * 100) : 0;
                   return (
-                    <Tr key={d.id} bg={i % 2 === 0 ? "white" : "#f7faf8"}>
+                    <Tr key={d.id} bg={i % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                       <Td {...tdStyle}>{(page - 1) * LIMIT + i + 1}</Td>
                       <Td {...tdStyle} fontWeight="700">{d.demo_no}</Td>
                       <Td {...tdStyle}>{d.product_name || "-"}</Td>
@@ -134,7 +136,7 @@ const DemoResultsList = () => {
                         )}
                       </Td>
                       <Td {...tdStyle}>
-                        <Text fontSize="11px" color="gray.600" mb="2px">
+                        <Text fontSize="11px" color="var(--chakra-colors-tx-gray-600)" mb="2px">
                           {done} of {customers} customers done
                         </Text>
                         <Progress value={pct} size="xs" colorScheme="teal" borderRadius="full" />
@@ -161,18 +163,17 @@ const DemoResultsList = () => {
         )}
       </Box>
 
-      <Flex justify="space-between" align="center" mt={3}>
-        <Text fontSize="12px" color="gray.600">{total} demo(s)</Text>
-        <HStack>
-          <Button size="xs" variant="outline" isDisabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            Previous
-          </Button>
-          <Text fontSize="12px">Page {page} of {totalPages}</Text>
-          <Button size="xs" variant="outline" isDisabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
-            Next
-          </Button>
-        </HStack>
-      </Flex>
+      {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      <Box mt={3}>
+        <Pagination
+          page={page}
+          limit={limit}
+          totalItems={total}
+          totalPages={totalPages}
+          onPageChange={(p) => { if (p >= 1 && p <= totalPages) setPage(p); }}
+          onLimitChange={(n) => { setLimit(n); setPage(1); }}
+        />
+      </Box>
     </>
   );
 };

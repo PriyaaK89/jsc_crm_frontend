@@ -218,7 +218,7 @@ const SummaryCard = ({ type, summary, days }) => {
         colorScheme={getColor(percent)}
       />
 
-      <Flex justify="space-between" mt={2} fontSize="xs" color="gray.600">
+      <Flex justify="space-between" mt={2} fontSize="xs" color="var(--chakra-colors-tx-gray-600)">
         <Text>Budget: {formatINR(budget)}</Text>
         <Text>Used: {formatINR(used)}</Text>
         <Text>Left: {formatINR(left)}</Text>
@@ -240,7 +240,7 @@ const DetailGrid = ({ rows }) => (
         <Text fontSize="10px" color="gray.400" textTransform="uppercase" letterSpacing="0.4px">
           {row.label}
         </Text>
-        <Text fontSize="12px" fontWeight="500" color="gray.700" wordBreak="break-word">
+        <Text fontSize="12px" fontWeight="500" color="var(--chakra-colors-tx-gray-700)" wordBreak="break-word">
           {row.value}
         </Text>
       </Box>
@@ -264,7 +264,7 @@ const EntryCard = ({ item, onPreview }) => {
       border="1px solid"
       borderColor="gray.100"
       boxShadow="sm"
-      bg="white"
+      bg="surface.card"
       _hover={{ boxShadow: "md" }}
       transition="0.2s"
     >
@@ -351,7 +351,7 @@ const EntryCard = ({ item, onPreview }) => {
         )}
 
         {item.remarks && (
-          <Text fontSize="12px" mt={2} color="gray.600">
+          <Text fontSize="12px" mt={2} color="var(--chakra-colors-tx-gray-600)">
             <Text as="span" fontWeight="600">
               {item.expense_type === "OTHER" ? "Description: " : "Remarks: "}
             </Text>
@@ -361,7 +361,7 @@ const EntryCard = ({ item, onPreview }) => {
 
         {isHold && item.hold_reason && (
           <Box mt={2} p={2} bg="orange.50" borderRadius="6px">
-            <Text fontSize="11px" color="orange.700">
+            <Text fontSize="11px" color="var(--chakra-colors-tx-orange-700)">
               Hold reason: {item.hold_reason}
             </Text>
           </Box>
@@ -686,7 +686,7 @@ const UploadEmpExpenseModal = ({ isOpen, onClose, selectData, initialStart, init
               transform="translateX(-50%)"
               zIndex="20"
               borderRadius="full"
-              bg="white"
+              bg="surface.card"
               size="sm"
               opacity={{ base: 1, md: 0 }}
               _groupHover={{ md: { opacity: 1 } }}
@@ -701,7 +701,7 @@ const UploadEmpExpenseModal = ({ isOpen, onClose, selectData, initialStart, init
               transform="translateX(-50%)"
               zIndex="20"
               borderRadius="full"
-              bg="white"
+              bg="surface.card"
               size="sm"
               opacity={{ base: 1, md: 0 }}
               _groupHover={{ md: { opacity: 1 } }}

@@ -1,4 +1,4 @@
-import { Box, Button, Divider, Heading, HStack, Flex, Image, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, useToast, VStack, TableContainer, Table, Thead, Tr, Th, Tbody, Td } from "@chakra-ui/react";
+import { Box, Button, Divider, Heading, HStack, Flex, Image, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, useToast, VStack, TableContainer, Table, Thead, Tr, Th, Tbody, Td, LightMode } from "@chakra-ui/react";
 import { AsyncButton } from "../../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { toJpeg } from "html-to-image";
 import jsPDF from "jspdf";
@@ -132,9 +132,9 @@ const EmpAgreementLetterPreview = ({ isOpen, onClose, employee, formData, age, p
 
     return (
         <>
-            <Modal isOpen={isOpen} onClose={onClose}>
+            <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose}>
                 <ModalOverlay />
-                <ModalContent maxW="none"
+                <ModalContent data-theme="light" maxW="none"
                     width="fit-content"
                     bg="white"
                     boxShadow="none">
@@ -526,7 +526,7 @@ const EmpAgreementLetterPreview = ({ isOpen, onClose, employee, formData, age, p
 
                     </ModalFooter>
                 </ModalContent>
-            </Modal>
+            </Modal></LightMode>
         </>
     )
 }

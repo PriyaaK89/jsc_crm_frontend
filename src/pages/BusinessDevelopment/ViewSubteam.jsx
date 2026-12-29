@@ -15,6 +15,7 @@ import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import DeleteSubteamModel from "../../components/models/DeleteSubteamModel";
 import EditSubteamModel from "../../components/models/EditSubteamModel";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const ViewSubTeam = () => {
 
@@ -51,7 +52,7 @@ const handleCloseEditModal = () => {
 };
   
 
-  const limit = 10;
+  const [limit, setLimit] = useState(10); // CHANGED (Dec 2026): Items per page
 
   // ================= FETCH SUB TEAMS =================
 
@@ -103,11 +104,11 @@ const handleCloseEditModal = () => {
 
     return () =>
       clearTimeout(delayDebounce);
-  }, [search, currentPage]);
+  }, [search, currentPage, limit]);
 
   return (
 
-    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
+    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
 
       {/* ================= BREADCRUMB ================= */}
 
@@ -135,7 +136,7 @@ const handleCloseEditModal = () => {
 
         <Box>
           <Heading           size="md"
-          color="gray.600" fontSize="18px" height="36px"  > Sub Teams </Heading>
+          color="var(--chakra-colors-tx-gray-600)" fontSize="18px" height="36px"  > Sub Teams </Heading>
 
           <Text  color="gray.500" fontSize="14px" >
             Manage all sub teams and targets
@@ -180,7 +181,7 @@ const handleCloseEditModal = () => {
                 )
               }
               borderRadius="12px"
-              borderColor="gray.300"
+              borderColor="bd.gray.300"
               _focus={{
                 borderColor:
                   "#237086",
@@ -191,7 +192,7 @@ const handleCloseEditModal = () => {
 
           </InputGroup>
 
-          <Badge bg="blue.50" color="blue.600" px={4} py={2} borderRadius="10px" fontSize="13px" >
+          <Badge bg="blue.50" color="var(--chakra-colors-tx-blue-600)" px={4} py={2} borderRadius="10px" fontSize="13px" >
             Total :
             {" "}
             {total}
@@ -201,7 +202,7 @@ const handleCloseEditModal = () => {
       {/* ================= TABLE ================= */}
 
       <Box
-        bg="white"
+        bg="surface.card"
         borderRadius="18px"
         border="1px solid"
         borderColor="gray.100"
@@ -278,7 +279,7 @@ const handleCloseEditModal = () => {
 
                           <Text
                             fontWeight="600"
-                            color="gray.700"
+                            color="var(--chakra-colors-tx-gray-700)"
                           >
                             {item.name}
                           </Text>
@@ -453,71 +454,17 @@ const handleCloseEditModal = () => {
 
       {/* ================= PAGINATION ================= */}
 
-      <Flex
-        justify="space-between"
-        align="center"
-        mt={5}
-        wrap="wrap"
-        gap={4}
-      >
-
-        <Text
-          fontSize="14px"
-          color="gray.500"
-        >
-          Showing Page
-          {" "}
-          {currentPage}
-          {" "}
-          of
-          {" "}
-          {totalPages}
-        </Text>
-
-        <HStack>
-
-          <Button
-            leftIcon={
-              <ChevronLeftIcon />
-            }
-            size="sm"
-            variant="outline"
-            isDisabled={
-              currentPage === 1
-            }
-            onClick={() =>
-              setCurrentPage(
-                (prev) =>
-                  prev - 1
-              )
-            }
-          >
-            Previous
-          </Button>
-
-          <Button
-            rightIcon={
-              <ChevronRightIcon />
-            }
-            size="sm"
-            variant="outline"
-            isDisabled={
-              currentPage ===
-              totalPages
-            }
-            onClick={() =>
-              setCurrentPage(
-                (prev) =>
-                  prev + 1
-              )
-            }
-          >
-            Next
-          </Button>
-
-        </HStack>
-
-      </Flex>
+      {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      <Box mt={5}>
+        <Pagination
+          page={currentPage}
+          limit={limit}
+          totalItems={total}
+          totalPages={totalPages}
+          onPageChange={(p) => { if (p >= 1 && p <= totalPages) setCurrentPage(p); }}
+          onLimitChange={(n) => { setLimit(n); setCurrentPage(1); }}
+        />
+      </Box>
         <DeleteSubteamModel deleteModelIsOpen={deleteModelIsOpen} deleteModelOnClose={deleteModelOnClose} getSubteamsList={getSubteamsList} selectedId={selectedId}/>
        <EditSubteamModel
   isEditModelOpen={isEditModelOpen}

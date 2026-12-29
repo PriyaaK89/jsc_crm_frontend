@@ -74,7 +74,7 @@ const Pagination = ({
             Items per page
           </Text>
 
-          <Text fontSize="14px" color="#666">
+          <Text fontSize="14px" color="var(--chakra-colors-dktx-h666666)">
             {totalItems === 0
               ? "0 of 0"
               : `${(page - 1) * limit + 1}–${Math.min(

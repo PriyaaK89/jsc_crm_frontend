@@ -2,7 +2,7 @@
 // the booking: varieties, booked and confirmed quantity, booking rate, schemes, advance terms
 // and the payments received so far.
 import React, { useEffect, useState } from "react";
-import { Box, Button, Flex, HStack, Table, Tbody, Td, Text, Th, Thead, Tr } from "@chakra-ui/react";
+import { Box, Button, Flex, HStack, LightMode, Table, Tbody, Td, Text, Th, Thead, Tr } from "@chakra-ui/react";
 import { useNavigate, useParams } from "react-router-dom";
 import { absApi, apiError } from "../../services/absApi";
 import { toRecordId } from "../../services/businessPlanApi";
@@ -38,7 +38,9 @@ const AbsBookingPrint = () => {
   const totalConfirmed = b.items.reduce((s, i) => s + Number(i.supply_qty ?? i.qty ?? 0), 0);
 
   return (
-    <Box bg="gray.100" minH="100vh" py={6} sx={{ "@media print": { bg: "white", py: 0 } }}>
+    // CHANGED (Dec 2026): the printable page stays light in the dark theme (paper)
+    <LightMode>
+    <Box bg="gray.100" minH="100vh" py={6} sx={{ "@media print": { bg: "white", py: 0 } }} data-theme="light">
       <style>{"@media print { .no-print { display: none !important; } @page { size: A4; margin: 12mm; } }"}</style>
       <HStack className="no-print" justify="center" mb={4}>
         <Button size="sm" variant="outline" onClick={() => navigate(`/advance-booking/bookings/${b.id}`)}>Back</Button>
@@ -139,6 +141,7 @@ const AbsBookingPrint = () => {
         </Flex>
       </Box>
     </Box>
+    </LightMode>
   );
 };
 

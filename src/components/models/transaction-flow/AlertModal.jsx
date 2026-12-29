@@ -115,7 +115,7 @@ const AlertTabModal = ({ isOpen, onClose }) => {
           ) : notifications.length === 0 ? (
             <Center py={14}>
               <Box textAlign="center">
-                <Text fontSize="md" color="gray.600" fontWeight="medium">
+                <Text fontSize="md" color="var(--chakra-colors-tx-gray-600)" fontWeight="medium">
                   You're all caught up 🎉
                 </Text>
 
@@ -139,7 +139,7 @@ const AlertTabModal = ({ isOpen, onClose }) => {
                 return (
                   <Box
                     key={item.id}
-                    bg="white"
+                    bg="surface.card"
                     borderRadius="12px"
                     borderWidth="1px"
                     borderColor={isUnread ? "blue.200" : "gray.200"}
@@ -165,7 +165,7 @@ const AlertTabModal = ({ isOpen, onClose }) => {
                             />
                           )}
 
-                          <Text fontSize="sm" fontWeight="600" color="gray.800">
+                          <Text fontSize="sm" fontWeight="600" color="var(--chakra-colors-tx-gray-800)">
                             {item.title}
                           </Text>
                         </Flex>
@@ -182,18 +182,18 @@ const AlertTabModal = ({ isOpen, onClose }) => {
                         </Badge>
                       </Flex>
 
-                      <Text fontSize="12px" color="gray.700" lineHeight="1.7">
-                        <Text as="span" fontWeight="700" color="gray.900">
+                      <Text fontSize="12px" color="var(--chakra-colors-tx-gray-700)" lineHeight="1.7">
+                        <Text as="span" fontWeight="700" color="var(--chakra-colors-tx-gray-900)">
                           {soNumber}
                         </Text>{" "}
                         — {item.message}{" "}
                         <Text
                           as="span"
-                          color="blue.600"
+                          color="var(--chakra-colors-tx-blue-600)"
                           fontWeight="700"
                           cursor="pointer"
                           _hover={{
-                            color: "blue.700",
+                            color: "var(--chakra-colors-tx-blue-700)",
                             textDecoration: "underline",
                           }}>
                           <Link to={`/order-voucher/sales/${item.approval_id}`}>

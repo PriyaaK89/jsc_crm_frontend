@@ -99,7 +99,7 @@ const AbsAllocation = () => {
               { key: "batch_no", label: "Batch", render: (r) => r.batch_no || "—" },
               { key: "physical", label: "In godown", numeric: true, render: (r) => qty(r.physical) },
               { key: "reserved", label: "Reserved (ABS)", numeric: true, render: (r) => qty(r.reserved) },
-              { key: "free", label: "Free", numeric: true, render: (r) => <Text fontWeight="700" color={r.free > 0 ? "green.600" : "gray.500"}>{qty(r.free)}</Text> },
+              { key: "free", label: "Free", numeric: true, render: (r) => <Text fontWeight="700" color={r.free > 0 ? "var(--chakra-colors-tx-green-600)" : "gray.500"}>{qty(r.free)}</Text> },
             ]}
           />
           <Text fontWeight="800" fontSize="sm" mt={5} mb={2}>Waiting bookings (priority order)</Text>
@@ -115,7 +115,7 @@ const AbsAllocation = () => {
               { key: "paid_pct", label: "Advance paid", numeric: true, render: (r) => `${r.paid_pct}%` },
               { key: "supply_qty", label: "Confirmed", numeric: true, render: (r) => qty(r.supply_qty) },
               { key: "allocated_qty", label: "Allocated", numeric: true, render: (r) => qty(r.allocated_qty) },
-              { key: "to_allocate", label: "Waiting", numeric: true, render: (r) => <Text fontWeight="700" color="orange.600">{qty(r.to_allocate)}</Text> },
+              { key: "to_allocate", label: "Waiting", numeric: true, render: (r) => <Text fontWeight="700" color="var(--chakra-colors-tx-orange-600)">{qty(r.to_allocate)}</Text> },
             ]}
           />
         </>

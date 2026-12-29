@@ -291,7 +291,7 @@ const CreateUnitOfMeasure = () => {
     return (
         <>
             <Box
-                bg="white"
+                bg="surface.card"
                 mt={{ base: 2, md: 5 }}
                 px={{ base: 3, md: 6 }}
                 py={{ base: 3, md: 4 }}
@@ -327,7 +327,7 @@ const CreateUnitOfMeasure = () => {
 
                 <Heading
                     size="md"
-                    color="gray.700"
+                    color="var(--chakra-colors-tx-gray-700)"
                     fontSize="22px"
                     mb={5}
                 >
@@ -489,7 +489,7 @@ const CreateUnitOfMeasure = () => {
                                         <Text
                                             mb={5}
                                             fontWeight="600"
-                                            color="gray.700"
+                                            color="var(--chakra-colors-tx-gray-700)"
                                         >
                                             Compound Unit Configuration
                                         </Text>
@@ -606,13 +606,13 @@ const CreateUnitOfMeasure = () => {
 
                                                         <Text
                                                             fontWeight="600"
-                                                            color="blue.700"
+                                                            color="var(--chakra-colors-tx-blue-700)"
                                                         >
                                                             Example:
                                                         </Text>
 
                                                         <Text
-                                                            color="gray.700"
+                                                            color="var(--chakra-colors-tx-gray-700)"
                                                             mt={1}
                                                             fontWeight="600"
                                                         >

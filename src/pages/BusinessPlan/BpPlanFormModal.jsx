@@ -14,7 +14,9 @@ import React, { useEffect, useState } from "react";
 import {
   Alert,
   AlertIcon,
+  Box,
   Button,
+  Checkbox,
   FormControl,
   FormErrorMessage,
   FormHelperText,
@@ -47,6 +49,7 @@ const EMPTY = {
   abs_booking_target: "",
   abs_advance_target: "",
   area_key: "", // NEW (Package W)
+  area_keys: [], // NEW (Dec 2026): several assigned areas (all of one state)
 };
 
 // fields that identify a plan (one live plan per employee + financial year + season)
@@ -109,6 +112,7 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
             abs_booking_target: Number(plan.abs_booking_target) ? String(plan.abs_booking_target) : "",
             abs_advance_target: Number(plan.abs_advance_target) ? String(plan.abs_advance_target) : "",
             area_key: plan.area_key || "", // NEW (Package W)
+            area_keys: plan.area_keys && plan.area_keys.length ? plan.area_keys : plan.area_key ? [plan.area_key] : [], // NEW (Dec 2026)
           }
         : EMPTY,
     );
@@ -146,7 +150,7 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
       [key]: v,
       ...(key === "state_id" ? { territory_id: "" } : {}),
       // NEW (Package W): another employee -> his own areas
-      ...(key === "assigned_user_id" && String(v) !== String(f.assigned_user_id) ? { area_key: "" } : {}),
+      ...(key === "assigned_user_id" && String(v) !== String(f.assigned_user_id) ? { area_key: "", area_keys: [] } : {}),
     }));
     setErrors((x) => ({ ...x, [key]: undefined }));
     setServerError("");
@@ -180,12 +184,38 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
   const areaOptions = (() => {
     const list = areaInfo.options || [];
     // the plan's own area when it is no longer assigned: may be kept, not newly chosen
-    if (plan && plan.area_key && !employeeChanged && !list.some((o) => o.key === plan.area_key)) {
-      return [...list, { key: plan.area_key, label: `${plan.assigned_area?.label || "Current area"} (no longer assigned — kept)`, areas: [], state_name: "" }];
+    // CHANGED (Dec 2026): every area of the plan that is no longer assigned
+    if (plan && plan.area_key && !employeeChanged) {
+      const own = plan.assigned_areas && plan.assigned_areas.length ? plan.assigned_areas : [plan.assigned_area || { key: plan.area_key }];
+      const gone = own.filter((a) => a && a.key && !list.some((o) => o.key === a.key));
+      return [...list, ...gone.map((a) => ({ key: a.key, label: `${a.label || "Current area"} (no longer assigned — kept)`, areas: [], state_id: a.state_id || plan.state_id, state_name: "" }))];
     }
     return list;
   })();
-  const chosenArea = areaOptions.find((o) => o.key === form.area_key);
+  // NEW (Dec 2026): several areas; all must be in one state (the state of the first chosen)
+  const chosenAreas = form.area_keys.map((k) => areaOptions.find((o) => o.key === k)).filter(Boolean);
+  const chosenState = chosenAreas.length ? String(chosenAreas[0].state_id || "") : "";
+  const sameState = (o) => !chosenState || String(o.state_id || "") === chosenState;
+  const toggleArea = (key) => {
+    setForm((f) => {
+      const has = f.area_keys.includes(key);
+      const keys = has ? f.area_keys.filter((k) => k !== key) : [...f.area_keys, key];
+      return { ...f, area_keys: keys, area_key: keys[0] || "" };
+    });
+    setErrors((x) => ({ ...x, area_key: undefined }));
+    setServerError("");
+  };
+  const statesOfOptions = [...new Set(areaOptions.map((o) => String(o.state_id || "")))];
+  const selectable = areaOptions.filter(sameState);
+  const allChosen = selectable.length > 0 && selectable.every((o) => form.area_keys.includes(o.key));
+  const canSelectAll = !!chosenState || statesOfOptions.length === 1;
+  const selectAllAreas = () => {
+    setForm((f) => {
+      const keys = allChosen ? [] : [...new Set([...f.area_keys, ...selectable.map((o) => o.key)])];
+      return { ...f, area_keys: keys, area_key: keys[0] || "" };
+    });
+    setErrors((x) => ({ ...x, area_key: undefined }));
+  };
 
   const validate = () => {
     const e = {};
@@ -194,7 +224,7 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
       if (!form[k]) e[k] = "Required";
     });
     // NEW (Package W)
-    if (areaMode && !form.area_key) e.area_key = "Select one of the employee's assigned areas";
+    if (areaMode && !form.area_keys.length) e.area_key = "Select at least one of the employee's assigned areas";
     if (!areaMode && territoryRequired && !form.territory_id) e.territory_id = "Select a territory for this state";
     if (form.start_date && form.end_date && form.start_date > form.end_date) e.end_date = "End date must be after start date";
     // same rule as the server: the period must touch the selected financial year (checked when
@@ -209,7 +239,7 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
       const advance = form.abs_advance_target === "" ? 0 : Number(form.abs_advance_target);
       if (!Number.isFinite(booking) || booking < 0) e.abs_booking_target = "Enter an amount of 0 or more";
       if (!Number.isFinite(advance) || advance < 0) e.abs_advance_target = "Enter an amount of 0 or more";
-      else if (advance > booking) e.abs_advance_target = "Advance target cannot be more than the booking target";
+      else if (advance > booking) e.abs_advance_target = "ABS collection target cannot be more than the ABS sales target";
     }
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -228,7 +258,7 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
     };
     // NEW (Package W): an assigned area instead of State + Territory (the server takes the state from it)
     if (areaMode) {
-      body.area_key = form.area_key;
+      body.area_keys = form.area_keys; // CHANGED (Dec 2026): several areas (the first is the main one)
     } else {
       body.state_id = Number(form.state_id);
       body.territory_id = form.territory_id ? Number(form.territory_id) : null;
@@ -356,13 +386,33 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
                   "One plan per employee, financial year and season.",
                 )}
                 {areaMode ? (
+                  // CHANGED (Dec 2026): several of the employee's assigned areas (all of one state)
                   field(
                     "area_key",
-                    "Assigned Area",
-                    select("area_key", areaOptions.map((o) => [o.key, o.label]), "Select assigned area"),
-                    chosenArea
-                      ? `${chosenArea.state_name ? `State: ${chosenArea.state_name}` : ""}${(chosenArea.areas || []).length > 1 ? ` · ${chosenArea.areas.join(", ")}` : ""}`
-                      : `${areaOptions.length} assigned area${areaOptions.length === 1 ? "" : "s"} of this employee (State and Territory come from the area)`,
+                    `Assigned Areas${form.area_keys.length ? ` (${form.area_keys.length} selected)` : ""}`,
+                    <Box borderWidth="1px" borderColor="gray.200" borderRadius="md" maxH="220px" overflowY="auto" px={3} py={2} data-testid="bp-area-list">
+                      <Checkbox size="sm" mb={2} fontWeight="600" isChecked={allChosen}
+                        isIndeterminate={!allChosen && form.area_keys.length > 0}
+                        isDisabled={!canSelectAll} onChange={selectAllAreas} data-testid="bp-area-all">
+                        Select all{chosenState && statesOfOptions.length > 1 ? " of this state" : ""} ({selectable.length})
+                      </Checkbox>
+                      {areaOptions.map((o) => {
+                        const on = form.area_keys.includes(o.key);
+                        const blocked = !on && !sameState(o);
+                        return (
+                          <Box key={o.key} py={1} borderTopWidth="1px" borderColor="gray.100">
+                            <Checkbox size="sm" isChecked={on} isDisabled={blocked} onChange={() => toggleArea(o.key)} data-testid={`bp-area-${o.key}`}>
+                              <Text as="span" fontSize="sm">{o.label}</Text>
+                              {o.state_name ? <Text as="span" fontSize="xs" color="gray.500"> · {o.state_name}</Text> : null}
+                              {(o.areas || []).length > 1 ? <Text fontSize="xs" color="gray.500">{o.areas.join(", ")}</Text> : null}
+                            </Checkbox>
+                          </Box>
+                        );
+                      })}
+                    </Box>,
+                    chosenAreas.length
+                      ? `State: ${chosenAreas[0].state_name || "of the first area"}${statesOfOptions.length > 1 ? " · areas of other states can't be added to this plan" : ""}`
+                      : `${areaOptions.length} assigned area${areaOptions.length === 1 ? "" : "s"} of this employee — pick one or more (State comes from the areas)`,
                   )
                 ) : (
                   <>
@@ -398,8 +448,9 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
                 {field("plan_type", "Plan Type", select("plan_type", masters.plan_types.map((v) => [v, v])))}
                 {absEnabled ? (
                   <>
-                    {field("abs_booking_target", "ABS Booking Target (₹)", money("abs_booking_target"), "Advance booking value for the plan period")}
-                    {field("abs_advance_target", "ABS Advance Target (₹)", money("abs_advance_target"), "Advance to be collected; counted inside collection")}
+                    {/* RENAMED (Dec 2026): labels only; fields and calculations unchanged */}
+                    {field("abs_booking_target", "ABS Sales Target (₹)", money("abs_booking_target"), "ABS (advance booking) sales value for the plan period")}
+                    {field("abs_advance_target", "ABS Collection Target (₹)", money("abs_advance_target"), "ABS amount to be collected; counted inside collection")}
                   </>
                 ) : null}
               </SimpleGrid>

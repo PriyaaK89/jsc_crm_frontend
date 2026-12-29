@@ -8,25 +8,25 @@ import Pagination from "../../Pagination/Pagination";
 
 // ─── Visit type badge color map ───────────────────────────────────────────────
 const visitTypeBadge = {
-  retailer: { bg: "#EBF5FF", color: "#1A6EC7", label: "Retailer" },
-  wholesaler: { bg: "#F0FFF4", color: "#276749", label: "Wholesaler" },
-  distributor: { bg: "#FFF8E1", color: "#B7791F", label: "Distributor" },
+  retailer: { bg: "var(--chakra-colors-dkbg-hebf5ff)", color: "var(--chakra-colors-dktx-h1a6ec7)", label: "Retailer" },
+  wholesaler: { bg: "var(--chakra-colors-dkbg-hf0fff4)", color: "var(--chakra-colors-dktx-h276749)", label: "Wholesaler" },
+  distributor: { bg: "var(--chakra-colors-dkbg-hfff8e1)", color: "var(--chakra-colors-dktx-hb7791f)", label: "Distributor" },
 };
 
 const purposeBadge = {
-  sales_order: { bg: "#F0FFF4", color: "#276749", label: "Sales Order" },
-  collection: { bg: "#EBF5FF", color: "#1A6EC7", label: "Collection" },
-  complaint: { bg: "#FFF5F5", color: "#C53030", label: "Complaint" },
-  introduction: { bg: "#FAF5FF", color: "#6B46C1", label: "Introduction" },
+  sales_order: { bg: "var(--chakra-colors-dkbg-hf0fff4)", color: "var(--chakra-colors-dktx-h276749)", label: "Sales Order" },
+  collection: { bg: "var(--chakra-colors-dkbg-hebf5ff)", color: "var(--chakra-colors-dktx-h1a6ec7)", label: "Collection" },
+  complaint: { bg: "var(--chakra-colors-dkbg-hfff5f5)", color: "#C53030", label: "Complaint" },
+  introduction: { bg: "var(--chakra-colors-dkbg-hfaf5ff)", color: "#6B46C1", label: "Introduction" },
 };
 
 const customerTypeBadge = {
-  new: { bg: "#E6FFFA", color: "#234E52", label: "New" },
-  existing: { bg: "#EBF8FF", color: "#2A4365", label: "Existing" },
+  new: { bg: "var(--chakra-colors-dkbg-he6fffa)", color: "var(--chakra-colors-dktx-h234e52)", label: "New" },
+  existing: { bg: "var(--chakra-colors-dkbg-hebf8ff)", color: "var(--chakra-colors-dktx-h2a4365)", label: "Existing" },
 };
 
 const getBadge = (map, key) =>
-  map[key] || { bg: "#F7FAFC", color: "#4A5568", label: key || "—" };
+  map[key] || { bg: "var(--chakra-colors-dkbg-hf7fafc)", color: "var(--chakra-colors-dktx-h4a5568)", label: key || "—" };
 
 // ─── Format date ──────────────────────────────────────────────────────────────
 const formatDate = (iso) => {
@@ -42,8 +42,8 @@ const formatDate = (iso) => {
 // ─── Stat Card ────────────────────────────────────────────────────────────────
 const StatCard = ({ label, value, accent }) => (
   <Box
-    bg="white"
-    border="1px solid #E2E8F0"
+    bg="surface.card"
+    border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
     borderRadius="xl"
     px={5}
     py={4}
@@ -53,7 +53,7 @@ const StatCard = ({ label, value, accent }) => (
     <Text fontSize="12px" fontWeight="600" color="gray.500" textTransform="uppercase" letterSpacing="wider">
       {label}
     </Text>
-    <Text fontSize="26px" fontWeight="700" color="gray.800" mt={1}>
+    <Text fontSize="26px" fontWeight="700" color="var(--chakra-colors-tx-gray-800)" mt={1}>
       {value}
     </Text>
   </Box>
@@ -189,13 +189,13 @@ const SpecificEmployeeVisitReport = () => {
   const uniqueAreas = new Set(visitReport.map((v) => v.area)).size;
 
   return (
-    <Box fontFamily="'DM Sans', sans-serif" minH="100vh" bg="white">
+    <Box fontFamily="'DM Sans', sans-serif" minH="100vh" bg="surface.card">
       {/* ── Filter Card ── */}
-      <Box bg="white" p={0} mb={5} boxShadow="sm">
+      <Box bg="surface.card" p={0} mb={5} boxShadow="sm">
         <Flex gap={4} flexWrap="wrap" alignItems="flex-end">
 
           <FormControl maxW="240px">
-            <FormLabel fontSize="13px" fontWeight="600" color="gray.600" mb={1}>
+            <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)" mb={1}>
               Employee <Text as="span" color="red.400">*</Text>
             </FormLabel>
             <Select
@@ -205,7 +205,7 @@ const SpecificEmployeeVisitReport = () => {
               onChange={handleChange}
               size="md"
               borderRadius="lg"
-              borderColor="#CBD5E0"
+              borderColor="dkbd.hcbd5e0"
               _focus={{ borderColor: "#5570F1", boxShadow: "0 0 0 1px #5570F1" }}
               fontSize="14px"
             >
@@ -218,7 +218,7 @@ const SpecificEmployeeVisitReport = () => {
           </FormControl>
 
           <FormControl maxW="190px">
-            <FormLabel fontSize="13px" fontWeight="600" color="gray.600" mb={1}>
+            <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)" mb={1}>
               From Date <Text as="span" color="red.400">*</Text>
             </FormLabel>
             <Input
@@ -228,14 +228,14 @@ const SpecificEmployeeVisitReport = () => {
               onChange={handleChange}
               size="md"
               borderRadius="lg"
-              borderColor="#CBD5E0"
+              borderColor="dkbd.hcbd5e0"
               _focus={{ borderColor: "#5570F1", boxShadow: "0 0 0 1px #5570F1" }}
               fontSize="14px"
             />
           </FormControl>
 
           <FormControl maxW="190px">
-            <FormLabel fontSize="13px" fontWeight="600" color="gray.600" mb={1}>
+            <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)" mb={1}>
               To Date <Text as="span" color="red.400">*</Text>
             </FormLabel>
             <Input
@@ -245,7 +245,7 @@ const SpecificEmployeeVisitReport = () => {
               onChange={handleChange}
               size="md"
               borderRadius="lg"
-              borderColor="#CBD5E0"
+              borderColor="dkbd.hcbd5e0"
               _focus={{ borderColor: "#5570F1", boxShadow: "0 0 0 1px #5570F1" }}
               fontSize="14px"
             />
@@ -298,13 +298,13 @@ const SpecificEmployeeVisitReport = () => {
       )}
 
       {/* ── Table Card ── */}
-      <Box bg="white" border="1px solid #E2E8F0" borderRadius="xl" overflowX="auto" boxShadow="sm">
+      <Box bg="surface.card" border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="xl" overflowX="auto" boxShadow="sm">
 
         {/* Empty / loading states */}
         {!hasSearched && (
           <Flex direction="column" align="center" justify="center" py={16} gap={3}>
             <Box fontSize="40px">🔍</Box>
-            <Text fontWeight="600" color="gray.600" fontSize="15px">
+            <Text fontWeight="600" color="var(--chakra-colors-tx-gray-600)" fontSize="15px">
               Select filters and click Search
             </Text>
             <Text fontSize="13px" color="gray.400">
@@ -323,7 +323,7 @@ const SpecificEmployeeVisitReport = () => {
         {hasSearched && !loading && visitReport.length === 0 && (
           <Flex direction="column" align="center" justify="center" py={16} gap={3}>
             <Box fontSize="40px">📭</Box>
-            <Text fontWeight="600" color="gray.600" fontSize="15px">No records found</Text>
+            <Text fontWeight="600" color="var(--chakra-colors-tx-gray-600)" fontSize="15px">No records found</Text>
             <Text fontSize="13px" color="gray.400">
               Try adjusting the employee or date range
             </Text>
@@ -334,7 +334,7 @@ const SpecificEmployeeVisitReport = () => {
           <>
             <Table variant="simple" size="sm">
               <Thead>
-                <Tr bg="#F4F6FF">
+                <Tr bg="dkbg.hf4f6ff">
                   <Th py={4} color="gray.500" fontSize="11px" letterSpacing="wider">#</Th>
                   <Th py={4} color="gray.500" fontSize="11px" letterSpacing="wider">CUSTOMER</Th>
                   <Th py={4} color="gray.500" fontSize="11px" letterSpacing="wider">VISIT TYPE</Th>
@@ -357,7 +357,7 @@ const SpecificEmployeeVisitReport = () => {
                   return (
                     <Tr
                       key={item?.id || index}
-                      _hover={{ bg: "#FAFBFF" }}
+                      _hover={{ bg: "var(--chakra-colors-dkbg-hfafbff)" }}
                       transition="background 0.1s"
                     >
                       {/* S.No */}
@@ -370,7 +370,7 @@ const SpecificEmployeeVisitReport = () => {
                       {/* Customer */}
                       <Td py={4}>
                         <VStack align="start" spacing={0}>
-                          <Text fontSize="13px" fontWeight="600" color="gray.800">
+                          <Text fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-800)">
                             {item?.customer_name || "—"}
                           </Text>
                           <Text fontSize="12px" color="gray.500">
@@ -398,7 +398,7 @@ const SpecificEmployeeVisitReport = () => {
                       {/* Location */}
                       <Td py={4}>
                         <VStack align="start" spacing={0}>
-                          <Text fontSize="13px" fontWeight="500" color="gray.700">
+                          <Text fontSize="13px" fontWeight="500" color="var(--chakra-colors-tx-gray-700)">
                             {item?.area || "—"}
                           </Text>
                           <Text fontSize="12px" color="gray.400">
@@ -408,7 +408,7 @@ const SpecificEmployeeVisitReport = () => {
                       </Td>
 
                       <Td py={4}>
-                        <Text fontSize="13px" color="gray.700" fontFamily="mono">
+                        <Text fontSize="13px" color="var(--chakra-colors-tx-gray-700)" fontFamily="mono">
                           {item?.contact_number || "—"}
                         </Text>
                       </Td>
@@ -420,7 +420,7 @@ const SpecificEmployeeVisitReport = () => {
 
             {/* ── Pagination ── */}
             {pagination.total > 0 && (
-              <Box px={5} py={4} borderTop="1px solid #E2E8F0">
+              <Box px={5} py={4} borderTop="1px solid var(--chakra-colors-dkbd-he2e8f0)">
                 <Pagination
                   page={pagination.page}
                   limit={pagination.limit}

@@ -288,7 +288,7 @@ const EditAttendanceModal = ({ isOpen, onClose, attendanceId, onSaved }) => {
         <ModalHeader fontSize="16px">
           Edit Attendance
           {data ? (
-            <Text fontSize="13px" fontWeight="400" color="gray.600" mt={1}>
+            <Text fontSize="13px" fontWeight="400" color="var(--chakra-colors-tx-gray-600)" mt={1}>
               {data.employee_name} (CRM-{data.employee_id}) · {new Date(`${data.attendance_date}T00:00:00`).toLocaleDateString("en-IN")} ·{" "}
               <Badge>{data.status}</Badge>
             </Text>
@@ -435,7 +435,7 @@ const EditAttendanceModal = ({ isOpen, onClose, attendanceId, onSaved }) => {
                   placeholder="e.g. Employee forgot Day Over; logout confirmed by manager" />
               </FormControl>
               {hasChanges ? (
-                <Text fontSize="12px" color="gray.600">
+                <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">
                   Changing: {Object.keys(payload).filter((k) => k !== "logout_next_day").map((k) => ({
                     login_time: "Login Time", logout_time: "Logout Time", attendance_unit: "Attendance Unit",
                   }[k] || LABELS[k] || k)).join(", ")}
@@ -448,16 +448,16 @@ const EditAttendanceModal = ({ isOpen, onClose, attendanceId, onSaved }) => {
                   {showHistory ? "Hide" : "Show"} edit history ({history.length})
                 </Button>
                 <Collapse in={showHistory} animateOpacity>
-                  <Box mt={2} maxH="220px" overflowY="auto" border="1px solid #EDF0F3" borderRadius="md" p={2}>
+                  <Box mt={2} maxH="220px" overflowY="auto" border="1px solid var(--chakra-colors-dkbd-hedf0f3)" borderRadius="md" p={2}>
                     {history.length === 0 ? <Text fontSize="12px" color="gray.500">No edits yet</Text> : history.map((h) => (
-                      <Box key={h.id} fontSize="12px" mb={2} pb={2} borderBottom="1px dashed #E2E8F0">
+                      <Box key={h.id} fontSize="12px" mb={2} pb={2} borderBottom="1px dashed var(--chakra-colors-dkbd-he2e8f0)">
                         <Text fontWeight="600">{h.edited_by_name || `User ${h.edited_by}`} · {h.edited_at ? h.edited_at.replace("T", " ") : ""}
                           {h.salary_regenerated === true ? " · salary regenerated" : h.salary_regenerated === false ? " · salary NOT regenerated" : ""}
                         </Text>
                         {(h.changed_fields || []).map((k) => (
                           <Text key={k}>{LABELS[k] || k}: {showValue(k, h.before_values?.[k])} → {showValue(k, h.after_values?.[k])}</Text>
                         ))}
-                        <Text color="gray.600">Reason: {h.reason}</Text>
+                        <Text color="var(--chakra-colors-tx-gray-600)">Reason: {h.reason}</Text>
                       </Box>
                     ))}
                   </Box>

@@ -98,7 +98,7 @@ const getApiData = (res) => res?.data?.data || [];
 
 const SectionCard = ({ children, ...props }) => (
   <Box
-    bg="white"
+    bg="surface.card"
     border="1px solid"
     borderColor={BORDER}
     borderRadius="xl"
@@ -350,7 +350,7 @@ const AreaPicker = ({ unit, levels, selected, onChange }) => {
         <Box>
           <HStack mb={3} spacing={2}>
             <Icon as={FiMapPin} color={PRIMARY} boxSize={4} />
-            <Text fontSize="sm" fontWeight="700" color="gray.700">
+            <Text fontSize="sm" fontWeight="700" color="var(--chakra-colors-tx-gray-700)">
               Filter areas
             </Text>
           </HStack>
@@ -447,7 +447,7 @@ const AreaPicker = ({ unit, levels, selected, onChange }) => {
           mb={3}
         >
           <Box>
-            <Text fontSize="sm" fontWeight="700" color="gray.700">
+            <Text fontSize="sm" fontWeight="700" color="var(--chakra-colors-tx-gray-700)">
               Select {LEVEL_LABELS[unit]} areas
             </Text>
             <Text fontSize="xs" color="gray.500" mt={1}>
@@ -479,7 +479,7 @@ const AreaPicker = ({ unit, levels, selected, onChange }) => {
             borderRadius="lg"
             bg="gray.50"
             _focus={{
-              bg: "white",
+              bg: "var(--chakra-colors-surface-card)",
               borderColor: PRIMARY,
               boxShadow: `0 0 0 1px ${PRIMARY}`,
             }}
@@ -496,7 +496,7 @@ const AreaPicker = ({ unit, levels, selected, onChange }) => {
             size="sm"
             variant="outline"
             color={PRIMARY}
-            borderColor="gray.300"
+            borderColor="bd.gray.300"
             leftIcon={<FiCheckCircle />}
             onClick={selectAllVisible}
             isDisabled={
@@ -558,7 +558,7 @@ const AreaPicker = ({ unit, levels, selected, onChange }) => {
             justify="space-between"
             align="center"
           >
-            <Text fontSize="xs" fontWeight="700" color="gray.600">
+            <Text fontSize="xs" fontWeight="700" color="var(--chakra-colors-tx-gray-600)">
               AVAILABLE AREAS
             </Text>
 
@@ -689,7 +689,7 @@ const AreaPicker = ({ unit, levels, selected, onChange }) => {
                       borderColor={checked ? PRIMARY : "gray.200"}
                       borderRadius="lg"
                       p={3}
-                      bg={checked ? "teal.50" : "white"}
+                      bg={checked ? "teal.50" : "var(--chakra-colors-surface-card)"}
                       transition="all 0.15s ease"
                       _hover={{
                         borderColor: PRIMARY,
@@ -711,7 +711,7 @@ const AreaPicker = ({ unit, levels, selected, onChange }) => {
                         <Text
                           fontSize="sm"
                           fontWeight={checked ? "600" : "400"}
-                          color="gray.700"
+                          color="var(--chakra-colors-tx-gray-700)"
                         >
                           {item.label}
                         </Text>
@@ -1166,7 +1166,7 @@ const AssignArea = () => {
   /* ---------- Render ---------- */
 
   return (
-    <Box color="gray.700">
+    <Box color="var(--chakra-colors-tx-gray-700)">
       {/* Page heading */}
 
       <Flex
@@ -1191,7 +1191,7 @@ const AssignArea = () => {
 
             <Heading
               size="md"
-              color="gray.800"
+              color="var(--chakra-colors-tx-gray-800)"
               letterSpacing="-0.3px"
             >
               Assign Collection Areas
@@ -1208,7 +1208,7 @@ const AssignArea = () => {
             their roles and manager coverage.
           </Text>
           {!canEdit && (
-            <Text fontSize="sm" color="orange.600" mt={2} maxW="650px">
+            <Text fontSize="sm" color="var(--chakra-colors-tx-orange-600)" mt={2} maxW="650px">
               View only: you can see employees' assigned areas but not change them.
             </Text>
           )}
@@ -1240,7 +1240,7 @@ const AssignArea = () => {
           <SectionCard>
             <HStack spacing={2} mb={1}>
               <Icon as={FiUsers} color={PRIMARY} boxSize={5} />
-              <Heading size="sm" color="gray.800">
+              <Heading size="sm" color="var(--chakra-colors-tx-gray-800)">
                 Employee details
               </Heading>
             </HStack>
@@ -1336,8 +1336,8 @@ const AssignArea = () => {
                 p={3}
                 mb={5}
               >
-                <Text fontSize="sm" color="gray.600">
-                  <Text as="span" fontWeight="700" color="gray.800">
+                <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)">
+                  <Text as="span" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">
                     {ROLE_LABELS[role] || role}
                   </Text>{" "}
                   assignments are made at the{" "}
@@ -1450,7 +1450,7 @@ const AssignArea = () => {
                 justify="center"
                 bg="gray.50"
                 border="1px dashed"
-                borderColor="gray.300"
+                borderColor="bd.gray.300"
                 borderRadius="xl"
                 minH="190px"
                 px={5}
@@ -1461,7 +1461,7 @@ const AssignArea = () => {
                 <Flex
                   align="center"
                   justify="center"
-                  bg="white"
+                  bg="surface.card"
                   border="1px solid"
                   borderColor="gray.200"
                   borderRadius="full"
@@ -1470,7 +1470,7 @@ const AssignArea = () => {
                   <Icon as={FiMapPin} boxSize={5} color="gray.400" />
                 </Flex>
 
-                <Text fontWeight="600" color="gray.700">
+                <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)">
                   Choose a role and employee
                 </Text>
 
@@ -1508,7 +1508,7 @@ const AssignArea = () => {
                   </AlertDescription>
 
                   {outsideIds.size > 0 && (
-                    <Text fontSize="xs" color="gray.600" mt={2}>
+                    <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)" mt={2}>
                       {outsideIds.size} area(s) are outside the permitted
                       coverage. Affected selections are highlighted below.
                     </Text>
@@ -1533,7 +1533,7 @@ const AssignArea = () => {
                             setOverrideReason(e.target.value)
                           }
                           placeholder="Explain why these areas need to be assigned outside the manager's coverage."
-                          bg="white"
+                          bg="surface.card"
                           borderRadius="lg"
                           rows={3}
                           maxLength={1000}
@@ -1598,7 +1598,7 @@ const AssignArea = () => {
               >
                 <Button
                   variant="outline"
-                  borderColor="gray.300"
+                  borderColor="bd.gray.300"
                   onClick={resetFormAfterSuccess}
                   isDisabled={
                     submitting ||
@@ -1666,7 +1666,7 @@ const AssignArea = () => {
             >
               <HStack spacing={2}>
                 <Icon as={FiMapPin} color={PRIMARY} boxSize={5} />
-                <Heading size="sm" color="gray.800">
+                <Heading size="sm" color="var(--chakra-colors-tx-gray-800)">
                   Selected areas
                 </Heading>
               </HStack>
@@ -1696,7 +1696,7 @@ const AssignArea = () => {
                 <Text fontSize="xs" color="gray.500" mb={1}>
                   Selected
                 </Text>
-                <Heading size="md" color="gray.800">
+                <Heading size="md" color="var(--chakra-colors-tx-gray-800)">
                   {selectedList.length}
                 </Heading>
               </Box>
@@ -1709,7 +1709,7 @@ const AssignArea = () => {
                 <Text fontSize="xs" color="gray.500" mb={1}>
                   Previously saved
                 </Text>
-                <Heading size="md" color="gray.800">
+                <Heading size="md" color="var(--chakra-colors-tx-gray-800)">
                   {initialCount}
                 </Heading>
               </Box>
@@ -1724,7 +1724,7 @@ const AssignArea = () => {
                 gap={2}
               >
                 <Icon as={FiUsers} boxSize={7} color="gray.300" />
-                <Text fontSize="sm" fontWeight="600" color="gray.600">
+                <Text fontSize="sm" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">
                   No employee selected
                 </Text>
                 <Text fontSize="xs" color="gray.500">
@@ -1740,7 +1740,7 @@ const AssignArea = () => {
                 gap={2}
               >
                 <Icon as={FiMapPin} boxSize={7} color="gray.300" />
-                <Text fontSize="sm" fontWeight="600" color="gray.600">
+                <Text fontSize="sm" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">
                   No areas selected
                 </Text>
                 <Text fontSize="xs" color="gray.500">
@@ -1803,13 +1803,13 @@ const AssignArea = () => {
             {/* NEW (Package T): areas the employee holds through a territory (read-only here) */}
             {employeeId && territoryAreas.length > 0 && (
               <Box mt={4} data-testid="territory-areas">
-                <Text fontSize="xs" fontWeight="700" color="gray.600" mb={2}>
+                <Text fontSize="xs" fontWeight="700" color="var(--chakra-colors-tx-gray-600)" mb={2}>
                   Held through named territories ({territoryAreas.length})
                 </Text>
                 {[...new Map(territoryAreas.map((a) => [a.territory_id, a.territory_name])).entries()].map(([tid, tname]) => (
                   <Box key={`t-${tid}`} mb={3} data-testid={`emp-territory-${tid}`}>
                     <HStack justify="space-between" mb={1}>
-                      <Text fontSize="sm" fontWeight="700" color="purple.700">{tname}</Text>
+                      <Text fontSize="sm" fontWeight="700" color="var(--chakra-colors-tx-purple-700)">{tname}</Text>
                       {canEdit && (
                         <Button size="xs" variant="outline" colorScheme="purple" onClick={() => startEditTerritory(tid)}
                           data-testid={`emp-territory-edit-${tid}`}>
@@ -1873,7 +1873,7 @@ const AssignArea = () => {
       <SectionCard mt={6}>
         <HStack spacing={2} mb={1}>
           <Icon as={FiMapPin} color={PRIMARY} boxSize={5} />
-          <Heading size="sm" color="gray.800">
+          <Heading size="sm" color="var(--chakra-colors-tx-gray-800)">
             Named territories
           </Heading>
         </HStack>

@@ -80,8 +80,8 @@ const HolidayCalendarGrid = ({
                 borderRadius={t.radiusSm}
                 fontSize="12px"
                 sx={{
-                  "& option": { color: "black" },
-                  "& > option": { backgroundColor: "white" },
+                  "& option": { color: "var(--chakra-colors-tx-black)" },
+                  "& > option": { backgroundColor: "var(--chakra-colors-surface-card)" },
                 }}
                 iconColor="white"
                 value={month}
@@ -101,8 +101,8 @@ const HolidayCalendarGrid = ({
                 borderRadius={t.radiusSm}
                 fontSize="12px"
                 sx={{
-                  "& option": { color: "black" },
-                  "& > option": { backgroundColor: "white" },
+                  "& option": { color: "var(--chakra-colors-tx-black)" },
+                  "& > option": { backgroundColor: "var(--chakra-colors-surface-card)" },
                 }}
                 iconColor="white"
                 value={year}
@@ -169,7 +169,7 @@ const HolidayCalendarGrid = ({
                 spacing={0}
                 minH="62px"
                 borderRadius={t.radiusSm}
-                bg={pending ? t.wheatLight : existing ? t.terracottaLight : isSunday ? t.sage100 : "white"}
+                bg={pending ? t.wheatLight : existing ? t.terracottaLight : isSunday ? t.sage100 : "var(--chakra-colors-surface-card)"}
                 border="1px solid"
                 borderColor={
                   todayCell && !existing && !pending ? t.forest : existing || pending ? "transparent" : t.lineSoft

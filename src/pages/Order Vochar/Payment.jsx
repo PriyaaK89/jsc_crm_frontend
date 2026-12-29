@@ -44,7 +44,7 @@ const Payment = () => {
 
   return (
         <Box
-         bg="white"
+         bg="surface.card"
          mt={{base:2, md:5}}
          px={{base:3, md:6}}
          py={{base:3, md:4}}
@@ -86,9 +86,9 @@ const Payment = () => {
       </FormControl>
 
       {/* Table */}
-      <TableContainer border="1px solid #e0e2e6"  mb={6} mt={2} borderRadius="lg">
+      <TableContainer border="1px solid var(--chakra-colors-dkbd-he0e2e6)"  mb={6} mt={2} borderRadius="lg">
       <Table variant="simple" >
-        <Thead bgColor="#d9e5f8">
+        <Thead bgColor="dkbg.hd9e5f8">
           <Tr>
             <Th>Particulars</Th>
             <Th>Current Balance</Th>

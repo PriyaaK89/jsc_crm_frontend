@@ -11,6 +11,7 @@ import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import DeleteTeamModel from "../../components/models/DeleteTeamModel";
 import { usePermissions } from "../../context/PermissionContext";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const ViewTeams = () => {
 
@@ -21,7 +22,8 @@ const ViewTeams = () => {
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
-  const [limit] = useState(10);
+  const [limit, setLimit] = useState(10); // CHANGED (Dec 2026): Items per page
+  const [totalItems, setTotalItems] = useState(0); // NEW (Dec 2026)
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
   const { isOpen: deleteModelIsOpen, onOpen: deleteModelOnOpen, onClose: deleteModelOnClose } = useDisclosure();
@@ -40,6 +42,7 @@ const ViewTeams = () => {
         setTotalPages(
           response?.data?.totalPages || 1
         );
+        setTotalItems(Number(response?.data?.total) || 0); // NEW (Dec 2026)
       }
     } catch (error) {
       console.log(error);
@@ -64,7 +67,7 @@ const ViewTeams = () => {
       getTeams();
     }, 500);
     return () => clearTimeout(delayDebounce);
-  }, [page, search]);
+  }, [page, search, limit]);
 
   const handleDeleteModel = (id) => {
     setSelectedId(id)
@@ -74,7 +77,7 @@ const ViewTeams = () => {
 
   return (
         <Box
-      bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md"
+      bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md"
     >
 
       <HStack justifyContent="space-between">
@@ -106,7 +109,7 @@ const ViewTeams = () => {
       {/* SEARCH */}
       <HStack justifyContent="space-between" mb={4}>
       <Text
-       fontSize="14px" fontWeight="600" color='#494949'
+       fontSize="14px" fontWeight="600" color='var(--chakra-colors-dktx-h494949)'
         mt={2}
       >
         Business Development Teams
@@ -139,7 +142,7 @@ const ViewTeams = () => {
       {/* TABLE */}
 
       <Box
-        bg="white"
+        bg="surface.card"
         mt={5}
         borderRadius="16px"
         overflowX="auto"
@@ -282,35 +285,17 @@ const ViewTeams = () => {
         }
       </Box>
 
-      {/* PAGINATION */}
-
-      <Flex justifyContent="space-between" alignItems="center" mt={5} flexWrap="wrap" gap={3} >
-
-        <Text fontSize="sm" color="gray.600" >
-          Page {page} of {totalPages}
-        </Text>
-
-        <HStack>
-
-          <Button
-            size="sm"
-            onClick={() =>
-              setPage((prev) => prev - 1)
-            }
-            isDisabled={page === 1}
-          >
-            Previous
-          </Button>
-
-          <Button
-            size="sm"
-            onClick={() => setPage((prev) => prev + 1)}
-            isDisabled={page === totalPages} >
-            Next
-          </Button>
-
-        </HStack>
-      </Flex>
+      {/* PAGINATION — CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      <Box mt={5}>
+        <Pagination
+          page={page}
+          limit={limit}
+          totalItems={totalItems}
+          totalPages={totalPages}
+          onPageChange={(p) => { if (p >= 1 && p <= totalPages) setPage(p); }}
+          onLimitChange={(n) => { setLimit(n); setPage(1); }}
+        />
+      </Box>
 
       <DeleteTeamModel deleteModelIsOpen={deleteModelIsOpen} deleteModelOnClose={deleteModelOnClose} getTeams={getTeams} selectedId={selectedId} />
     </Box>

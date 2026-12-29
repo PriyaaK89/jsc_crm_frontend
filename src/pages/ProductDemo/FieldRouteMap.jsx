@@ -37,7 +37,7 @@ const fmtTime = (ms) =>
 const Stat = ({ label, value }) => (
   <Box>
     <Text fontSize="10px" color="gray.500" textTransform="uppercase">{label}</Text>
-    <Text fontSize="13px" fontWeight="600" color="gray.800">{value || "-"}</Text>
+    <Text fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-800)">{value || "-"}</Text>
   </Box>
 );
 
@@ -203,7 +203,7 @@ const FieldRouteMap = ({ track }) => {
   // ---------------- render ----------------
   if (!track) {
     return (
-      <Box border="1px dashed #cbd5d1" borderRadius="6px" p={4} bg="#fafcfb">
+      <Box border="1px dashed var(--chakra-colors-dkbd-hcbd5d1)" borderRadius="6px" p={4} bg="dkbg.hfafcfb">
         <Text fontSize="12px" color="gray.500">
           No field tracking recorded for this stage.
         </Text>
@@ -217,9 +217,9 @@ const FieldRouteMap = ({ track }) => {
   const lastMs = pts.length ? pts[pts.length - 1].t : null;
 
   return (
-    <Box border="1px solid #d0d7de" borderRadius="6px" overflow="hidden">
-      <Flex bg="#eef5f4" px={4} py={2} justify="space-between" align="center" wrap="wrap" gap={2}>
-        <Text fontSize="13px" fontWeight="600" color="#1b5a6b">Field Route</Text>
+    <Box border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden">
+      <Flex bg="dkbg.heef5f4" px={4} py={2} justify="space-between" align="center" wrap="wrap" gap={2}>
+        <Text fontSize="13px" fontWeight="600" color="var(--chakra-colors-dktx-h1b5a6b)">Field Route</Text>
         <Flex gap={2} align="center">
           {isActive && <Badge colorScheme="blue">● LIVE</Badge>}
           <Badge colorScheme={t.status === "ENDED" ? "green" : "blue"}>{t.status}</Badge>
@@ -229,7 +229,7 @@ const FieldRouteMap = ({ track }) => {
         </Flex>
       </Flex>
 
-      <Grid templateColumns={{ base: "1fr 1fr", md: "repeat(6, 1fr)" }} gap={3} px={4} py={3} bg="#fafcfb">
+      <Grid templateColumns={{ base: "1fr 1fr", md: "repeat(6, 1fr)" }} gap={3} px={4} py={3} bg="dkbg.hfafcfb">
         <Stat label="Distance" value={fmtDist(t.total_distance_m)} />
         <Stat label="Duration" value={fmtDur(t.duration_sec)} />
         <Stat label="GPS points" value={String(t.point_count ?? pts.length)} />
@@ -238,11 +238,11 @@ const FieldRouteMap = ({ track }) => {
         <Stat label={isActive ? "Last seen" : "Ended"} value={fmtTime(lastMs)} />
       </Grid>
 
-      <Box position="relative" h={{ base: "320px", md: "420px" }} bg="#e5e3df">
+      <Box position="relative" h={{ base: "320px", md: "420px" }} bg="dkbg.he5e3df">
         <Box ref={mapDivRef} w="100%" h="100%" />
         {(loading || (!mapReady && !error)) && (
           <Center position="absolute" inset={0} bg="rgba(255,255,255,0.6)">
-            <Spinner color="#4f9190" />
+            <Spinner color="var(--chakra-colors-dktx-h4f9190)" />
           </Center>
         )}
         {error && (
@@ -252,7 +252,7 @@ const FieldRouteMap = ({ track }) => {
         )}
         {!loading && !error && detail && pts.length === 0 && (
           <Center position="absolute" inset={0} bg="rgba(255,255,255,0.85)">
-            <Text fontSize="12px" color="gray.600">No GPS points were recorded.</Text>
+            <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">No GPS points were recorded.</Text>
           </Center>
         )}
       </Box>

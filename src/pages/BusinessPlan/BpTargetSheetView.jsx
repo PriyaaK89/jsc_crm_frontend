@@ -93,6 +93,52 @@ const Section = ({ title, right, children }) => (
   </Box>
 );
 
+// NEW (Dec 2026): the employee's assigned targets (Target Management) and this quarter's share — reference only
+const AssignedTargets = ({ data }) => {
+  if (!data) return null;
+  const rows = [];
+  (data.types || []).forEach((t) => {
+    const fmt = (v) => (t.is_count ? qty(v) : money(v));
+    (t.targets || []).forEach((g) => {
+      const edited = (g.quarter_months || []).some((m) => m.is_edited);
+      rows.push({
+        key: `${t.target_type}-${g.id}`,
+        label: `${t.label} · ${g.duration_label}`,
+        period: `${fmtDate(g.start_date)} – ${fmtDate(g.end_date)}`,
+        assigned: fmt(g.target_amount),
+        quarter: `${fmt(g.quarter_amount)}${edited ? " *" : ""}`,
+        months: (g.quarter_months || []).map((m) => `${m.label}: ${fmt(m.amount)}`).join(" · "),
+      });
+    });
+    if ((t.targets || []).length > 1) {
+      rows.push({ key: `${t.target_type}-total`, label: `${t.label} — this quarter`, period: "", assigned: "", quarter: fmt(t.quarter_total), months: "", total: true });
+    }
+  });
+  const anyEdited = rows.some((r) => String(r.quarter).endsWith(" *"));
+  return (
+    <Section title="Assigned Targets (reference from Target Management)">
+      <DataTable
+        rows={rows}
+        rowKey={(r) => r.key}
+        emptyText="No Sales, Collection or New Distributor target is assigned for this quarter."
+        columns={[
+          { key: "label", label: "Target", render: (r) => <Text as="span" fontWeight={r.total ? "800" : "600"}>{r.label}</Text> },
+          { key: "period", label: "Period", render: (r) => r.period || "" },
+          { key: "assigned", label: "Assigned", numeric: true },
+          { key: "quarter", label: "This Quarter", numeric: true, render: (r) => <Text as="span" fontWeight="800">{r.quarter}</Text> },
+          { key: "months", label: "Month Plan", wrap: true, render: (r) => <Text as="span" fontSize="xs" color="gray.500">{r.months}</Text> },
+        ]}
+      />
+      {rows.length > 0 && (
+        <Text fontSize="xs" color="gray.500" mt={2}>
+          Reference only — the sheet's targets are not changed. This Quarter = the target's month plan for the quarter's months.
+          {anyEdited ? " * the month split was changed by the manager." : ""}
+        </Text>
+      )}
+    </Section>
+  );
+};
+
 // quarter targets from the approved plans (live, or frozen at approval)
 const PlanTargets = ({ targets, values }) => {
   if (!targets) return null;
@@ -264,6 +310,7 @@ const BpTargetSheetView = () => {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [review, setReview] = useState(null);
+  const [assigned, setAssigned] = useState(null); // NEW (Dec 2026): assigned targets reference
   const [decidable, setDecidable] = useState(new Set());
   const [version, setVersion] = useState(null);
 
@@ -273,6 +320,8 @@ const BpTargetSheetView = () => {
     try {
       const s = await bpApi.sheet(id);
       setSheet(s);
+      // NEW (Dec 2026): assigned targets of the sheet's employee and quarter (a failure only hides the card)
+      bpApi.assignedTargets({ sheet_id: id }).then(setAssigned).catch(() => setAssigned(null));
       setVersion(null);
       if (!s.is_legacy && s.status === "APPROVED") {
         bpApi.sheetReview(id).then(setReview).catch(() => setReview(null));
@@ -403,7 +452,7 @@ const BpTargetSheetView = () => {
             Submitted {sheet.submitted_at ? fmtDateTime(sheet.submitted_at) : "—"} · Quarter sales target {money(sheet.total_sales)}
           </Text>
           {approval && approval.status === "IN_PROGRESS" && (
-            <Text fontSize="sm" mt={1} fontWeight="700" color="orange.600">
+            <Text fontSize="sm" mt={1} fontWeight="700" color="var(--chakra-colors-tx-orange-600)">
               Approval: Level {approval.current_level} of {approval.total_levels} — pending with {approval.pending_with}
             </Text>
           )}
@@ -458,6 +507,8 @@ const BpTargetSheetView = () => {
           {!legacy && title.startsWith("2") && <Text fontSize="xs" color="gray.500" mt={2}>Sales, distributor, retailer and outstanding figures are read from the CRM.</Text>}
         </Section>
       ))}
+
+      <AssignedTargets data={assigned} />{/* NEW (Dec 2026) */}
 
       {legacy ? (
         <>
@@ -609,7 +660,7 @@ const BpTargetSheetView = () => {
           />
           {title.startsWith("12") && (
             <>
-              <Text fontSize="sm" mt={3} color={sheet.acknowledged ? "green.600" : "red.500"} fontWeight="700">
+              <Text fontSize="sm" mt={3} color={sheet.acknowledged ? "var(--chakra-colors-tx-green-600)" : "red.500"} fontWeight="700">
                 {sheet.acknowledged
                   ? legacy
                     ? "✓ Employee acknowledged the terms and declaration"

@@ -21,7 +21,7 @@ const DeleteHolidayModal = ({ isOpen, onClose, holidayName, holidayDate, onConfi
           <HStack spacing={2}>
             <Box
               w="30px" h="30px" borderRadius="50%"
-              bg="white" display="flex" alignItems="center" justifyContent="center"
+              bg="surface.card" display="flex" alignItems="center" justifyContent="center"
               color={t.terracotta}
             >
               <FiTrash2 size={15} />

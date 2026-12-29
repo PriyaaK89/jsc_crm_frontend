@@ -40,7 +40,7 @@ const AddressForm = ({
    
     <Box border="1px solid black" borderRadius="lg" mt={4} gridColumn={{ base: "span 1", md: "span 2" }}>
       
-      <Text fontWeight="bold" bg="#e9f2ff" p={3} borderTopRadius="lg">
+      <Text fontWeight="bold" bg="dkbg.he9f2ff" p={3} borderTopRadius="lg">
         {label}
       </Text>
 

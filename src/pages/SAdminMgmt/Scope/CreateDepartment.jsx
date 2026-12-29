@@ -70,7 +70,7 @@ const CreateDepartment = () => {
 
 
   return (
-    <Box w="100%" bg="white" p={6} borderRadius="md">
+    <Box w="100%" bg="surface.card" p={6} borderRadius="md">
       <HStack justifyContent='space-between'>
                 <Breadcrumb color="#8B8D97" padding='10px 0px 1rem 0px' >
                   <BreadcrumbItem>

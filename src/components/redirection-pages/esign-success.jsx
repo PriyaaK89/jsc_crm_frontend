@@ -13,7 +13,7 @@ const ESignSuccess = () => {
       justifyContent="center"
       bg="green.50"
     >
-      <VStack spacing={6} bg="white" p={10} rounded="lg" shadow="lg">
+      <VStack spacing={6} bg="surface.card" p={10} rounded="lg" shadow="lg">
         <Heading color="green.500">Document Signed Successfully</Heading>
 
         <Text textAlign="center">

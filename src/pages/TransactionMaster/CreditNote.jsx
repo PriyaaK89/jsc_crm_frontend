@@ -28,30 +28,30 @@ import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Pack
 
 // ─── Styles (matching Sales component) ───────────────────────────────────────
 const sectionStyle = {
-  bg: "white",
-  border: "1px solid #d0d7de",
+  bg: "var(--chakra-colors-surface-card)",
+  border: "1px solid var(--chakra-colors-dkbd-hd0d7de)",
   borderRadius: "6px",
   p: 0,
   mb: 3,
   boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
 };
 
-const labelStyle = { fontSize: "12px", color: "#494949", marginBottom: "3px" };
+const labelStyle = { fontSize: "12px", color: "var(--chakra-colors-dktx-h494949)", marginBottom: "3px" };
 
 const inputStyle = {
   size: "sm",
   borderRadius: "6px",
-  borderColor: "#c8d0d8",
-  bg: "white",
+  borderColor: "var(--chakra-colors-dkbd-hc8d0d8)",
+  bg: "var(--chakra-colors-surface-card)",
   fontSize: "12px",
   height: "40px",
   _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" },
 };
 
-const readonlyInputStyle = { ...inputStyle, bg: "#f0f4f0", color: "#555" };
+const readonlyInputStyle = { ...inputStyle, bg: "var(--chakra-colors-dkbg-hf0f4f0)", color: "var(--chakra-colors-dktx-h555555)" };
 
 const thStyle = {
-  borderColor: "#c8d8cc",
+  borderColor: "var(--chakra-colors-dkbd-hc8d8cc)",
   p: "6px 4px",
   fontWeight: "700",
   letterSpacing: "0.3px",
@@ -60,7 +60,7 @@ const thStyle = {
 
 const tdStyle = {
   p: "2px 3px",
-  borderColor: "#e0e8e2",
+  borderColor: "var(--chakra-colors-dkbd-he0e8e2)",
   verticalAlign: "middle",
 };
 
@@ -1079,8 +1079,8 @@ const GenerateCreditNote = ({ salesLedger }) => {
                   <Box
                     position="absolute"
                     zIndex={999}
-                    bg="white"
-                    border="1px solid #d0d7de"
+                    bg="surface.card"
+                    border="1px solid var(--chakra-colors-dkbd-hd0d7de)"
                     borderRadius="6px"
                     boxShadow="0 4px 12px rgba(0,0,0,0.15)"
                     maxH="200px"
@@ -1102,7 +1102,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
                           py={2}
                           fontSize="12px"
                           cursor="pointer"
-                          _hover={{ bg: "#f0f4f0" }}
+                          _hover={{ bg: "var(--chakra-colors-dkbg-hf0f4f0)" }}
                           onClick={() => handleInvoiceSelect(sale)}
                         >
                           <Text fontWeight="600">{sale.voucher_no || sale.reference_no}</Text>
@@ -1241,7 +1241,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
             </Box>
             <Grid templateColumns={{ base: "1fr", md: "repeat(3,1fr)" }} gap={4} p={4}>
               <Box>
-                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>Current Balance</Text>
+                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Current Balance</Text>
                 <Flex gap={1} align="center">
                   <Input {...readonlyInputStyle} value={customerInfo.current_balance} readOnly />
                   <Badge
@@ -1251,11 +1251,11 @@ const GenerateCreditNote = ({ salesLedger }) => {
                 </Flex>
               </Box>
               <Box>
-                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>Security Amount</Text>
+                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Security Amount</Text>
                 <Input {...readonlyInputStyle} value={customerInfo.security_amount} readOnly />
               </Box>
               <Box>
-                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>Credit Limit</Text>
+                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Credit Limit</Text>
                 <Input {...readonlyInputStyle} value={customerInfo.credit_limit} readOnly />
               </Box>
             </Grid>
@@ -1274,7 +1274,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
               { label: "Destination", val: destination, set: setDestination },
             ].map(({ label, val, set }) => (
               <Box key={label}>
-                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>{label}</Text>
+                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>{label}</Text>
                 <Input value={val} onChange={(e) => set(e.target.value)} />
               </Box>
             ))}
@@ -1289,12 +1289,12 @@ const GenerateCreditNote = ({ salesLedger }) => {
               { label: "Delivery Place", val: deliveryPlace, set: setDeliveryPlace },
             ].map(({ label, val, set, type }) => (
               <Box key={label}>
-                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>{label}</Text>
+                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>{label}</Text>
                 <Input type={type || "text"} value={val} onChange={(e) => set(e.target.value)} />
               </Box>
             ))}
             <Box>
-              <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>
+              <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                 Bill-T Image
               </Text>
 
@@ -1308,7 +1308,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
 
             {/* Dispatch Image */}
             <Box>
-              <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>
+              <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                 Dispatch Document Image
               </Text>
 
@@ -1371,7 +1371,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
               </Thead>
               <Tbody>
                 {items.map((item, index) => (
-                  <Tr key={index} bg={index % 2 === 0 ? "white" : "#f7faf8"} _hover={{ bg: "#edf5ef" }} >
+                  <Tr key={index} bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"} _hover={{ bg: "var(--chakra-colors-dkbg-hedf5ef)" }} >
                     {/* NEW (Package G): Stock Group of this row (not saved; filters the item list) */}
                     <Td {...tdStyle}>
                         <Select {...inputStyle} fontSize="11px" minW="120px" aria-label="Select Stock Group"
@@ -1544,10 +1544,10 @@ const GenerateCreditNote = ({ salesLedger }) => {
                         value={Number(item.total_amount || 0).toFixed(2)}
                         readOnly
                         borderRadius="6px"
-                        bg="#e8f5ec"
+                        bg="dkbg.he8f5ec"
                         textAlign="right"
                         fontWeight="600"
-                        color="#1e4a2e"
+                        color="var(--chakra-colors-dktx-h1e4a2e)"
                         minW="60px"
                         size="sm"
                       />
@@ -1579,12 +1579,12 @@ const GenerateCreditNote = ({ salesLedger }) => {
               mt={2}
               justify="flex-end"
               gap={4}
-              bg="#e4ede6"
+              bg="dkbg.he4ede6"
               p={2}
               borderRadius="4px"
               fontSize="12px"
               fontWeight="600"
-              color="#2d5a3d"
+              color="var(--chakra-colors-dktx-h2d5a3d)"
             >
               <Text>Subtotal: ₹{totals.subtotal.toFixed(2)}</Text>
               <Text>|</Text>
@@ -1630,7 +1630,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
               </Thead>
               <Tbody>
                 {billRefRows.map((row, index) => (
-                  <Tr key={index} bg={index % 2 === 0 ? "white" : "#f7faf8"}>
+                  <Tr key={index} bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                     <Td {...tdStyle}>
                       <Select
                         {...inputStyle}
@@ -1705,8 +1705,8 @@ const GenerateCreditNote = ({ salesLedger }) => {
                 value={narration}
                 onChange={(e) => setNarration(e.target.value)}
                 rows={6}
-                borderColor="#c8d0d8"
-                bg="white"
+                borderColor="dkbd.hc8d0d8"
+                bg="surface.card"
                 _focus={{ borderColor: "#3d7a52" }}
                 resize="vertical"
               />
@@ -1717,7 +1717,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
               <Box bg="#4f9190" color="white" px={4} py={2} borderTopRadius="md">
                 <Text fontWeight="500" fontSize="sm">Tax Summary</Text>
               </Box>
-              <Box bg="white" border="1px solid #d0d7de" borderRadius="6px" overflow="hidden">
+              <Box bg="surface.card" border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden">
                 {[
                   {
                     label: `IGST (${items.find((i) => i.igst_percent > 0)?.igst_percent ?? 0}%)`,
@@ -1734,16 +1734,16 @@ const GenerateCreditNote = ({ salesLedger }) => {
                   { label: "Subtotal", value: totals.subtotal, divider: true },
                 ].map(({ label, value, divider }) => (
                   <React.Fragment key={label}>
-                    {divider && <Divider borderColor="#e0e8e2" />}
+                    {divider && <Divider borderColor="dkbd.he0e8e2" />}
                     <Flex
                       justify="space-between"
                       align="center"
                       px={3}
                       py="6px"
-                      borderBottom="1px solid #f0f4f0"
+                      borderBottom="1px solid var(--chakra-colors-dkbd-hf0f4f0)"
                     >
-                      <Text fontSize="12px" color="#555" fontWeight="500">{label}</Text>
-                      <Text fontSize="12px" color="#555" fontWeight="600">
+                      <Text fontSize="12px" color="var(--chakra-colors-dktx-h555555)" fontWeight="500">{label}</Text>
+                      <Text fontSize="12px" color="var(--chakra-colors-dktx-h555555)" fontWeight="600">
                         ₹{Number(value || 0).toFixed(2)}
                       </Text>
                     </Flex>
@@ -1837,8 +1837,8 @@ const GenerateCreditNote = ({ salesLedger }) => {
                 {/* Not Applicable row */}
                 <Tr
                   cursor="pointer"
-                  bg={selectedBatchNo === "NOT_APPLICABLE" ? "#d4edda" : "white"}
-                  _hover={{ bg: "#f0f9f4" }}
+                  bg={selectedBatchNo === "NOT_APPLICABLE" ? "var(--chakra-colors-dkbg-hd4edda)" : "var(--chakra-colors-surface-card)"}
+                  _hover={{ bg: "var(--chakra-colors-dkbg-hf0f9f4)" }}
                   onClick={() => setSelectedBatchNo("NOT_APPLICABLE")} >
                   <Td colSpan={4}>
                     <Flex align="center" gap={2}>
@@ -1850,7 +1850,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
                         bg={selectedBatchNo === "NOT_APPLICABLE" ? "#4f9190" : "transparent"}
                         flexShrink={0}
                       />
-                      <Text fontSize="12px" fontWeight="600" color="#237086">
+                      <Text fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h237086)">
                         Not Applicable
                       </Text>
                     </Flex>
@@ -1862,8 +1862,8 @@ const GenerateCreditNote = ({ salesLedger }) => {
                   <Tr
                     key={batch.batch_no}
                     cursor="pointer"
-                    bg={selectedBatchNo === batch.batch_no ? "#d4edda" : "white"}
-                    _hover={{ bg: "#f0f9f4" }}
+                    bg={selectedBatchNo === batch.batch_no ? "var(--chakra-colors-dkbg-hd4edda)" : "var(--chakra-colors-surface-card)"}
+                    _hover={{ bg: "var(--chakra-colors-dkbg-hf0f9f4)" }}
                     onClick={() => setSelectedBatchNo(batch.batch_no)} >
                     <Td>
                       <Flex align="center" gap={2}>
@@ -1902,8 +1902,8 @@ const GenerateCreditNote = ({ salesLedger }) => {
 
             {/* Show qty field only when a real batch is selected */}
             {selectedBatchNo && selectedBatchNo !== "NOT_APPLICABLE" && (
-              <Box mt={3} p={3} bg="#f7faf8" borderRadius="6px" border="1px solid #d0d7de">
-                <Text fontSize="12px" fontWeight="600" color="#555" mb={1}>
+              <Box mt={3} p={3} bg="dkbg.hf7faf8" borderRadius="6px" border="1px solid var(--chakra-colors-dkbd-hd0d7de)">
+                <Text fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                   Available Qty for selected batch
                 </Text>
                 <Input

@@ -218,7 +218,7 @@ const SeasonOverview = ({ season, onAction }) => {
     <Box>
       <Flex gap={3} align="center" wrap="wrap" mb={3}>
         <AbsBadge status={season.display_status} />
-        <Text fontSize="sm" color="gray.600">{LIFECYCLE_HELP[season.display_status]}</Text>
+        <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)">{LIFECYCLE_HELP[season.display_status]}</Text>
       </Flex>
       <HStack mb={4} wrap="wrap" spacing={2}>
         {(st === "DRAFT" || st === "CLOSED") && (
@@ -374,7 +374,7 @@ const PriceList = ({ season, onSaved }) => {
         <Alert status="warning" borderRadius="md" fontSize="sm" mb={3}><AlertIcon />No crop is linked to {season.season}. In Crop Management, edit the crop and tick {season.season} as its season.</Alert>
       ) : (
         <Box border="1px solid" borderColor="gray.100" borderRadius="12px" p={3} mb={4}>
-          <Text fontSize="xs" fontWeight="700" color="gray.600" mb={2}>Add products: {season.season} crop → its products (stock items linked to the crop)</Text>
+          <Text fontSize="xs" fontWeight="700" color="var(--chakra-colors-tx-gray-600)" mb={2}>Add products: {season.season} crop → its products (stock items linked to the crop)</Text>
           <SimpleGrid columns={{ base: 1, md: 4 }} spacing={3}>
             <Select size="sm" value={cropId} onChange={(e) => { setCropId(e.target.value); setPick(""); setSearch(""); }}>
               {crops.map((c) => <option key={c.crop_id} value={c.crop_id}>{c.crop_name} ({c.in_price_list}/{c.product_count} in list)</option>)}
@@ -422,7 +422,7 @@ const PriceList = ({ season, onSaved }) => {
                   <Td>
                     <Text fontSize="sm" fontWeight="600">{r.item_name}</Text>
                     <Text fontSize="xs" color="gray.500">{[r.crop_name || "no crop", r.unit, `GST ${r.gst_percent || 0}%`].filter(Boolean).join(" · ")}</Text>
-                    {p && <Text fontSize="xs" color="red.600">{p}</Text>}
+                    {p && <Text fontSize="xs" color="var(--chakra-colors-tx-red-600)">{p}</Text>}
                     {!r.saved && <Badge colorScheme="purple" fontSize="9px">not saved</Badge>}
                   </Td>
                   <Td isNumeric>{cell(r, "booking_rate")}</Td>
@@ -660,7 +660,7 @@ const Seasons = ({ masters, reloadMasters }) => {
         onRowClick={(s) => setSelId(s.id)}
         emptyText="No booking season yet."
         columns={[
-          { key: "name", label: "Season", render: (s) => <Box><Text fontWeight={s.id === selId ? "800" : "600"} color={s.id === selId ? "teal.600" : undefined}>{s.name}</Text><Text fontSize="xs" color="gray.500">{s.season}{s.financial_year ? ` · ${s.financial_year}` : ""}</Text></Box> },
+          { key: "name", label: "Season", render: (s) => <Box><Text fontWeight={s.id === selId ? "800" : "600"} color={s.id === selId ? "var(--chakra-colors-tx-teal-600)" : undefined}>{s.name}</Text><Text fontSize="xs" color="gray.500">{s.season}{s.financial_year ? ` · ${s.financial_year}` : ""}</Text></Box> },
           { key: "booking_start", label: "Booking window", render: (s) => `${fmtDate(s.booking_start)} – ${fmtDate(s.booking_end)}` },
           { key: "delivery_start", label: "Delivery", render: (s) => (s.delivery_start ? `${fmtDate(s.delivery_start)} – ${fmtDate(s.delivery_end)}` : "—") },
           { key: "crop_count", label: "Crops", numeric: true },

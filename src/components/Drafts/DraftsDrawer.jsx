@@ -63,7 +63,7 @@ const DraftsDrawer = ({ isOpen, onClose, transactionType, currentDraftId, onCoun
                     <Flex justify="space-between" align="start">
                       <Box>
                         <Text fontSize="13px" fontWeight="600">#{d.id} · {d.party_name || "No party yet"}</Text>
-                        <Text fontSize="11px" color="gray.600">
+                        <Text fontSize="11px" color="var(--chakra-colors-tx-gray-600)">
                           {d.voucher_date || "No date"} · ₹ {money(d.total_amount)}{d.summary ? ` · ${d.summary}` : ""}
                         </Text>
                         <Text fontSize="11px" color="gray.500">Saved {when(d.updated_at)} by {d.updated_by_name || d.created_by_name || "—"}</Text>

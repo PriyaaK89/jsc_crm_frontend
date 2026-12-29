@@ -14,6 +14,7 @@ import ContraInvoice from "./Invoice/ContraInvoice";
 // NEW (Package X): statement download (PDF / Excel) + transaction type names
 import { downloadLedgerExcel, downloadLedgerPdf, TYPE_LABELS, typeLabel } from "./ledgerStatementExport";
 import LedgerExportDialog from "./LedgerExportDialog"; // NEW (Package Y): Tally-style export options
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 // NEW (Package X): date range presets. Financial year = 1 April .. 31 March (India).
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -259,12 +260,12 @@ function PartyLedgerReport() {
       <JournalInvoice isOpen={isJournalModalOpen} onClose={onJournalModalClose} journalId={selectJournal} />
       <ContraInvoice isOpen={isContraModalOpen} onClose={onContraModalClose} contraId={selectContra} />
 
-      <Heading size="md" mb={5} color="#4d4d4d">
+      <Heading size="md" mb={5} color="var(--chakra-colors-dktx-h4d4d4d)">
         Party Ledger Report{" "}
       </Heading>
 
-      <Box bg="white" p={5} borderRadius="md" boxShadow="sm" border="1px solid #dbdbdb">
-        <Text fontWeight="600" color="gray.700" mb={4}>Filters</Text>
+      <Box bg="surface.card" p={5} borderRadius="md" boxShadow="sm" border="1px solid var(--chakra-colors-dkbd-hdbdbdb)">
+        <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)" mb={4}>Filters</Text>
         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={5}>
           <FormControl>
             <FormLabel>Select Party</FormLabel>
@@ -349,14 +350,14 @@ function PartyLedgerReport() {
 
       {/* NEW (Package X): opening / closing summary before the transaction history */}
       {loadedLedgerId && !loading && (
-        <Box mt={6} bg="white" p={4} borderRadius="md" boxShadow="sm" border="1px solid #dbdbdb">
+        <Box mt={6} bg="surface.card" p={4} borderRadius="md" boxShadow="sm" border="1px solid var(--chakra-colors-dkbd-hdbdbdb)">
           <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
             <Box>
-              <Text fontWeight="600" color="gray.700">Transaction History{partyName() ? ` - ${partyName()}` : ""}</Text>
-              <HStack spacing={4} mt={1} fontSize="13px" color="gray.600" wrap="wrap">
-                <Text>Opening: <Text as="span" fontWeight="600" color={openingBalance?.type === "Cr" ? "green.600" : "red.500"}>₹{inr(openingBalance?.amount)} {openingBalance?.type}</Text></Text>
+              <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)">Transaction History{partyName() ? ` - ${partyName()}` : ""}</Text>
+              <HStack spacing={4} mt={1} fontSize="13px" color="var(--chakra-colors-tx-gray-600)" wrap="wrap">
+                <Text>Opening: <Text as="span" fontWeight="600" color={openingBalance?.type === "Cr" ? "var(--chakra-colors-tx-green-600)" : "red.500"}>₹{inr(openingBalance?.amount)} {openingBalance?.type}</Text></Text>
                 <Text>·</Text>
-                <Text>Closing: <Text as="span" fontWeight="600" color={totals.closing_type === "Cr" ? "green.600" : "red.500"}>₹{inr(totals.closing_balance)} {totals.closing_type}</Text></Text>
+                <Text>Closing: <Text as="span" fontWeight="600" color={totals.closing_type === "Cr" ? "var(--chakra-colors-tx-green-600)" : "red.500"}>₹{inr(totals.closing_balance)} {totals.closing_type}</Text></Text>
                 {filters.transaction_type && (<><Text>·</Text><Text>Type: {typeLabel(filters.transaction_type)}</Text></>)}
               </HStack>
             </Box>
@@ -367,7 +368,7 @@ function PartyLedgerReport() {
         </Box>
       )}
 
-      <Box mt={6} bg="white" borderRadius="md" p={5} boxShadow="sm" overflowX="auto">
+      <Box mt={6} bg="surface.card" borderRadius="md" p={5} boxShadow="sm" overflowX="auto">
         {loading ? (
           <Flex justify="center" py={10}> <Spinner size="xl" /> </Flex>) : (
           <>
@@ -397,7 +398,7 @@ function PartyLedgerReport() {
               <Tbody>
                 <Tr bg="gray.50">
                   <Td fontWeight="bold"> {filters.from_date ? new Date(filters.from_date).toLocaleDateString("en-GB") : "-"} </Td>
-                  <Td fontWeight="bold" color="blue.600"> {" "} Opening Balance{" "} </Td>
+                  <Td fontWeight="bold" color="var(--chakra-colors-tx-blue-600)"> {" "} Opening Balance{" "} </Td>
                   <Td>-</Td>
                   <Td>-</Td>
                   <Td isNumeric color={openingBalance?.type === "Dr" ? 'red' : 'green'}>{openingBalance?.type === "Dr" ? Number(openingBalance?.amount || 0).toFixed(2) : "-"} </Td>
@@ -483,25 +484,20 @@ function PartyLedgerReport() {
               </VStack>
             </Box>
 
-            <Flex justify="space-between" align="center" mt={6}>
-              <Text> Page {pagination.current_page || 1} of{" "} {pagination.total_pages || 1} </Text>
-
-              <Flex gap={2}>
-                <Button
-                  size="sm"
-                  isDisabled={filters.page <= 1}
-                  onClick={() => handlePageChange(filters.page - 1)}>
-                  Previous
-                </Button>
-
-                <Button
-                  size="sm"
-                  isDisabled={filters.page >= pagination.total_pages}
-                  onClick={() => handlePageChange(filters.page + 1)}>
-                  Next
-                </Button>
-              </Flex>
-            </Flex>
+            {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+            <Box mt={6}>
+              <Pagination
+                page={filters.page || 1}
+                limit={filters.limit || 20}
+                totalItems={pagination.total_records || 0}
+                totalPages={pagination.total_pages || 1}
+                onPageChange={(p) => { if (p >= 1 && p <= (pagination.total_pages || 1)) handlePageChange(p); }}
+                onLimitChange={(n) => {
+                  setFilters((prev) => ({ ...prev, limit: n, page: 1 }));
+                  fetchPartyLedgerReport({ limit: n, page: 1 });
+                }}
+              />
+            </Box>
           </>
         )}
       </Box>

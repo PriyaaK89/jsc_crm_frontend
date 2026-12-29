@@ -4,7 +4,7 @@ import {
     Table,
     Tbody,
     Tr,
-    Td, HStack, Flex, Image, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, useToast, VStack, TableContainer, Thead, Th,
+    Td, HStack, Flex, Image, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, useToast, VStack, TableContainer, Thead, Th, LightMode
 } from "@chakra-ui/react";
 import { AsyncButton } from "../../../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { toWords } from "number-to-words";
@@ -178,9 +178,9 @@ const DistributorAgreementPreviewModel = ({ isOpen, onClose, formData, employee,
 
     return (
         <>
-            <Modal isOpen={isOpen} onClose={onClose}>
+            <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose}>
                 <ModalOverlay />
-                <ModalContent maxW="none"
+                <ModalContent data-theme="light" maxW="none"
                     width="fit-content"
                     bg="white"
                     boxShadow="none">
@@ -801,7 +801,7 @@ const DistributorAgreementPreviewModel = ({ isOpen, onClose, formData, employee,
 
                     </ModalFooter>
                 </ModalContent>
-            </Modal>
+            </Modal></LightMode>
         </>
     )
 }

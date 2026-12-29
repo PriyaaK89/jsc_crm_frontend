@@ -213,11 +213,11 @@ const EditRetailerModal = ({ isOpen, onClose, selectedId, getRetailerList,}) => 
        <ModalOverlay bg="blackAlpha.400" backdropFilter="blur(3px)" />
            <ModalContent borderRadius="20px" overflow="hidden" >
 
-        <Box bg="#c3dae0" px={6} py={6} borderBottom="1px solid" borderColor="gray.100" >
+        <Box bg="dkbg.hc3dae0" px={6} py={6} borderBottom="1px solid" borderColor="gray.100" >
                  <ModalHeader p={0}>
                    <VStack spacing={2} align="start" >
                      <Box>
-                       <Text fontSize="15px" fontWeight="600" color="gray.700"> Edit Retailer</Text>
+                       <Text fontSize="15px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)"> Edit Retailer</Text>
                      </Box>
                    </VStack>
                  </ModalHeader>

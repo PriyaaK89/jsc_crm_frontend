@@ -42,14 +42,14 @@ const AnalyticsBody = ({ isAdmin }) => {
 
   return (
     <Box mt={6} minW={0}>
-      <Text fontSize="lg" fontWeight="800" color="gray.800">
+      <Text fontSize="lg" fontWeight="800" color="var(--chakra-colors-tx-gray-800)">
         Business Dashboard
       </Text>
       <Text fontSize="xs" color="gray.500" mb={3}>
         {viewName} · {range.from} to {range.to}
       </Text>
 
-      <Box position={{ base: "static", md: "sticky" }} top="72px" zIndex={5} bg="#f2f1f1" py={2} mb={3}>
+      <Box position={{ base: "static", md: "sticky" }} top="72px" zIndex={5} bg="dkbg.hf2f1f1" py={2} mb={3}>
         <DashboardFilters filters={filters} setFilters={setFilters} range={range} employees={employees} />
       </Box>
 
@@ -57,7 +57,7 @@ const AnalyticsBody = ({ isAdmin }) => {
 
       <Tabs index={tab} onChange={setTab} isLazy variant="unstyled" mt={5}>
         <TabList
-          bg="white"
+          bg="surface.card"
           p={1.5}
           gap={1}
           borderRadius="12px"
@@ -74,7 +74,7 @@ const AnalyticsBody = ({ isAdmin }) => {
               py={1.5}
               fontSize="sm"
               fontWeight="600"
-              color="gray.600"
+              color="var(--chakra-colors-tx-gray-600)"
               borderRadius="8px"
               _selected={{ bg: "blue.500", color: "white" }}
               _hover={{ bg: "gray.50" }}

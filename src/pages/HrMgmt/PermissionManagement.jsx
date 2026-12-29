@@ -8,13 +8,14 @@ import { MdAdminPanelSettings, MdPeople, MdSearch, MdVerifiedUser, MdVpnKey } fr
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import PermissionEditor, { PermissionSummary } from "../Permissions/PermissionEditor";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 
 const LIMIT = 10;
 const EMPTY_FILTERS = { role: "", status: "", department_id: "", access: "", permission_code: "" };
 
 const StatCard = ({ icon, label, value, color }) => (
-  <Flex align="center" gap={3} bg="white" border="1px solid" borderColor="gray.200" borderRadius="xl" p={4} boxShadow="sm">
+  <Flex align="center" gap={3} bg="surface.card" border="1px solid" borderColor="gray.200" borderRadius="xl" p={4} boxShadow="sm">
     <Flex w="44px" h="44px" align="center" justify="center" borderRadius="lg" bg={`${color}.50`} color={`${color}.600`}>
       <Icon as={icon} boxSize={6} />
     </Flex>
@@ -31,6 +32,7 @@ const PermissionManagement = () => {
   const [term, setTerm] = useState("");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(LIMIT); // NEW (Dec 2026): Items per page
   const [data, setData] = useState(null);
   const [departments, setDepartments] = useState([]);
   const [catalog, setCatalog] = useState([]);
@@ -61,7 +63,7 @@ const PermissionManagement = () => {
 
   const load = useCallback(async () => {
     try {
-      const params = { page, limit: LIMIT };
+      const params = { page, limit };
       if (term) params.search = term;
       Object.entries(filters).forEach(([key, value]) => {
         if (value) params[key] = value;
@@ -72,7 +74,7 @@ const PermissionManagement = () => {
       setData((prev) => prev || { users: [], summary: {}, totalPages: 0 });
       showError(error, "Could not load users");
     }
-  }, [page, term, filters, showError]);
+  }, [page, limit, term, filters, showError]);
 
   useEffect(() => {
     load();
@@ -130,7 +132,7 @@ const PermissionManagement = () => {
   return (
     <Box bg="gray.50" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={5} borderRadius="xl" boxShadow="md">
       <Heading size="md">Permission Management</Heading>
-      <Text fontSize="sm" color="gray.600" mb={5}>
+      <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)" mb={5}>
         See and update what each user can access
       </Text>
 
@@ -141,7 +143,7 @@ const PermissionManagement = () => {
         <StatCard icon={MdVpnKey} label="Available permissions" value={summary.total_permissions ?? "-"} color="orange" />
       </SimpleGrid>
 
-      <Box bg="white" border="1px solid" borderColor="gray.200" borderRadius="xl" p={4} mb={4}>
+      <Box bg="surface.card" border="1px solid" borderColor="gray.200" borderRadius="xl" p={4} mb={4}>
         <SimpleGrid columns={{ base: 1, md: 3, xl: 6 }} spacing={3}>
           <InputGroup>
             <InputLeftElement pointerEvents="none">
@@ -185,7 +187,7 @@ const PermissionManagement = () => {
         </SimpleGrid>
       </Box>
 
-      <Box bg="white" border="1px solid" borderColor="gray.200" borderRadius="xl" overflow="hidden">
+      <Box bg="surface.card" border="1px solid" borderColor="gray.200" borderRadius="xl" overflow="hidden">
         {!data ? (
           <Flex justify="center" py={12}><Spinner /></Flex>
         ) : data.users.length === 0 ? (
@@ -255,19 +257,25 @@ const PermissionManagement = () => {
         )}
       </Box>
 
-      {data?.totalPages > 1 && (
-        <HStack justify="flex-end" mt={3}>
-          <Button size="sm" isDisabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
-          <Text fontSize="sm">Page {page} of {data.totalPages}</Text>
-          <Button size="sm" isDisabled={page >= data.totalPages} onClick={() => setPage(page + 1)}>Next</Button>
-        </HStack>
+      {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      {(data?.total || 0) > 0 && (
+        <Box mt={3}>
+          <Pagination
+            page={page}
+            limit={limit}
+            totalItems={data?.total || 0}
+            totalPages={data?.totalPages || 1}
+            onPageChange={(p) => { if (p >= 1 && p <= (data?.totalPages || 1)) setPage(p); }}
+            onLimitChange={(n) => { setLimit(n); setPage(1); }}
+          />
+        </Box>
       )}
 
       <Drawer isOpen={!!openUser} onClose={() => setOpenUser(null)} placement="right" size="xl">
         <DrawerOverlay />
         <DrawerContent bg="gray.50">
           <DrawerCloseButton />
-          <DrawerHeader borderBottom="1px solid" borderColor="gray.200" bg="white">
+          <DrawerHeader borderBottom="1px solid" borderColor="gray.200" bg="surface.card">
             {detail ? (
               <HStack spacing={3}>
                 <Avatar size="sm" name={detail.user?.name} />
@@ -286,8 +294,8 @@ const PermissionManagement = () => {
           <DrawerBody py={4}>
             {detail && autoIds.size > 0 && (
               <Box bg="green.50" border="1px solid" borderColor="green.200" borderRadius="lg" px={4} py={3} mb={4}>
-          <Text fontSize="sm" fontWeight="700" color="green.800">Marketing department</Text>
-          <Text fontSize="sm" color="green.800">
+          <Text fontSize="sm" fontWeight="700" color="var(--chakra-colors-tx-green-800)">Marketing department</Text>
+          <Text fontSize="sm" color="var(--chakra-colors-tx-green-800)">
             {autoIds.size} Marketing APK permissions are automatic for this user (ticked and locked below).
             Approvals, settings and other office work still need to be assigned.
           </Text>
@@ -300,7 +308,7 @@ const PermissionManagement = () => {
             ) : (
               <>
                 {detail.is_admin && (
-                  <Text color="gray.600" mb={4}>
+                  <Text color="var(--chakra-colors-tx-gray-600)" mb={4}>
                     Admin and Super Admin users automatically have every permission.
                   </Text>
                 )}
@@ -313,7 +321,7 @@ const PermissionManagement = () => {
               </>
             )}
           </DrawerBody>
-          <DrawerFooter borderTop="1px solid" borderColor="gray.200" bg="white" gap={3}>
+          <DrawerFooter borderTop="1px solid" borderColor="gray.200" bg="surface.card" gap={3}>
             <Button variant="outline" onClick={() => setOpenUser(null)}>Close</Button>
             {detail && !detail.is_admin && !editing && (
               <Button colorScheme="blue" onClick={() => setOpenUser({ ...openUser, mode: "edit" })}>

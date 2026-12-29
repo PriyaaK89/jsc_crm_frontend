@@ -488,7 +488,7 @@ export const TerritoryManagement = ({ access }) => {
         ) : (
           groups.map((g) => (
             <Box key={g.state_id} mb={5}>
-              <Text fontSize="xs" fontWeight="800" color="teal.700" textTransform="uppercase" letterSpacing="0.05em" mb={2}>
+              <Text fontSize="xs" fontWeight="800" color="var(--chakra-colors-tx-teal-700)" textTransform="uppercase" letterSpacing="0.05em" mb={2}>
                 {g.state_name} · {g.items.length}
               </Text>
               <DataTable

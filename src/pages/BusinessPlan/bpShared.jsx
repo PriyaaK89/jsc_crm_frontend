@@ -150,7 +150,7 @@ export const FilterBar = ({ value, onChange, show = ["financial_year", "season",
     <Flex gap={2} wrap="wrap" mb={4} align="flex-end">
       {show.map((key) => (
         <FormControl key={key} w={{ base: "47%", md: "170px" }}>
-          <FormLabel fontSize="xs" mb={1} color="gray.600">
+          <FormLabel fontSize="xs" mb={1} color="var(--chakra-colors-tx-gray-600)">
             {fields[key].label}
           </FormLabel>
           <Select size="sm" borderRadius="8px" value={value[key] || ""} onChange={set(key)}>
@@ -418,7 +418,7 @@ export const useOpenPlan = (navigate) => {
 export const InvalidId = ({ what = "plan", onBack }) => (
   <Box border="1px solid" borderColor="orange.200" bg="orange.50" borderRadius="12px" p={6} textAlign="center">
     <Text fontWeight="800" mb={1}>No valid {what} selected</Text>
-    <Text fontSize="sm" color="gray.600" mb={4}>
+    <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)" mb={4}>
       The link does not contain a {what} number. Open the {what} again from the list.
     </Text>
     {onBack && (
@@ -470,7 +470,7 @@ export const ApprovalSteps = ({ approval, showHistory = true }) => {
         <Box mt={4}>
           <Text fontWeight="800" fontSize="sm" mb={2}>Approval history</Text>
           {history.map((h) => (
-            <Text key={h.id} fontSize="sm" color="gray.600" mb={1}>
+            <Text key={h.id} fontSize="sm" color="var(--chakra-colors-tx-gray-600)" mb={1}>
               {fmtDateTime(h.acted_at)} · Level {h.level_no}
               {h.total_levels ? ` of ${h.total_levels}` : ""}
               {h.round_no > 1 ? ` (submission ${h.round_no})` : ""} · {h.status_label} by {h.acted_by_name}

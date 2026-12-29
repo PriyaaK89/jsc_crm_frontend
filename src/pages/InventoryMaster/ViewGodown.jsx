@@ -43,6 +43,7 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import DeleteGodownModel from "../../components/models/DeleteGodownModel";
 import { usePermissions } from "../../context/PermissionContext";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const GodownList = () => {
 
@@ -119,7 +120,7 @@ const navigate = useNavigate();
   return (
 
     <Box
-      bg="white"
+      bg="surface.card"
       mt={{ base: 2, md: 5 }}
       px={{ base: 3, md: 6 }}
       py={{ base: 3, md: 4 }}
@@ -165,7 +166,7 @@ const navigate = useNavigate();
         <Box>
 
           <Heading
-           size="md" color="gray.600" fontSize="18px" height="36px"
+           size="md" color="var(--chakra-colors-tx-gray-600)" fontSize="18px" height="36px"
           >
             View Godown List
           </Heading>
@@ -384,106 +385,17 @@ const navigate = useNavigate();
       {/* ================================= */}
 
       {!loading && godownList.length > 0 && (
-
-        <Flex
-          justify="space-between"
-          align="center"
-          mt={5}
-          flexWrap="wrap"
-          gap={3}
-        >
-
-              <HStack>
-          <Select
-            w="100px"
-            value={rowsPerPage}
-            onChange={(e) => {
-
-              setRowsPerPage(
-                Number(e.target.value)
-              );
-
-              setCurrentPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-
-          </Select>
-        
-
-          <Text
-            fontSize="14px"
-            color="gray.600"
-          >
-
-            Showing{" "}
-
-            {(
-              (currentPage - 1) *
-              rowsPerPage
-            ) + 1}
-
-            {" "}to{" "}
-
-            {Math.min(
-              currentPage * rowsPerPage,
-              pagination.totalRecords
-            )}
-
-            {" "}of{" "}
-
-            {pagination.totalRecords}
-
-            {" "}entries
-
-          </Text>
-          </HStack>
-
-          <HStack>
-
-            <IconButton
-              icon={<ChevronLeftIcon />}
-              onClick={() =>
-                handlePageChange(
-                  currentPage - 1
-                )
-              }
-              isDisabled={currentPage === 1}
-            />
-
-            <Button
-               bg="#237086"
-                fontWeight="500" fontSize="14px"
-                color="white"
-                _hover={{
-                  bg: "#1B5A6B"
-                }}
-                 px={1}
-                borderRadius="12px" size='sm'
-            >
-              {currentPage}
-            </Button>
-
-            <IconButton
-              icon={<ChevronRightIcon />}
-              onClick={() =>
-                handlePageChange(
-                  currentPage + 1
-                )
-              }
-              isDisabled={
-                currentPage ===
-                pagination.totalPages
-              }
-            />
-
-          </HStack>
-
-        </Flex>
-
+        // CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100)
+        <Box mt={5}>
+          <Pagination
+            page={currentPage}
+            limit={rowsPerPage}
+            totalItems={pagination.totalRecords || 0}
+            totalPages={pagination.totalPages || 1}
+            onPageChange={handlePageChange}
+            onLimitChange={(n) => { setRowsPerPage(n); setCurrentPage(1); }}
+          />
+        </Box>
       )}
       <DeleteGodownModel deleteModelIsOpen={deleteModelIsOpen} deleteModelOnClose={deleteModelOnClose} selectedId={selectedId} fetchGodownList={fetchGodownList}/>
     </Box>

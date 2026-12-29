@@ -20,7 +20,7 @@ import { Link } from 'react-router-dom';
 function SchedulingAlertsReport() {
   return (
      <Box
-         bg="white"
+         bg="surface.card"
          mt={{base:2, md:5}}
          px={{base:3, md:6}}
          py={{base:3, md:4}}
@@ -49,7 +49,7 @@ function SchedulingAlertsReport() {
      
            {/* Form Card */}
            <Box
-             bg="white"
+             bg="surface.card"
           
              borderRadius="md"
             

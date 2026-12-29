@@ -71,9 +71,9 @@ const growthDisplay = (g) => {
 };
 
 const Field = ({ label, value }) => (
-  <Box bg="#f7faf8" border="1px solid #e0e8e2" borderRadius="6px" p={2}>
+  <Box bg="dkbg.hf7faf8" border="1px solid var(--chakra-colors-dkbd-he0e8e2)" borderRadius="6px" p={2}>
     <Text fontSize="10px" color="gray.500" textTransform="uppercase" letterSpacing="0.3px">{label}</Text>
-    <Text fontSize="13px" fontWeight="600" color="gray.800" mt="2px" wordBreak="break-word">{value}</Text>
+    <Text fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-800)" mt="2px" wordBreak="break-word">{value}</Text>
   </Box>
 );
 
@@ -81,7 +81,7 @@ const ResultStagePanel = ({ stage, result }) => {
   if (!result) {
     return (
       <Center py={10} flexDirection="column">
-        <Text fontSize="13px" fontWeight="600" color="gray.600">Result {stage} not submitted yet</Text>
+        <Text fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Result {stage} not submitted yet</Text>
         <Text fontSize="12px" color="gray.500" mt={1}>
           {stage === 1
             ? "The employee has not submitted the sowing result for this customer."
@@ -103,11 +103,11 @@ const ResultStagePanel = ({ stage, result }) => {
         <Badge colorScheme={OUTCOME_COLOR[result.outcome] || "gray"} px={3} py={1} borderRadius="full" fontSize="11px">
           {pretty(result.outcome)}
         </Badge>
-        <Text fontSize="12px" color="gray.600">Date: <b>{fmtDate(result.result_date) || "-"}</b></Text>
-        <Text fontSize="12px" color="gray.600">Submitted by: <b>{result.submitted_by_name || "-"}</b></Text>
+        <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">Date: <b>{fmtDate(result.result_date) || "-"}</b></Text>
+        <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">Submitted by: <b>{result.submitted_by_name || "-"}</b></Text>
         {/* NEW (22 Dec 2026): the product and the crop this result was recorded for */}
-        {has(result.item_name) && <Text fontSize="12px" color="gray.600">Product: <b>{result.item_name}</b></Text>}
-        {has(result.result_crop_name) && <Text fontSize="12px" color="gray.600">Crop: <b>{result.result_crop_name}</b></Text>}
+        {has(result.item_name) && <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">Product: <b>{result.item_name}</b></Text>}
+        {has(result.result_crop_name) && <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">Crop: <b>{result.result_crop_name}</b></Text>}
       </Flex>
 
       {rows.length > 0 && (
@@ -118,7 +118,7 @@ const ResultStagePanel = ({ stage, result }) => {
 
       {growth.length > 0 && (
         <Box mb={4}>
-          <Text fontSize="12px" fontWeight="700" color="#237086" mb={2}>Crop Observations</Text>
+          <Text fontSize="12px" fontWeight="700" color="var(--chakra-colors-dktx-h237086)" mb={2}>Crop Observations</Text>
           <Grid templateColumns={{ base: "1fr 1fr", md: "repeat(3, 1fr)" }} gap={2}>
             {growth.map((g, i) => (
               <Field key={`${g.field_name}-${i}`} label={g.field_name} value={growthDisplay(g)} />
@@ -129,26 +129,26 @@ const ResultStagePanel = ({ stage, result }) => {
 
       {has(result.customer_feedback) && (
         <Box mb={3}>
-          <Text fontSize="12px" fontWeight="700" color="#237086" mb={1}>Customer Feedback</Text>
-          <Text fontSize="13px" color="gray.700" whiteSpace="pre-wrap">{result.customer_feedback}</Text>
+          <Text fontSize="12px" fontWeight="700" color="var(--chakra-colors-dktx-h237086)" mb={1}>Customer Feedback</Text>
+          <Text fontSize="13px" color="var(--chakra-colors-tx-gray-700)" whiteSpace="pre-wrap">{result.customer_feedback}</Text>
         </Box>
       )}
 
       {has(result.remarks) && (
         <Box mb={3}>
-          <Text fontSize="12px" fontWeight="700" color="#237086" mb={1}>Remarks</Text>
-          <Text fontSize="13px" color="gray.700" whiteSpace="pre-wrap">{result.remarks}</Text>
+          <Text fontSize="12px" fontWeight="700" color="var(--chakra-colors-dktx-h237086)" mb={1}>Remarks</Text>
+          <Text fontSize="13px" color="var(--chakra-colors-tx-gray-700)" whiteSpace="pre-wrap">{result.remarks}</Text>
         </Box>
       )}
 
       {photos.length > 0 && (
         <Box>
-          <Text fontSize="12px" fontWeight="700" color="#237086" mb={2}>Photos ({photos.length})</Text>
+          <Text fontSize="12px" fontWeight="700" color="var(--chakra-colors-dktx-h237086)" mb={2}>Photos ({photos.length})</Text>
           <Flex gap={2} wrap="wrap">
             {photos.map((url, i) => (
               <a key={i} href={url} target="_blank" rel="noreferrer">
                 <Image src={url} alt={`Result ${stage} photo ${i + 1}`} boxSize="110px"
-                  objectFit="cover" borderRadius="6px" border="1px solid #d0d7de"
+                  objectFit="cover" borderRadius="6px" border="1px solid var(--chakra-colors-dkbd-hd0d7de)"
                   _hover={{ opacity: 0.85 }} />
               </a>
             ))}

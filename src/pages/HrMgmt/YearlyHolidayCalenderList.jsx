@@ -43,7 +43,7 @@ const YearlyHolidayCalendarLayout = () => {
 
   return (
     <>
-      <Box bg="#f2f1f1" minH="100vh">
+      <Box bg="dkbg.hf2f1f1" minH="100vh">
         {/* ... sidebar/topbar unchanged ... */}
         <Box display={{ base: "none", md: "block" }}><Sidebar /></Box>
         <Box display={{ base: "none", md: "block" }}><Topbar /></Box>
@@ -51,7 +51,7 @@ const YearlyHolidayCalendarLayout = () => {
 
         <Box ml={{ base: 5, md: "295px" }} mr={{ base: 5, md: 5 }} pt="5rem" pb={6}>
           <NotificationBtn />
-          <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
+          <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
             <HStack justifyContent="space-between">
               <Breadcrumb color="#8B8D97" padding="10px 0px 1rem 0px">
                 <BreadcrumbItem>
@@ -76,7 +76,7 @@ const YearlyHolidayCalendarLayout = () => {
                   </VStack>
 
                   <Select
-                    size="sm" width="110px" bg="white" borderColor={t.line}
+                    size="sm" width="110px" bg="surface.card" borderColor={t.line}
                     value={year} onChange={(e) => setYear(Number(e.target.value))}
                   >
                     {availableYears.map((y) => (
@@ -88,7 +88,7 @@ const YearlyHolidayCalendarLayout = () => {
                 {loading ? (
                   <Spinner color={t.forest} />
                 ) : holidays.length === 0 ? (
-                  <Box bg="white" border={`1px solid ${t.line}`} borderRadius="4px" px={5} py={8} textAlign="center">
+                  <Box bg="surface.card" border={`1px solid ${t.line}`} borderRadius="4px" px={5} py={8} textAlign="center">
                     <Text fontSize="13px" color={t.ink} opacity={0.55}>
                       No holidays marked for {year} yet.
                     </Text>
@@ -98,7 +98,7 @@ const YearlyHolidayCalendarLayout = () => {
                     {Object.keys(grouped)
                       .sort((a, b) => a - b)
                       .map((monthIdx) => (
-                        <Box key={monthIdx} bg="white" borderRadius="4px" border={`1px solid ${t.line}`} overflow="hidden">
+                        <Box key={monthIdx} bg="surface.card" borderRadius="4px" border={`1px solid ${t.line}`} overflow="hidden">
                           <Box px={4} py={2.5} bg={t.sage100} borderBottom={`1px solid ${t.line}`}>
                             <Text fontSize="12.5px" fontWeight="600" color={t.forest}>
                               {MONTH_NAMES[monthIdx]}

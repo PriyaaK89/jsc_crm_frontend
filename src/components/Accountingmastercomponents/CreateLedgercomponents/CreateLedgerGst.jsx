@@ -5,16 +5,16 @@ import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, HStack,VStack,Heading,
 function CreateLedgerGst() {
       const labelStyles = {
         fontSize: "12px",
-        color: "#494949",
+        color: "var(--chakra-colors-dktx-h494949)",
         marginBottom: "3px",
     };
   return (
     <>
-       <Box w="100%"  bg="#fffdfd"  border="1px" borderRadius="lg" mt={5}>
-        <HStack justifyContent='space-between' bg="#e9f2ff" borderBottom="1px solid #d9e5f8" borderTopRadius="lg" p={1} pl={6}>
+       <Box w="100%"  bg="dkbg.hfffdfd"  border="1px" borderRadius="lg" mt={5}>
+        <HStack justifyContent='space-between' bg="dkbg.he9f2ff" borderBottom="1px solid var(--chakra-colors-dkbd-hd9e5f8)" borderTopRadius="lg" p={1} pl={6}>
                <Breadcrumb  padding='5px 0px 1rem 0px' >
                                             <BreadcrumbItem>
-                                              <BreadcrumbLink  color='#000000' size="lg" >Tax Registration Details :</BreadcrumbLink>
+                                              <BreadcrumbLink  color='var(--chakra-colors-dktx-h000000)' size="lg" >Tax Registration Details :</BreadcrumbLink>
                                             </BreadcrumbItem>
               
                                           </Breadcrumb>

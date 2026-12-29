@@ -39,7 +39,7 @@ const VoucherActionModal = ({
         borderRadius="20px"
         overflow="hidden"
         mx={4}
-        bg="white"
+        bg="surface.card"
         boxShadow="2xl"
       >
         {/* Top Border */}
@@ -68,7 +68,7 @@ const VoucherActionModal = ({
             </Flex>
 
             {/* Title */}
-            <Heading size="md" fontWeight="700" color="gray.800">
+            <Heading size="md" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">
               {isActivate ? "Activate Voucher" : "Deactivate Voucher"}
             </Heading>
           </Flex>
@@ -85,7 +85,7 @@ const VoucherActionModal = ({
         <ModalBody px={8} pb={6}>
           <Text
             fontSize="15px"
-            color="gray.600"
+            color="var(--chakra-colors-tx-gray-600)"
             textAlign="center"
             lineHeight="1.8"
           >
@@ -101,7 +101,7 @@ const VoucherActionModal = ({
             {voucherName ? (
               <>
                 {" "}
-                <Text as="span" fontWeight="700" color="gray.800">
+                <Text as="span" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">
                   "{voucherName}"
                 </Text>
               </>

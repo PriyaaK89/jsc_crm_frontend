@@ -28,13 +28,13 @@ const getNetRate = (item) => {
 };
 
 // ── Design tokens ──
-const sectionStyle = { bg: "white", border: "1px solid #d0d7de", borderRadius: "6px", p: 0, mb: 3, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" };
+const sectionStyle = { bg: "var(--chakra-colors-surface-card)", border: "1px solid var(--chakra-colors-dkbd-hd0d7de)", borderRadius: "6px", p: 0, mb: 3, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" };
 const sectionHeaderStyle = { bg: "#4f9190", color: "white", px: 4, py: 2, borderTopRadius: "md" };
-const labelStyle = { fontSize: "12px", color: "#494949", marginBottom: "3px" };
-const inputStyle = { size: "sm", borderRadius: "6px", borderColor: "#c8d0d8", bg: "white", fontSize: "12px", height: "40px", _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" } };
-const readonlyInputStyle = { ...inputStyle, bg: "#f0f4f0", color: "#555" };
-const thStyle = { borderColor: "#c8d8cc", p: "6px 4px", fontWeight: "700", letterSpacing: "0.3px", whiteSpace: "nowrap", fontSize: "11px" };
-const tdStyle = { p: "2px 3px", borderColor: "#e0e8e2", verticalAlign: "middle" };
+const labelStyle = { fontSize: "12px", color: "var(--chakra-colors-dktx-h494949)", marginBottom: "3px" };
+const inputStyle = { size: "sm", borderRadius: "6px", borderColor: "var(--chakra-colors-dkbd-hc8d0d8)", bg: "var(--chakra-colors-surface-card)", fontSize: "12px", height: "40px", _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" } };
+const readonlyInputStyle = { ...inputStyle, bg: "var(--chakra-colors-dkbg-hf0f4f0)", color: "var(--chakra-colors-dktx-h555555)" };
+const thStyle = { borderColor: "var(--chakra-colors-dkbd-hc8d8cc)", p: "6px 4px", fontWeight: "700", letterSpacing: "0.3px", whiteSpace: "nowrap", fontSize: "11px" };
+const tdStyle = { p: "2px 3px", borderColor: "var(--chakra-colors-dkbd-he0e8e2)", verticalAlign: "middle" };
 
 const makeEmptyItem = () => ({
   stock_item_id: "", item_name: "", unit_id: "", unit_name: "",
@@ -422,7 +422,7 @@ const SalesCreate = () => {
     );
   }, [isSupercash]);
 
-  if (loading) return <Center h="60vh"><Spinner size="xl" color="#4f9190" /></Center>;
+  if (loading) return <Center h="60vh"><Spinner size="xl" color="var(--chakra-colors-dktx-h4f9190)" /></Center>;
 
   return (
     <Box>
@@ -506,7 +506,7 @@ const SalesCreate = () => {
             <Flex align="center" gap={3}>
               <Checkbox isChecked={formData.setOverdueReminder} colorScheme="teal" size="sm"
                 onChange={e => setFormData(prev => ({ ...prev, setOverdueReminder: e.target.checked }))} />
-              <Text fontSize="12px" color="green.600" fontWeight="500">Set Default OverDue Reminder</Text>
+              <Text fontSize="12px" color="var(--chakra-colors-tx-green-600)" fontWeight="500">Set Default OverDue Reminder</Text>
             </Flex>
           </GridItem>
 
@@ -547,7 +547,7 @@ const SalesCreate = () => {
           <Box {...sectionHeaderStyle}><Text fontWeight="500" fontSize="sm">Customer Information</Text></Box>
           <Grid templateColumns={{ base: "1fr", md: "repeat(3,1fr)" }} gap={4} p={4}>
             <Box>
-              <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>Current Balance</Text>
+              <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Current Balance</Text>
               <Flex gap={1} align="center">
                 <Input {...readonlyInputStyle} value={formData.currentBalance} readOnly />
                 <Badge colorScheme={formData.balanceType === "Cr" ? "green" : "red"} fontSize="10px" px={2} py={1}>
@@ -556,11 +556,11 @@ const SalesCreate = () => {
               </Flex>
             </Box>
             <Box>
-              <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>Security Amount</Text>
+              <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Security Amount</Text>
               <Input {...readonlyInputStyle} value={formData.securityAmount} readOnly />
             </Box>
             <Box>
-              <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>Credit Limit</Text>
+              <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>Credit Limit</Text>
               <Input {...readonlyInputStyle} value={formData.creditLimit} readOnly />
             </Box>
           </Grid>
@@ -609,7 +609,7 @@ const SalesCreate = () => {
             </Thead>
             <Tbody>
               {items.map((item, index) => (
-                <Tr key={index} bg={index % 2 === 0 ? "white" : "#f7faf8"}>
+                <Tr key={index} bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                   {/* Row number */}
                   <Td {...tdStyle}>
                     <Text fontSize="11px" color="#888" textAlign="center">{index + 1}</Text>
@@ -653,10 +653,10 @@ const SalesCreate = () => {
                       onChange={e => handleItemChange(index, "rate", e.target.value)}
                       // discounted rate is read only, so the discount is never subtracted twice
                       isReadOnly={!!item.adr_request_item_id}
-                      bg={item.adr_request_item_id ? "#e6f4ea" : "white"}
+                      bg={item.adr_request_item_id ? "var(--chakra-colors-dkbg-he6f4ea)" : "var(--chakra-colors-surface-card)"}
                       textAlign="right" isDisabled={!item.stock_item_id} />
                     {item.adr_request_item_id && (
-                      <Text fontSize="10px" color="green.700" textAlign="right" whiteSpace="nowrap">
+                      <Text fontSize="10px" color="var(--chakra-colors-tx-green-700)" textAlign="right" whiteSpace="nowrap">
                         ₹{Number(item.rate || 0).toFixed(2)} − ₹{Number(item.adr_discount_per_unit || 0).toFixed(2)}
                       </Text>
                     )}
@@ -711,7 +711,7 @@ const SalesCreate = () => {
       </Box>
 
       {/* Totals row */}
-      <Box bg="#f0f4f0" p={3} border="1px solid #d0d7de" my={4} borderRadius="8px">
+      <Box bg="dkbg.hf0f4f0" p={3} border="1px solid var(--chakra-colors-dkbd-hd0d7de)" my={4} borderRadius="8px">
         <Grid templateColumns="repeat(5, 1fr)" gap={3}>
           {[
             { label: "Subtotal", value: totals.subtotal },
@@ -721,7 +721,7 @@ const SalesCreate = () => {
             { label: "Total Amount", value: totals.totalAmount },
           ].map(({ label, value }) => (
             <Box key={label}>
-              <Text fontSize="11px" color="#555" fontWeight="600">{label}</Text>
+              <Text fontSize="11px" color="var(--chakra-colors-dktx-h555555)" fontWeight="600">{label}</Text>
               <Input {...readonlyInputStyle} value={value.toFixed(2)} readOnly textAlign="right" />
             </Box>
           ))}
@@ -733,7 +733,7 @@ const SalesCreate = () => {
         <Grid templateColumns={{ base: "1fr", md: "repeat(2,1fr)" }} gap={4}>
           <Box>
             <Text {...labelStyle}>Narration</Text>
-            <Textarea value={formData.narration} rows={3} borderColor="#c8d0d8" bg="white"
+            <Textarea value={formData.narration} rows={3} borderColor="dkbd.hc8d0d8" bg="surface.card"
               onChange={e => setFormData(p => ({ ...p, narration: e.target.value }))}
               placeholder="Enter narration..." fontSize="12px" />
           </Box>
@@ -753,7 +753,7 @@ const SalesCreate = () => {
                 style={{ display: "none" }} onChange={handleOrderBillImage} />
             </Flex>
             {formData.orderBillImagePreview && (
-              <Box mt={2} border="1px solid #d0d7de" borderRadius="6px" overflow="hidden" maxW="200px">
+              <Box mt={2} border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden" maxW="200px">
                 <img src={formData.orderBillImagePreview} alt="Bill" style={{ width: "100%", objectFit: "cover" }} />
               </Box>
             )}

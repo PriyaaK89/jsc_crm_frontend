@@ -11,7 +11,7 @@ import { GoHomeFill } from 'react-icons/go';
 
 function CompanyListLayout() {
   return (
-    <Box bg="#f2f1f1" h="100%" >
+    <Box bg="dkbg.hf2f1f1" h="100%" >
       <Box display={{ base: "none", md: "block" }}>
         <Sidebar />
 

@@ -59,7 +59,7 @@ const CreateModeChecklist = ({ value = [], onChange }) => {
 
   return (
     <Box>
-      <Text fontSize="12px" color="gray.600" mb={2}>
+      <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" mb={2}>
         Tick the documents you have received. Documents on the linked onboarding form are picked up
         automatically after saving, and the details (contact, bank, transport …) are read from this form.
         {!canManage && " You do not have permission to mark documents; ask an authorised user."}
@@ -71,7 +71,7 @@ const CreateModeChecklist = ({ value = [], onChange }) => {
             <Tr key={r.code}>
               <Td fontSize="13px">{r.label}</Td>
               <Td><Badge fontSize="9px" colorScheme={r.requirement === "MANDATORY" ? "red" : r.requirement === "OPTIONAL" ? "gray" : "purple"}>{REQ_LABEL[r.requirement] || r.requirement}</Badge></Td>
-              <Td fontSize="11px" color="gray.600">{r.firm_types ? r.firm_types.join(", ") : "All firm types"}{r.rule === "GST_REGISTERED" ? " (GST registered)" : ""}</Td>
+              <Td fontSize="11px" color="var(--chakra-colors-tx-gray-600)">{r.firm_types ? r.firm_types.join(", ") : "All firm types"}{r.rule === "GST_REGISTERED" ? " (GST registered)" : ""}</Td>
               <Td>
                 <Select size="xs" maxW="170px" isDisabled={!canManage} value={byCode[r.code]?.status || ""} onChange={(e) => set(r.code, e.target.value)}>
                   <option value="">Pending</option>
@@ -163,9 +163,9 @@ const EditModeChecklist = ({ ledgerId, canManage, onSaved, refreshKey }) => {
           <Progress value={profile.completion_percent} colorScheme={completionColor(profile.completion_percent)} size="sm" borderRadius="md" />
         </Box>
         <Text fontWeight="700" fontSize="sm">{profile.completion_percent}%</Text>
-        <Text fontSize="12px" color="gray.600">({profile.available_count} of {profile.counted_total} · {profile.pending_count} pending)</Text>
+        <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">({profile.available_count} of {profile.counted_total} · {profile.pending_count} pending)</Text>
       </Flex>
-      <Text fontSize="12px" color="gray.600" mb={3}>
+      <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" mb={3}>
         Firm type: {profile.firm_type_label || "not set"} · GST: {profile.gst_registered ? "registered" : "not registered"} ·
         Onboarding form: {profile.onboarding ? `#${profile.onboarding.distributor_id} ${profile.onboarding.firm_name || ""}` : "not linked"}
       </Text>
@@ -190,9 +190,9 @@ const EditModeChecklist = ({ ledgerId, canManage, onSaved, refreshKey }) => {
                     </Tooltip>
                   </Td>
                   <Td fontSize="12px">
-                    {i.source && <Text color="gray.600">{SOURCE_LABEL[i.source]}</Text>}
+                    {i.source && <Text color="var(--chakra-colors-tx-gray-600)">{SOURCE_LABEL[i.source]}</Text>}
                     {(i.files || []).map((f, k) => f.url
-                      ? <Link key={k} href={f.url} isExternal color="teal.600" display="block">{f.label}</Link>
+                      ? <Link key={k} href={f.url} isExternal color="var(--chakra-colors-tx-teal-600)" display="block">{f.label}</Link>
                       : <Text key={k} color="gray.500">{f.label}</Text>)}
                   </Td>
                   <Td>
@@ -234,13 +234,13 @@ const EditModeChecklist = ({ ledgerId, canManage, onSaved, refreshKey }) => {
         <Text fontSize="12px" color="gray.500">No cheque photos on the linked onboarding form.</Text>
       ) : (
         <VStack align="stretch" spacing={2}>
-          <Text fontSize="11px" color="gray.600">
+          <Text fontSize="11px" color="var(--chakra-colors-tx-gray-600)">
             The onboarding form does not say whether these are cancelled or security cheques. Classify each photo;
             only a photo classified as "Cancelled cheque" completes the Cancelled Cheque document.
           </Text>
           {profile.cheque_photos.map((c) => (
             <HStack key={c.slot} spacing={3}>
-              {c.url ? <Link href={c.url} isExternal color="teal.600" fontSize="13px" minW="120px">{c.label}</Link> : <Text fontSize="13px" minW="120px">{c.label}</Text>}
+              {c.url ? <Link href={c.url} isExternal color="var(--chakra-colors-tx-teal-600)" fontSize="13px" minW="120px">{c.label}</Link> : <Text fontSize="13px" minW="120px">{c.label}</Text>}
               <Select size="xs" maxW="200px" isDisabled={!canManage} value={cheques[c.slot] || ""}
                 onChange={(e) => setCheques((p) => ({ ...p, [c.slot]: e.target.value }))}>
                 {CHEQUE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

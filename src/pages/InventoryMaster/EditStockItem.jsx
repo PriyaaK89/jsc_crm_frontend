@@ -386,7 +386,7 @@ const EditStockItem = () => {
 
     <Box
       p={6}
-      bg="white"
+      bg="surface.card"
       borderRadius="14px"
       boxShadow="sm"
     >
@@ -576,7 +576,7 @@ const EditStockItem = () => {
             </FormControl>
             <HStack>
 
-              <Text fontSize="14px" color="gray.700" marginTop="20px">Where</Text>
+              <Text fontSize="14px" color="var(--chakra-colors-tx-gray-700)" marginTop="20px">Where</Text>
 
               <FormControl>
 
@@ -593,7 +593,7 @@ const EditStockItem = () => {
                 />
 
               </FormControl>
-              <Text fontSize="14px" color="gray.700" marginTop="20px">=</Text>
+              <Text fontSize="14px" color="var(--chakra-colors-tx-gray-700)" marginTop="20px">=</Text>
             </HStack>
 
             <FormControl>
@@ -659,7 +659,7 @@ const EditStockItem = () => {
             </FormControl>
 
             <HStack>
-              <Text fontSize="14px" color="gray.700" marginTop="20px">Where</Text>
+              <Text fontSize="14px" color="var(--chakra-colors-tx-gray-700)" marginTop="20px">Where</Text>
               <FormControl>
 
                 <FormLabel>
@@ -675,7 +675,7 @@ const EditStockItem = () => {
                 />
 
               </FormControl>
-              <Text fontSize="14px" color="gray.700" marginTop="20px">=</Text>
+              <Text fontSize="14px" color="var(--chakra-colors-tx-gray-700)" marginTop="20px">=</Text>
 
             </HStack>
 
@@ -707,7 +707,7 @@ const EditStockItem = () => {
         <Box>
 
           <Text
-            fontSize="16px" fontWeight="600" mb={5} color="gray.600"
+            fontSize="16px" fontWeight="600" mb={5} color="var(--chakra-colors-tx-gray-600)"
 
           >
             Configuration
@@ -946,7 +946,7 @@ const EditStockItem = () => {
 
           <Box>
 
-            <Text fontSize="16px" fontWeight="600" mb={5} color="gray.600">
+            <Text fontSize="16px" fontWeight="600" mb={5} color="var(--chakra-colors-tx-gray-600)">
               GST Details
             </Text>
 
@@ -1109,7 +1109,7 @@ const EditStockItem = () => {
         <Box>
 
           {/* <Text
-           fontSize="16px" fontWeight="600" mb={5} color="gray.600"
+           fontSize="16px" fontWeight="600" mb={5} color="var(--chakra-colors-tx-gray-600)"
           >
             Opening Stock Details
           </Text> */}

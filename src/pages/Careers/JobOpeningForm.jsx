@@ -45,12 +45,12 @@ const HEADER_BG = [
 ].join(", ");
 
 const controlStyle = {
-  bg: "white",
-  color: "gray.800",
+  bg: "var(--chakra-colors-surface-card)",
+  color: "var(--chakra-colors-tx-gray-800)",
   fontSize: "14px",
   fontWeight: "500",
   borderWidth: "1px",
-  borderColor: "gray.300",
+  borderColor: "var(--chakra-colors-bd-gray-300)",
   borderRadius: "10px",
   _placeholder: { color: "gray.400", fontWeight: "400" },
   _hover: { borderColor: "gray.400" },
@@ -61,9 +61,9 @@ const controlStyle = {
 const inputStyle = { ...controlStyle, h: "42px" };
 const areaStyle = { ...controlStyle, py: "10px", lineHeight: "1.6", resize: "vertical" };
 
-const labelStyle = { fontSize: "13px", fontWeight: "600", color: "gray.700", mb: "6px" };
+const labelStyle = { fontSize: "13px", fontWeight: "600", color: "var(--chakra-colors-tx-gray-700)", mb: "6px" };
 const errorStyle = { fontSize: "12px", fontWeight: "500", mt: "6px" };
-const helperStyle = { fontSize: "12px", color: "gray.600", mt: "6px" };
+const helperStyle = { fontSize: "12px", color: "var(--chakra-colors-tx-gray-600)", mt: "6px" };
 
 const buttonStyle = { h: "40px", px: "18px", fontSize: "13.5px", fontWeight: "600", borderRadius: "10px" };
 
@@ -78,7 +78,7 @@ const BriefcaseIcon = (props) => (
 );
 
 const Section = ({ title, hint, children }) => (
-  <Box bg="white" border="1px solid" borderColor="gray.200" borderRadius="14px" overflow="hidden">
+  <Box bg="surface.card" border="1px solid" borderColor="gray.200" borderRadius="14px" overflow="hidden">
     <Flex
       align="center"
       justify="space-between"
@@ -91,7 +91,7 @@ const Section = ({ title, hint, children }) => (
     >
       <Flex align="center" gap="10px">
         <Box w="4px" h="16px" borderRadius="full" bg="green.600" />
-        <Text fontSize="13.5px" fontWeight="700" color="gray.800">{title}</Text>
+        <Text fontSize="13.5px" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">{title}</Text>
       </Flex>
       {hint && <Text fontSize="12px" color="gray.500">{hint}</Text>}
     </Flex>
@@ -201,7 +201,7 @@ const JobOpeningForm = ({ isOpen, onClose, job, meta, onSaved }) => {
                   {editing ? `Edit job: ${job.title}` : "New job opening"}
                 </Text>
                 {editing && job.status && (
-                  <Badge bg="white" color="green.800" fontSize="10.5px" fontWeight="700" borderRadius="full" px="9px" py="2px">
+                  <Badge bg="surface.card" color="var(--chakra-colors-tx-green-800)" fontSize="10.5px" fontWeight="700" borderRadius="full" px="9px" py="2px">
                     {job.status}
                   </Badge>
                 )}
@@ -227,8 +227,8 @@ const JobOpeningForm = ({ isOpen, onClose, job, meta, onSaved }) => {
           borderColor="whiteAlpha.400"
           borderRadius="full"
           transition="background-color 0.18s ease, color 0.18s ease"
-          _hover={{ bg: "white", color: "green.800", _disabled: { bg: "whiteAlpha.200", color: "white" } }}
-          _active={{ bg: "green.50", color: "green.900" }}
+          _hover={{ bg: "var(--chakra-colors-surface-card)", color: "var(--chakra-colors-tx-green-800)", _disabled: { bg: "whiteAlpha.200", color: "white" } }}
+          _active={{ bg: "green.50", color: "var(--chakra-colors-tx-green-900)" }}
           _focusVisible={{ boxShadow: "0 0 0 3px rgba(255,255,255,0.55)" }}
         />
 
@@ -319,13 +319,13 @@ const JobOpeningForm = ({ isOpen, onClose, job, meta, onSaved }) => {
         <ModalFooter
           gap={2}
           flexWrap="wrap"
-          bg="white"
+          bg="surface.card"
           borderTop="1px solid"
           borderColor="gray.200"
           px={{ base: 4, md: 6 }}
           py="14px"
         >
-          <Button {...buttonStyle} variant="ghost" color="gray.600" mr="auto" onClick={onClose} isDisabled={!!saving}>
+          <Button {...buttonStyle} variant="ghost" color="var(--chakra-colors-tx-gray-600)" mr="auto" onClick={onClose} isDisabled={!!saving}>
             Cancel
           </Button>
           {editing ? (
@@ -337,8 +337,8 @@ const JobOpeningForm = ({ isOpen, onClose, job, meta, onSaved }) => {
               <Button
                 {...buttonStyle}
                 variant="outline"
-                borderColor="gray.300"
-                color="gray.700"
+                borderColor="bd.gray.300"
+                color="var(--chakra-colors-tx-gray-700)"
                 onClick={() => save("DRAFT")}
                 isLoading={saving === "DRAFT"}
                 isDisabled={!!saving && saving !== "DRAFT"}

@@ -149,10 +149,10 @@ padding="10px 10px 20px 10px"
     <Icon as={WarningTwoIcon} color="white" boxSize={5} />
   </Box>
   <VStack alignItems="baseline" gap={0}>
-    <Heading fontSize="20px" letterSpacing="tight" color="#4d4d4d" height="36px">
+    <Heading fontSize="20px" letterSpacing="tight" color="var(--chakra-colors-dktx-h4d4d4d)" height="36px">
       Issue Penalty Notice
     </Heading>
-    <Text color="gray.600" fontSize="11px">
+    <Text color="var(--chakra-colors-tx-gray-600)" fontSize="11px">
       Record a penalty and notify the employee via WhatsApp
     </Text>
   </VStack>
@@ -171,7 +171,7 @@ padding="10px 10px 20px 10px"
           <form onSubmit={handleReviewClick}>
             <VStack spacing={5} align="stretch">
               <FormControl isInvalid={!!errors.employeeId} isRequired>
-                <FormLabel fontWeight="semibold" color="gray.700">
+                <FormLabel fontWeight="semibold" color="var(--chakra-colors-tx-gray-700)">
                   Employee
                 </FormLabel>
                 <Select
@@ -205,7 +205,7 @@ padding="10px 10px 20px 10px"
                 >
                   <Avatar size="sm" name={selectedEmployee.name} bg="orange.400" />
                   <Box flex="1">
-                    <Text fontWeight="medium" fontSize="sm" color="gray.800">
+                    <Text fontWeight="medium" fontSize="sm" color="var(--chakra-colors-tx-gray-800)">
                       {selectedEmployee.name}
                     </Text>
                     <Text fontSize="xs" color="gray.500">
@@ -222,7 +222,7 @@ padding="10px 10px 20px 10px"
               )}
 
               <FormControl isInvalid={!!errors.reason} isRequired>
-                <FormLabel fontWeight="semibold" color="gray.700">
+                <FormLabel fontWeight="semibold" color="var(--chakra-colors-tx-gray-700)">
                   Reason
                 </FormLabel>
                 <Textarea
@@ -238,11 +238,11 @@ padding="10px 10px 20px 10px"
               </FormControl>
 
               <FormControl isInvalid={!!errors.amount} isRequired>
-                <FormLabel fontWeight="semibold" color="gray.700">
+                <FormLabel fontWeight="semibold" color="var(--chakra-colors-tx-gray-700)">
                   Penalty Amount
                 </FormLabel>
                 <InputGroup>
-                  <InputLeftAddon bg="orange.50" color="orange.700" fontWeight="semibold" borderRadius="lg 0 0 lg">
+                  <InputLeftAddon bg="orange.50" color="var(--chakra-colors-tx-orange-700)" fontWeight="semibold" borderRadius="lg 0 0 lg">
                     ₹
                   </InputLeftAddon>
                   <Input
@@ -315,7 +315,7 @@ padding="10px 10px 20px 10px"
               >
                 <Avatar size="sm" name={selectedEmployee?.name} bg="orange.400" />
                 <Box>
-                  <Text fontWeight="medium" fontSize="sm" color="gray.800">
+                  <Text fontWeight="medium" fontSize="sm" color="var(--chakra-colors-tx-gray-800)">
                     {selectedEmployee?.name}
                   </Text>
                   <Text fontSize="xs" color="gray.500">
@@ -328,7 +328,7 @@ padding="10px 10px 20px 10px"
                 <Text fontSize="xs" color="gray.500" mb={1} letterSpacing="wide" fontWeight="semibold">
                   REASON
                 </Text>
-                <Text fontSize="sm" color="gray.700">
+                <Text fontSize="sm" color="var(--chakra-colors-tx-gray-700)">
                   {reason}
                 </Text>
               </Box>
@@ -337,7 +337,7 @@ padding="10px 10px 20px 10px"
                 <Text fontSize="xs" color="gray.500" mb={1} letterSpacing="wide" fontWeight="semibold">
                   AMOUNT
                 </Text>
-                <Text fontSize="lg" fontWeight="bold" color="red.600">
+                <Text fontSize="lg" fontWeight="bold" color="var(--chakra-colors-tx-red-600)">
                   ₹{parsedAmount.toFixed(2)}
                 </Text>
               </Box>

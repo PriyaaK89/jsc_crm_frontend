@@ -11,7 +11,7 @@ import {
 
 const labelStyles = {
   fontSize: "12px",
-  color: "#444",
+  color: "var(--chakra-colors-dktx-h444444)",
 };
 
 //  All fields standardized
@@ -60,10 +60,10 @@ const CreateLedgerInterestParameter = () => {
   };
 
   return (
-    <Box border="1px solid #ccc" mt={5} borderRadius="lg">
+    <Box border="1px solid var(--chakra-colors-dkbd-hcccccc)" mt={5} borderRadius="lg">
       
       {/* HEADER */}
-      <Box bg="#e9f2ff" borderBottom="1px solid #d9e5f8" p={3}>
+      <Box bg="dkbg.he9f2ff" borderBottom="1px solid var(--chakra-colors-dkbd-hd9e5f8)" p={3}>
         <Text fontWeight="bold">⚙ Interest Parameter</Text>
       </Box>
 
@@ -89,9 +89,9 @@ const CreateLedgerInterestParameter = () => {
 
         {/*  Dynamic Boxes */}
         {boxes.map((box, index) => (
-          <Box key={index} border="1px solid #ccc" mt={5} borderRadius="lg">
+          <Box key={index} border="1px solid var(--chakra-colors-dkbd-hcccccc)" mt={5} borderRadius="lg">
             
-            <Box bg="#e9f2ff" borderBottom="1px solid #d9e5f8" p={2}>
+            <Box bg="dkbg.he9f2ff" borderBottom="1px solid var(--chakra-colors-dkbd-hd9e5f8)" p={2}>
               <Text fontWeight="bold" fontSize="15px">
                 ⦿ Include Transaction Date For Interest Calcuation: {index + 1}
               </Text>

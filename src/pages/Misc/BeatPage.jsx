@@ -39,6 +39,7 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import API from "../../services/api";
 // NEW (Package T): manage beats, plan weeks for an employee, approve plans (same APIs as the APK)
 import { ApprovalsTab, EmployeeBeatsTab, EmployeePlansTab, LegacyBeatsTab, ManageBeatsTab } from "./BeatManagement";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 // NEW (Package V): ?tab=employee-beats (dashboard "View all" / bell) opens that tab
 const TAB_KEYS = { "employee-beats": 8 };
@@ -79,7 +80,7 @@ const Info = ({ label, value }) =>
       <Text fontSize="11px" color="gray.500" textTransform="uppercase" letterSpacing="0.04em">
         {label}
       </Text>
-      <Text fontSize="sm" fontWeight="600" color="gray.800">
+      <Text fontSize="sm" fontWeight="600" color="var(--chakra-colors-tx-gray-800)">
         {value}
       </Text>
     </Box>
@@ -106,11 +107,11 @@ const TAB_AREA_SX = {
     border: "1px solid",
     borderColor: "gray.100",
     borderRadius: "12px",
-    bg: "white",
+    bg: "var(--chakra-colors-surface-card)",
   },
   ".chakra-table thead th": {
     bg: "gray.50",
-    color: "gray.600",
+    color: "var(--chakra-colors-tx-gray-600)",
     fontSize: "11px",
     letterSpacing: "0.04em",
     py: 3,
@@ -142,24 +143,19 @@ const Field = ({ label, children }) => (
   </Box>
 );
 
-const Pager = ({ page, totalPages, onChange }) =>
-  totalPages > 1 ? (
-    <HStack justify="flex-end" mt={3} spacing={3}>
-      <Button size="sm" variant="outline" isDisabled={page <= 1} onClick={() => onChange(page - 1)}>
-        Previous
-      </Button>
-      <Text fontSize="sm">
-        Page {page} of {totalPages}
-      </Text>
-      <Button
-        size="sm"
-        variant="outline"
-        isDisabled={page >= totalPages}
-        onClick={() => onChange(page + 1)}
-      >
-        Next
-      </Button>
-    </HStack>
+// CHANGED (Dec 2026): the shared pagination (Items per page 10 / 20 / 50 / 100)
+const Pager = ({ page, totalPages, onChange, total = 0, limit = 20, onLimit }) =>
+  total > 0 ? (
+    <Box mt={3}>
+      <Pagination
+        page={page}
+        limit={limit}
+        totalItems={total}
+        totalPages={Math.max(totalPages || 1, 1)}
+        onPageChange={(p) => { if (p >= 1 && p <= Math.max(totalPages || 1, 1)) onChange(p); }}
+        onLimitChange={(n) => (onLimit ? onLimit(n) : null)}
+      />
+    </Box>
   ) : null;
 
 const PartiesTable = ({ parties, showVisited = false }) => {
@@ -302,7 +298,7 @@ const BeatsTab = ({ userId, load }) => {
           <ModalCloseButton />
           <ModalBody pb={6}>
             {selected && selected.is_area_based ? (
-              <Text fontSize="sm" color="gray.600" mb={3}>
+              <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)" mb={3}>
                 Tehsils: {areaSummary(selected.areas)}
               </Text>
             ) : null}
@@ -340,7 +336,7 @@ const DateTab = ({ userId, load }) => {
             type="date"
             size="sm"
             maxW="220px"
-            bg="white"
+            bg="surface.card"
             value={date}
             onChange={(e) => setDate(e.target.value)}
           />
@@ -377,7 +373,7 @@ const DateTab = ({ userId, load }) => {
             <Info label="Remark" value={plan.remark} />
             <Info label="Manager remark" value={plan.manager_remark} />
           </SimpleGrid>
-          <Text fontWeight="700" fontSize="sm" color="gray.700" mb={2}>Parties</Text>
+          <Text fontWeight="700" fontSize="sm" color="var(--chakra-colors-tx-gray-700)" mb={2}>Parties</Text>
           <PartiesTable parties={plan.parties} showVisited />
         </>
       )}
@@ -389,6 +385,7 @@ const DateTab = ({ userId, load }) => {
 const PlansTab = ({ userId, load }) => {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20); // NEW (Dec 2026): Items per page
   const [data, setData] = useState(null);
   const [detail, setDetail] = useState(null);
 
@@ -398,9 +395,9 @@ const PlansTab = ({ userId, load }) => {
       user_id: userId,
       status: status || undefined,
       page,
-      limit: 20,
+      limit,
     }).then((d) => setData(d || { items: [], totalPages: 1 }));
-  }, [userId, status, page, load]);
+  }, [userId, status, page, limit, load]);
 
   const openPlan = async (id) => {
     const d = await load(`${API_ENDPOINTS.beat_plans}/${id}`);
@@ -414,7 +411,7 @@ const PlansTab = ({ userId, load }) => {
           <Select
             size="sm"
             maxW="220px"
-            bg="white"
+            bg="surface.card"
             value={status}
             onChange={(e) => {
               setPage(1);
@@ -475,7 +472,7 @@ const PlansTab = ({ userId, load }) => {
               </Tbody>
             </Table>
           </TableContainer>
-          <Pager page={page} totalPages={data.totalPages} onChange={setPage} />
+          <Pager page={page} totalPages={data.totalPages} onChange={setPage} total={data.total || 0} limit={limit} onLimit={(n) => { setLimit(n); setPage(1); }} />
         </>
       )}
 
@@ -545,6 +542,7 @@ const PlansTab = ({ userId, load }) => {
 // ------------------------------------------------------------------ changes
 const ChangesTab = ({ userId, load }) => {
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20); // NEW (Dec 2026): Items per page
   const [data, setData] = useState(null);
   const [selected, setSelected] = useState(null);
 
@@ -553,9 +551,9 @@ const ChangesTab = ({ userId, load }) => {
     load(API_ENDPOINTS.beat_change_history, {
       user_id: userId,
       page,
-      limit: 20,
+      limit,
     }).then((d) => setData(d || { items: [], totalPages: 1 }));
-  }, [userId, page, load]);
+  }, [userId, page, limit, load]);
 
   if (!data) return <Loading />;
   if (!data.items.length) return <Empty text="No beat change requests." />;
@@ -598,7 +596,7 @@ const ChangesTab = ({ userId, load }) => {
           </Tbody>
         </Table>
       </TableContainer>
-      <Pager page={page} totalPages={data.totalPages} onChange={setPage} />
+      <Pager page={page} totalPages={data.totalPages} onChange={setPage} total={data.total || 0} limit={limit} onLimit={(n) => { setLimit(n); setPage(1); }} />
 
       <Modal isOpen={!!selected} onClose={() => setSelected(null)} size="2xl" scrollBehavior="inside">
         <ModalOverlay />
@@ -737,7 +735,7 @@ const BeatPage = () => {
       {/* header */}
       <Flex justify="space-between" align={{ base: "flex-start", md: "center" }} direction={{ base: "column", md: "row" }} gap={3} mb={5}>
         <Box>
-          <Text fontSize="xl" fontWeight="700" color="gray.800">Beat Plan</Text>
+          <Text fontSize="xl" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">Beat Plan</Text>
           <Text fontSize="sm" color="gray.500">Beats, weekly plans, approvals and visit history of your team</Text>
         </Box>
         <HStack spacing={2}>
@@ -747,10 +745,10 @@ const BeatPage = () => {
       </Flex>
 
       <Tabs isLazy variant="soft-rounded" colorScheme="teal" size="sm" index={tabIndex} onChange={setTabIndex}>
-        <Box bg="white" border="1px solid" borderColor="gray.100" borderRadius="14px" p={2} mb={4} overflowX="auto" boxShadow="sm">
+        <Box bg="surface.card" border="1px solid" borderColor="gray.100" borderRadius="14px" p={2} mb={4} overflowX="auto" boxShadow="sm">
           <TabList flexWrap={{ base: "nowrap", lg: "wrap" }} gap={1}>
             {TABS.map((t) => (
-              <Tab key={t.label} data-testid={t.testid} whiteSpace="nowrap" fontWeight="600" color="gray.600" _selected={{ bg: "teal.500", color: "white" }}>
+              <Tab key={t.label} data-testid={t.testid} whiteSpace="nowrap" fontWeight="600" color="var(--chakra-colors-tx-gray-600)" _selected={{ bg: "teal.500", color: "white" }}>
                 {t.label}
               </Tab>
             ))}
@@ -759,7 +757,7 @@ const BeatPage = () => {
 
         {/* employee selector: only on the tabs that show one employee */}
         {tab.employee && (
-          <Flex bg="white" border="1px solid" borderColor="gray.100" borderRadius="14px" boxShadow="sm" p={4} mb={4}
+          <Flex bg="surface.card" border="1px solid" borderColor="gray.100" borderRadius="14px" boxShadow="sm" p={4} mb={4}
             gap={4} align={{ base: "stretch", md: "flex-end" }} direction={{ base: "column", md: "row" }} wrap="wrap">
             <Field label="Search employee">
               <InputGroup size="sm" maxW={{ base: "100%", md: "220px" }}>
@@ -796,16 +794,16 @@ const BeatPage = () => {
             )} */}
             {/* {selectedEmp && tabUserId === userId && (
               <HStack ml={{ md: "auto" }} spacing={2} pb={1}>
-                <Text fontSize="sm" fontWeight="600" color="gray.700">{selectedEmp.name}</Text>
+                <Text fontSize="sm" fontWeight="600" color="var(--chakra-colors-tx-gray-700)">{selectedEmp.name}</Text>
                 <Badge colorScheme={isActive(selectedEmp) ? "green" : "gray"}>{isActive(selectedEmp) ? "Active" : "Inactive"}</Badge>
               </HStack>
             )} */}
           </Flex>
         )}
 
-        <Box bg="white" border="1px solid" borderColor="gray.100" borderRadius="14px" boxShadow="sm" px={{ base: 3, md: 5 }} py={4} sx={TAB_AREA_SX}>
+        <Box bg="surface.card" border="1px solid" borderColor="gray.100" borderRadius="14px" boxShadow="sm" px={{ base: 3, md: 5 }} py={4} sx={TAB_AREA_SX}>
           <Box mb={4} pb={3} borderBottom="1px solid" borderColor="gray.100">
-            <Text fontWeight="700" color="gray.800">{tab.label}</Text>
+            <Text fontWeight="700" color="var(--chakra-colors-tx-gray-800)">{tab.label}</Text>
             <Text fontSize="xs" color="gray.500">{tab.hint}</Text>
           </Box>
           <TabPanels>

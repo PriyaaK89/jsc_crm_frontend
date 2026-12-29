@@ -163,7 +163,7 @@ const LeaveRequests = () => {
   };
 
   return (
-    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
+    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
       <Breadcrumb color="#8B8D97" mb={1}>
         <BreadcrumbItem>
           <BreadcrumbLink as={Link} to="/dashboard"><GoHomeFill color="#5570F1" /></BreadcrumbLink>
@@ -172,7 +172,7 @@ const LeaveRequests = () => {
           <BreadcrumbLink isCurrentPage color="#8B8D97" fontSize="13px">Leave Requests</BreadcrumbLink>
         </BreadcrumbItem>
       </Breadcrumb>
-      <Heading size="md" color="#1A202C" mb={4}>Leave Requests</Heading>
+      <Heading size="md" color="var(--chakra-colors-dktx-h1a202c)" mb={4}>Leave Requests</Heading>
 
       <HStack spacing={2} mb={4} flexWrap="wrap">
         {STATUSES.map((s) => (
@@ -207,9 +207,9 @@ const LeaveRequests = () => {
       {loading ? (
         <Flex justify="center" py={10}><Spinner /></Flex>
       ) : (
-        <TableContainer border="1px solid #E2E8F0" borderRadius="14px">
+        <TableContainer border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="14px">
           <Table size="sm">
-            <Thead bg="#F8FAFC">
+            <Thead bg="dkbg.hf8fafc">
               <Tr>
                 <Th>S.No</Th><Th>Employee</Th><Th>Leave Dates</Th><Th isNumeric>Days</Th><Th>Reason</Th>
                 <Th>Applied On</Th><Th>Status</Th><Th>Decided By</Th><Th>Action</Th>
@@ -278,9 +278,9 @@ const LeaveRequests = () => {
 
                 <Text fontWeight="600">Days</Text>
                 {(selected.days || []).map((d) => (
-                  <Flex key={d.leave_date} justify="space-between" border="1px solid #eee" borderRadius="md" p={2} gap={2}>
+                  <Flex key={d.leave_date} justify="space-between" border="1px solid var(--chakra-colors-dkbd-heeeeee)" borderRadius="md" p={2} gap={2}>
                     <Text>{fmt(d.leave_date)}</Text>
-                    <Text fontSize="12px" color="gray.600" flex="1" textAlign="right">
+                    <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" flex="1" textAlign="right">
                       {d.skip_reason || ACTION_TEXT[d.attendance_action] || ""}
                     </Text>
                     <Badge colorScheme={DAY_COLOR[d.day_status] || "gray"}>{d.day_status}</Badge>
@@ -289,7 +289,7 @@ const LeaveRequests = () => {
 
                 {selected.status === "PENDING" && canApprove && (
                   <>
-                    <Text fontSize="12px" color="gray.600">
+                    <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">
                       Approving records leave in attendance for each day (an absent day becomes leave). Days the employee
                       worked, Sundays, holidays and days in a locked salary month are skipped.
                     </Text>
@@ -346,7 +346,7 @@ const LeaveRequests = () => {
                 {remarks.trim() ? (
                   <Text><b>{confirmAction === "reject" ? "Rejection reason" : "Remarks"}:</b> {remarks.trim()}</Text>
                 ) : null}
-                <Text fontSize="12px" color="gray.600">
+                <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">
                   {confirmAction === "approve"
                     ? "Leave will be recorded in attendance for each eligible day."
                     : "The employee will be told that the leave was rejected, with this reason."}
@@ -413,7 +413,7 @@ const LeaveRequestsPage = () => {
         </Tabs>
       )}
       {holidayTab ? (
-        <Box bg="white" mt={{ base: 2, md: 4 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
+        <Box bg="surface.card" mt={{ base: 2, md: 4 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
           <Breadcrumb color="#8B8D97" mb={1}>
             <BreadcrumbItem>
               <BreadcrumbLink as={Link} to="/dashboard"><GoHomeFill color="#5570F1" /></BreadcrumbLink>
@@ -422,7 +422,7 @@ const LeaveRequestsPage = () => {
               <BreadcrumbLink isCurrentPage color="#8B8D97" fontSize="13px">Holiday Attendance</BreadcrumbLink>
             </BreadcrumbItem>
           </Breadcrumb>
-          <Heading size="md" color="#1A202C" mb={2}>Holiday Attendance Requests</Heading>
+          <Heading size="md" color="var(--chakra-colors-dktx-h1a202c)" mb={2}>Holiday Attendance Requests</Heading>
           <HolidayAttendanceRequests />
         </Box>
       ) : (

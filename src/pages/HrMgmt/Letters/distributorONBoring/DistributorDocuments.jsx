@@ -116,9 +116,9 @@ function DistributorDocuments({ onChange, formData, onSendData }) {
   }, [docs]);
 
   return (
-    <Box border="1px solid #b6c0c9" mt={5} borderRadius="lg">
+    <Box border="1px solid var(--chakra-colors-dkbd-hb6c0c9)" mt={5} borderRadius="lg">
 
-      <HStack bg="#e9f2ff" borderBottom="1px solid #d9e5f8" borderTopRadius="lg" pl={6}>
+      <HStack bg="dkbg.he9f2ff" borderBottom="1px solid var(--chakra-colors-dkbd-hd9e5f8)" borderTopRadius="lg" pl={6}>
         <Breadcrumb py={3}>
           <BreadcrumbItem>
             <BreadcrumbLink>UPLOAD DOCUMENTS :</BreadcrumbLink>

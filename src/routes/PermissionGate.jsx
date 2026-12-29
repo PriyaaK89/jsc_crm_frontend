@@ -26,10 +26,10 @@ const PermissionGate = ({ children }) => {
   const required = getRoutePermissions(pathname);
   if (required === null || !can(required)) {
     return (
-      <Center minH="100vh" bg="#f2f1f1" px={5}>
+      <Center minH="100vh" bg="dkbg.hf2f1f1" px={5}>
         <VStack spacing={3} textAlign="center">
           <Text fontSize="xl" fontWeight="700">Access denied</Text>
-          <Text color="gray.600">You do not have permission to open this page.</Text>
+          <Text color="var(--chakra-colors-tx-gray-600)">You do not have permission to open this page.</Text>
           <Button colorScheme="blue" onClick={() => navigate("/dashboard")}>
             Go to Dashboard
           </Button>

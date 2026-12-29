@@ -38,6 +38,7 @@ import { BsPass } from "react-icons/bs";
 import logo from "../../assets/images/jamidaralogo_adminpannel.jpeg";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
+import ColorModeToggle from "../common/ColorModeToggle"; // NEW (Dec 2026): Light / Dark theme
 
 const MobileTopbar = () => {
 
@@ -83,23 +84,23 @@ const MobileTopbar = () => {
     justifyContent: "flex-start",
     borderRadius: "10px",
     fontWeight: "700",
-    color: "#333",
+    color: "var(--chakra-colors-dktx-h333333)",
     w: "100%",
     minH: "36px",
     whiteSpace: "normal",
     textAlign: "left",
     px: 3,
     _hover: {
-      bg: "#d5d9da",
-      color: "black",
+      bg: "var(--chakra-colors-dkbg-hd5d9da)",
+      color: "var(--chakra-colors-tx-black)",
     },
   };
 
   const activeLinkStyle = ({ isActive }) =>
     isActive
       ? {
-        backgroundColor: "#d5e4e6",
-        color: "black",
+        backgroundColor: "var(--chakra-colors-dkbg-hd5e4e6)",
+        color: "var(--chakra-colors-tx-black)",
       }
       : undefined;
 
@@ -356,7 +357,7 @@ const MobileTopbar = () => {
       <Flex
         w="100%"
         h="70px"
-        bg="white"
+        bg="surface.card"
         align="center"
         px={4}
         boxShadow="sm"
@@ -379,6 +380,9 @@ const MobileTopbar = () => {
 
         <Spacer />
 
+        {/* NEW (Dec 2026): Light / Dark theme */}
+        <ColorModeToggle size="sm" mr={2} />
+
         <Popover placement="bottom-end">
           <PopoverTrigger>
             <Avatar
@@ -390,7 +394,7 @@ const MobileTopbar = () => {
 
           <Portal>
             <PopoverContent w="170px" boxShadow="lg">
-              <PopoverArrow bg="white" borderColor="gray.300" />
+              <PopoverArrow bg="surface.card" borderColor="bd.gray.300" />
 
               <PopoverBody p={2}>
                 <Text
@@ -428,9 +432,9 @@ const MobileTopbar = () => {
                   justifyContent="center"
                   onClick={logout}
                   _hover={{
-                    bgColor: "#f4bfbf",
+                    bgColor: "var(--chakra-colors-dkbg-hf4bfbf)",
                     border: "1px solid #e48f8f",
-                    color: "#971345",
+                    color: "var(--chakra-colors-dktx-h971345)",
                   }}
                 >
                   Logout
@@ -461,7 +465,7 @@ const MobileTopbar = () => {
             align="center"
             justify="space-between"
             px={3} py={1}
-            borderBottom="1px solid #eee"
+            borderBottom="1px solid var(--chakra-colors-dkbd-heeeeee)"
             flexShrink={0}
           >
             <Image
@@ -530,7 +534,7 @@ const MobileTopbar = () => {
                       }
                       onClick={() => toggleMenu(menu.key)}
                       {...sidebarButtonStyle} fontSize="13px" fontWeight="700 !important"
-                      bg={parentActive ? "#d7d8db" : "transparent"}
+                      bg={parentActive ? "var(--chakra-colors-dkbg-hd7d8db)" : "transparent"}
                     >
                       {menu.label}
                     </Button>
@@ -581,9 +585,9 @@ const MobileTopbar = () => {
                 justifyContent="center"
                 onClick={logout}
                 _hover={{
-                  bgColor: "#f4bfbf",
+                  bgColor: "var(--chakra-colors-dkbg-hf4bfbf)",
                   border: "1px solid #e48f8f",
-                  color: "#971345",
+                  color: "var(--chakra-colors-dktx-h971345)",
                 }}
               >
                 Logout

@@ -81,10 +81,10 @@ const numVal = (v) => (v === null || v === undefined ? "" : String(v));
 // ─── Shared: SectionCard ─────────────────────────────────────────────────────
 function SectionCard({ icon, title, children }) {
     return (
-        <Box bg="#fbfbfb" borderRadius="xl" border="1px solid" borderColor="gray.200" p={5} mb={4} boxShadow="sm">
+        <Box bg="dkbg.hfbfbfb" borderRadius="xl" border="1px solid" borderColor="gray.200" p={5} mb={4} boxShadow="sm">
             <HStack mb={4} spacing={2}>
                 <Text fontSize="lg">{icon}</Text>
-                <Text fontWeight="600" fontSize="md" color="gray.800">{title}</Text>
+                <Text fontWeight="600" fontSize="md" color="var(--chakra-colors-tx-gray-800)">{title}</Text>
             </HStack>
             {children}
         </Box>
@@ -96,7 +96,7 @@ function Toggle({ id, checked, onChange, label, desc }) {
     return (
         <FormControl display="flex" alignItems="center" justifyContent="space-between" py={3} px={4} bg="gray.50" borderRadius="lg" border="1px solid" borderColor="gray.200">
             <Box>
-                <FormLabel htmlFor={id} mb={0} fontWeight="500" fontSize="sm" color="gray.700" cursor="pointer">{label}</FormLabel>
+                <FormLabel htmlFor={id} mb={0} fontWeight="500" fontSize="sm" color="var(--chakra-colors-tx-gray-700)" cursor="pointer">{label}</FormLabel>
                 {desc && <Text fontSize="xs" color="gray.500" mt={0.5}>{desc}</Text>}
             </Box>
             <Switch id={id} isChecked={!!checked} onChange={(e) => onChange(e.target.checked ? 1 : 0)} colorScheme="blue" size="md" />
@@ -108,7 +108,7 @@ function Toggle({ id, checked, onChange, label, desc }) {
 function Field({ label, required, error, children }) {
     return (
         <FormControl isInvalid={!!error} isRequired={required}>
-            <FormLabel fontSize="sm" fontWeight="500" color="gray.700" mb={1}>{label}</FormLabel>
+            <FormLabel fontSize="sm" fontWeight="500" color="var(--chakra-colors-tx-gray-700)" mb={1}>{label}</FormLabel>
             {children}
             {error && <FormErrorMessage fontSize="xs">{error}</FormErrorMessage>}
         </FormControl>
@@ -308,9 +308,9 @@ function BankTab({ bank, onChange }) {
 function InterestTab({ slabs, onChange, interestEnabled }) {
     if (!interestEnabled) {
         return (
-            <Center bg="white" borderRadius="xl" border="1px solid" borderColor="gray.200" py={16} px={8} boxShadow="sm" flexDirection="column" gap={3}>
+            <Center bg="surface.card" borderRadius="xl" border="1px solid" borderColor="gray.200" py={16} px={8} boxShadow="sm" flexDirection="column" gap={3}>
                 <Text fontSize="4xl">📊</Text>
-                <Text fontWeight="600" fontSize="lg" color="gray.700">Interest Calculation Disabled</Text>
+                <Text fontWeight="600" fontSize="lg" color="var(--chakra-colors-tx-gray-700)">Interest Calculation Disabled</Text>
                 <Text fontSize="sm" color="gray.500" textAlign="center" maxW="sm">
                     Enable "Activate Interest Calculation" in the Basic Info tab to configure interest slabs.
                 </Text>
@@ -324,9 +324,9 @@ function InterestTab({ slabs, onChange, interestEnabled }) {
                 const fields = SLAB_FIELDS[slab.slab_type] || SLAB_FIELDS.debit;
 
                 return (
-                    <Box key={slab.slab_type} border="1px solid" borderColor="blue.100" borderRadius="xl" p={5} mb={4} bg="#f7f7f7">
+                    <Box key={slab.slab_type} border="1px solid" borderColor="blue.100" borderRadius="xl" p={5} mb={4} bg="dkbg.hf7f7f7">
                         <Flex justify="space-between" align="center" mb={4}>
-                            <Text fontWeight="600" fontSize="md" color="blue.700">
+                            <Text fontWeight="600" fontSize="md" color="var(--chakra-colors-tx-blue-700)">
                                 {SLAB_LABELS[slab.slab_type]}
                             </Text>
                             <Badge colorScheme="blue" px={2} py={0.5} borderRadius="full" fontSize="xs">
@@ -336,31 +336,31 @@ function InterestTab({ slabs, onChange, interestEnabled }) {
 
                         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4} mb={4}>
                             <Field label="Rate (%)">
-                                <Input type="number" step="0.01" value={numVal(slab.rate)} onChange={(e) => onChange(idx, "rate", e.target.value)} size="sm" borderRadius="lg" bg="white" />
+                                <Input type="number" step="0.01" value={numVal(slab.rate)} onChange={(e) => onChange(idx, "rate", e.target.value)} size="sm" borderRadius="lg" bg="surface.card" />
                             </Field>
                             <Field label="Rate Per">
-                                <Select value={val(slab.rate_per)} onChange={(e) => onChange(idx, "rate_per", e.target.value)} size="sm" borderRadius="lg" bg="white">
+                                <Select value={val(slab.rate_per)} onChange={(e) => onChange(idx, "rate_per", e.target.value)} size="sm" borderRadius="lg" bg="surface.card">
                                     <option value="">Select Any One</option>
                                     <option value="Calendar Month">Calendar Month</option>
                                     <option value="Calendar Year">Calendar Year</option>
                                 </Select>
                             </Field>
                             <Field label="Rate On">
-                                <Select value={val(slab.rate_on)} onChange={(e) => onChange(idx, "rate_on", e.target.value)} size="sm" borderRadius="lg" bg="white">
+                                <Select value={val(slab.rate_on)} onChange={(e) => onChange(idx, "rate_on", e.target.value)} size="sm" borderRadius="lg" bg="surface.card">
                                     <option value="">Select Any One</option>
                                     <option value="Credit Balances Only">Credit Balances Only</option>
                                     <option value="Debit Balances Only">Debit Balances Only</option>
                                 </Select>
                             </Field>
                             <Field label="Interest Based On">
-                                <Select value={val(slab.interest_based_on)} onChange={(e) => onChange(idx, "interest_based_on", e.target.value)} size="sm" borderRadius="lg" bg="white">
+                                <Select value={val(slab.interest_based_on)} onChange={(e) => onChange(idx, "interest_based_on", e.target.value)} size="sm" borderRadius="lg" bg="surface.card">
                                     <option value="">Select Any One</option>
                                     <option value="Bank/Reco date">Bank/Reco date</option>
                                     <option value="Voucher date">Voucher date</option>
                                 </Select>
                             </Field>
                             <Field label="Applicability">
-                                <Select value={val(slab.applicability, "Always")} onChange={(e) => onChange(idx, "applicability", e.target.value)} size="sm" borderRadius="lg" bg="white">
+                                <Select value={val(slab.applicability, "Always")} onChange={(e) => onChange(idx, "applicability", e.target.value)} size="sm" borderRadius="lg" bg="surface.card">
                                     <option value="Always">Always</option>
                                     <option value="Past Due Date">Past Due Date</option>
                                 </Select>
@@ -368,19 +368,19 @@ function InterestTab({ slabs, onChange, interestEnabled }) {
 
                             {fields.showDays && (
                                 <Field label="By (days)">
-                                    <Input type="number" value={numVal(slab.applicability_days)} onChange={(e) => onChange(idx, "applicability_days", e.target.value)} size="sm" borderRadius="lg" bg="white" />
+                                    <Input type="number" value={numVal(slab.applicability_days)} onChange={(e) => onChange(idx, "applicability_days", e.target.value)} size="sm" borderRadius="lg" bg="surface.card" />
                                 </Field>
                             )}
 
                             {fields.showGrace && (
                                 <Field label="Grace Period (days)">
-                                    <Input type="number" value={numVal(slab.grace_period)} onChange={(e) => onChange(idx, "grace_period", e.target.value)} size="sm" borderRadius="lg" bg="white" />
+                                    <Input type="number" value={numVal(slab.grace_period)} onChange={(e) => onChange(idx, "grace_period", e.target.value)} size="sm" borderRadius="lg" bg="surface.card" />
                                 </Field>
                             )}
 
                             {fields.showSecurityAmount && (
                                 <Field label="Security Amount">
-                                    <Input type="number" value={numVal(slab.security_amount)} onChange={(e) => onChange(idx, "security_amount", e.target.value)} size="sm" borderRadius="lg" bg={slab.security_enabled ? "white" : "gray.100"} isDisabled={!slab.security_enabled} />
+                                    <Input type="number" value={numVal(slab.security_amount)} onChange={(e) => onChange(idx, "security_amount", e.target.value)} size="sm" borderRadius="lg" bg={slab.security_enabled ? "var(--chakra-colors-surface-card)" : "gray.100"} isDisabled={!slab.security_enabled} />
                                 </Field>
                             )}
                         </SimpleGrid>
@@ -530,7 +530,7 @@ function CrmTab({ crm, onChange, geo = EMPTY_GEO, geoLists = {}, onGeoChange = (
                             {tehsils.map((t) => <option key={t.id} value={t.id}>{t.tehsil_name}</option>)}
                         </Select>
                         {needsTehsil && !geo.tehsil_id && (
-                            <Text fontSize="xs" color="orange.600" mt={1} data-testid="geo-tehsil-hint">
+                            <Text fontSize="xs" color="var(--chakra-colors-tx-orange-600)" mt={1} data-testid="geo-tehsil-hint">
                                 Select the tehsil so this customer is found on area beats and in territories.
                             </Text>
                         )}
@@ -637,7 +637,7 @@ function StatusDocumentsTab({ ledgerId, ledgerName, meta, onStatusChanged, onLin
                 <HStack spacing={3} flexWrap="wrap">
                     <LedgerStatusBadge status={meta.ledger_status} />
                     {meta.ledger_status_remarks && meta.ledger_status !== "ACTIVE" && (
-                        <Text fontSize="13px" color="gray.600">Reason: {meta.ledger_status_remarks}</Text>
+                        <Text fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Reason: {meta.ledger_status_remarks}</Text>
                     )}
                     {meta.can_change_status && (
                         <Button size="sm" variant="outline" colorScheme="blue" onClick={() => setStatusOpen(true)}>Change status</Button>
@@ -1189,7 +1189,7 @@ const handleCrmChange = async (key, value) => {
 
 
     return (
-        <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
+        <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
             <Flex justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={4} mb={3}>
                 <Box>
                     <Breadcrumb color="#8B8D97" mb={1}>
@@ -1203,7 +1203,7 @@ const handleCrmChange = async (key, value) => {
                             <BreadcrumbLink isCurrentPage color="#8B8D97" fontSize="13px"> Edit Ledger </BreadcrumbLink>
                         </BreadcrumbItem>
                     </Breadcrumb>
-                    <Heading size="md" mt="16px" color="#1A202C"> Edit Ledger</Heading>
+                    <Heading size="md" mt="16px" color="var(--chakra-colors-dktx-h1a202c)"> Edit Ledger</Heading>
                 </Box>
             </Flex>
 
@@ -1215,7 +1215,7 @@ const handleCrmChange = async (key, value) => {
             ) : (
                 <Box  px={{ base: 2, md: 3 }} py={3}>
                     <Tabs index={tabIndex} onChange={(i) => setActiveTab(visibleTabs[i].id)} variant="enclosed" colorScheme="blue" isLazy>
-                        <TabList bg="white" borderRadius="xl" border="1px solid" borderColor="gray.200" p={1} mb={5} boxShadow="sm" overflowX="auto" gap={2}>
+                        <TabList bg="surface.card" borderRadius="xl" border="1px solid" borderColor="gray.200" p={1} mb={5} boxShadow="sm" overflowX="auto" gap={2}>
                             {visibleTabs.map((tab) => (
                                 <Tab key={tab.id} borderRadius="lg" fontSize="sm" fontWeight="500" _selected={{ bg: "blue.500", color: "white", fontWeight: "600" }} _hover={{ bg: "gray.100" }} px={4} py={2}>
                                     <HStack spacing={1.5}>

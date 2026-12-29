@@ -1,4 +1,4 @@
-import { Box, Button, HStack, Image, Modal, ModalBody, ModalContent, ModalOverlay, Text, VStack, Divider, Flex, CloseButton, useToast } from "@chakra-ui/react";
+import { Box, Button, HStack, Image, Modal, ModalBody, ModalContent, ModalOverlay, Text, VStack, Divider, Flex, CloseButton, useToast, LightMode } from "@chakra-ui/react";
 import React, { useState } from "react";
 import top_ele1 from "../../../assets/images/pdf_logo__1.png";
 import bottom_ele1 from "../../../assets/images/pdf_logo__2.png";
@@ -194,9 +194,9 @@ const EmpJoiningLetterPreview = ({ isOpen, onClose, employee, formData }) => {
 
   return (
     <>
-      <Modal isOpen={isOpen} onClose={onClose} size="5xl">
+      <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose} size="5xl">
         <ModalOverlay />
-        <ModalContent maxW="794px">
+        <ModalContent data-theme="light" maxW="794px">
           <ModalBody p="0">
             <Flex justifyContent="flex-end" m={2}><CloseButton bg="#d3d2d2" p={5} onClick={handleClose} /></Flex>
             <Box id="joining-letter-preview" fontFamily="serif" borderTop="1px" borderColor="gray.300">
@@ -515,7 +515,7 @@ const EmpJoiningLetterPreview = ({ isOpen, onClose, employee, formData }) => {
             </Flex>
           </ModalBody>
         </ModalContent>
-      </Modal>
+      </Modal></LightMode>
     </>
   );
 };

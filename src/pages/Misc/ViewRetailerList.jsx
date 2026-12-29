@@ -105,14 +105,14 @@ const ViewRetailerList = () => {
                             placeholder="Search retailer..."
                             value={search}
                             onChange={handleSearch}
-                            bg="white" />
+                            bg="surface.card" />
                     </InputGroup>
                 </HStack>
             </Flex>
 
             {/* TABLE */}
 
-            <Box bg="white" borderRadius="12px" overflowX="auto" boxShadow="sm" border="1px solid #E2E8F0" >
+            <Box bg="surface.card" borderRadius="12px" overflowX="auto" boxShadow="sm" border="1px solid var(--chakra-colors-dkbd-he2e8f0)" >
                 {
                     loading ? (
                         <Flex justify="center" align="center" p={10}>
@@ -148,7 +148,7 @@ const ViewRetailerList = () => {
                                                             icon={<FiEdit2 />}
                                                             size="sm"
                                                             variant="ghost"
-                                                            color="blue.600"
+                                                            color="var(--chakra-colors-tx-blue-600)"
                                                             _hover={{ bg: "blue.50" }}
                                                             aria-label="Edit"
                                                             onClick={() =>

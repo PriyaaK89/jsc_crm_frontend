@@ -116,7 +116,7 @@ const EmpSalaryReport = () => {
 
   const labelStyles = {
     fontSize: "14px",
-    color: "#494949",
+    color: "var(--chakra-colors-dktx-h494949)",
     fontWeight: "500",
   };
 
@@ -270,7 +270,7 @@ const totalDailyAllowanceWithoutDoc = dailySalry.reduce((total, emp) => {
   };
 
   return (
-    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
+    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
       <HStack justifyContent="space-between" flexWrap="wrap">
         <Breadcrumb color="#8B8D97" padding="10px 0px 1rem 0px">
           <BreadcrumbItem>
@@ -353,13 +353,13 @@ const totalDailyAllowanceWithoutDoc = dailySalry.reduce((total, emp) => {
                   </AsyncButton>
                 </Box>
 
-                <Box borderWidth="1px" borderColor="gray.300" borderRadius="lg"
+                <Box borderWidth="1px" borderColor="bd.gray.300" borderRadius="lg"
                   mt={5} maxW="100%" overflowX="auto">
 
                   <TableContainer overflowX="auto" whiteSpace="nowrap" sx={{
                     "&::-webkit-scrollbar": { width: "8px", height: '8px' },
                     "&::-webkit-scrollbar-thumb": { width: "8px", backgroundColor: "#7A7A7A", borderRadius: "4px", },
-                    "&::-webkit-scrollbar-track": { background: "#E8E8E8", borderRadius: "4px", },
+                    "&::-webkit-scrollbar-track": { background: "var(--chakra-colors-dkbg-he8e8e8)", borderRadius: "4px", },
                   }}>
 
                     <Table
@@ -385,7 +385,7 @@ const totalDailyAllowanceWithoutDoc = dailySalry.reduce((total, emp) => {
                             "Net Salary",
                             "Created At"
                           ].map((header, index) => (
-                            <Th key={index} p={5} color='#2C2D33'  >
+                            <Th key={index} p={5} color='var(--chakra-colors-dktx-h2c2d33)'  >
                               <Flex align="center" gap="4px">
                                 <Text fontSize={{ base: "12px", md: "13px" }} fontWeight='500'>{header}</Text>
                                 <Img src={sort_icon} alt="sort" />

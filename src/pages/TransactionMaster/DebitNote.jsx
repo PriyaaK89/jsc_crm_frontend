@@ -53,22 +53,22 @@ const initialForm = {
 
 // ─── style tokens ─────────────────────────────────────────────────────────────
 const sectionStyle = {
-    bg: "white", border: "1px solid #d0d7de",
+    bg: "var(--chakra-colors-surface-card)", border: "1px solid var(--chakra-colors-dkbd-hd0d7de)",
     borderRadius: "6px", p: 0, mb: 3,
     boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
 };
-const labelStyle = { fontSize: "12px", color: "#494949", marginBottom: "3px" };
+const labelStyle = { fontSize: "12px", color: "var(--chakra-colors-dktx-h494949)", marginBottom: "3px" };
 const inputStyle = {
-    size: "sm", borderRadius: "6px", borderColor: "#c8d0d8",
-    bg: "white", fontSize: "12px", height: "40px",
+    size: "sm", borderRadius: "6px", borderColor: "var(--chakra-colors-dkbd-hc8d0d8)",
+    bg: "var(--chakra-colors-surface-card)", fontSize: "12px", height: "40px",
     _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" },
 };
-const readonlyInputStyle = { ...inputStyle, bg: "#f0f4f0", color: "#555" };
+const readonlyInputStyle = { ...inputStyle, bg: "var(--chakra-colors-dkbg-hf0f4f0)", color: "var(--chakra-colors-dktx-h555555)" };
 const thStyle = {
-    borderColor: "#c8d8cc", p: "6px 4px",
+    borderColor: "var(--chakra-colors-dkbd-hc8d8cc)", p: "6px 4px",
     fontWeight: "700", letterSpacing: "0.3px", whiteSpace: "nowrap",
 };
-const tdStyle = { p: "2px 3px", borderColor: "#e0e8e2", verticalAlign: "middle" };
+const tdStyle = { p: "2px 3px", borderColor: "var(--chakra-colors-dkbd-he0e8e2)", verticalAlign: "middle" };
 const sectionHeader = {
     justify: "space-between", align: "center",
     bg: "#4f9190", color: "white",
@@ -824,7 +824,7 @@ const GenerateDebitNote = () => {
                             { label: "Credit Limit", key: "credit_limit" },
                         ].map(({ label, key, extra }) => (
                             <Box key={key}>
-                                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>{label}</Text>
+                                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>{label}</Text>
                                 <Flex gap={1} align="center">
                                     <Input {...readonlyInputStyle} value={supplierInfo[key] || ""} readOnly />
                                     {extra && (
@@ -853,7 +853,7 @@ const GenerateDebitNote = () => {
                             { label: "Destination", name: "destination" },
                         ].map(({ label, name }) => (
                             <Box key={name}>
-                                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>{label}</Text>
+                                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>{label}</Text>
                                 <Input {...inputStyle} name={name} value={formData[name]} onChange={handleChange} />
                             </Box>
                         ))}
@@ -861,7 +861,7 @@ const GenerateDebitNote = () => {
                     <Grid templateColumns="1fr 1fr 1fr" gap={3} p={4}>
                         <VStack alignItems="baseline">
                            
-                            <Text fontSize="11px" fontWeight="600" color="#555" mb={0}> Bill-T No. </Text>
+                            <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={0}> Bill-T No. </Text>
 
                             <Input
                                 {...inputStyle}
@@ -872,7 +872,7 @@ const GenerateDebitNote = () => {
                            
                             <Box>
 
-                            <Text fontSize="11px" fontWeight="600" color="#555" mb={1}> Bill-T Image </Text>
+                            <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}> Bill-T Image </Text>
 
                             <Input
                                 ref={billTImageRef}
@@ -888,7 +888,7 @@ const GenerateDebitNote = () => {
 
                         <VStack alignItems="baseline">
                             
-                            <Text fontSize="11px" fontWeight="600" color="#555" mb={0}>
+                            <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={0}>
                                 Transport Freight
                             </Text>
 
@@ -902,7 +902,7 @@ const GenerateDebitNote = () => {
                             
                             <Box>
 
-                            <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>
+                            <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                                 Transport Freight Image
                             </Text>
 
@@ -917,7 +917,7 @@ const GenerateDebitNote = () => {
                         </VStack>
 
                            <Box>
-                            <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>
+                            <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>
                                 Vehicle No.
                             </Text>
 
@@ -974,8 +974,8 @@ const GenerateDebitNote = () => {
                             {formData.items.map((item, index) => (
                                 <Tr
                                     key={index}
-                                    bg={index % 2 === 0 ? "white" : "#f7faf8"}
-                                    _hover={{ bg: "#edf5ef" }}
+                                    bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}
+                                    _hover={{ bg: "var(--chakra-colors-dkbg-hedf5ef)" }}
                                 >
                                     {/* NEW (Package G): Stock Group of this row (not saved; filters the item list) */}
                                     <Td {...tdStyle}>
@@ -1024,7 +1024,7 @@ const GenerateDebitNote = () => {
                                             {...inputStyle} minW="80px"
                                             value={item.batch_no || ""}
                                             readOnly cursor="pointer"
-                                            bg={item.batch_no ? "#e8f5ec" : "#f0f4f0"}
+                                            bg={item.batch_no ? "var(--chakra-colors-dkbg-he8f5ec)" : "var(--chakra-colors-dkbg-hf0f4f0)"}
                                             placeholder="Click GoDown"
                                             onClick={() => {
                                                 if (item.stock_item_id && item.godown_id) {
@@ -1129,8 +1129,8 @@ const GenerateDebitNote = () => {
                                         <Input
                                             value={item.total_amount > 0 ? item.total_amount.toFixed(2) : "0.00"}
                                             readOnly
-                                            bg="#e8f5ec" textAlign="right"
-                                            fontWeight="600" color="#1e4a2e"
+                                            bg="dkbg.he8f5ec" textAlign="right"
+                                            fontWeight="600" color="var(--chakra-colors-dktx-h1e4a2e)"
                                             minW="80px" size="sm" borderRadius="6px"
                                         />
                                     </Td>
@@ -1155,8 +1155,8 @@ const GenerateDebitNote = () => {
                     {/* Subtotal / Tax bar */}
                     <Flex
                         mt={2} justify="flex-end" gap={4}
-                        bg="#e4ede6" p={2} borderRadius="4px"
-                        fontSize="12px" fontWeight="600" color="#2d5a3d"
+                        bg="dkbg.he4ede6" p={2} borderRadius="4px"
+                        fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h2d5a3d)"
                     >
                         <Text>Subtotal: Rs.{formData.subtotal.toFixed(2)}</Text>
                         <Text>|</Text>
@@ -1177,7 +1177,7 @@ const GenerateDebitNote = () => {
                                 value={formData.narration}
                                 onChange={handleChange}
                                 rows={6}
-                                borderColor="#c8d0d8" bg="white"
+                                borderColor="dkbd.hc8d0d8" bg="surface.card"
                                 _focus={{ borderColor: "#3d7a52" }}
                                 resize="vertical"
                             />
@@ -1186,28 +1186,28 @@ const GenerateDebitNote = () => {
                         {/* Tax Summary */}
                         <Box>
                             <Box {...sectionHeader}><Text fontWeight="500" fontSize="sm">Tax Summary</Text></Box>
-                            <Box bg="white" border="1px solid #d0d7de" borderRadius="6px" overflow="hidden">
+                            <Box bg="surface.card" border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden">
                                 {[
                                     {
                                         label: `IGST (${formData.items.find((i) => i.igst_percent > 0)?.igst_percent ?? 0}%)`,
-                                        value: formData.igst_total, color: "#555",
+                                        value: formData.igst_total, color: "var(--chakra-colors-dktx-h555555)",
                                     },
                                     {
                                         label: `CGST (${formData.items.find((i) => i.cgst_percent > 0)?.cgst_percent ?? 0}%)`,
-                                        value: formData.cgst_total, color: "#555",
+                                        value: formData.cgst_total, color: "var(--chakra-colors-dktx-h555555)",
                                     },
                                     {
                                         label: `SGST (${formData.items.find((i) => i.sgst_percent > 0)?.sgst_percent ?? 0}%)`,
-                                        value: formData.sgst_total, color: "#555",
+                                        value: formData.sgst_total, color: "var(--chakra-colors-dktx-h555555)",
                                     },
-                                    { label: "Subtotal", value: formData.subtotal, color: "#333", dividerBefore: true },
-                                    // { label: "Transport Freight", value: Number(formData.transport_freight || 0), color: "#333" },
+                                    { label: "Subtotal", value: formData.subtotal, color: "var(--chakra-colors-dktx-h333333)", dividerBefore: true },
+                                    // { label: "Transport Freight", value: Number(formData.transport_freight || 0), color: "var(--chakra-colors-dktx-h333333)" },
                                 ].map(({ label, value, color, dividerBefore }) => (
                                     <React.Fragment key={label}>
-                                        {dividerBefore && <Divider borderColor="#e0e8e2" />}
+                                        {dividerBefore && <Divider borderColor="dkbd.he0e8e2" />}
                                         <Flex
                                             justify="space-between" align="center"
-                                            px={3} py="6px" borderBottom="1px solid #f0f4f0"
+                                            px={3} py="6px" borderBottom="1px solid var(--chakra-colors-dkbd-hf0f4f0)"
                                         >
                                             <Text fontSize="12px" color={color} fontWeight="500">{label}</Text>
                                             <Text fontSize="12px" color={color} fontWeight="600">
@@ -1253,10 +1253,10 @@ const GenerateDebitNote = () => {
             {/* ── Godown / Batch Modal ── */}
             <Modal isOpen={isGodownOpen} onClose={closeGodown} size="4xl" isCentered>
                 <ModalOverlay bg="blackAlpha.500" backdropFilter="blur(2px)" />
-                <ModalContent borderRadius="8px" border="1px solid #c0cfc4" overflow="hidden">
+                <ModalContent borderRadius="8px" border="1px solid var(--chakra-colors-dkbd-hc0cfc4)" overflow="hidden">
                     <ModalHeader
-                        bg="#e4eced" borderBottom="2px solid #c0d4c8"
-                        fontSize="13px" fontWeight="700" color="#1e4a2e"
+                        bg="dkbg.he4eced" borderBottom="2px solid var(--chakra-colors-dkbd-hc0d4c8)"
+                        fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-h1e4a2e)"
                     >
                         <Flex align="center" gap={2}>
                             <Box w="10px" h="10px" bg="#31848f" borderRadius="50%" />
@@ -1265,8 +1265,8 @@ const GenerateDebitNote = () => {
                         <ModalCloseButton />
                     </ModalHeader>
 
-                    <ModalBody p={4} bg="#ffffff">
-                        <Box border="1px solid #E2E8F0" overflowX="auto" borderRadius="0px 0px 12px 12px">
+                    <ModalBody p={4} bg="surface.card">
+                        <Box border="1px solid var(--chakra-colors-dkbd-he2e8f0)" overflowX="auto" borderRadius="0px 0px 12px 12px">
                             <Table size="sm" mb={4} className="material_mfg">
                                 <Thead bg="gray.100">
                                     <Tr>
@@ -1278,7 +1278,7 @@ const GenerateDebitNote = () => {
                                         <Th {...thStyle} minW="110px">Remind Date</Th>
                                     </Tr>
                                 </Thead>
-                                <Tbody bg="white">
+                                <Tbody bg="surface.card">
                                     <Tr>
                                         {/* Batch dropdown */}
                                         <Td>
@@ -1375,11 +1375,11 @@ const GenerateDebitNote = () => {
                         {/* Existing batches table */}
                         {batchList.length > 0 && (
                             <Box mt={3}>
-                                <Text fontSize="11px" fontWeight="700" color="#3d7a52" mb={2}
+                                <Text fontSize="11px" fontWeight="700" color="var(--chakra-colors-dktx-h3d7a52)" mb={2}
                                     textTransform="uppercase" letterSpacing="0.5px">
                                     Existing Batches (click to select)
                                 </Text>
-                                <Box overflowX="auto" border="1px solid #d0d7de" borderRadius="4px">
+                                <Box overflowX="auto" border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="4px">
                                     <Table size="sm" variant="simple">
                                         <Thead>
                                             <Tr>
@@ -1391,11 +1391,11 @@ const GenerateDebitNote = () => {
                                         <Tbody>
                                             {batchList.map((b, bi) => (
                                                 <Tr key={bi}
-                                                    _hover={{ bg: "#e4ede6", cursor: "pointer" }}
+                                                    _hover={{ bg: "var(--chakra-colors-dkbg-he4ede6)", cursor: "pointer" }}
                                                     bg={ godownModal.batch_no === b.batch_no
-                                                    ? "#d4e8d8" : bi % 2 === 0 ? "white" : "#f7faf8" }
+                                                    ? "var(--chakra-colors-dkbg-hd4e8d8)" : bi % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)" }
                                                     onClick={() => handleBatchSelect(b.batch_no)}>
-                                                    <Td {...tdStyle} fontSize="11px" fontWeight="600" color="#2d5a3d">{b.batch_no}</Td>
+                                                    <Td {...tdStyle} fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h2d5a3d)">{b.batch_no}</Td>
                                                     <Td {...tdStyle} fontSize="11px" textAlign="right">{b.total_qty ?? b.qty}</Td>
                                                     <Td {...tdStyle} fontSize="11px">{b.godown_name}</Td>
                                                     <Td {...tdStyle} fontSize="11px" textAlign="right">{b.available_qty ?? b.qty}</Td>

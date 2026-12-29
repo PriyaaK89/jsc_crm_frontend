@@ -6,7 +6,7 @@ const RightSidebar = () => {
     <Box
     w="100%"
     h="140px"
-       bg="white"
+       bg="surface.card"
      mt={{base:2, md:0}}
      px={{base:3, md:6}}
      py={{base:3, md:4}}
@@ -14,7 +14,7 @@ const RightSidebar = () => {
     boxShadow="md"
     >
       <Text fontWeight="bold" mb={4}>Activity Feed</Text>
-      <Text fontSize="sm" color="gray.600">Recent activities and updates here...</Text>
+      <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)">Recent activities and updates here...</Text>
     </Box>
   );
 };

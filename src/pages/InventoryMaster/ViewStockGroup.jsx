@@ -111,7 +111,7 @@ const ViewStockGroup = () => {
 
   return (
 
-    <Box bg="white" px={6} py={4} borderRadius="lg" boxShadow="md">
+    <Box bg="surface.card" px={6} py={4} borderRadius="lg" boxShadow="md">
       <DeleteStockGroupModel
         isDeleteOpen={isDeleteOpen}
         onDeleteClose={onDeleteClose}
@@ -138,7 +138,7 @@ const ViewStockGroup = () => {
 
       {/* Top Section */}
       <Flex justifyContent="space-between" mt={4} mb={4} alignItems="baseline">
-        <Text fontSize="16px" fontWeight="500" color="#45464E">
+        <Text fontSize="16px" fontWeight="500" color="var(--chakra-colors-dktx-h45464e)">
           Stock Group Management
         </Text>
 
@@ -158,7 +158,7 @@ const ViewStockGroup = () => {
             borderRadius: "4px",
           },
           "&::-webkit-scrollbar-track": {
-            background: "#E8E8E8",
+            background: "var(--chakra-colors-dkbg-he8e8e8)",
             borderRadius: "4px",
           },
         }}
@@ -172,19 +172,19 @@ const ViewStockGroup = () => {
             className="productsTable"
                 tableLayout="fixed"
         >
-          <Thead bg="#F9FAFB">
+          <Thead bg="dkbg.hf9fafb">
             <Tr>
               {headers.map((head, i) => (
                 <Th
                   key={i}
                   fontSize="15px"
                   fontWeight="600"
-                  color="#2C2D33"
+                  color="var(--chakra-colors-dktx-h2c2d33)"
                   textTransform="capitalize" height="50px"
                 >
                   <Flex align="center" gap="7px">
                     <Text  fontSize="14px"
-                            color="#2C2D33"
+                            color="var(--chakra-colors-dktx-h2c2d33)"
                             fontWeight="400"
                             textTransform="capitalize"
                             fontFamily="InterRegular"
@@ -232,7 +232,7 @@ const ViewStockGroup = () => {
                           icon={<FaEye />}
                           size="md"
                           variant="ghost"
-                          color="blue.600"
+                          color="var(--chakra-colors-tx-blue-600)"
                           _hover={{ bg: "blue.50" }}
                           aria-label="view Stock"
                           onClick={() =>
@@ -246,7 +246,7 @@ const ViewStockGroup = () => {
                           icon={<FiEdit2 />}
                           size="md"
                           variant="ghost"
-                          color="blue.600"
+                          color="var(--chakra-colors-tx-blue-600)"
                           _hover={{ bg: "blue.50" }}
                           aria-label="Edit Stock Group"
                           onClick={() =>
@@ -260,7 +260,7 @@ const ViewStockGroup = () => {
                           icon={<FiTrash2 />}
                           size="md"
                           variant="ghost"
-                          color="red.600"
+                          color="var(--chakra-colors-tx-red-600)"
                           _hover={{ bg: "red.50" }}
                           aria-label="Delete Stock Group"
                           onClick={() => handleDelete(item?.id)}

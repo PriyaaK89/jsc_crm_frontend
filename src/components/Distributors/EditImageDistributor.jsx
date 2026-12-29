@@ -202,7 +202,7 @@ const UploadBox = ({ label, field, multiple = false }) => {
       <FormLabel>{label}</FormLabel>
 
       <Box
-        border="2px dashed #ccc"
+        border="2px dashed var(--chakra-colors-dkbd-hcccccc)"
         borderRadius="md"
         p={4}
         textAlign="center"
@@ -271,7 +271,7 @@ const UploadBox = ({ label, field, multiple = false }) => {
 
   return (
     <Box border="1px solid #313131" mt={5} borderRadius="lg">
-      <HStack bg="#e9f2ff" borderBottom="1px solid #d9e5f8" borderTopRadius="lg" pl={6}>
+      <HStack bg="dkbg.he9f2ff" borderBottom="1px solid var(--chakra-colors-dkbd-hd9e5f8)" borderTopRadius="lg" pl={6}>
         <Breadcrumb py={3}>
           <BreadcrumbItem>
             <BreadcrumbLink>UPLOAD DOCUMENTS :</BreadcrumbLink>

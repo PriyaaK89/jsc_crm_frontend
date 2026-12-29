@@ -29,6 +29,7 @@ import {
   StatusBadge,
   fmtDate,
   money, useOpenPlan } from "./bpShared";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const STATUSES = [
   ["", "All statuses"],
@@ -63,6 +64,7 @@ const BpPlanList = () => {
   const [sortBy, setSortBy] = useState("created_at");
   const [sortDir, setSortDir] = useState("desc");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20); // NEW (Dec 2026): Items per page
   const [result, setResult] = useState({ items: [], total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -100,7 +102,7 @@ const BpPlanList = () => {
           sort_by: sortBy,
           sort_dir: sortDir,
           page,
-          limit: 20,
+          limit, // CHANGED (Dec 2026): Items per page
         }),
       );
     } catch (err) {
@@ -108,7 +110,7 @@ const BpPlanList = () => {
     } finally {
       setLoading(false);
     }
-  }, [filters, query, status, sortBy, sortDir, page, pendingOnly]);
+  }, [filters, query, status, sortBy, sortDir, page, limit, pendingOnly]);
 
   useEffect(() => {
     load();
@@ -202,7 +204,7 @@ const BpPlanList = () => {
           { key: "fy", label: "FY / Season", render: (p) => `${p.financial_year} · ${p.season}` },
           { key: "period", label: "Period", render: (p) => `${fmtDate(p.start_date)} – ${fmtDate(p.end_date)}` },
           // CHANGED (Package W): a plan made for an assigned area shows that area
-          { key: "territory", label: "State / Territory", render: (p) => `${p.state_name || "—"} / ${p.assigned_area ? `${p.assigned_area.label} (assigned area)` : p.territory_name || "—"}` },
+          { key: "territory", label: "State / Territory", render: (p) => `${p.state_name || "—"} / ${p.assigned_area ? `${p.area_labels || p.assigned_area.label} (assigned area${(p.area_keys || []).length > 1 ? "s" : ""})` : p.territory_name || "—"}` }, // several areas (Dec 2026)
           { key: "sales_target", label: "Target", numeric: true, render: (p) => money(p.sales_target) },
           { key: "achieved", label: "Achieved", numeric: true, render: (p) => money(p.achieved) },
           { key: "pct", label: "Achv", render: (p) => <PerfBadge performance={p.performance} percent={p.achievement_percent} /> },
@@ -215,19 +217,17 @@ const BpPlanList = () => {
         ]}
       />
 
-      <Flex justify="space-between" align="center" mt={3} wrap="wrap" gap={2}>
-        <Text fontSize="sm" color="gray.500">
-          {result.total} plan(s) · page {page} of {result.totalPages || 1}
-        </Text>
-        <HStack>
-          <Button size="sm" onClick={() => setPage((p) => p - 1)} isDisabled={page <= 1 || loading}>
-            Previous
-          </Button>
-          <Button size="sm" onClick={() => setPage((p) => p + 1)} isDisabled={page >= (result.totalPages || 1) || loading}>
-            Next
-          </Button>
-        </HStack>
-      </Flex>
+      {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      <Box mt={3}>
+        <Pagination
+          page={page}
+          limit={limit}
+          totalItems={result.total || 0}
+          totalPages={result.totalPages || 1}
+          onPageChange={(p) => { if (!loading && p >= 1 && p <= (result.totalPages || 1)) setPage(p); }}
+          onLimitChange={(n) => { setLimit(n); setPage(1); }}
+        />
+      </Box>
 
       <BpPlanFormModal
         isOpen={create.isOpen}

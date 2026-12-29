@@ -248,14 +248,14 @@ export const CollectionsSection = ({ section }) => {
                 {(data?.overdue_parties || []).map((party) => (
                   <Flex key={party.id} justify="space-between" align="center" gap={3} py={2.5} borderBottom="1px solid" borderColor="gray.100">
                     <Box minW={0}>
-                      <Text fontSize="sm" fontWeight="600" color="gray.800" noOfLines={1}>
+                      <Text fontSize="sm" fontWeight="600" color="var(--chakra-colors-tx-gray-800)" noOfLines={1}>
                         {party.name}
                       </Text>
                       <Text fontSize="xs" color="gray.500">
                         {formatNumber(party.bills)} overdue bills
                       </Text>
                     </Box>
-                    <Text fontSize="sm" fontWeight="700" color="gray.800" flexShrink={0}>
+                    <Text fontSize="sm" fontWeight="700" color="var(--chakra-colors-tx-gray-800)" flexShrink={0}>
                       {formatMoney(party.amount)}
                     </Text>
                   </Flex>

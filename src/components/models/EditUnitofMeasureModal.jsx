@@ -226,11 +226,11 @@ const EditUnitOfMeasureModal = ({ isEditModelOpen, onEditModelClose, selectedId,
 
                 {/* ================= HEADER ================= */}
 
-                <Box bg="#c3dae0" px={6} py={5} borderBottom="1px solid" borderColor="gray.100" >
+                <Box bg="dkbg.hc3dae0" px={6} py={5} borderBottom="1px solid" borderColor="gray.100" >
                     <ModalHeader p={0}>
                         <VStack spacing={2} align="start" >
                             <HStack gap={2}>
-                                <Text fontSize="16px" fontWeight="600" color="gray.700" > Edit Unit of Measure </Text>
+                                <Text fontSize="16px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)" > Edit Unit of Measure </Text>
                                 <Badge colorScheme={unitDetails?.type === "SIMPLE" ? "green" : "purple"} fontSize="14px" fontWeight="500" textTransform="capitalize"> ({unitDetails?.type}) </Badge>
                             </HStack>
                         </VStack>
@@ -240,12 +240,12 @@ const EditUnitOfMeasureModal = ({ isEditModelOpen, onEditModelClose, selectedId,
 
                 <ModalBody py={6} px={6}>
                     { fetchLoading ? 
-                        ( <Box py={10} textAlign="center"> <Spinner size="lg" color="#237086" /> </Box> ) :
+                        ( <Box py={10} textAlign="center"> <Spinner size="lg" color="var(--chakra-colors-dktx-h237086)" /> </Box> ) :
                         (
                             <VStack spacing={5}>
                                 <FormControl>
                                     <FormLabel fontWeight="600"> Unit Type </FormLabel>
-                                    <Select name="type" value={unitDetails?.type} onChange={handleChange} h="40px" borderRadius="12px" borderColor="gray.300" fontSize="14px"
+                                    <Select name="type" value={unitDetails?.type} onChange={handleChange} h="40px" borderRadius="12px" borderColor="bd.gray.300" fontSize="14px"
                                       _focus={{ borderColor: "#237086", boxShadow: "0 0 0 1px #237086" }}>
                                         <option value="SIMPLE"> SIMPLE </option>
                                         <option value="COMPOUND"> COMPOUND </option>
@@ -255,13 +255,13 @@ const EditUnitOfMeasureModal = ({ isEditModelOpen, onEditModelClose, selectedId,
                                 <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4} w="100%" >
                                     <FormControl>
                                         <FormLabel fontWeight="600"> Symbol </FormLabel>
-                                        <Input name="symbol" value={unitDetails?.symbol} onChange={handleChange} placeholder="Enter symbol"  h="40px" borderRadius="12px" borderColor="gray.300" fontSize="14px"
+                                        <Input name="symbol" value={unitDetails?.symbol} onChange={handleChange} placeholder="Enter symbol"  h="40px" borderRadius="12px" borderColor="bd.gray.300" fontSize="14px"
                                          _focus={{ borderColor: "#237086", boxShadow: "0 0 0 1px #237086" }} />
                                     </FormControl>
 
                                     <FormControl>
                                         <FormLabel fontWeight="600"> Formal Name </FormLabel>
-                                        <Input name="formal_name" value={unitDetails?.formal_name} onChange={handleChange} placeholder="Enter formal name"  h="40px" borderRadius="12px" borderColor="gray.300" fontSize="14px"
+                                        <Input name="formal_name" value={unitDetails?.formal_name} onChange={handleChange} placeholder="Enter formal name"  h="40px" borderRadius="12px" borderColor="bd.gray.300" fontSize="14px"
                                           _focus={{ borderColor: "#237086", boxShadow: "0 0 0 1px #237086" }} />
                                     </FormControl>
 
@@ -275,13 +275,13 @@ const EditUnitOfMeasureModal = ({ isEditModelOpen, onEditModelClose, selectedId,
 
                                     <FormControl>
                                         <FormLabel fontWeight="600"> UQC </FormLabel>
-                                        <Input name="uqc" value={unitDetails?.uqc} onChange={handleChange} placeholder="Enter UQC" h="40px" borderRadius="12px" borderColor="gray.300" fontSize="14px"
+                                        <Input name="uqc" value={unitDetails?.uqc} onChange={handleChange} placeholder="Enter UQC" h="40px" borderRadius="12px" borderColor="bd.gray.300" fontSize="14px"
                                       _focus={{ borderColor: "#237086", boxShadow: "0 0 0 1px #237086" }} />
                                     </FormControl>
 
                                     <FormControl>
                                         <FormLabel fontWeight="600"> Decimal Places </FormLabel>
-                                        <Input type="number" name="decimal_places" value={unitDetails?.decimal_places} onChange={handleChange} placeholder="Enter decimal places" h="40px" borderRadius="12px" borderColor="gray.300" fontSize="14px"
+                                        <Input type="number" name="decimal_places" value={unitDetails?.decimal_places} onChange={handleChange} placeholder="Enter decimal places" h="40px" borderRadius="12px" borderColor="bd.gray.300" fontSize="14px"
                                       _focus={{ borderColor: "#237086", boxShadow: "0 0 0 1px #237086" }} />
                                     </FormControl>
 
@@ -294,7 +294,7 @@ const EditUnitOfMeasureModal = ({ isEditModelOpen, onEditModelClose, selectedId,
                                         <>
 
                                             <Divider />
-                                            <Text alignSelf="start" fontWeight="600" color="gray.700" fontSize="12px"> Compound Unit Details </Text>
+                                            <Text alignSelf="start" fontWeight="600" color="var(--chakra-colors-tx-gray-700)" fontSize="12px"> Compound Unit Details </Text>
 
                                             <Grid
                                                 templateColumns={{ base: "1fr", md: "1fr 1fr" }}
@@ -313,7 +313,7 @@ const EditUnitOfMeasureModal = ({ isEditModelOpen, onEditModelClose, selectedId,
                                                         name="first_unit_id"
                                                         value={unitDetails?.first_unit_id}
                                                         onChange={handleChange}
-                                                       h="40px" borderRadius="12px" borderColor="gray.300" fontSize="14px"
+                                                       h="40px" borderRadius="12px" borderColor="bd.gray.300" fontSize="14px"
                                       _focus={{ borderColor: "#237086", boxShadow: "0 0 0 1px #237086" }}
                                                     >
 
@@ -347,7 +347,7 @@ const EditUnitOfMeasureModal = ({ isEditModelOpen, onEditModelClose, selectedId,
                                                         value={unitDetails?.conversion_value}
                                                         onChange={handleChange}
                                                         placeholder="Enter conversion value"
-                                                       h="40px" borderRadius="12px" borderColor="gray.300" fontSize="14px"
+                                                       h="40px" borderRadius="12px" borderColor="bd.gray.300" fontSize="14px"
                                       _focus={{ borderColor: "#237086", boxShadow: "0 0 0 1px #237086" }} />
 
                                                 </FormControl>
@@ -366,7 +366,7 @@ const EditUnitOfMeasureModal = ({ isEditModelOpen, onEditModelClose, selectedId,
                                                     name="second_unit_id"
                                                     value={unitDetails?.second_unit_id}
                                                     onChange={handleChange}
-                                                    h="40px" borderRadius="12px" borderColor="gray.300" fontSize="14px"
+                                                    h="40px" borderRadius="12px" borderColor="bd.gray.300" fontSize="14px"
                                       _focus={{ borderColor: "#237086", boxShadow: "0 0 0 1px #237086" }}
                                                 >
 
@@ -398,7 +398,7 @@ const EditUnitOfMeasureModal = ({ isEditModelOpen, onEditModelClose, selectedId,
                                                     <Box w="100%" bg="gray.50" p={4}
                                                         borderRadius="12px" border="1px solid" borderColor="gray.200">
 
-                                                        <Text fontWeight="600" color="gray.700" fontSize="12px" >
+                                                        <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)" fontSize="12px" >
 
                                                             1 {
 

@@ -13,7 +13,7 @@ const ESignError = () => {
       justifyContent="center"
       bg="red.50"
     >
-      <VStack spacing={6} bg="white" p={10} rounded="lg" shadow="lg">
+      <VStack spacing={6} bg="surface.card" p={10} rounded="lg" shadow="lg">
         <Heading color="red.500">Signing Failed</Heading>
 
         <Text textAlign="center">

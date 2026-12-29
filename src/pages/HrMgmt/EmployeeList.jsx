@@ -241,7 +241,7 @@ const EmployeeList = () => {
       />
 
       <Box
-        backgroundColor="white"
+        backgroundColor="surface.card"
         mt="1rem"
         padding="12px 20px"
         pt={{ base: 2, md: 3 }}
@@ -265,7 +265,7 @@ const EmployeeList = () => {
 
         <Flex justifyContent="space-between" mb={4} alignItems="baseline">
           <Box>
-            <Text color="#45464E" fontSize="13px" fontWeight="500">
+            <Text color="var(--chakra-colors-dktx-h45464e)" fontSize="13px" fontWeight="500">
               Employee List Management
             </Text>
           </Box>
@@ -277,7 +277,7 @@ const EmployeeList = () => {
                 isChecked={showInactive}
                 onChange={(e) => { setShowInactive(e.target.checked); setPage(1); }}
               />
-              <Text fontSize="13px" color="#45464E">Show deactivated</Text>
+              <Text fontSize="13px" color="var(--chakra-colors-dktx-h45464e)">Show deactivated</Text>
             </HStack>
           )}
           <Box position="relative" w="40%">
@@ -290,7 +290,7 @@ const EmployeeList = () => {
 
               <Input
                 placeholder="Search by Employee Name"
-                border="1px solid #CFD3D4"
+                border="1px solid var(--chakra-colors-dkbd-hcfd3d4)"
                 borderRadius="32px"
                 _placeholder={{ fontSize: "16px", color: "#8C8C91" }}
                 boxShadow="0px 2px 2px #e5e5e5"
@@ -302,7 +302,7 @@ const EmployeeList = () => {
         </Flex>
 
 
-        <Box bg="white" borderRadius="md" boxShadow="sm" border="1px solid #e5e5e5" width="100%" >
+        <Box bg="surface.card" borderRadius="md" boxShadow="sm" border="1px solid var(--chakra-colors-dkbd-he5e5e5)" width="100%" >
           {loading ? (
             <Flex justify="center" align="center" py={10}>
               <Spinner size="lg" />
@@ -318,7 +318,7 @@ const EmployeeList = () => {
                   borderRadius: "4px",
                 },
                 "&::-webkit-scrollbar-track": {
-                  background: "#E8E8E8",
+                  background: "var(--chakra-colors-dkbg-he8e8e8)",
                   borderRadius: "4px",
                 },
               }}
@@ -338,12 +338,12 @@ const EmployeeList = () => {
                         key={index}
                         fontSize="14px"
                         fontWeight="500"
-                        color="#2C2D33"
+                        color="var(--chakra-colors-dktx-h2c2d33)"
                         textTransform="capitalize"
                         width={getColumnWidth(header)}
                       >
                         <Flex alignItems="center" gap="7px">
-                          <Text fontSize="14px" color="#2C2D33" fontWeight="400" textTransform="capitalize" fontFamily="InterRegular" overflow="hidden" >
+                          <Text fontSize="14px" color="var(--chakra-colors-dktx-h2c2d33)" fontWeight="400" textTransform="capitalize" fontFamily="InterRegular" overflow="hidden" >
                             {header}
                           </Text>
                           <Img src={sort_icon} alt="sort_icon" />
@@ -420,7 +420,7 @@ const EmployeeList = () => {
                               icon={<FaEye style={{ width: "21px" }} />}
                               size="sm"
                               variant="ghost"
-                              color="blue.600"
+                              color="var(--chakra-colors-tx-blue-600)"
                               _hover={{ bg: "blue.50" }}
                               aria-label="View Documents"
                               onClick={() => handleViewDocs(emp?.id)}
@@ -443,7 +443,7 @@ const EmployeeList = () => {
                                 icon={<FiEdit2 />}
                                 size="sm"
                                 variant="ghost"
-                                color="blue.600"
+                                color="var(--chakra-colors-tx-blue-600)"
                                 _hover={{ bg: "blue.50" }}
                                 aria-label="Edit"
                                 onClick={() => handleEdit(emp?.id)}
@@ -455,7 +455,7 @@ const EmployeeList = () => {
                                 icon={<FiFileText />}
                                 size="sm"
                                 variant="ghost"
-                                color="blue.600"
+                                color="var(--chakra-colors-tx-blue-600)"
                                 _hover={{ bg: "blue.50" }}
                                 aria-label="View"
                                 onClick={() => handleView(emp?.id)}
@@ -467,7 +467,7 @@ const EmployeeList = () => {
                                 icon={<FiShield />}
                                 size="sm"
                                 variant="ghost"
-                                color="blue.600"
+                                color="var(--chakra-colors-tx-blue-600)"
                                 _hover={{ bg: "blue.50" }}
                                 aria-label="Permissions"
                                 onClick={() => navigate(`/hr-mgmt/assign-permissions/${emp?.id}`)}
@@ -479,7 +479,7 @@ const EmployeeList = () => {
                                 icon={<FiTrash2 />}
                                 size="sm"
                                 variant="ghost"
-                                color="red.600"
+                                color="var(--chakra-colors-tx-red-600)"
                                 _hover={{ bg: "red.50" }}
                                 aria-label="Delete"
                                 onClick={() => handleDelete(emp?.id)}

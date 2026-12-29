@@ -60,8 +60,8 @@ const BpReports = () => {
     const v = r[colKey];
     if (v === null || v === undefined) return "—";
     if (colKey === "achievement_percent") return <PerfBadge performance={r.performance} percent={v} />;
-    if (colKey.endsWith("growth_percent")) return <Text as="span" color={v < 0 ? "red.500" : "green.600"}>{pct(v)}</Text>;
-    if (colKey === "variance") return <Text as="span" color={v < 0 ? "red.500" : "green.600"}>{signedMoney(v)}</Text>;
+    if (colKey.endsWith("growth_percent")) return <Text as="span" color={v < 0 ? "red.500" : "var(--chakra-colors-tx-green-600)"}>{pct(v)}</Text>;
+    if (colKey === "variance") return <Text as="span" color={v < 0 ? "red.500" : "var(--chakra-colors-tx-green-600)"}>{signedMoney(v)}</Text>;
     if (["target", "actual", "previous"].includes(colKey) && typeof v === "number") return isQty ? qty(v) : money(v);
     return String(v);
   };

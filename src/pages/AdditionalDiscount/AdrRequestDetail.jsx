@@ -61,7 +61,7 @@ const ReplyModal = ({ isOpen, onClose, onSend, sending, question }) => {
         <ModalHeader fontSize="md">Respond to clarification</ModalHeader>
         <ModalCloseButton />
         <ModalBody>
-          {question && <Box p={3} bg="purple.50" borderRadius="8px" mb={3}><Text fontSize="xs" color="purple.700" fontWeight="700">Question</Text><Text fontSize="sm">{question}</Text></Box>}
+          {question && <Box p={3} bg="purple.50" borderRadius="8px" mb={3}><Text fontSize="xs" color="var(--chakra-colors-tx-purple-700)" fontWeight="700">Question</Text><Text fontSize="sm">{question}</Text></Box>}
           <Textarea rows={4} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Your reply" />
           <Input ref={ref} type="file" multiple display="none" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" onChange={(e) => setFiles(Array.from(e.target.files || []))} />
           <Button size="sm" mt={3} variant="outline" onClick={() => ref.current && ref.current.click()}>Attach documents</Button>

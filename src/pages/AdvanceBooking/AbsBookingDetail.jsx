@@ -134,7 +134,7 @@ const AbsBookingDetail = () => {
             Booked {fmtDate(b.booking_date)} by {b.booked_by_name}
             {b.requested_delivery_from ? ` · delivery wanted ${fmtDate(b.requested_delivery_from)} – ${fmtDate(b.requested_delivery_to)}` : ""}
           </Text>
-          {b.pending_level && <Text fontSize="sm" mt={1} fontWeight="700" color="orange.600">Approval: Level {b.pending_level} — pending with {b.pending_with}</Text>}
+          {b.pending_level && <Text fontSize="sm" mt={1} fontWeight="700" color="var(--chakra-colors-tx-orange-600)">Approval: Level {b.pending_level} — pending with {b.pending_with}</Text>}
         </Box>
         <Wrap justify="flex-end" spacing={2}>
           <AbsBadge status={b.status} />
@@ -188,7 +188,7 @@ const AbsBookingDetail = () => {
               columns={[
                 { key: "item_name", label: "Variety", render: (i) => <Box><Text fontWeight="700">{i.item_name}</Text><Text fontSize="xs" color="gray.500">{i.crop_name || ""}</Text></Box> },
                 { key: "qty", label: "Booked", numeric: true, render: (i) => `${qty(i.qty)} ${i.unit || ""}` },
-                { key: "supply_qty", label: "Supply", numeric: true, render: (i) => (i.confirmed_qty === null ? "—" : <Text color={i.supply_qty < i.qty ? "orange.600" : undefined}>{qty(i.supply_qty)}</Text>) },
+                { key: "supply_qty", label: "Supply", numeric: true, render: (i) => (i.confirmed_qty === null ? "—" : <Text color={i.supply_qty < i.qty ? "var(--chakra-colors-tx-orange-600)" : undefined}>{qty(i.supply_qty)}</Text>) },
                 { key: "rate", label: "Booking rate", numeric: true, render: (i) => money(i.rate) },
                 { key: "discount_per_unit", label: "Scheme / unit", numeric: true, render: (i) => (i.discount_per_unit ? `−${money(i.discount_per_unit)}` : "—") },
                 { key: "gst_percent", label: "GST", numeric: true, render: (i) => `${i.gst_percent}%` },
@@ -272,7 +272,7 @@ const AbsBookingDetail = () => {
                 { key: "total_qty", label: "Qty", numeric: true, render: (d) => qty(d.total_qty) },
                 { key: "invoice_amount", label: "Invoice", numeric: true, render: (d) => money(d.invoice_amount) },
                 { key: "advance_adjusted", label: "Advance adj.", numeric: true, render: (d) => money(d.advance_adjusted) },
-                { key: "status", label: "Delivery", render: (d) => <Box><AbsBadge status={d.status} />{d.delivered_on ? <Text fontSize="xs" color="gray.500">{fmtDate(d.delivered_on)} · {d.received_by_name}</Text> : null}{d.delivery_remarks ? <Text fontSize="xs" color="orange.600">{d.delivery_remarks}</Text> : null}</Box> },
+                { key: "status", label: "Delivery", render: (d) => <Box><AbsBadge status={d.status} />{d.delivered_on ? <Text fontSize="xs" color="gray.500">{fmtDate(d.delivered_on)} · {d.received_by_name}</Text> : null}{d.delivery_remarks ? <Text fontSize="xs" color="var(--chakra-colors-tx-orange-600)">{d.delivery_remarks}</Text> : null}</Box> },
                 { key: "x", label: "", render: (d) => (d.status === "IN_TRANSIT" ? <Button size="xs" colorScheme="green" variant="outline" onClick={() => setModal({ kind: "deliver", payload: d })}>Delivered</Button> : null) },
               ]}
             />

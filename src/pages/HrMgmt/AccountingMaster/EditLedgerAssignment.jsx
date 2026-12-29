@@ -203,7 +203,7 @@ function EditLedgerAssignment() {
 
   return (
     <>
-      <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
+      <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
 
         <HStack justifyContent='space-between'>
           <Breadcrumb color="#8B8D97" padding='10px 0px 1rem 0px'>
@@ -221,7 +221,7 @@ function EditLedgerAssignment() {
           </Breadcrumb>
         </HStack>
 
-        <Heading size="md" textAlign="left" mb={2} color="#3d3d3d" >
+        <Heading size="md" textAlign="left" mb={2} color="var(--chakra-colors-dktx-h3d3d3d)" >
           Assign Ledger
         </Heading>
         <Text fontSize="13px" color="gray.500" mb={4}>
@@ -292,7 +292,7 @@ function EditLedgerAssignment() {
               </Checkbox>
             )}
             {!hasPrimary && (
-              <Text mt={2} fontSize="12px" color="orange.600">
+              <Text mt={2} fontSize="12px" color="var(--chakra-colors-tx-orange-600)">
                 This ledger has no primary employee — {toAdd[0]?.name} will become the primary employee.
               </Text>
             )}
@@ -305,8 +305,8 @@ function EditLedgerAssignment() {
             mt={6}
             p={4}
             borderRadius="14px"
-            bg="linear-gradient(135deg, #F5F9FF 0%, #EEF4FF 100%)"
-            border="1px solid #D6E4FF"
+            bg="linear-gradient(135deg, var(--chakra-colors-dkbg-hf5f9ff) 0%, var(--chakra-colors-dkbg-heef4ff) 100%)"
+            border="1px solid var(--chakra-colors-dkbd-hd6e4ff)"
             boxShadow="sm"
           >
             <Flex align="center" justify="space-between" flexWrap="wrap" gap={3} mb={3}>
@@ -318,7 +318,7 @@ function EditLedgerAssignment() {
                 py={1}
                 borderRadius="full"
                 bg={employees.length ? "green.100" : "orange.100"}
-                color={employees.length ? "green.700" : "orange.700"}
+                color={employees.length ? "var(--chakra-colors-tx-green-700)" : "var(--chakra-colors-tx-orange-700)"}
                 fontSize="12px"
                 fontWeight="600"
               >
@@ -329,11 +329,11 @@ function EditLedgerAssignment() {
             {loadingAssignment ? (
               <Center py={6}><Spinner /></Center>
             ) : employees.length === 0 ? (
-              <Text fontSize="16px" fontWeight="700" color="#237086" fontFamily="Poppins">
+              <Text fontSize="16px" fontWeight="700" color="var(--chakra-colors-dktx-h237086)" fontFamily="Poppins">
                 Not Assigned
               </Text>
             ) : (
-              <TableContainer bg="white" borderRadius="10px" border="1px solid #E2E8F0">
+              <TableContainer bg="surface.card" borderRadius="10px" border="1px solid var(--chakra-colors-dkbd-he2e8f0)">
                 <Table size="sm">
                   <Thead>
                     <Tr>
@@ -347,7 +347,7 @@ function EditLedgerAssignment() {
                   <Tbody>
                     {employees.map((emp) => (
                       <Tr key={emp.user_id}>
-                        <Td fontSize="13px" fontWeight="600" color="#237086">
+                        <Td fontSize="13px" fontWeight="600" color="var(--chakra-colors-dktx-h237086)">
                           {emp.name}
                           {!emp.is_active_user && (
                             <Badge ml={2} colorScheme="red" fontSize="10px">Inactive user</Badge>
@@ -430,7 +430,7 @@ function EditLedgerAssignment() {
             <AlertDialogBody fontSize="14px">
               Remove <b>{confirm?.name}</b> from <b>{assignment?.ledger_name}</b>?
               {confirm?.isPrimary && (
-                <Text mt={2} color="orange.600" fontSize="13px">
+                <Text mt={2} color="var(--chakra-colors-tx-orange-600)" fontSize="13px">
                   This is the primary employee. The ledger will have no primary employee until you choose a new one,
                   so its sales and targets will not be credited to anybody.
                 </Text>

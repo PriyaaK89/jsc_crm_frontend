@@ -91,7 +91,7 @@ const DemoNotificationModal = ({ isOpen, onClose, onCountChange }) => {
           ) : notifications.length === 0 ? (
             <Center py={14}>
               <Box textAlign="center">
-                <Text fontWeight="600" color="gray.700">No pending demo requests</Text>
+                <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)">No pending demo requests</Text>
                 <Text fontSize="sm" color="gray.500" mt={1}>
                   New demo requests waiting for approval will appear here.
                 </Text>
@@ -104,7 +104,7 @@ const DemoNotificationModal = ({ isOpen, onClose, onCountChange }) => {
                 const isUnread = !item.is_read;
 
                 return (
-                  <Box key={item.id} bg="white"
+                  <Box key={item.id} bg="surface.card"
                     borderRadius="12px" borderWidth="1px"
                     borderColor={isUnread ? "green.200" : "gray.200"}
                     overflow="hidden" boxShadow={isUnread ? "md" : "sm"}
@@ -117,7 +117,7 @@ const DemoNotificationModal = ({ isOpen, onClose, onCountChange }) => {
                       <Flex justify="space-between" align="center" mb={1}>
                         <Flex align="center" gap={2}>
                           {isUnread && <Box w="10px" h="10px" borderRadius="full" bg="green.500" />}
-                          <Text fontSize="11px" fontWeight="700" color="gray.800">
+                          <Text fontSize="11px" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">
                             {item.title}
                           </Text>
                         </Flex>
@@ -136,9 +136,9 @@ const DemoNotificationModal = ({ isOpen, onClose, onCountChange }) => {
                         </Flex>
                       </Flex>
 
-                      <Text fontSize="12px" color="gray.700" lineHeight="1.8">
+                      <Text fontSize="12px" color="var(--chakra-colors-tx-gray-700)" lineHeight="1.8">
                         {item.message}{" "}
-                        <Text as="span" color="green.600" fontWeight="700">
+                        <Text as="span" color="var(--chakra-colors-tx-green-600)" fontWeight="700">
                           <Link
                             to={`/product-demo/view-demo-request/${item?.demo_id}`}
                             onClick={(e) => e.stopPropagation()}
@@ -147,9 +147,9 @@ const DemoNotificationModal = ({ isOpen, onClose, onCountChange }) => {
                       </Text>
 
                       {item.created_by_name && (
-                        <Text fontSize="12px" color="gray.600" mt={1}>
+                        <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" mt={1}>
                           Submitted by{" "}
-                          <Text as="span" fontWeight="700" color="gray.800">{item.created_by_name}</Text>
+                          <Text as="span" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">{item.created_by_name}</Text>
                         </Text>
                       )}
 

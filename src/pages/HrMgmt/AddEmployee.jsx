@@ -435,14 +435,14 @@ const bankAccountError =
 
   const lableStyles = {
     fontSize: "12px",
-    color: "#494949",
+    color: "var(--chakra-colors-dktx-h494949)",
     marginBottom: "3px",
   };
 
   return (
     <>
       <Box
-        bg="white"
+        bg="surface.card"
         borderRadius="10px"
         px={{ base: 4, md: 6 }}
         py={4}
@@ -930,7 +930,7 @@ const bankAccountError =
               <Select
                 name="week_off"
                 fontSize="13px"
-                color="gray.700"
+                color="var(--chakra-colors-tx-gray-700)"
                 placeholder="Select Week Off"
                 value={formData.week_off ? formData.week_off : "Sunday"}
                 onChange={handleChange}

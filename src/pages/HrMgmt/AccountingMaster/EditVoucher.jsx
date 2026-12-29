@@ -236,7 +236,7 @@ function EditVoucher() {
 
   return (
     <Box
-      bg="white"
+      bg="surface.card"
       mt={{ base: 2, md: 5 }}
       px={{ base: 3, md: 6 }}
       py={{ base: 3, md: 4 }}
@@ -386,7 +386,7 @@ function EditVoucher() {
               bg="gray.50"
               p={4}
               borderRadius="xl"
-              border="1px solid #E2E8F0"
+              border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
               mb={6}
             >
 

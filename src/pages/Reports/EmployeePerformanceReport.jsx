@@ -43,7 +43,7 @@ function EmployeePerformanceReport() {
 
   return (
      <Box
-         bg="white"
+         bg="surface.card"
          mt={{base:2, md:5}}
          px={{base:3, md:6}}
          py={{base:3, md:4}}
@@ -78,7 +78,7 @@ function EmployeePerformanceReport() {
           />
 
           {filteredEmployees.length > 0 && (
-            <Select border="1px solid #ddd" mt={1}>
+            <Select border="1px solid var(--chakra-colors-dkbd-hdddddd)" mt={1}>
               {filteredEmployees?.map((emp) => (
                 <option
                   key={emp.id}

@@ -11,7 +11,7 @@ import { GoHomeFill } from "react-icons/go";
 const CreateRetailerLayout = ()=>{
     return(
         <>
-         <Box bg="#f2f1f1" minH="100vh" >
+         <Box bg="dkbg.hf2f1f1" minH="100vh" >
                  <Box display={{ base: "none", md: "block" }}>
                    <Sidebar />
            
@@ -28,7 +28,7 @@ const CreateRetailerLayout = ()=>{
                    pt="5rem"
                    pb={6}>
                    <NotificationBtn/>
-                    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
+                    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
               
                       <HStack justifyContent='space-between'>
                         <Breadcrumb color="#8B8D97" padding='10px 0px 1rem 0px'>
@@ -46,7 +46,7 @@ const CreateRetailerLayout = ()=>{
                         </Breadcrumb>
                       </HStack>
               
-                      <Heading size="md" textAlign="left" mb={6} color="#3d3d3d" >
+                      <Heading size="md" textAlign="left" mb={6} color="var(--chakra-colors-dktx-h3d3d3d)" >
                         Create Retailer
                       </Heading>
                       <CreateRetailer/>

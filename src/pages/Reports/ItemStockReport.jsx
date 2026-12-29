@@ -16,6 +16,7 @@ import { Link } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import { fetchGodownList } from "../../Apis/commanApi";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const VIEWS = [
   { value: "ITEM", label: "Item-wise" },
@@ -149,7 +150,7 @@ function ItemStockReport() {
   const colCount = 8 + (showGodown ? 1 : 0) + (showBatch ? 1 : 0);
 
   return (
-    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
+    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
       <Breadcrumb mb={6} fontSize="sm">
         <BreadcrumbItem>
           <BreadcrumbLink as={Link} to="/dashboard"><GoHomeFill color="#5570F1" size={20} /></BreadcrumbLink>
@@ -225,9 +226,9 @@ function ItemStockReport() {
         </HStack>
       </Flex>
 
-      <TableContainer border="1px solid #E2E8F0" borderRadius="10px" overflowX="auto">
+      <TableContainer border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="10px" overflowX="auto">
         <Table size="sm">
-          <Thead bg="#F8FAFC">
+          <Thead bg="dkbg.hf8fafc">
             <Tr>
               <Th>Item</Th>
               <Th>Group</Th>
@@ -253,10 +254,10 @@ function ItemStockReport() {
                 <Td fontSize="12px">{r.stock_category_name || "—"}</Td>
                 {showGodown && <Td fontSize="12px">{r.godown_name || "—"}</Td>}
                 {showBatch && <Td fontSize="12px">{r.batch_no || <Text as="span" color="gray.500">No batch</Text>}</Td>}
-                <Td isNumeric fontSize="13px" color={r.opening_qty < 0 ? "red.600" : undefined}>{fmt(r.opening_qty)}</Td>
-                <Td isNumeric fontSize="13px" color="green.700">{fmt(r.in_qty)}</Td>
-                <Td isNumeric fontSize="13px" color="orange.700">{fmt(r.out_qty)}</Td>
-                <Td isNumeric fontSize="13px" fontWeight="700" color={r.is_negative ? "red.600" : "gray.800"}>
+                <Td isNumeric fontSize="13px" color={r.opening_qty < 0 ? "var(--chakra-colors-tx-red-600)" : undefined}>{fmt(r.opening_qty)}</Td>
+                <Td isNumeric fontSize="13px" color="var(--chakra-colors-tx-green-700)">{fmt(r.in_qty)}</Td>
+                <Td isNumeric fontSize="13px" color="var(--chakra-colors-tx-orange-700)">{fmt(r.out_qty)}</Td>
+                <Td isNumeric fontSize="13px" fontWeight="700" color={r.is_negative ? "var(--chakra-colors-tx-red-600)" : "var(--chakra-colors-tx-gray-800)"}>
                   {fmt(r.closing_qty)}{r.is_negative && <Badge ml={2} colorScheme="red" fontSize="9px">Negative</Badge>}
                 </Td>
                 <Td fontSize="12px">{r.unit || "—"}</Td>
@@ -264,13 +265,13 @@ function ItemStockReport() {
             ))}
           </Tbody>
           {totals && rows.length > 0 && (
-            <Tfoot bg="#F8FAFC">
+            <Tfoot bg="dkbg.hf8fafc">
               <Tr>
                 <Th colSpan={3 + (showGodown ? 1 : 0) + (showBatch ? 1 : 0)}>Total (all pages, mixed units)</Th>
                 <Th isNumeric>{fmt(totals.opening_qty)}</Th>
                 <Th isNumeric>{fmt(totals.in_qty)}</Th>
                 <Th isNumeric>{fmt(totals.out_qty)}</Th>
-                <Th isNumeric color={totals.closing_qty < 0 ? "red.600" : undefined}>{fmt(totals.closing_qty)}</Th>
+                <Th isNumeric color={totals.closing_qty < 0 ? "var(--chakra-colors-tx-red-600)" : undefined}>{fmt(totals.closing_qty)}</Th>
                 <Th />
               </Tr>
             </Tfoot>
@@ -278,21 +279,18 @@ function ItemStockReport() {
         </Table>
       </TableContainer>
 
+      {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
       {pg && (
-        <Flex justify="space-between" align="center" mt={3} flexWrap="wrap" gap={2}>
-          <HStack>
-            <Text fontSize="12px">Rows per page</Text>
-            <Select size="xs" w="80px" value={limit} onChange={(e) => { setPage(1); setLimit(Number(e.target.value)); }}>
-              {[20, 50, 100, 200].map((n) => <option key={n} value={n}>{n}</option>)}
-            </Select>
-            <Text fontSize="12px" color="gray.600">{pg.total} line{pg.total === 1 ? "" : "s"}</Text>
-          </HStack>
-          <HStack>
-            <Button size="xs" onClick={() => setPage((p) => Math.max(p - 1, 1))} isDisabled={page <= 1}>Previous</Button>
-            <Text fontSize="12px">Page {pg.page} of {pg.total_pages}</Text>
-            <Button size="xs" onClick={() => setPage((p) => Math.min(p + 1, pg.total_pages))} isDisabled={page >= pg.total_pages}>Next</Button>
-          </HStack>
-        </Flex>
+        <Box mt={3}>
+          <Pagination
+            page={page}
+            limit={limit}
+            totalItems={pg.total || 0}
+            totalPages={pg.total_pages || 1}
+            onPageChange={(p) => setPage(Math.min(Math.max(p, 1), pg.total_pages || 1))}
+            onLimitChange={(n) => { setPage(1); setLimit(n); }}
+          />
+        </Box>
       )}
     </Box>
   );

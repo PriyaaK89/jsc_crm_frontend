@@ -11,7 +11,7 @@ import LeaveRequests from '../../../pages/HrMgmt/LeaveRequests';
 // same frame as the other pages (sidebar, top bar, bell)
 const LeaveRequestsLayout = () => {
   return (
-    <Box bg="#f2f1f1" minH="100vh">
+    <Box bg="dkbg.hf2f1f1" minH="100vh">
       <Box display={{ base: "none", md: "block" }}>
         <Sidebar />
       </Box>

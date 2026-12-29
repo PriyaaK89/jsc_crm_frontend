@@ -15,6 +15,7 @@ import { RepeatIcon, SearchIcon } from "@chakra-ui/icons";
 import { useSearchParams } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const STATUS_COLOR = { PENDING: "orange", APPROVED: "green", REJECTED: "red", CANCELLED: "gray" };
 const STATUSES = ["PENDING", "APPROVED", "REJECTED", "CANCELLED"];
@@ -33,6 +34,7 @@ const HolidayAttendanceRequests = () => {
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(LIMIT); // NEW (Dec 2026): Items per page
   const [selected, setSelected] = useState(null);
   const [remarks, setRemarks] = useState("");
   const [confirmAction, setConfirmAction] = useState(null); // "approve" | "reject"
@@ -49,7 +51,7 @@ const HolidayAttendanceRequests = () => {
     setLoading(true);
     try {
       const res = await API.get(API_ENDPOINTS.holiday_attendance_requests, {
-        params: { status: status || undefined, search: debounced || undefined, page, limit: LIMIT },
+        params: { status: status || undefined, search: debounced || undefined, page, limit },
       });
       const d = res?.data?.data || {};
       setItems(d.items || []);
@@ -66,7 +68,7 @@ const HolidayAttendanceRequests = () => {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, debounced, page]);
+  }, [status, debounced, page, limit]);
 
   useEffect(() => setPage(1), [status, debounced]);
 
@@ -114,12 +116,12 @@ const HolidayAttendanceRequests = () => {
     }
   };
 
-  const totalPages = Math.max(1, Math.ceil(total / LIMIT));
+  const totalPages = Math.max(1, Math.ceil(total / limit));
   const selectedCanDecide = selected && selected.status === "PENDING" && (selected.can_approve ?? canApprove);
 
   return (
     <Box>
-      <Text fontSize="13px" color="gray.600" mb={4}>
+      <Text fontSize="13px" color="var(--chakra-colors-tx-gray-600)" mb={4}>
         Employees must get approval before marking attendance on a holiday declared in the Holiday Calendar
         (a festival on a Sunday too). Normal Sundays need no request.
         Reporting managers are informed; only users with the approval permission can decide.
@@ -184,12 +186,18 @@ const HolidayAttendanceRequests = () => {
         </Table>
       </TableContainer>
 
-      {totalPages > 1 && (
-        <Flex justify="flex-end" align="center" gap={2} mt={3}>
-          <Button size="sm" isDisabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
-          <Text fontSize="13px">Page {page} of {totalPages}</Text>
-          <Button size="sm" isDisabled={page >= totalPages} onClick={() => setPage(page + 1)}>Next</Button>
-        </Flex>
+      {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      {total > 0 && (
+        <Box mt={3}>
+          <Pagination
+            page={page}
+            limit={limit}
+            totalItems={total}
+            totalPages={totalPages}
+            onPageChange={(p) => { if (p >= 1 && p <= totalPages) setPage(p); }}
+            onLimitChange={(n) => { setLimit(n); setPage(1); }}
+          />
+        </Box>
       )}
 
       {/* details / decision */}

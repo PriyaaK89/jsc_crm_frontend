@@ -25,7 +25,7 @@ const pretty = (v) =>
 const InfoItem = ({ label, value }) => (
   <Box>
     <Text fontSize="10px" color="gray.500" textTransform="uppercase">{label}</Text>
-    <Text fontSize="13px" fontWeight="600" color="gray.800">{value || "-"}</Text>
+    <Text fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-800)">{value || "-"}</Text>
   </Box>
 );
 
@@ -155,7 +155,7 @@ const DemoResultsView = () => {
     if (saved && saved.result_no) setTabIndex(Math.min(saved.result_no, 2));
   };
 
-  if (loading) return <Center py={20}><Spinner size="xl" color="#4f9190" /></Center>;
+  if (loading) return <Center py={20}><Spinner size="xl" color="var(--chakra-colors-dktx-h4f9190)" /></Center>;
   if (!demo) return <Center py={20}><Text color="gray.500">Demo not found</Text></Center>;
 
   const customers = demo.customers || [];
@@ -186,7 +186,7 @@ const DemoResultsView = () => {
       </Flex>
 
       {/* Summary */}
-      <Box border="1px solid #d0d7de" borderRadius="6px" p={4} mb={4} bg="#fafcfb">
+      <Box border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" p={4} mb={4} bg="dkbg.hfafcfb">
         <Grid templateColumns={{ base: "1fr 1fr", md: "repeat(5, 1fr)" }} gap={4}>
           <InfoItem label={items.length > 1 ? "Products" : "Product"} value={productText || null} />
           <InfoItem label={items.length > 1 ? "Crops (per product)" : "Crop"} value={cropText} />
@@ -197,7 +197,7 @@ const DemoResultsView = () => {
             <Badge colorScheme={STATUS_COLOR[demo.status] || "gray"} fontSize="11px" mt="2px">
               {pretty(demo.status)}
             </Badge>
-            <Text fontSize="11px" color="gray.600" mt={1}>
+            <Text fontSize="11px" color="var(--chakra-colors-tx-gray-600)" mt={1}>
               {doneCount} of {customers.length} customers completed
             </Text>
           </Box>
@@ -209,7 +209,7 @@ const DemoResultsView = () => {
       ) : (
         <Grid templateColumns={{ base: "1fr", md: "300px 1fr" }} gap={4} alignItems="start">
           {/* Customers */}
-          <Box border="1px solid #d0d7de" borderRadius="6px" overflow="hidden">
+          <Box border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden">
             <Box bg="#4f9190" color="white" px={4} py={2}>
               <Text fontSize="sm" fontWeight="500">Customers ({customers.length})</Text>
             </Box>
@@ -219,14 +219,14 @@ const DemoResultsView = () => {
                 const prods = productsOf(c);
                 return (
                   <Box key={c.id} px={3} py={3} cursor="pointer"
-                    borderBottom="1px solid #eef2ef"
-                    bg={active ? "#e6f2f1" : "white"}
+                    borderBottom="1px solid var(--chakra-colors-dkbd-heef2ef)"
+                    bg={active ? "var(--chakra-colors-dkbg-he6f2f1)" : "var(--chakra-colors-surface-card)"}
                     borderLeft={active ? "4px solid #237086" : "4px solid transparent"}
-                    _hover={{ bg: active ? "#e6f2f1" : "#f4f9f8" }}
+                    _hover={{ bg: active ? "var(--chakra-colors-dkbg-he6f2f1)" : "var(--chakra-colors-dkbg-hf4f9f8)" }}
                     onClick={() => selectCustomer(c)} data-testid={`customer-${c.id}`}>
                     <Flex justify="space-between" align="start" gap={2}>
                       <Box>
-                        <Text fontSize="13px" fontWeight="700" color="gray.800">{c.party_name}</Text>
+                        <Text fontSize="13px" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">{c.party_name}</Text>
                         {c.party_firm_name && (
                           <Text fontSize="11px" color="gray.500">{c.party_firm_name}</Text>
                         )}
@@ -240,7 +240,7 @@ const DemoResultsView = () => {
                       const got = byCustomerItem.get(`${c.id}:${p.demo_item_id}`) || {};
                       return (
                         <Flex key={p.demo_item_id} justify="space-between" align="center" mt={2} gap={2}>
-                          <Text fontSize="11px" color="gray.700" noOfLines={1} title={p.item_name}>
+                          <Text fontSize="11px" color="var(--chakra-colors-tx-gray-700)" noOfLines={1} title={p.item_name}>
                             {prods.length > 1 || items.length > 1 ? p.item_name : ""}
                           </Text>
                           <HStack spacing={1}>
@@ -270,7 +270,7 @@ const DemoResultsView = () => {
           </Box>
 
           {/* Results of the selected customer and product */}
-          <Box ref={panelRef} border="1px solid #d0d7de" borderRadius="6px" overflow="hidden" scrollMarginTop="80px">
+          <Box ref={panelRef} border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden" scrollMarginTop="80px">
             <Box bg="#4f9190" color="white" px={4} py={2}>
               <Text fontSize="sm" fontWeight="500">
                 {selected ? `Results – ${selected.party_name}` : "Select a customer"}

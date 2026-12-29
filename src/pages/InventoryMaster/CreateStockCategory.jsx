@@ -118,7 +118,7 @@ const CreateStockCategory = () => {
   };
 
   return (
-    <Box bg="white" px={6} py={4} borderRadius="lg">
+    <Box bg="surface.card" px={6} py={4} borderRadius="lg">
 
       {/* Breadcrumb */}
       <HStack justifyContent="space-between" mb={6}>
@@ -141,7 +141,7 @@ const CreateStockCategory = () => {
       <Box>
         <VStack spacing={6} align="stretch">
 
-          <Text fontSize="16px" fontWeight="500" color="#45464E">
+          <Text fontSize="16px" fontWeight="500" color="var(--chakra-colors-dktx-h45464e)">
             Create Stock Category
           </Text>
 

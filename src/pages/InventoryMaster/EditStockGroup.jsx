@@ -117,7 +117,7 @@ const EditStockGroup = () => {
   };
 
   return (
-    <Box bg="white" px={6} py={4}>
+    <Box bg="surface.card" px={6} py={4}>
 
       {/* Top */}
       <HStack justifyContent="space-between" mb={6}>

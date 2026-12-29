@@ -173,13 +173,13 @@ const CreateSubTeam = () => {
 
   const labelStyles = {
     fontSize: "12px",
-    color: "#494949",
+    color: "var(--chakra-colors-dktx-h494949)",
     marginBottom: "3px",
   };
 
   return (
     <Box
-      bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md"
+      bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md"
     >
 
       <HStack justifyContent="space-between">
@@ -210,7 +210,7 @@ const CreateSubTeam = () => {
 
  <Heading
           size="md"
-          color="gray.600" fontSize="18px" mb="1.25rem"
+          color="var(--chakra-colors-tx-gray-600)" fontSize="18px" mb="1.25rem"
         >Create Sub-Team
 
         </Heading>
@@ -233,7 +233,7 @@ const CreateSubTeam = () => {
             <ChakraSelect
               placeholder="Select Team"
               fontSize="14px"
-              color="gray.600"
+              color="var(--chakra-colors-tx-gray-600)"
               name="parent_team_id"
               value={formData?.parent_team_id}
               onChange={handleChange}
@@ -250,7 +250,7 @@ const CreateSubTeam = () => {
           <FormControl isRequired>
   <FormLabel {...labelStyles}>  Select Product Category </FormLabel>
 
-  <ReactSelect
+  <ReactSelect classNamePrefix="crm-rs" /* NEW (Dec 2026): dark theme styles in App.css */
     isMulti
     name="category_ids"
     options={categories?.map((item) => ({

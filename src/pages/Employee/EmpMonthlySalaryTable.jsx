@@ -369,7 +369,7 @@ const EmpMonthlySalaryTable = () => {
                         borderRadius: "4px",
                     },
                     "&::-webkit-scrollbar-track": {
-                        background: "#E8E8E8",
+                        background: "var(--chakra-colors-dkbg-he8e8e8)",
                         borderRadius: "4px",
                     },
                 }}

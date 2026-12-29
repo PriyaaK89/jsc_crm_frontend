@@ -12,6 +12,7 @@ import { getRoutePermissions } from "../../routes/routePermission";
 import { listDrafts, draftFormPath, DRAFT_TYPES } from "../../services/transactionDraftApi";
 import DraftStatusBadge from "../../components/Drafts/DraftStatusBadge";
 import DeleteDraftDialog from "../../components/Drafts/DeleteDraftDialog";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const money = (v) => (v === null || v === undefined ? "—" : Number(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const when = (v) => (v ? new Date(String(v).replace(" ", "T")).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "");
@@ -24,6 +25,7 @@ const TransactionDrafts = () => {
   const [toDate, setToDate] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20); // NEW (Dec 2026): Items per page
   const [rows, setRows] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false); // true = sees every user's drafts (Admin / MANAGE_ALL / REVIEW_ALL)
@@ -41,7 +43,7 @@ const TransactionDrafts = () => {
     setLoading(true);
     try {
       const res = await listDrafts({
-        transaction_type: type, status, from_date: fromDate, to_date: toDate, search, page, limit: 20,
+        transaction_type: type, status, from_date: fromDate, to_date: toDate, search, page, limit,
         ...(owner ? { created_by: owner } : {}),
       });
       setRows(res?.data?.data || []);
@@ -53,7 +55,7 @@ const TransactionDrafts = () => {
     } finally {
       setLoading(false);
     }
-  }, [type, status, fromDate, toDate, search, page, owner]);
+  }, [type, status, fromDate, toDate, search, page, limit, owner]);
 
   useEffect(() => {
     const t = setTimeout(load, search ? 400 : 0);
@@ -86,9 +88,9 @@ const TransactionDrafts = () => {
         <Input size="sm" placeholder="Search party, note, voucher or draft #" value={search} onChange={resetPage(setSearch)} />
       </Grid>
 
-      <Box border="1px solid #E2E8F0" borderRadius="10px" overflowX="auto">
+      <Box border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="10px" overflowX="auto">
         <Table size="sm">
-          <Thead bg="#F8FAFC">
+          <Thead bg="dkbg.hf8fafc">
             <Tr>
               <Th>Draft #</Th>
               <Th>Type</Th>
@@ -155,15 +157,18 @@ const TransactionDrafts = () => {
         </Table>
       </Box>
 
+      {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
       {pagination && pagination.total > 0 && (
-        <Flex justify="space-between" align="center" mt={3}>
-          <Text fontSize="12px" color="gray.600">{pagination.total} draft{pagination.total === 1 ? "" : "s"}</Text>
-          <HStack>
-            <Button size="xs" onClick={() => setPage((p) => Math.max(1, p - 1))} isDisabled={page <= 1}>Previous</Button>
-            <Text fontSize="12px">Page {pagination.page} of {pagination.total_pages}</Text>
-            <Button size="xs" onClick={() => setPage((p) => Math.min(pagination.total_pages, p + 1))} isDisabled={page >= pagination.total_pages}>Next</Button>
-          </HStack>
-        </Flex>
+        <Box mt={3}>
+          <Pagination
+            page={page}
+            limit={limit}
+            totalItems={pagination.total}
+            totalPages={pagination.total_pages || 1}
+            onPageChange={(p) => setPage(Math.min(Math.max(1, p), pagination.total_pages || 1))}
+            onLimitChange={(n) => { setLimit(n); setPage(1); }}
+          />
+        </Box>
       )}
 
       <DeleteDraftDialog draft={toDelete} onClose={() => setToDelete(null)} onDeleted={() => load()} />

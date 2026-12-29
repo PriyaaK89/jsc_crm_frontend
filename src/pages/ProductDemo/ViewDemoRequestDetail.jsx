@@ -20,13 +20,13 @@ const blankQty = (v) => v === "" || v === null || v === undefined;
 let newRowSeq = 0;
 
 // ── Design tokens (same as SalesCreate.jsx) ──
-const sectionStyle = { bg: "white", border: "1px solid #d0d7de", borderRadius: "6px", p: 0, mb: 3, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" };
+const sectionStyle = { bg: "var(--chakra-colors-surface-card)", border: "1px solid var(--chakra-colors-dkbd-hd0d7de)", borderRadius: "6px", p: 0, mb: 3, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" };
 const sectionHeaderStyle = { bg: "#4f9190", color: "white", px: 4, py: 2, borderTopRadius: "md" };
-const labelStyle = { fontSize: "12px", color: "#494949", marginBottom: "3px" };
-const inputStyle = { size: "sm", borderRadius: "6px", borderColor: "#c8d0d8", bg: "white", fontSize: "12px", height: "40px", _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" } };
-const readonlyInputStyle = { ...inputStyle, bg: "#f0f4f0", color: "#555" };
-const thStyle = { borderColor: "#c8d8cc", p: "6px 4px", fontWeight: "700", fontSize: "11px", whiteSpace: "nowrap" };
-const tdStyle = { p: "2px 3px", borderColor: "#e0e8e2", verticalAlign: "middle" };
+const labelStyle = { fontSize: "12px", color: "var(--chakra-colors-dktx-h494949)", marginBottom: "3px" };
+const inputStyle = { size: "sm", borderRadius: "6px", borderColor: "var(--chakra-colors-dkbd-hc8d0d8)", bg: "var(--chakra-colors-surface-card)", fontSize: "12px", height: "40px", _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" } };
+const readonlyInputStyle = { ...inputStyle, bg: "var(--chakra-colors-dkbg-hf0f4f0)", color: "var(--chakra-colors-dktx-h555555)" };
+const thStyle = { borderColor: "var(--chakra-colors-dkbd-hc8d8cc)", p: "6px 4px", fontWeight: "700", fontSize: "11px", whiteSpace: "nowrap" };
+const tdStyle = { p: "2px 3px", borderColor: "var(--chakra-colors-dkbd-he0e8e2)", verticalAlign: "middle" };
 
 const DEMO_TYPES = ["FARMER_FIELD", "RETAILER_COUNTER", "DISTRIBUTOR_TRIAL", "COMPETITOR_COMPARISON"];
 const SOIL_TYPES = ["LOAMY", "SANDY", "CLAY", "BLACK_COTTON"];
@@ -124,7 +124,7 @@ const resultDetails = (r) => {
 
 const Detail = ({ label, value }) => (
   <Box>
-    <Text fontSize="11px" color="#555" fontWeight="600">{label}</Text>
+    <Text fontSize="11px" color="var(--chakra-colors-dktx-h555555)" fontWeight="600">{label}</Text>
     <Text fontSize="12px" textTransform="capitalize">{value}</Text>
   </Box>
 );
@@ -133,7 +133,7 @@ const ResultCard = ({ r }) => {
   const details = resultDetails(r);
   const photos = (r.photo_urls || []).filter(Boolean);
   return (
-    <Box border="1px solid #e0e8e2" borderRadius="6px" p={3} mb={2} bg="white">
+    <Box border="1px solid var(--chakra-colors-dkbd-he0e8e2)" borderRadius="6px" p={3} mb={2} bg="surface.card">
       <HStack justify="space-between" mb={2} flexWrap="wrap">
         <Text fontSize="12px" fontWeight="700">
           Result {r.result_no} of 3 · {STAGE_TITLE[r.result_no]} — {fmtDate(r.result_date)}
@@ -151,7 +151,7 @@ const ResultCard = ({ r }) => {
 
       {r.growth_values?.length > 0 && (
         <Box mb={2}>
-          <Text fontSize="11px" fontWeight="700" color="#237086" mb={1}>
+          <Text fontSize="11px" fontWeight="700" color="var(--chakra-colors-dktx-h237086)" mb={1}>
             {r.result_no === 3 ? "Final crop observations" : "Crop growth observations"}
           </Text>
           <Grid templateColumns={{ base: "1fr 1fr", md: "repeat(4,1fr)" }} gap={3}>
@@ -160,14 +160,14 @@ const ResultCard = ({ r }) => {
         </Box>
       )}
 
-      {r.remarks && <Text fontSize="12px" color="#555" mb={1}><b>Remarks:</b> {r.remarks}</Text>}
-      {r.customer_feedback && <Text fontSize="12px" color="#555" mb={1}><b>Customer feedback:</b> {r.customer_feedback}</Text>}
+      {r.remarks && <Text fontSize="12px" color="var(--chakra-colors-dktx-h555555)" mb={1}><b>Remarks:</b> {r.remarks}</Text>}
+      {r.customer_feedback && <Text fontSize="12px" color="var(--chakra-colors-dktx-h555555)" mb={1}><b>Customer feedback:</b> {r.customer_feedback}</Text>}
 
       {photos.length > 0 && (
         <HStack spacing={2} mt={2} flexWrap="wrap">
           {photos.map((u, i) => (
             <Image key={i} src={u} boxSize="80px" objectFit="cover" borderRadius="6px"
-              border="1px solid #d0d7de" cursor="pointer" onClick={() => window.open(u, "_blank")} />
+              border="1px solid var(--chakra-colors-dkbd-hd0d7de)" cursor="pointer" onClick={() => window.open(u, "_blank")} />
           ))}
         </HStack>
       )}
@@ -708,7 +708,7 @@ const ViewDemoRequestDetail = () => {
     }
   };
 
-  if (loading || !demo) return <Center h="60vh"><Spinner size="xl" color="#4f9190" /></Center>;
+  if (loading || !demo) return <Center h="60vh"><Spinner size="xl" color="var(--chakra-colors-dktx-h4f9190)" /></Center>;
 
   return (
     <Box>
@@ -723,14 +723,14 @@ const ViewDemoRequestDetail = () => {
           </HStack>
         </Box>
         <Grid templateColumns={{ base: "1fr", md: "repeat(4,1fr)" }} gap={4} p={4}>
-          <Box><Text fontSize="11px" color="#555" fontWeight="600">Created By</Text><Text fontSize="12px">{demo.created_by_name}</Text></Box>
-          <Box><Text fontSize="11px" color="#555" fontWeight="600">Created At</Text><Text fontSize="12px">{new Date(demo.created_at).toLocaleString()}</Text></Box>
-          <Box><Text fontSize="11px" color="#555" fontWeight="600">Approved By</Text><Text fontSize="12px">{demo.approved_by_name || "—"}</Text></Box>
-          <Box><Text fontSize="11px" color="#555" fontWeight="600">Customers Completed</Text><Text fontSize="12px">{doneCount} / {customers.length}</Text></Box>
+          <Box><Text fontSize="11px" color="var(--chakra-colors-dktx-h555555)" fontWeight="600">Created By</Text><Text fontSize="12px">{demo.created_by_name}</Text></Box>
+          <Box><Text fontSize="11px" color="var(--chakra-colors-dktx-h555555)" fontWeight="600">Created At</Text><Text fontSize="12px">{new Date(demo.created_at).toLocaleString()}</Text></Box>
+          <Box><Text fontSize="11px" color="var(--chakra-colors-dktx-h555555)" fontWeight="600">Approved By</Text><Text fontSize="12px">{demo.approved_by_name || "—"}</Text></Box>
+          <Box><Text fontSize="11px" color="var(--chakra-colors-dktx-h555555)" fontWeight="600">Customers Completed</Text><Text fontSize="12px">{doneCount} / {customers.length}</Text></Box>
         </Grid>
         {demo.status === "REJECTED" && demo.rejection_reason && (
           <Box px={4} pb={3}>
-            <Text fontSize="12px" color="red.600"><b>Rejection reason:</b> {demo.rejection_reason}</Text>
+            <Text fontSize="12px" color="var(--chakra-colors-tx-red-600)"><b>Rejection reason:</b> {demo.rejection_reason}</Text>
           </Box>
         )}
       </Box>
@@ -767,7 +767,7 @@ const ViewDemoRequestDetail = () => {
             </Table>
           </Box>
           {!demo.stock_issue.quantity_in_base_unit && (
-            <Text px={4} pt={2} fontSize="11px" color="orange.700">
+            <Text px={4} pt={2} fontSize="11px" color="var(--chakra-colors-tx-orange-700)">
               A product of this demo was requested in a unit other than the item's unit.
               Allocation changes of that product do not move stock automatically — use "Adjust issued quantity".
             </Text>
@@ -827,7 +827,7 @@ const ViewDemoRequestDetail = () => {
             <Flex align="center" gap={2} mt={6}>
               <Checkbox isChecked={form.is_distributor_sponsored} isDisabled={!canEdit} colorScheme="teal"
                 onChange={(e) => setForm((p) => ({ ...p, is_distributor_sponsored: e.target.checked }))} />
-              <Text fontSize="12px" color="#494949">Distributor Sponsored</Text>
+              <Text fontSize="12px" color="var(--chakra-colors-dktx-h494949)">Distributor Sponsored</Text>
             </Flex>
           </GridItem>
           <GridItem>
@@ -837,7 +837,7 @@ const ViewDemoRequestDetail = () => {
           </GridItem>
           <GridItem colSpan={{ base: 1, md: 3 }}>
             <Text {...labelStyle}>Narration</Text>
-            <Textarea rows={2} fontSize="12px" isReadOnly={!canEdit} borderColor="#c8d0d8" bg={canEdit ? "white" : "#f0f4f0"}
+            <Textarea rows={2} fontSize="12px" isReadOnly={!canEdit} borderColor="dkbd.hc8d0d8" bg={canEdit ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf0f4f0)"}
               value={form.narration} onChange={(e) => setForm((p) => ({ ...p, narration: e.target.value }))} />
           </GridItem>
         </Grid>
@@ -874,7 +874,7 @@ const ViewDemoRequestDetail = () => {
                 const over = allocated > (Number(item.qty) || 0) + 0.0001;
                 const lockProduct = !canEdit || item.issued || stockIssued || item.has_results;
                 return (
-                  <Tr key={item._k} bg={index % 2 === 0 ? "white" : "#f7faf8"} data-testid={`product-row-${index}`}>
+                  <Tr key={item._k} bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"} data-testid={`product-row-${index}`}>
                     <Td {...tdStyle}><Text fontSize="11px" color="#888" textAlign="center">{index + 1}</Text></Td>
                     <Td {...tdStyle}>
                       {!lockProduct ? (
@@ -901,7 +901,7 @@ const ViewDemoRequestDetail = () => {
                     </Td>
                     <Td {...tdStyle}><Input {...readonlyInputStyle} value={Number(item.amount).toFixed(2)} readOnly textAlign="right" /></Td>
                     <Td {...tdStyle}>
-                      <Text fontSize="12px" textAlign="right" color={over ? "red.600" : "#494949"} fontWeight={over ? "700" : "400"} data-testid={`product-alloc-${index}`}>
+                      <Text fontSize="12px" textAlign="right" color={over ? "var(--chakra-colors-tx-red-600)" : "var(--chakra-colors-dktx-h494949)"} fontWeight={over ? "700" : "400"} data-testid={`product-alloc-${index}`}>
                         {allocated} / {+((Number(item.qty) || 0) - allocated).toFixed(2)}
                       </Text>
                     </Td>
@@ -919,13 +919,13 @@ const ViewDemoRequestDetail = () => {
             </Tbody>
           </Table>
         </Box>
-        <Flex justify="space-between" align="center" px={4} py={2} borderTop="1px solid #e0e8e2">
+        <Flex justify="space-between" align="center" px={4} py={2} borderTop="1px solid var(--chakra-colors-dkbd-he0e8e2)">
           {canEdit && !stockIssued ? (
             <Button size="sm" variant="outline" colorScheme="teal" onClick={addItemRow} data-testid="add-product">+ Add Product</Button>
           ) : (
             <Text fontSize="11px" color="#888">{stockIssued ? "Stock is issued: products can no longer be added or removed." : ""}</Text>
           )}
-          <Text fontSize="12px" fontWeight="700" color="#494949">Total: ₹{itemsTotal.toFixed(2)}</Text>
+          <Text fontSize="12px" fontWeight="700" color="var(--chakra-colors-dktx-h494949)">Total: ₹{itemsTotal.toFixed(2)}</Text>
         </Flex>
       </Box>
 
@@ -962,7 +962,7 @@ const ViewDemoRequestDetail = () => {
                 </Thead>
                 <Tbody>
                   {customers.map((c, index) => (
-                    <Tr key={c.id} bg={index % 2 === 0 ? "white" : "#f7faf8"}>
+                    <Tr key={c.id} bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                       <Td {...tdStyle}><Text fontSize="11px" color="#888" textAlign="center">{index + 1}</Text></Td>
                       <Td {...tdStyle}>
                         <Text fontSize="12px" fontWeight="600">{c.party_name}</Text>
@@ -1000,17 +1000,17 @@ const ViewDemoRequestDetail = () => {
                 </Tbody>
               </Table>
             </Box>
-            <Box px={4} py={2} borderTop="1px solid #e0e8e2" data-testid="allocation-footer">
+            <Box px={4} py={2} borderTop="1px solid var(--chakra-colors-dkbd-he0e8e2)" data-testid="allocation-footer">
               {items.map((it, i) => {
                 const allocated = allocatedFor(it);
                 const over = allocated > (Number(it.qty) || 0) + 0.0001;
                 return (
                   <Flex key={it._k} justify="flex-end" gap={4}>
-                    {items.length > 1 && <Text fontSize="12px" color="#494949">{it.item_name || `Product ${i + 1}`}:</Text>}
-                    <Text fontSize="12px" fontWeight="700" color={over ? "red.600" : "#494949"}>
+                    {items.length > 1 && <Text fontSize="12px" color="var(--chakra-colors-dktx-h494949)">{it.item_name || `Product ${i + 1}`}:</Text>}
+                    <Text fontSize="12px" fontWeight="700" color={over ? "var(--chakra-colors-tx-red-600)" : "var(--chakra-colors-dktx-h494949)"}>
                       Allocated: {allocated} / {Number(it.qty) || 0} {it.unit}
                     </Text>
-                    <Text fontSize="12px" fontWeight="700" color="#494949">
+                    <Text fontSize="12px" fontWeight="700" color="var(--chakra-colors-dktx-h494949)">
                       Remaining: {+((Number(it.qty) || 0) - allocated).toFixed(2)}
                     </Text>
                   </Flex>
@@ -1037,10 +1037,10 @@ const ViewDemoRequestDetail = () => {
               const fd = fieldDetails[c.id] || EMPTY_FIELD_DETAILS;
               const fieldStyle = canEdit ? inputStyle : readonlyInputStyle;
               return (
-                <Box key={c.id} border="1px solid #e0e8e2" borderRadius="6px" p={3} mb={3} bg="#fbfdfb">
+                <Box key={c.id} border="1px solid var(--chakra-colors-dkbd-he0e8e2)" borderRadius="6px" p={3} mb={3} bg="dkbg.hfbfdfb">
                   <HStack justify="space-between" mb={3} flexWrap="wrap">
                     <HStack flexWrap="wrap">
-                      <Text fontSize="13px" fontWeight="700" color="#237086">{c.party_name}</Text>
+                      <Text fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-h237086)">{c.party_name}</Text>
                       <Badge colorScheme={PARTY_COLOR[c.party_type] || "gray"}>{c.party_type}</Badge>
                       {c.parent_name && <Text fontSize="11px" color="#888">under {c.parent_name}</Text>}
                     </HStack>
@@ -1118,7 +1118,7 @@ const ViewDemoRequestDetail = () => {
               <Box key={type}>
                 <Text {...labelStyle}>{type === "FARM_IMAGE" ? "Farm Image" : "Consent Document"}</Text>
                 {existing?.file_url && !chosenFile && (
-                  <Image src={existing.file_url} alt={type} maxH="140px" borderRadius="6px" border="1px solid #d0d7de" mb={2} />
+                  <Image src={existing.file_url} alt={type} maxH="140px" borderRadius="6px" border="1px solid var(--chakra-colors-dkbd-hd0d7de)" mb={2} />
                 )}
                 {canEdit && (
                   <Input {...inputStyle} type="file" accept="image/*,application/pdf" name={fieldName}
@@ -1156,7 +1156,7 @@ const ViewDemoRequestDetail = () => {
               return (
                 <Box key={c.id} mb={4} data-testid={`results-customer-${c.id}`}>
                   <HStack mb={2} flexWrap="wrap">
-                    <Text fontSize="13px" fontWeight="700" color="#237086">{c.party_name}</Text>
+                    <Text fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-h237086)">{c.party_name}</Text>
                     <Badge colorScheme={PARTY_COLOR[c.party_type] || "gray"}>{c.party_type}</Badge>
                     {!several && <Text fontSize="11px" color="#888">{c.results_count || 0} / {demo.max_results} results</Text>}
                   </HStack>
@@ -1166,7 +1166,7 @@ const ViewDemoRequestDetail = () => {
                       ? prods.map((p) => {
                         const mine = list.filter((r) => Number(r.demo_item_id ?? firstId) === Number(p.demo_item_id));
                         return (
-                          <Box key={p.demo_item_id} pl={3} mb={3} borderLeft="3px solid #cfe3e0" data-testid={`results-product-${c.id}-${p.demo_item_id}`}>
+                          <Box key={p.demo_item_id} pl={3} mb={3} borderLeft="3px solid var(--chakra-colors-dkbd-hcfe3e0)" data-testid={`results-product-${c.id}-${p.demo_item_id}`}>
                             <Text fontSize="12px" fontWeight="700" mb={1}>
                               {p.item_name}{p.crop_name ? ` · ${p.crop_name}` : " · no crop yet"} — {p.results_count} / {demo.max_results} results
                             </Text>
@@ -1183,7 +1183,7 @@ const ViewDemoRequestDetail = () => {
             {removedGroups.map(([cid, list]) => (
               <Box key={cid} mb={4}>
                 <HStack mb={2}>
-                  <Text fontSize="13px" fontWeight="700" color="#a05a00">{list[0]?.customer_name || `Customer #${cid}`}</Text>
+                  <Text fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-ha05a00)">{list[0]?.customer_name || `Customer #${cid}`}</Text>
                   <Badge colorScheme="orange">Removed from demo</Badge>
                 </HStack>
                 {list.map((r) => <ResultCard key={r.id} r={r} />)}
@@ -1198,7 +1198,7 @@ const ViewDemoRequestDetail = () => {
         <Box {...sectionHeaderStyle}><Text fontWeight="500" fontSize="sm">Activity Log</Text></Box>
         <Box p={4}>
           {(demo.activity || []).map((a) => (
-            <Text key={a.id} fontSize="12px" color="#555" mb={1}>
+            <Text key={a.id} fontSize="12px" color="var(--chakra-colors-dktx-h555555)" mb={1}>
               <b>{a.action}</b> by {a.acted_by_name} — {new Date(a.created_at).toLocaleString()}
               {a.remarks ? ` (${a.remarks})` : ""}
             </Text>
@@ -1234,7 +1234,7 @@ const ViewDemoRequestDetail = () => {
           <ModalHeader bg="#237086" color="white" borderTopRadius="12px" fontSize="md">Approve &amp; issue demo stock</ModalHeader>
           <ModalCloseButton color="white" />
           <ModalBody py={4}>
-            <Text fontSize="12px" color="gray.600" mb={3}>
+            <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" mb={3}>
               Approving deducts each product's allocated quantity from the godown (and batch) you choose for it.
               "No Batch" issues the stock from the godown without a batch.
             </Text>
@@ -1242,10 +1242,10 @@ const ViewDemoRequestDetail = () => {
               const line = issueLines[it.demo_item_id] || {};
               const qtyToIssue = it.quantity_in_base_unit ? Number(it.allocated_total || 0) : Number(line.baseQty || 0);
               return (
-                <Box key={it.demo_item_id} border="1px solid #e0e8e2" borderRadius="8px" p={3} mb={3} data-testid={`issue-line-${i}`}>
+                <Box key={it.demo_item_id} border="1px solid var(--chakra-colors-dkbd-he0e8e2)" borderRadius="8px" p={3} mb={3} data-testid={`issue-line-${i}`}>
                   <HStack justify="space-between" mb={2} flexWrap="wrap">
-                    <Text fontSize="13px" fontWeight="700" color="#237086">{it.item_name}</Text>
-                    <Text fontSize="11px" color="gray.600">
+                    <Text fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-h237086)">{it.item_name}</Text>
+                    <Text fontSize="11px" color="var(--chakra-colors-tx-gray-600)">
                       Requested {it.requested_qty} {it.requested_unit} · allocated {it.allocated_total} {it.requested_unit}
                     </Text>
                   </HStack>
@@ -1270,7 +1270,7 @@ const ViewDemoRequestDetail = () => {
                     )}
                   </Grid>
                   {line.available !== null && line.available !== undefined && (
-                    <Text fontSize="12px" mt={2} color={line.available < qtyToIssue ? "red.600" : "green.700"} data-testid={`issue-available-${i}`}>
+                    <Text fontSize="12px" mt={2} color={line.available < qtyToIssue ? "var(--chakra-colors-tx-red-600)" : "var(--chakra-colors-tx-green-700)"} data-testid={`issue-available-${i}`}>
                       {line.batchNo === NO_BATCH ? "Godown stock (all batches)" : "Current stock here"}: {line.available} {it.base_unit}
                     </Text>
                   )}
@@ -1280,7 +1280,7 @@ const ViewDemoRequestDetail = () => {
                     <Box mt={2}>
                       <Text {...labelStyle}>Quantity in {it.base_unit || "base unit"} <Text as="span" color="red.500">*</Text></Text>
                       <Input size="sm" type="number" min="0" value={line.baseQty || ""} onChange={(e) => setLine(it.demo_item_id, { baseQty: e.target.value })} />
-                      <Text fontSize="11px" color="orange.700" mt={1}>
+                      <Text fontSize="11px" color="var(--chakra-colors-tx-orange-700)" mt={1}>
                         This older demo was requested as {it.requested_qty} {it.requested_unit}. Enter the same quantity in {it.base_unit}.
                       </Text>
                     </Box>

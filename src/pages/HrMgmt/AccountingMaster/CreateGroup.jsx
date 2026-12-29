@@ -59,7 +59,7 @@ const CreateGroup = () => {
 
   const labelStyles = {
     fontSize: "12px",
-    color: "#494949",
+    color: "var(--chakra-colors-dktx-h494949)",
     marginBottom: "3px",
   };
 
@@ -247,7 +247,7 @@ const CreateGroup = () => {
   }, [id]);
 
   return (
-    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
+    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
 
 
       <HStack justifyContent="space-between">

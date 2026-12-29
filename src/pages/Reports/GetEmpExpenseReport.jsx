@@ -414,7 +414,7 @@ function GetEmpExpenseReport() {
 
   return (
     <Box
-      bg="white"
+      bg="surface.card"
       mt={{ base: 2, md: 5 }}
       px={{ base: 3, md: 6 }}
       py={{ base: 3, md: 4 }}
@@ -444,7 +444,7 @@ function GetEmpExpenseReport() {
       </Text>
 
       {/* Filter Card */}
-      <Box bg="white" mb={8} border="1px" borderColor="gray.300" p={4} borderRadius="8px">
+      <Box bg="surface.card" mb={8} border="1px" borderColor="bd.gray.300" p={4} borderRadius="8px">
         <SimpleGrid columns={{ base: 1, md: 4 }} spacing={6}>
           <FormControl isRequired>
             <FormLabel>Employee Name</FormLabel>

@@ -788,17 +788,17 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
     const inputStyle = {
         size: "sm",
         borderRadius: "6px",
-        borderColor: "#c8d0d8",
-        bg: "white",
+        borderColor: "var(--chakra-colors-dkbd-hc8d0d8)",
+        bg: "var(--chakra-colors-surface-card)",
         fontSize: "12px",
         height: "40px",
         _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" },
     };
 
-    const readonlyInputStyle = { ...inputStyle, bg: "#f0f4f0", color: "#555" };
+    const readonlyInputStyle = { ...inputStyle, bg: "var(--chakra-colors-dkbg-hf0f4f0)", color: "var(--chakra-colors-dktx-h555555)" };
 
     const thStyle = {
-        borderColor: "#c8d8cc",
+        borderColor: "var(--chakra-colors-dkbd-hc8d8cc)",
         p: "6px 4px",
         fontWeight: "700",
         letterSpacing: "0.3px",
@@ -1088,12 +1088,12 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                     size="5xl" scrollBehavior="inside" >
                     <ModalOverlay />
                     <ModalContent borderRadius="12px">
-                        <ModalHeader bg="#b0d1cf" borderRadius="12px 12px 0px 0px" padding="21px" >
+                        <ModalHeader bg="dkbg.hb0d1cf" borderRadius="12px 12px 0px 0px" padding="21px" >
                             <HStack gap={0}>
                                 <Text fontSize="16px">Bill Wise Details</Text>
                                 {selectedEntryIndex !== null &&
                                     formData.entries[selectedEntryIndex]?.ledger_id && (
-                                        <Text as="span" fontWeight="normal" fontSize="13px" ml={2} color="gray.600" >
+                                        <Text as="span" fontWeight="normal" fontSize="13px" ml={2} color="var(--chakra-colors-tx-gray-600)" >
                                             —{" "}
                                             {
                                                 ledger.find(
@@ -1129,7 +1129,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                                         <Box>
                                             <Text color="gray.500">Difference</Text>
                                             <Text fontWeight="semibold"
-                                                color={billDiff === 0 ? "green.600" : billDiff < 0 ? "red.600" : "orange.600"} >
+                                                color={billDiff === 0 ? "var(--chakra-colors-tx-green-600)" : billDiff < 0 ? "var(--chakra-colors-tx-red-600)" : "var(--chakra-colors-tx-orange-600)"} >
                                                 {billDiff.toFixed(2)}
                                             </Text>
                                         </Box>
@@ -1192,7 +1192,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
         ))}
 </Select>
                                                             ) : (
-                                                                <Text fontSize="xs" color="gray.600">
+                                                                <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)">
                                                                     {(() => {
                                                                         const ledgerName = ledger.find(
                                                                             (l) => String(l.id) === String(formData.entries[selectedEntryIndex]?.ledger_id)
@@ -1215,7 +1215,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                                                         <Td>
 
                                                             <Input size="sm" type="number" min={0} value={bill.reference_amount} isReadOnly={bill.reference_type === "AGST REF"}
-                                                                bg={bill.reference_type === "AGST REF" ? "gray.50" : "white"}
+                                                                bg={bill.reference_type === "AGST REF" ? "gray.50" : "var(--chakra-colors-surface-card)"}
                                                                 onChange={(e) => handleBillReferenceChange(rowIndex, "reference_amount", e.target.value)}
                                                                 w="100px" textAlign="right" />
                                                         </Td>

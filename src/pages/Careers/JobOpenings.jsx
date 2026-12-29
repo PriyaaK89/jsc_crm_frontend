@@ -128,7 +128,7 @@ const JobOpenings = () => {
   const page1 = () => setPagination((p) => ({ ...p, page: 1 }));
 
   return (
-    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
+    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
       <Breadcrumb color="#8B8D97" mb={1}>
         <BreadcrumbItem>
           <BreadcrumbLink as={Link} to="/dashboard"><GoHomeFill color="#5570F1" /></BreadcrumbLink>
@@ -139,7 +139,7 @@ const JobOpenings = () => {
       </Breadcrumb>
       <Flex justify="space-between" align={{ base: "stretch", md: "center" }} direction={{ base: "column", md: "row" }} gap={3} mb={4}>
         <Box>
-          <Heading size="md" color="#1A202C">Job Openings</Heading>
+          <Heading size="md" color="var(--chakra-colors-dktx-h1a202c)">Job Openings</Heading>
           <Text fontSize="13px" color="gray.500">Published jobs with an open deadline appear on the website Career page.</Text>
         </Box>
         {canManage && (
@@ -180,9 +180,9 @@ const JobOpenings = () => {
       {loading ? (
         <Flex justify="center" py={10}><Spinner /></Flex>
       ) : (
-        <TableContainer border="1px solid #E2E8F0" borderRadius="14px">
+        <TableContainer border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="14px">
           <Table size="sm">
-            <Thead bg="#F8FAFC">
+            <Thead bg="dkbg.hf8fafc">
               <Tr>
                 <Th>S.No</Th><Th>Job</Th><Th>Type</Th><Th>Location</Th><Th isNumeric>Vacancies</Th><Th>Deadline</Th>
                 <Th>Status</Th><Th isNumeric>Applications</Th><Th>Updated</Th><Th>Actions</Th>

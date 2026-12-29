@@ -56,7 +56,7 @@ const ReceiptNotificationModal = ({ isOpen, onClose, onViewOrder }) => {
             ) : notifications.length === 0 ? (
               <Center py={14}>
                 <Box textAlign="center">
-                  <Text fontWeight="600" color="gray.700"> No receipt notifications </Text>
+                  <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)"> No receipt notifications </Text>
                   <Text fontSize="sm" color="gray.500" mt={1}> New approval requests will appear here. </Text>
                 </Box>
               </Center>
@@ -72,7 +72,7 @@ const ReceiptNotificationModal = ({ isOpen, onClose, onViewOrder }) => {
                   return (
                     <Box
                       key={item.id}
-                      bg="white"
+                      bg="surface.card"
                       borderRadius="12px"
                       borderWidth="1px"
                       borderColor={isUnread ? "green.200" : "gray.200"}
@@ -101,7 +101,7 @@ const ReceiptNotificationModal = ({ isOpen, onClose, onViewOrder }) => {
                             <Text
                               fontSize="11px"
                               fontWeight="700"
-                              color="gray.800">
+                              color="var(--chakra-colors-tx-gray-800)">
                               {item.title}
                             </Text>
                           </Flex>
@@ -130,16 +130,16 @@ const ReceiptNotificationModal = ({ isOpen, onClose, onViewOrder }) => {
                           </Flex>
                         </Flex>
 
-                        <Text fontSize="12px" color="gray.700" lineHeight="1.8">
+                        <Text fontSize="12px" color="var(--chakra-colors-tx-gray-700)" lineHeight="1.8">
                           {item?.message} {" "}
                           Click{" "}
                           <Text
                             as="span"
-                            color="green.600"
+                            color="var(--chakra-colors-tx-green-600)"
                             fontWeight="700"
                             cursor="pointer"
                             _hover={{
-                              color: "green.700",
+                              color: "var(--chakra-colors-tx-green-700)",
                               textDecoration: "underline",
                             }}>
                             <Link to={`/order-voucher/receipt/${item.approval_id}`}>

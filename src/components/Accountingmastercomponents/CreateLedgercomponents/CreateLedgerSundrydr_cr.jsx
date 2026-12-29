@@ -11,7 +11,7 @@ import { GoHomeFill } from "react-icons/go";
 const CreateLedgerSundrydr_cr = () => {
    const labelStyles = {
         fontSize: "12px",
-        color: "#494949",
+        color: "var(--chakra-colors-dktx-h494949)",
         marginBottom: "3px",
     };
 

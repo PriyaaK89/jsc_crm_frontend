@@ -67,7 +67,7 @@ const NotificationModal = ({
             ) : notifications.length === 0 ? (
               <Center py={14}>
                 <Box textAlign="center">
-                  <Text fontWeight="600" color="gray.700">{emptyTitle}</Text>
+                  <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)">{emptyTitle}</Text>
                   <Text fontSize="sm" color="gray.500" mt={1}>
                     New approval requests will appear here.
                   </Text>
@@ -84,7 +84,7 @@ const NotificationModal = ({
                   return (
                     <Box
                       key={item.id}
-                      bg="white"
+                      bg="surface.card"
                       borderRadius="12px"
                       borderWidth="1px"
                       borderColor={isUnread ? "green.200" : "gray.200"}
@@ -100,7 +100,7 @@ const NotificationModal = ({
                             {isUnread && (
                               <Box w="10px" h="10px" borderRadius="full" bg="green.500" />
                             )}
-                            <Text fontSize="11px" fontWeight="700" color="gray.800">
+                            <Text fontSize="11px" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">
                               {item.title}
                             </Text>
                           </Flex>
@@ -118,10 +118,10 @@ const NotificationModal = ({
                           </Flex>
                         </Flex>
 
-                        <Text fontSize="12px" color="gray.700" lineHeight="1.8">
+                        <Text fontSize="12px" color="var(--chakra-colors-tx-gray-700)" lineHeight="1.8">
                           {item?.message} Click{" "}
-                          <Text as="span" color="green.600" fontWeight="700" cursor="pointer"
-                            _hover={{ color: "green.700", textDecoration: "underline" }}>
+                          <Text as="span" color="var(--chakra-colors-tx-green-600)" fontWeight="700" cursor="pointer"
+                            _hover={{ color: "var(--chakra-colors-tx-green-700)", textDecoration: "underline" }}>
                             <Link to={`/order-voucher/${routeBase}/${item.approval_id}`}>
                               {orderNumber}
                             </Link>

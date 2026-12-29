@@ -105,10 +105,10 @@ const StockItemList = () => {
                             placeholder="Search stock item..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            bg="white" />
+                            bg="surface.card" />
                     </InputGroup>
 
-                    <Text fontSize="sm" color="gray.600" fontWeight="600">
+                    <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)" fontWeight="600">
                         Total Records : {totalRecords}
                     </Text>
                 </Flex>
@@ -146,7 +146,7 @@ const StockItemList = () => {
                                         <Td fontWeight="600"> {(page - 1) * limit + index + 1} </Td>
                                         <Td>
                                             <VStack align="start" spacing={1} >
-                                                <Text fontWeight="700" color="gray.700" > {item?.item_name || "-"} </Text>
+                                                <Text fontWeight="700" color="var(--chakra-colors-tx-gray-700)" > {item?.item_name || "-"} </Text>
                                                 <Badge className="badge" colorScheme={item?.type_of_supply === "Goods" ? "blue" : "purple"} > {item?.type_of_supply} </Badge>
                                                 <Text fontSize="12px" color="gray.500"> Duty : {" "} {formatNumber(item?.rate_of_duty) || 0}  </Text>
                                             </VStack>
@@ -156,7 +156,7 @@ const StockItemList = () => {
                                         <Td>
                                             <VStack align="start" spacing={1} >
 
-                                                <Text fontWeight="600" color="gray.700" >
+                                                <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)" >
                                                     {item?.stock_group_name || "-"}
                                                 </Text>
 
@@ -220,18 +220,18 @@ const StockItemList = () => {
                                         <Td>
                                             <VStack align="start" spacing={1} >
                                                 {/* CHANGED (stock-ledger): opening and current stock shown separately */}
-                                                <Text fontWeight="700" color="green.600" >
+                                                <Text fontWeight="700" color="var(--chakra-colors-tx-green-600)" >
                                                     Opening Qty : {" "} {formatNumber(item?.quantity) || 0} {" "} {item?.opening_stock_unit || ""}
                                                 </Text>
                                                 {item?.current_qty !== undefined && item?.current_qty !== null && (
-                                                    <Text fontWeight="700" color={Number(item.current_qty) < 0 ? "red.600" : "teal.700"} >
+                                                    <Text fontWeight="700" color={Number(item.current_qty) < 0 ? "var(--chakra-colors-tx-red-600)" : "var(--chakra-colors-tx-teal-700)"} >
                                                         Current Stock : {" "} {formatNumber(item.current_qty) || 0} {" "} {item?.opening_stock_unit || ""}
                                                     </Text>
                                                 )}
 
                                                 <Text fontSize="13px"> Rate : {" "} ₹ {formatNumber(item?.rate) || 0} </Text>
 
-                                                <Text fontWeight="700" color="blue.600" > Amount : {" "} ₹ {formatNumber(item?.amount) || 0} </Text>
+                                                <Text fontWeight="700" color="var(--chakra-colors-tx-blue-600)" > Amount : {" "} ₹ {formatNumber(item?.amount) || 0} </Text>
 
                                                 <Text fontSize="12px" color="gray.500" >
                                                     Godown : {" "} {item?.godown_name || "-"}
@@ -286,7 +286,7 @@ const StockItemList = () => {
                                         </Td>
 
                                         <Td>
-                                            <Text fontSize="13px" color="gray.600" >
+                                            <Text fontSize="13px" color="var(--chakra-colors-tx-gray-600)" >
                                                 {new Date( item?.created_at).toLocaleDateString("en-IN", {
                                                     day: "2-digit",
                                                     month: "short",

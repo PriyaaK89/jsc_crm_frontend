@@ -12,7 +12,7 @@ const todayLocal = () => {
 };
 
 const SLICES = [
-  { key: "active_employees", name: "Active", color: "#16a34a" },
+  { key: "active_employees", name: "Active", color: "var(--chakra-colors-dktx-h16a34a)" },
   { key: "checked_in", name: "Checked in", color: "#2563eb" },
   { key: "half_day", name: "Half day", color: "#f59e0b" },
   { key: "absent_count", name: "Absent", color: "#ef4444" },
@@ -22,9 +22,9 @@ const SLICES = [
 const CustomTooltip = ({ active, payload }) => {
   if (!active || !payload?.length) return null;
   return (
-    <Box bg="white" p={2.5} borderRadius="8px" boxShadow="md" border="1px solid" borderColor="gray.100" fontSize="12px">
-      <Text fontWeight="700" color="gray.800">{payload[0].name}</Text>
-      <Text color="gray.600">Employees: {payload[0].value}</Text>
+    <Box bg="surface.card" p={2.5} borderRadius="8px" boxShadow="md" border="1px solid" borderColor="gray.100" fontSize="12px">
+      <Text fontWeight="700" color="var(--chakra-colors-tx-gray-800)">{payload[0].name}</Text>
+      <Text color="var(--chakra-colors-tx-gray-600)">Employees: {payload[0].value}</Text>
     </Box>
   );
 };
@@ -64,7 +64,7 @@ export default function AttendanceCard() {
     <Flex
       direction="column"
       h="100%"
-      bg="white"
+      bg="surface.card"
       borderRadius="12px"
       border="1px solid"
       borderColor="gray.100"
@@ -73,7 +73,7 @@ export default function AttendanceCard() {
     >
       <Flex justify="space-between" align="center" gap={3} px={5} py={3.5} borderBottom="1px solid" borderColor="gray.100">
         <Box minW={0}>
-          <Text fontSize="sm" fontWeight="700" color="gray.800">Employee attendance</Text>
+          <Text fontSize="sm" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">Employee attendance</Text>
           <Text fontSize="xs" color="gray.500">Daily summary</Text>
         </Box>
         <Input size="sm" type="date" w="150px" borderRadius="8px" max={todayLocal()} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
@@ -92,7 +92,7 @@ export default function AttendanceCard() {
         </ResponsiveContainer>
 
         <Flex position="absolute" top="50%" left="50%" transform="translate(-50%, -50%)" direction="column" align="center" pointerEvents="none">
-          <Text fontSize="22px" fontWeight="800" color="gray.800" lineHeight="1">
+          <Text fontSize="22px" fontWeight="800" color="var(--chakra-colors-tx-gray-800)" lineHeight="1">
             {summary.total_employees ?? 0}
           </Text>
           <Text fontSize="11px" color="gray.500" mt={1}>Total</Text>
@@ -104,14 +104,14 @@ export default function AttendanceCard() {
           <Flex key={s.key} justify="space-between" align="center">
             <HStack spacing={2}>
               <Box w="8px" h="8px" borderRadius="full" bg={s.color} />
-              <Text fontSize="xs" color="gray.600">{s.name}</Text>
+              <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)">{s.name}</Text>
             </HStack>
-            <Text fontSize="xs" fontWeight="600" color="gray.800">{s.value}</Text>
+            <Text fontSize="xs" fontWeight="600" color="var(--chakra-colors-tx-gray-800)">{s.value}</Text>
           </Flex>
         ))}
         <Flex justify="space-between" pt={2} borderTop="1px solid" borderColor="gray.100">
           <Text fontSize="xs" color="gray.500">Completed day</Text>
-          <Text fontSize="xs" fontWeight="600" color="gray.800">{summary.completed_day || 0}</Text>
+          <Text fontSize="xs" fontWeight="600" color="var(--chakra-colors-tx-gray-800)">{summary.completed_day || 0}</Text>
         </Flex>
       </VStack>
     </Flex>

@@ -121,7 +121,7 @@ const ChatGroupInfo = ({ isOpen, onClose, conversationId, myId, isMuted, onMuteC
                     </HStack>
                   ) : <Text fontWeight="700">{detail.name}</Text>
                 ) : null}
-                {detail.description ? <Text fontSize="12px" color="gray.600" mt={1}>{detail.description}</Text> : null}
+                {detail.description ? <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" mt={1}>{detail.description}</Text> : null}
               </Flex>
 
               <Flex justify="space-between" align="center" mb={3}>
@@ -139,7 +139,7 @@ const ChatGroupInfo = ({ isOpen, onClose, conversationId, myId, isMuted, onMuteC
                 ) : null}
               </Flex>
               {detail.members.map((m) => (
-                <Flex key={m.user_id} align="center" gap={3} py={2} borderBottom="1px solid #f0f0f0">
+                <Flex key={m.user_id} align="center" gap={3} py={2} borderBottom="1px solid var(--chakra-colors-dkbd-hf0f0f0)">
                   <Box position="relative">
                     <Avatar size="sm" name={m.name} src={m.avatar_url || undefined} />
                     {m.is_online ? <Box position="absolute" bottom="0" right="0" w="8px" h="8px" borderRadius="full" bg="green.400" border="1px solid white" /> : null}

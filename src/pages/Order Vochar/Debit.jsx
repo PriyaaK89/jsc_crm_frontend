@@ -32,7 +32,7 @@ const Debit = () => {
 
   return (
     <Box
-     bg="white"
+     bg="surface.card"
      mt={{base:2, md:5}}
      px={{base:3, md:6}}
      py={{base:3, md:4}}
@@ -113,13 +113,13 @@ const Debit = () => {
     <Box w="100%" overflowX="auto" >
 
   <Table
-    border="1px solid #ccc"
+    border="1px solid var(--chakra-colors-dkbd-hcccccc)"
     width="100%"
     size={{ base: "sm", md: "md", lg:"lg" }}
     variant="simple"
   >
 
-    <Thead bg="#f2f1f1">
+    <Thead bg="dkbg.hf2f1f1">
       <Tr>
         <Th minW="150px">Name of item</Th>
         <Th minW="150px">Billed Qty</Th>
@@ -177,7 +177,7 @@ const Debit = () => {
   size={{ base: "sm", md: "md", xl: "lg" }}
   variant="simple">
 
-        <Thead bg="#d9e5f8">
+        <Thead bg="dkbg.hd9e5f8">
           <Tr>
             <Th minW="180px">Transport Name </Th>
             <Th minW="100px">LR No</Th>

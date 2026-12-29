@@ -15,7 +15,7 @@ import {
   ModalFooter,
   ModalCloseButton,
   useDisclosure,
-  Select
+  Select, LightMode
 } from "@chakra-ui/react";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, HStack, VStack } from "@chakra-ui/react";
 import { GoHomeFill } from "react-icons/go";
@@ -356,10 +356,10 @@ const TruthfulLablePrint = () => {
 
       {/* MODAL */}
 
-      <Modal isOpen={isOpen} onClose={onClose} size="xl">
+      <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose} size="xl">
         <ModalOverlay />
 
-        <ModalContent>
+        <ModalContent data-theme="light">
 
           <ModalHeader>PDF Preview</ModalHeader>
           <ModalCloseButton />
@@ -392,7 +392,7 @@ const TruthfulLablePrint = () => {
           </ModalFooter>
 
         </ModalContent>
-      </Modal>
+      </Modal></LightMode>
 
     </Box>
 

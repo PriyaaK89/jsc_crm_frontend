@@ -62,7 +62,7 @@ const Profile = ({ setProfileImage }) => {
 
 
   return (
-    <Box backgroundColor='white' mt='1rem' padding='12px 20px' borderRadius='15px 15px 0px 0px'>
+    <Box backgroundColor='surface.card' mt='1rem' padding='12px 20px' borderRadius='15px 15px 0px 0px'>
       <HStack justifyContent='space-between'>
         <Breadcrumb color="#8B8D97" padding='10px 0px 1rem 0px' >
           <BreadcrumbItem>

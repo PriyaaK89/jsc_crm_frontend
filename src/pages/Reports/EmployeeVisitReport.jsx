@@ -318,7 +318,7 @@ const columns = [
       </SimpleGrid>
 
       {/*  Table */}
-      <Box mt={8} border="1px solid #e5e5e5" borderRadius="md" w="100%">
+      <Box mt={8} border="1px solid var(--chakra-colors-dkbd-he5e5e5)" borderRadius="md" w="100%">
 
         {loading ? (
           <Flex justify="center" py={10}>
@@ -332,7 +332,7 @@ const columns = [
                 width: "8px", backgroundColor: "#7A7A7A", borderRadius: "4px",
               },
               "&::-webkit-scrollbar-track": {
-                background: "#E8E8E8", borderRadius: "4px",
+                background: "var(--chakra-colors-dkbg-he8e8e8)", borderRadius: "4px",
               },
             }}>
               <Table variant="striped" size="sm" minW={{ base: "2000px", md: "2900px" }} overflow="auto" className="productsTable">
@@ -501,7 +501,7 @@ const columns = [
           <ModalHeader
             fontSize="18px"
             fontWeight="600"
-            borderBottom="1px solid #eee"
+            borderBottom="1px solid var(--chakra-colors-dkbd-heeeeee)"
             pb={3}
           >
             Comment Details
@@ -516,12 +516,12 @@ const columns = [
               overflowY="auto"
               p={4}
               borderRadius="lg"
-              bg="#f9fafb"
-              border="1px solid #e5e7eb"
+              bg="dkbg.hf9fafb"
+              border="1px solid var(--chakra-colors-dkbd-he5e7eb)"
               sx={{
                 "&::-webkit-scrollbar": { width: "6px" },
                 "&::-webkit-scrollbar-thumb": {
-                  background: "#c1c1c1",
+                  background: "var(--chakra-colors-dkbg-hc1c1c1)",
                   borderRadius: "4px",
                 },
               }}
@@ -529,7 +529,7 @@ const columns = [
               <Text
                 fontSize="14px"
                 lineHeight="1.6"
-                color="#2d3748"
+                color="var(--chakra-colors-dktx-h2d3748)"
                 whiteSpace="pre-wrap"
               >
                 {selectedComment}

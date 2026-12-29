@@ -213,7 +213,7 @@ const CreateGroupModal = ({ isOpen, onClose, onCreated }) => {
               />
               <Text
                 fontSize="11px"
-                color="#2f6a8a"
+                color="var(--chakra-colors-dktx-h2f6a8a)"
                 mt={1}
                 cursor="pointer"
                 onClick={() => iconInputRef.current?.click()}
@@ -280,9 +280,9 @@ const CreateGroupModal = ({ isOpen, onClose, onCreated }) => {
             />
           </InputGroup>
 
-          <Box border="1px solid #e3e8ec" borderRadius="8px" maxH="260px" overflowY="auto">
+          <Box border="1px solid var(--chakra-colors-dkbd-he3e8ec)" borderRadius="8px" maxH="260px" overflowY="auto">
             {loading && users.length === 0 ? (
-              <Center py={8}><Spinner color="#2f6a8a" /></Center>
+              <Center py={8}><Spinner color="var(--chakra-colors-dktx-h2f6a8a)" /></Center>
             ) : users.length === 0 ? (
               <Text p={4} textAlign="center" fontSize="12.5px" color="gray.500">
                 No users found
@@ -295,9 +295,9 @@ const CreateGroupModal = ({ isOpen, onClose, onCreated }) => {
                   py={2}
                   spacing={3}
                   cursor="pointer"
-                  borderBottom="1px solid #f0f2f4"
-                  bg={selected[u.user_id] ? "#EFF8F6" : "white"}
-                  _hover={{ bg: "#f7f9fa" }}
+                  borderBottom="1px solid var(--chakra-colors-dkbd-hf0f2f4)"
+                  bg={selected[u.user_id] ? "var(--chakra-colors-dkbg-heff8f6)" : "var(--chakra-colors-surface-card)"}
+                  _hover={{ bg: "var(--chakra-colors-dkbg-hf7f9fa)" }}
                   onClick={() => toggleUser(u)}
                 >
                   <Checkbox

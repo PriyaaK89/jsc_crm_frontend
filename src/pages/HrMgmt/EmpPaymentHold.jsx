@@ -340,7 +340,7 @@ const EmpPaymentHold = () => {
           borderColor="gray.100"
           borderRadius="xl"
           boxShadow="sm"
-          bg="white"
+          bg="surface.card"
           overflow="hidden"
         >
           {/* Summary header bar */}
@@ -356,7 +356,7 @@ const EmpPaymentHold = () => {
             gap={3}
           >
             <Flex align="center" gap={2}>
-              <Heading size="sm" color="gray.700">
+              <Heading size="sm" color="var(--chakra-colors-tx-gray-700)">
                 Salary Information
               </Heading>
               {employee?.name && (
@@ -371,7 +371,7 @@ const EmpPaymentHold = () => {
                 <Text fontSize="xs" color="gray.500" mb={0}>
                   Gross Salary
                 </Text>
-                <Text fontWeight="bold" fontSize="md" color="gray.700">
+                <Text fontWeight="bold" fontSize="md" color="var(--chakra-colors-tx-gray-700)">
                   ₹{formatAmount(grossSalary)}
                 </Text>
               </Box>
@@ -380,7 +380,7 @@ const EmpPaymentHold = () => {
                 <Text fontSize="xs" color="gray.500" mb={0}>
                   Net Salary
                 </Text>
-                <Text fontWeight="bold" fontSize="md" color="green.600">
+                <Text fontWeight="bold" fontSize="md" color="var(--chakra-colors-tx-green-600)">
                   ₹{formatAmount(netSalary)}
                 </Text>
               </Box>
@@ -409,7 +409,7 @@ const EmpPaymentHold = () => {
               <Tbody>
                 {rows.map((row) => (
                   <Tr key={row.type} _hover={{ bg: "gray.50" }}>
-                    <Td fontWeight="medium" color="gray.700">
+                    <Td fontWeight="medium" color="var(--chakra-colors-tx-gray-700)">
                       {row.label || LABELS[row.type]}
                     </Td>
                     <Td>
@@ -474,7 +474,7 @@ const EmpPaymentHold = () => {
                       </Button>
                     </Td>
                     <Td>
-                      <Text color="blue.600" fontSize="xs">
+                      <Text color="var(--chakra-colors-tx-blue-600)" fontSize="xs">
                         {row.reason_amount_update || "—"}
                       </Text>
                     </Td>
@@ -618,7 +618,7 @@ const EmpPaymentHold = () => {
             >
               <Icon as={CheckCircleIcon} boxSize={7} color="green.400" />
             </Flex>
-            <Text fontWeight="semibold" fontSize="md" color="gray.700">
+            <Text fontWeight="semibold" fontSize="md" color="var(--chakra-colors-tx-gray-700)">
               {successMessage}
             </Text>
           </ModalBody>

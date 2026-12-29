@@ -77,7 +77,7 @@ const EmpKycReport = () => {
 
   return (
     <Box
-             bg="white"
+             bg="surface.card"
              mt={{base:2, md:5}}
              px={{base:3, md:6}}
              py={{base:3, md:4}}
@@ -124,7 +124,7 @@ const styles = {
     padding: "10px",
     marginBottom: "15px",
     borderRadius: "5px",
-    border: "1px solid #ccc"
+    border: "1px solid var(--chakra-colors-dkbd-hcccccc)"
   },
   button: {
     width: "40%",

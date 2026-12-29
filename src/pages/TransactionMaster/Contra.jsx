@@ -40,8 +40,8 @@ const emptyForm = () => ({
 const inputStyle = {
     size: "sm",
     borderRadius: "6px",
-    borderColor: "#c8d0d8",
-    bg: "white",
+    borderColor: "var(--chakra-colors-dkbd-hc8d0d8)",
+    bg: "var(--chakra-colors-surface-card)",
     fontSize: "12px",
     height: "40px",
     _focus: { borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" },
@@ -49,8 +49,8 @@ const inputStyle = {
 
 const readonlyInputStyle = {
     ...inputStyle,
-    bg: "#f0f4f0",
-    color: "#555",
+    bg: "var(--chakra-colors-dkbg-hf0f4f0)",
+    color: "var(--chakra-colors-dktx-h555555)",
 };
 
 // ─── component ────────────────────────────────────────────────────────────────
@@ -79,8 +79,8 @@ const Contra = () => {
     });
 
     const sectionStyle = {
-        bg: "white",
-        border: "1px solid #d0d7de",
+        bg: "var(--chakra-colors-surface-card)",
+        border: "1px solid var(--chakra-colors-dkbd-hd0d7de)",
         borderRadius: "6px",
         p: 0,
         mb: 3,
@@ -452,7 +452,7 @@ const Contra = () => {
                                     fontWeight="semibold"
                                     w="160px"
                                 />
-                                <Text fontSize="13px" color="#555" fontWeight="semibold">
+                                <Text fontSize="13px" color="var(--chakra-colors-dktx-h555555)" fontWeight="semibold">
                                     {formData.balance_type || "Dr"}
                                 </Text>
                             </Flex>
@@ -474,22 +474,22 @@ const Contra = () => {
                     >
                         <Thead bg="gray.100">
                             <Tr>
-                                <Th fontSize="12px" borderColor="#dde3e9">
+                                <Th fontSize="12px" borderColor="dkbd.hdde3e9">
                                     Particulars
                                 </Th>
-                                <Th fontSize="12px" borderColor="#dde3e9">
+                                <Th fontSize="12px" borderColor="dkbd.hdde3e9">
                                     Current Balance
                                 </Th>
-                                <Th fontSize="12px" borderColor="#dde3e9" isNumeric>
+                                <Th fontSize="12px" borderColor="dkbd.hdde3e9" isNumeric>
                                     Amount
                                 </Th>
-                                <Th fontSize="12px" borderColor="#dde3e9">
+                                <Th fontSize="12px" borderColor="dkbd.hdde3e9">
                                     Transaction Type
                                 </Th>
-                                <Th fontSize="12px" borderColor="#dde3e9">
+                                <Th fontSize="12px" borderColor="dkbd.hdde3e9">
                                     Bank Name
                                 </Th>
-                                <Th fontSize="12px" borderColor="#dde3e9">
+                                <Th fontSize="12px" borderColor="dkbd.hdde3e9">
                                     Action
                                 </Th>
                             </Tr>
@@ -498,7 +498,7 @@ const Contra = () => {
                             {formData.entries.map((entry, index) => (
                                 <Tr key={index}>
                                     {/* PARTICULARS */}
-                                    <Td minW="180px" borderColor="#dde3e9">
+                                    <Td minW="180px" borderColor="dkbd.hdde3e9">
                                         <Select
                                             {...inputStyle}
                                             size="sm"
@@ -517,7 +517,7 @@ const Contra = () => {
                                     </Td>
 
                                     {/* CURRENT BALANCE */}
-                                    <Td borderColor="#dde3e9" minW="130px">
+                                    <Td borderColor="dkbd.hdde3e9" minW="130px">
                                         <Flex gap={2} align="center">
                                             <Input
                                                 {...readonlyInputStyle}
@@ -527,14 +527,14 @@ const Contra = () => {
                                                 w="100px"
                                                 textAlign="right"
                                             />
-                                            <Text fontSize="12px" color="#555">
+                                            <Text fontSize="12px" color="var(--chakra-colors-dktx-h555555)">
                                                 {entry.balance_type || "Dr"}
                                             </Text>
                                         </Flex>
                                     </Td>
 
                                     {/* AMOUNT */}
-                                    <Td borderColor="#dde3e9">
+                                    <Td borderColor="dkbd.hdde3e9">
                                         <Input
                                             {...inputStyle}
                                             size="sm"
@@ -550,7 +550,7 @@ const Contra = () => {
                                     </Td>
 
                                     {/* TRANSACTION TYPE */}
-                                    <Td minW="160px" borderColor="#dde3e9">
+                                    <Td minW="160px" borderColor="dkbd.hdde3e9">
                                         <Select
                                             {...inputStyle}
                                             size="sm"
@@ -573,7 +573,7 @@ const Contra = () => {
                                     </Td>
 
                                     {/* BANK NAME */}
-                                    <Td minW="160px" borderColor="#dde3e9">
+                                    <Td minW="160px" borderColor="dkbd.hdde3e9">
                                         <Select
                                             {...inputStyle}
                                             size="sm"
@@ -592,7 +592,7 @@ const Contra = () => {
                                     </Td>
 
                                     {/* ADD / REMOVE */}
-                                    <Td borderColor="#dde3e9">
+                                    <Td borderColor="dkbd.hdde3e9">
                                         <Flex gap={2}>
                                             <Button
                                                 size="sm"
@@ -638,7 +638,7 @@ const Contra = () => {
                         name="narration"
                         value={formData.narration}
                         onChange={handleChange}
-                        borderColor="#c8d0d8"
+                        borderColor="dkbd.hc8d0d8"
                         fontSize="13px"
                         borderRadius="6px"
                         _focus={{ borderColor: "#3d7a52", boxShadow: "0 0 0 1px #3d7a52" }}

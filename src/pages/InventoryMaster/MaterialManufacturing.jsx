@@ -657,19 +657,19 @@ if (invalidCoproductRow) {
   ════════════════════════════════════════════════════════════ */
   return (
     <Box>
-      <Heading size="md" mb={5} color="gray.700">
+      <Heading size="md" mb={5} color="var(--chakra-colors-tx-gray-700)">
         Create Material Manufacturing
       </Heading>
 
       {/* ── HEADER FORM ── */}
-      <Box border="1px solid #E2E8F0" p={5} borderRadius="lg" bg="white">
+      <Box border="1px solid var(--chakra-colors-dkbd-he2e8f0)" p={5} borderRadius="lg" bg="surface.card">
         <Grid
           templateColumns={{ base: "1fr", md: "repeat(2,1fr)", lg: "repeat(2,1fr)" }}
           gap={4}
         >
           {/* Date */}
           <GridItem>
-            <Text mb="2px" fontSize="12px" fontWeight="medium" color="gray.600">
+            <Text mb="2px" fontSize="12px" fontWeight="medium" color="var(--chakra-colors-tx-gray-600)">
               Select Date<RequiredMark />
             </Text>
             {/* <Input type="date" name="entry_date" value={formData.entry_date} onChange={handleFormChange} sx={inputSx} /> */}
@@ -682,7 +682,7 @@ if (invalidCoproductRow) {
 
           {/* Finished Item */}
           <GridItem>
-            <Text mb="2px" fontSize="12px" fontWeight="medium" color="gray.600">
+            <Text mb="2px" fontSize="12px" fontWeight="medium" color="var(--chakra-colors-tx-gray-600)">
               Name of Product<RequiredMark />
             </Text>
             <Select
@@ -698,7 +698,7 @@ if (invalidCoproductRow) {
 
           {/* Godown */}
           <GridItem>
-            <Text mb="2px" fontSize="12px" fontWeight="medium" color="gray.600">
+            <Text mb="2px" fontSize="12px" fontWeight="medium" color="var(--chakra-colors-tx-gray-600)">
               Godown<RequiredMark />
             </Text>
             <Select
@@ -714,7 +714,7 @@ if (invalidCoproductRow) {
 
           {/* Qty + Unit (unit fetched from API) */}
           <GridItem>
-            <Text mb="2px" fontSize="12px" fontWeight="medium" color="gray.600">
+            <Text mb="2px" fontSize="12px" fontWeight="medium" color="var(--chakra-colors-tx-gray-600)">
               Qty<RequiredMark />
             </Text>
             <Flex gap={2}>
@@ -735,14 +735,14 @@ if (invalidCoproductRow) {
                 placeholder="Unit"
                 textAlign="center"
                 fontWeight="medium"
-                color="gray.600"
+                color="var(--chakra-colors-tx-gray-600)"
               />
             </Flex>
           </GridItem>
 
           {/* Dual Batch Fields (header) */}
           <GridItem colSpan={{ base: 1, md: 2 }}>
-            <Text mb="2px" fontSize="12px" fontWeight="medium" color="gray.600">
+            <Text mb="2px" fontSize="12px" fontWeight="medium" color="var(--chakra-colors-tx-gray-600)">
               Batch No
               {(!formData.finished_item_id || !formData.finished_godown_id) && (
                 <Tag size="sm" ml={2} colorScheme="orange" fontSize="10px">
@@ -762,7 +762,7 @@ if (invalidCoproductRow) {
 
           {/* MFG Date */}
           <GridItem>
-            <Text mb="2px" fontSize="12px" fontWeight="medium" color="gray.600">Mfg Date</Text>
+            <Text mb="2px" fontSize="12px" fontWeight="medium" color="var(--chakra-colors-tx-gray-600)">Mfg Date</Text>
             {/* <Input type="date" name="mfg_date" value={formData.mfg_date} onChange={handleFormChange} sx={inputSx} /> */}
             <CustomDatePicker
   name="mfg_date"
@@ -773,7 +773,7 @@ if (invalidCoproductRow) {
 
           {/* Expiry Date */}
           <GridItem>
-            <Text mb="2px" fontSize="12px" fontWeight="medium" color="gray.600">Exp Date</Text>
+            <Text mb="2px" fontSize="12px" fontWeight="medium" color="var(--chakra-colors-tx-gray-600)">Exp Date</Text>
             {/* <Input type="date" name="expiry_date" value={formData.expiry_date} onChange={handleFormChange} sx={inputSx} /> */}
             <CustomDatePicker
   name="expiry_date"
@@ -787,7 +787,7 @@ if (invalidCoproductRow) {
       {/* ── COMPONENT CONSUMPTION ── */}
       <Box mt={7}>
         <SectionHeader title="Component (Consumption)" onAdd={addComponentRow} />
-        <Box border="1px solid #E2E8F0" overflowX="auto" borderRadius="0px 0px 12px 12px">
+        <Box border="1px solid var(--chakra-colors-dkbd-he2e8f0)" overflowX="auto" borderRadius="0px 0px 12px 12px">
           <Table size="sm" className="material_mfg">
             <Thead bg="gray.50">
               <Tr>
@@ -899,7 +899,7 @@ if (invalidCoproductRow) {
       {/* ── CO-PRODUCT / SCRAP ── */}
       <Box mt={7}>
         <SectionHeader title="Co-Product / Scrap" onAdd={addCoProductRow} />
-        <Box border="1px solid #E2E8F0" overflowX="auto">
+        <Box border="1px solid var(--chakra-colors-dkbd-he2e8f0)" overflowX="auto">
           <Table size="sm" className="material_mfg" borderRadius="0px 0px 12px 12px">
             <Thead bg="gray.50">
               <Tr>
@@ -1010,7 +1010,7 @@ if (invalidCoproductRow) {
       {/* ── COST OF COMPONENT (ADDITIONAL COSTS) ── */}
       <Box mt={7}>
         <SectionHeader title="Cost of Component" onAdd={addAdditionalCostRow} />
-        <Box border="1px solid #E2E8F0" overflowX="auto" borderRadius="0px 0px 12px 12px">
+        <Box border="1px solid var(--chakra-colors-dkbd-he2e8f0)" overflowX="auto" borderRadius="0px 0px 12px 12px">
           <Table size="sm" className="material_mfg">
             <Thead bg="gray.50">
               <Tr>
@@ -1054,9 +1054,9 @@ if (invalidCoproductRow) {
       </Box>
 
       {/* ── SUMMARY ── */}
-      <Box mt={6} border="1px solid #E2E8F0" borderRadius="md" overflow="hidden">
-        <Box bg="gray.50" px={4} py={2} borderBottom="1px solid #E2E8F0">
-          <Text fontWeight="bold" fontSize="sm" color="gray.600">Summary</Text>
+      <Box mt={6} border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="md" overflow="hidden">
+        <Box bg="gray.50" px={4} py={2} borderBottom="1px solid var(--chakra-colors-dkbd-he2e8f0)">
+          <Text fontWeight="bold" fontSize="sm" color="var(--chakra-colors-tx-gray-600)">Summary</Text>
         </Box>
         <Box p={5}>
           <Grid
@@ -1065,17 +1065,17 @@ if (invalidCoproductRow) {
           >
             <GridItem>
               <Text fontSize="12px" color="gray.500" mb={1}>Total Addl. Cost</Text>
-              <Input value={additionalCostTotal.toFixed(2)} readOnly bg="#f5f8f9" fontWeight="bold" sx={inputSx} />
+              <Input value={additionalCostTotal.toFixed(2)} readOnly bg="dkbg.hf5f8f9" fontWeight="bold" sx={inputSx} />
             </GridItem>
 
             <GridItem>
               <Text fontSize="12px" color="gray.500" mb={1}> Total Co-Product / Scrap Cost </Text>
-              <Input value={coProductTotal.toFixed(2)} readOnly bg="#f5f8f9" fontWeight="bold" sx={inputSx} />
+              <Input value={coProductTotal.toFixed(2)} readOnly bg="dkbg.hf5f8f9" fontWeight="bold" sx={inputSx} />
             </GridItem>
 
             <GridItem>
               <Text fontSize="12px" color="gray.500" mb={1}>Effective Cost</Text>
-              <Input value={effectiveCost.toFixed(2)} readOnly bg="#f5f8f9" fontWeight="bold" sx={inputSx} />
+              <Input value={effectiveCost.toFixed(2)} readOnly bg="dkbg.hf5f8f9" fontWeight="bold" sx={inputSx} />
             </GridItem>
 
             <GridItem>
@@ -1083,7 +1083,7 @@ if (invalidCoproductRow) {
                 Allocation to Primary Item
                 <Text as="span" fontSize="xs" color="gray.400" ml={1}>(Comp − CoProd + Addl)</Text>
               </Text>
-              <Input value={allocationToPrimary.toFixed(2)} readOnly bg="#f5f8f9" fontWeight="bold" sx={inputSx} />
+              <Input value={allocationToPrimary.toFixed(2)} readOnly bg="dkbg.hf5f8f9" fontWeight="bold" sx={inputSx} />
             </GridItem>
 
             <GridItem>
@@ -1097,7 +1097,7 @@ if (invalidCoproductRow) {
                     ? `${effectiveRate.toFixed(2)} / ${finishedItemUnit}`
                     : "0"
                 }
-                readOnly bg="#f3fdf2" fontWeight="bold" sx={inputSx}
+                readOnly bg="dkbg.hf3fdf2" fontWeight="bold" sx={inputSx}
               />
             </GridItem>
 
@@ -1109,7 +1109,7 @@ if (invalidCoproductRow) {
                     ? `${effectiveQty.toFixed(2)} ${finishedItemUnit}`
                     : "0"
                 }
-                readOnly bg="#f3fdf2" fontWeight="bold" sx={inputSx}
+                readOnly bg="dkbg.hf3fdf2" fontWeight="bold" sx={inputSx}
               />
             </GridItem>
           </Grid>
@@ -1128,7 +1128,7 @@ if (invalidCoproductRow) {
 
       {/* ── ACTIONS ── */}
       <Flex justify="flex-end" gap={3} mt={6} alignItems="center">
-        <Button variant="outline" onClick={handleReset} height="34px" fontSize="14px" border="1px solid #c8c5c5">Reset</Button>
+        <Button variant="outline" onClick={handleReset} height="34px" fontSize="14px" border="1px solid var(--chakra-colors-dkbd-hc8c5c5)">Reset</Button>
         <Button bg="#237086" fontWeight="500"
           fontSize="14px" color="white"
           _hover={{ bg: "#1B5A6B" }}

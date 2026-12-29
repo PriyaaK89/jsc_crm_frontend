@@ -366,7 +366,7 @@ const handleExcel = () =>
    
 
       {/* Filter Card */}
-      <Box bg="white" mb={8} border="1px" borderColor="gray.300" p={4} borderRadius="8px">
+      <Box bg="surface.card" mb={8} border="1px" borderColor="bd.gray.300" p={4} borderRadius="8px">
         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
           <FormControl isRequired>
             <FormLabel>Select Transaction Type</FormLabel>
@@ -510,7 +510,7 @@ const handleExcel = () =>
       <Modal isOpen={isOpen} onClose={onClose} size="xl" isCentered >
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader padding="1rem 1rem" bg="#d7e5e8" fontSize="14px" fontWeight="600" color="#4d4d4d" borderRadius="6px 6px 0px 0px">Document Preview</ModalHeader>
+          <ModalHeader padding="1rem 1rem" bg="dkbg.hd7e5e8" fontSize="14px" fontWeight="600" color="var(--chakra-colors-dktx-h4d4d4d)" borderRadius="6px 6px 0px 0px">Document Preview</ModalHeader>
           <ModalCloseButton colorScheme="red" top={0} right={0} fontSize="10px" />
           <ModalBody pb={6}>
             {selectedDocUrl ? (

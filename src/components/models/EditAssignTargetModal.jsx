@@ -210,11 +210,11 @@ const EditAssignTargetForm = ({
 
           {/* HEADER */}
 
-          <Box bg="#c3dae0" px={6} py={6} borderBottom="1px solid" borderColor="gray.100" borderRadius="14px 14px 0px 0px" >
+          <Box bg="dkbg.hc3dae0" px={6} py={6} borderBottom="1px solid" borderColor="gray.100" borderRadius="14px 14px 0px 0px" >
             <ModalHeader p={0}>
               <VStack spacing={2} align="start" >
                 <HStack>
-                  <Text fontSize="16px" fontWeight="600" color="gray.700" > Edit Assigned Target </Text>
+                  <Text fontSize="16px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)" > Edit Assigned Target </Text>
 
                 </HStack>
               </VStack>

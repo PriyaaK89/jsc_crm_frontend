@@ -295,7 +295,7 @@ const DistributorsList = () => {
         fetchDistributors={fetchDistributors}
       />
       <Box
-        bg="white"
+        bg="surface.card"
         mt={{ base: 2, md: 5 }}
         px={{ base: 3, md: 6 }}
         py={{ base: 3, md: 4 }}
@@ -319,7 +319,7 @@ const DistributorsList = () => {
 
         <Flex justifyContent="space-between" mb={4} alignItems="center" gap={4}>
           {/* TITLE */}
-          <Text color="#45464E" fontSize="16px" fontWeight="500">
+          <Text color="var(--chakra-colors-dktx-h45464e)" fontSize="16px" fontWeight="500">
             Distributor List Management
           </Text>
 
@@ -349,7 +349,7 @@ const DistributorsList = () => {
               <Input
                 pl="40px"
                 placeholder="Search by Employee Name"
-                border="1px solid #CFD3D4"
+                border="1px solid var(--chakra-colors-dkbd-hcfd3d4)"
                 borderRadius="32px"
                 value={search || ""}
                 onChange={(e) => setSearch(e.target.value)}
@@ -370,7 +370,7 @@ const DistributorsList = () => {
               borderRadius: "4px",
             },
             "&::-webkit-scrollbar-track": {
-              background: "#E8E8E8",
+              background: "var(--chakra-colors-dkbg-he8e8e8)",
               borderRadius: "4px",
             },
           }}
@@ -383,14 +383,14 @@ const DistributorsList = () => {
             className="productsTable"
           >
             {/* THEAD */}
-            <Thead bg="#F9FAFB">
+            <Thead bg="dkbg.hf9fafb">
               <Tr>
                 {headers.map((header, index) => (
                   <Th
                     key={index}
                     fontSize="14px"
                     fontWeight="500"
-                    color="#2C2D33"
+                    color="var(--chakra-colors-dktx-h2c2d33)"
                     textTransform="capitalize"
                     width={widthMap[header]}
                   >
@@ -429,7 +429,7 @@ const DistributorsList = () => {
                       icon={<ViewIcon />}
                       size="md"
                       variant="ghost"
-                      color="blue.600"
+                      color="var(--chakra-colors-tx-blue-600)"
                       _hover={{ bg: "blue.50" }}
                       aria-label="view Distributor"
                       onClick={() => {
@@ -445,7 +445,7 @@ const DistributorsList = () => {
                               icon={<FiMapPin />}
                               size="md"
                               variant="ghost"
-                              color="green.600"
+                              color="var(--chakra-colors-tx-green-600)"
                               _hover={{ bg: "green.50" }}
                               aria-label="Open distributor location in Google Maps"
                               onClick={() => openInGoogleMaps(point)}
@@ -548,7 +548,7 @@ const DistributorsList = () => {
                         icon={<FiEdit2 />}
                         size="sm"
                         variant="ghost"
-                        color="blue.600"
+                        color="var(--chakra-colors-tx-blue-600)"
                         _hover={{ bg: "blue.50" }}
                         aria-label="edit Documents"
                         onClick={() => {
@@ -561,7 +561,7 @@ const DistributorsList = () => {
                         icon={<FiTrash2 />}
                         size="sm"
                         variant="ghost"
-                        color="red.600"
+                        color="var(--chakra-colors-tx-red-600)"
                         _hover={{ bg: "red.50" }}
                         aria-label="Delete"
                         onClick={() => {

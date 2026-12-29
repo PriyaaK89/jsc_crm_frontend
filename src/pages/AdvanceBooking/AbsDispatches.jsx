@@ -61,7 +61,7 @@ const AbsDispatches = () => {
           { key: "total_qty", label: "Qty", numeric: true, render: (d) => qty(d.total_qty) },
           { key: "invoice_amount", label: "Invoice", numeric: true, render: (d) => money(d.invoice_amount) },
           { key: "balance_due", label: "Balance due", numeric: true, render: (d) => money(d.balance_due) },
-          { key: "status", label: "Delivery", render: (d) => <Box><AbsBadge status={d.status} />{d.delivery_remarks ? <Text fontSize="xs" color="orange.600">{d.delivery_remarks}</Text> : null}</Box> },
+          { key: "status", label: "Delivery", render: (d) => <Box><AbsBadge status={d.status} />{d.delivery_remarks ? <Text fontSize="xs" color="var(--chakra-colors-tx-orange-600)">{d.delivery_remarks}</Text> : null}</Box> },
           { key: "x", label: "", render: (d) => (d.status === "IN_TRANSIT" ? <AsyncButton size="xs" colorScheme="green" variant="outline" onClick={() => openDeliver(d)}>Delivered</AsyncButton> : null) },
         ]}
       />

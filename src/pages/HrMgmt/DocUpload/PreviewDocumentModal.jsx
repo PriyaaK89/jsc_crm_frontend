@@ -67,7 +67,7 @@ const PreviewDocument = ({ isOpen, onClose, image }) => {
 
         {/*  Footer with buttons */}
         <ModalFooter>
-          <Button variant="ghost" border="1px solid #ccc" onClick={onClose} mr={2}>
+          <Button variant="ghost" border="1px solid var(--chakra-colors-dkbd-hcccccc)" onClick={onClose} mr={2}>
             Cancel
           </Button>
 

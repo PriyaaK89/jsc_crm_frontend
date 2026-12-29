@@ -328,10 +328,10 @@ const fetchReportingManagerDesignation = async (managerId) => {
   /* ================= SHARED UI TOKENS ================= */
 
   const inputFocus = {
-    borderColor: "gray.300",
+    borderColor: "var(--chakra-colors-bd-gray-300)",
     _hover: { borderColor: "blue.300" },
     _focus: { borderColor: "blue.500", boxShadow: "0 0 0 1px #3182CE" },
-    bg: "white",
+    bg: "var(--chakra-colors-surface-card)",
   };
 
   const sectionHeader = (icon, label, colorScheme = "blue") => (
@@ -347,7 +347,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
       >
         <Icon as={icon} boxSize="16px" />
       </Flex>
-      <Text fontWeight="600" fontSize={{ base: "13px", md: "15px" }} color="gray.700">
+      <Text fontWeight="600" fontSize={{ base: "13px", md: "15px" }} color="var(--chakra-colors-tx-gray-700)">
         {label}
       </Text>
     </HStack>
@@ -369,7 +369,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
   return (
     <Box >
 
-      <Box bg="white" p={{ base: 4, md: 6 }} borderRadius="14px" boxShadow="sm" border="1px solid" borderColor="gray.100">
+      <Box bg="surface.card" p={{ base: 4, md: 6 }} borderRadius="14px" boxShadow="sm" border="1px solid" borderColor="gray.100">
 
         <HStack justifyContent='space-between'>
           <Breadcrumb color="#8B8D97" padding='10px 0px 1rem 0px' >
@@ -389,7 +389,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
         </HStack>
 
         <Box mb={6}>
-          <Heading size="md" color="gray.800">
+          <Heading size="md" color="var(--chakra-colors-tx-gray-800)">
             Generate Joining Letter &amp; Employment Agreement
           </Heading>
           <Text fontSize="13px" color="gray.500" mt={1}>
@@ -410,39 +410,39 @@ const fetchReportingManagerDesignation = async (managerId) => {
 
           <HStack mb={4} spacing={2}>
             <Icon as={FiUser} color="blue.500" boxSize="18px" />
-            <Heading size="sm" color="gray.700">
+            <Heading size="sm" color="var(--chakra-colors-tx-gray-700)">
               Employee Information
             </Heading>
           </HStack>
 
           <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacingX={6} spacingY={3}>
 
-            <HStack fontSize={{ base: "13px", md: "15px" }} color="gray.700" spacing={2}>
+            <HStack fontSize={{ base: "13px", md: "15px" }} color="var(--chakra-colors-tx-gray-700)" spacing={2}>
               <Icon as={FiUser} color="gray.400" boxSize="14px" />
               <Text><b>Name:</b> {employee?.name}</Text>
             </HStack>
 
-            <HStack fontSize={{ base: "13px", md: "15px" }} color="gray.700" spacing={2}>
+            <HStack fontSize={{ base: "13px", md: "15px" }} color="var(--chakra-colors-tx-gray-700)" spacing={2}>
               <Icon as={FiMail} color="gray.400" boxSize="14px" />
               <Text><b>Email:</b> {employee?.email}</Text>
             </HStack>
 
-            <HStack fontSize={{ base: "13px", md: "15px" }} color="gray.700" spacing={2}>
+            <HStack fontSize={{ base: "13px", md: "15px" }} color="var(--chakra-colors-tx-gray-700)" spacing={2}>
               <Icon as={FiPhone} color="gray.400" boxSize="14px" />
               <Text><b>Contact:</b> {employee?.contact_no}</Text>
             </HStack>
 
-            <HStack fontSize={{ base: "13px", md: "15px" }} color="gray.700" spacing={2}>
+            <HStack fontSize={{ base: "13px", md: "15px" }} color="var(--chakra-colors-tx-gray-700)" spacing={2}>
               <Icon as={FiFileText} color="gray.400" boxSize="14px" />
               <Text><b>Department:</b> {employee?.department_name}</Text>
             </HStack>
 
-            <HStack fontSize={{ base: "13px", md: "15px" }} color="gray.700" spacing={2}>
+            <HStack fontSize={{ base: "13px", md: "15px" }} color="var(--chakra-colors-tx-gray-700)" spacing={2}>
               <Icon as={FiAward} color="gray.400" boxSize="14px" />
               <Text><b>Role:</b> {employee?.job_role_name}</Text>
             </HStack>
 
-            <HStack fontSize={{ base: "13px", md: "15px" }} color="gray.700" spacing={2}>
+            <HStack fontSize={{ base: "13px", md: "15px" }} color="var(--chakra-colors-tx-gray-700)" spacing={2}>
               <Icon as={FiCalendar} color="gray.400" boxSize="14px" />
               <Text>
                 <b>DOJ:</b>{" "}
@@ -452,7 +452,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
               </Text>
             </HStack>
 
-            <HStack fontSize={{ base: "13px", md: "15px" }} color="gray.700" spacing={2} gridColumn={{ md: "span 2", lg: "span 3" }}>
+            <HStack fontSize={{ base: "13px", md: "15px" }} color="var(--chakra-colors-tx-gray-700)" spacing={2} gridColumn={{ md: "span 2", lg: "span 3" }}>
               <Icon as={FiMapPin} color="gray.400" boxSize="14px" />
               <Text><b>Address:</b> {employee?.address_line1}</Text>
             </HStack>
@@ -473,7 +473,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
           <SimpleGrid columns={{ base: 1, md: 3 }} spacing={5}>
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Working Area</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Working Area</FormLabel>
               <Input
                 {...inputFocus}
                 value={formData.working_area}
@@ -486,7 +486,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             {/* ================= APPOINTER SELECT ================= */}
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Select Appointer</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Select Appointer</FormLabel>
 
               <Select
                 {...inputFocus}
@@ -513,21 +513,21 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Department</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Department</FormLabel>
               <Input {...inputFocus} value={formData.department_name} onChange={(e) =>
                 setFormData({ ...formData, department_name: e.target.value })
               } />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Job Role</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Job Role</FormLabel>
               <Input {...inputFocus} value={formData.job_role_name} onChange={(e) =>
                 setFormData({ ...formData, job_role_name: e.target.value })
               } />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">State of Posting</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">State of Posting</FormLabel>
               <Input
                 {...inputFocus}
                 value={formData.appointer_state}
@@ -551,7 +551,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             {/* ================= SALARY ================= */}
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Monthly Gross Salary</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Monthly Gross Salary</FormLabel>
               <Input
                 {...inputFocus}
                 value={formData.salary}
@@ -566,7 +566,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Basic (50%)</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Basic (50%)</FormLabel>
               <Input
                 {...inputFocus}
                 type="number"
@@ -578,7 +578,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">House Rent (20%)</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">House Rent (20%)</FormLabel>
               <Input
                 {...inputFocus}
                 type="number"
@@ -590,7 +590,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Medical (10%)</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Medical (10%)</FormLabel>
               <Input
                 {...inputFocus}
                 type="number"
@@ -602,7 +602,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Dearness Allowance</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Dearness Allowance</FormLabel>
               <Input
                 {...inputFocus}
                 type="number"
@@ -617,7 +617,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Other Allowance</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Other Allowance</FormLabel>
               <Input
                 {...inputFocus}
                 type="number"
@@ -634,7 +634,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             {/* ================= PETROL (also used as Bike Reimbursement in TA/DA) ================= */}
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Petrol / Bike Reimbursement Per KM</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Petrol / Bike Reimbursement Per KM</FormLabel>
               <Input
                 {...inputFocus}
                 type="number"
@@ -649,7 +649,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Max KM</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Max KM</FormLabel>
               <Input
                 {...inputFocus}
                 type="number"
@@ -661,7 +661,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" color="gray.600">Min KM</FormLabel>
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Min KM</FormLabel>
               <Input
                 {...inputFocus}
                 type="number"
@@ -675,7 +675,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             <FormControl>
               <Box
                 border="1px dashed"
-                borderColor={formData.show_stamp ? "blue.300" : "gray.300"}
+                borderColor={formData.show_stamp ? "blue.300" : "var(--chakra-colors-bd-gray-300)"}
                 bg={formData.show_stamp ? "blue.50" : "gray.50"}
                 borderRadius="10px"
                 p={3}
@@ -700,7 +700,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
 
         <Box mt={10} mb={2}>
           <HStack spacing={3} mb={1}>
-            <Heading size="md" color="gray.800">
+            <Heading size="md" color="var(--chakra-colors-tx-gray-800)">
               Employment Agreement &amp; Annexure Details
             </Heading>
             <Badge colorScheme="blue" borderRadius="full" px={2} fontSize="10px">6 sections</Badge>
@@ -720,16 +720,16 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </AccordionButton>
             <AccordionPanel bg="gray.50" pt={5} pb={6} px={5}>
               <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Ref. No.</FormLabel><Input {...inputFocus} {...bind("ref_no")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Ref. No.</FormLabel><Input {...inputFocus} {...bind("ref_no")} /></FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Employee ID</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Employee ID</FormLabel>
                   <Input {...inputFocus} isReadOnly {...bind("employee_id")} />
                 </FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Father / Mother / Spouse Name</FormLabel><Input {...inputFocus} {...bind("father_spouse_name")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Aadhaar (last 4 digits) / ID Reference</FormLabel><Input {...inputFocus} {...bind("aadhaar_last4")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Employment Start Time</FormLabel><Input {...inputFocus} placeholder="Select Date" type="date" {...bind("employment_start_time")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Father / Mother / Spouse Name</FormLabel><Input {...inputFocus} {...bind("father_spouse_name")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Aadhaar (last 4 digits) / ID Reference</FormLabel><Input {...inputFocus} {...bind("aadhaar_last4")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Employment Start Time</FormLabel><Input {...inputFocus} placeholder="Select Date" type="date" {...bind("employment_start_time")} /></FormControl>
                <FormControl>
-  <FormLabel fontSize="13px" color="gray.600">Reporting Manager Name</FormLabel>
+  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Reporting Manager Name</FormLabel>
   <Select
     {...inputFocus}
     placeholder="Select Reporting Manager"
@@ -768,11 +768,11 @@ const fetchReportingManagerDesignation = async (managerId) => {
     ))}
   </Select>
 </FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Reporting Manager Designation</FormLabel><Input {...inputFocus} {...bind("reporting_manager_designation")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Territory / Area</FormLabel><Input {...inputFocus} {...bind("territory_area")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Place of Posting</FormLabel><Input {...inputFocus} {...bind("place_of_posting")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Reporting Manager Designation</FormLabel><Input {...inputFocus} {...bind("reporting_manager_designation")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Territory / Area</FormLabel><Input {...inputFocus} {...bind("territory_area")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Place of Posting</FormLabel><Input {...inputFocus} {...bind("place_of_posting")} /></FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Applicable Confirmed Notice Period (days)</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Applicable Confirmed Notice Period (days)</FormLabel>
                   <Select {...inputFocus} {...bind("notice_period_confirmed_days")}>
                     <option value="">Select</option>
                     <option value="30">30 (FA / SO / TSM & equivalent)</option>
@@ -780,7 +780,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
                     <option value="90">90 (Critical / key role)</option>
                   </Select>
                 </FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">HR / Employer Official Email</FormLabel><Input {...inputFocus} type="email" {...bind("hr_email")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">HR / Employer Official Email</FormLabel><Input {...inputFocus} type="email" {...bind("hr_email")} /></FormControl>
               </SimpleGrid>
             </AccordionPanel>
           </AccordionItem>
@@ -794,27 +794,27 @@ const fetchReportingManagerDesignation = async (managerId) => {
             <AccordionPanel bg="gray.50" pt={5} pb={6} px={5}>
               <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Performance-Linked Variable Pay - Up To (₹ / month)</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Performance-Linked Variable Pay - Up To (₹ / month)</FormLabel>
                   <Input {...inputFocus} type="number" {...bind("variable_pay_upto")} />
                 </FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Total Monthly Earning Opportunity (₹)</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Total Monthly Earning Opportunity (₹)</FormLabel>
                   <Input {...inputFocus} type="number" {...bind("total_monthly_earning")} />
                 </FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Total Annual Earning Opportunity (₹)</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Total Annual Earning Opportunity (₹)</FormLabel>
                   <Input {...inputFocus} type="number" {...bind("total_annual_earning")} />
                 </FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Notice Pay Base (₹ / month)</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Notice Pay Base (₹ / month)</FormLabel>
                   <Input {...inputFocus} type="number" placeholder="Defaults to Basic Pay" {...bind("notice_pay_base_amount")} />
                 </FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Salary Revision Eligible After (months)</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Salary Revision Eligible After (months)</FormLabel>
                   <Input {...inputFocus} type="number" {...bind("salary_revision_after_months")} />
                 </FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Salary Revision Up To (%)</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Salary Revision Up To (%)</FormLabel>
                   <Input {...inputFocus} type="number" {...bind("salary_revision_percent")} />
                 </FormControl>
               </SimpleGrid>
@@ -830,7 +830,7 @@ const fetchReportingManagerDesignation = async (managerId) => {
             <AccordionPanel bg="gray.50" pt={5} pb={6} px={5}>
               <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Approved Mode of Travel</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Approved Mode of Travel</FormLabel>
                   <Select {...inputFocus} {...bind("approved_mode_of_travel")}>
                     <option value="">Select</option>
                     <option value="BIKE">Bike</option>
@@ -840,23 +840,23 @@ const fetchReportingManagerDesignation = async (managerId) => {
                   </Select>
                 </FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Car Reimbursement (₹ / KM)</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Car Reimbursement (₹ / KM)</FormLabel>
                   <Input {...inputFocus} type="number" {...bind("car_rate_per_km")} />
                 </FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Hotel / Lodging Limit (₹ / night)</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Hotel / Lodging Limit (₹ / night)</FormLabel>
                   <Input {...inputFocus} type="number" {...bind("hotel_limit_per_night")} />
                 </FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Daily Allowance (₹ / eligible day)</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Daily Allowance (₹ / eligible day)</FormLabel>
                   <Input {...inputFocus} type="number" {...bind("ta_daily_allowance")} />
                 </FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Expense Submission Deadline (days)</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Expense Submission Deadline (days)</FormLabel>
                   <Input {...inputFocus} type="number" {...bind("expense_submission_days")} />
                 </FormControl>
                 <FormControl>
-                  <FormLabel fontSize="13px" color="gray.600">Expense Approval Authority</FormLabel>
+                  <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Expense Approval Authority</FormLabel>
                   <Input {...inputFocus} {...bind("expense_approval_authority")} />
                 </FormControl>
               </SimpleGrid>
@@ -871,16 +871,16 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </AccordionButton>
             <AccordionPanel bg="gray.50" pt={5} pb={6} px={5}>
               <SimpleGrid columns={{ base: 1, md: 4 }} spacing={4}>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Level 1 (80–89.99%) %</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level1_percent")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Level 1 Amount (₹)</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level1_amount")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Level 2 (90–99.99%) %</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level2_percent")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Level 2 Amount (₹)</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level2_amount")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Level 3 (100–109.99%) %</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level3_percent")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Level 3 Amount (₹)</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level3_amount")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Accelerator (110–119.99%) %</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_accelerator_percent")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Accelerator Amount (₹)</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_accelerator_amount")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Super Accelerator (120%+) %</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_super_accelerator_percent")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Super Accelerator Amount (₹)</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_super_accelerator_amount")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Level 1 (80–89.99%) %</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level1_percent")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Level 1 Amount (₹)</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level1_amount")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Level 2 (90–99.99%) %</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level2_percent")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Level 2 Amount (₹)</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level2_amount")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Level 3 (100–109.99%) %</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level3_percent")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Level 3 Amount (₹)</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_level3_amount")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Accelerator (110–119.99%) %</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_accelerator_percent")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Accelerator Amount (₹)</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_accelerator_amount")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Super Accelerator (120%+) %</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_super_accelerator_percent")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Super Accelerator Amount (₹)</FormLabel><Input {...inputFocus} type="number" {...bind("incentive_super_accelerator_amount")} /></FormControl>
               </SimpleGrid>
             </AccordionPanel>
           </AccordionItem>
@@ -893,16 +893,16 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </AccordionButton>
             <AccordionPanel bg="gray.50" pt={5} pb={6} px={5}>
               <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Review Month / Season</FormLabel><Input {...inputFocus} {...bind("review_month_season")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Annual / Seasonal Sales Commitment</FormLabel><Input {...inputFocus} {...bind("annual_sales_commitment")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Monthly Sales Target</FormLabel><Input {...inputFocus} {...bind("monthly_sales_target")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Collection / Realisation Target</FormLabel><Input {...inputFocus} {...bind("collection_target")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">New Active Dealer / Distributor Target</FormLabel><Input {...inputFocus} {...bind("new_dealer_target")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Product / ABS Booking Target</FormLabel><Input {...inputFocus} {...bind("product_booking_target")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Market / Field Visit Standard</FormLabel><Input {...inputFocus} {...bind("field_visit_standard")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Team Target (managerial roles)</FormLabel><Input {...inputFocus} {...bind("team_target")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Other Role KPI</FormLabel><Input {...inputFocus} {...bind("other_kpi_name")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Other KPI Measurement Source</FormLabel><Input {...inputFocus} {...bind("other_kpi_measurement")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Review Month / Season</FormLabel><Input {...inputFocus} {...bind("review_month_season")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Annual / Seasonal Sales Commitment</FormLabel><Input {...inputFocus} {...bind("annual_sales_commitment")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Monthly Sales Target</FormLabel><Input {...inputFocus} {...bind("monthly_sales_target")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Collection / Realisation Target</FormLabel><Input {...inputFocus} {...bind("collection_target")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">New Active Dealer / Distributor Target</FormLabel><Input {...inputFocus} {...bind("new_dealer_target")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Product / ABS Booking Target</FormLabel><Input {...inputFocus} {...bind("product_booking_target")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Market / Field Visit Standard</FormLabel><Input {...inputFocus} {...bind("field_visit_standard")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Team Target (managerial roles)</FormLabel><Input {...inputFocus} {...bind("team_target")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Other Role KPI</FormLabel><Input {...inputFocus} {...bind("other_kpi_name")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Other KPI Measurement Source</FormLabel><Input {...inputFocus} {...bind("other_kpi_measurement")} /></FormControl>
               </SimpleGrid>
             </AccordionPanel>
           </AccordionItem>
@@ -915,9 +915,9 @@ const fetchReportingManagerDesignation = async (managerId) => {
             </AccordionButton>
             <AccordionPanel bg="gray.50" pt={5} pb={6} px={5}>
               <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">Internal Committee Chairperson</FormLabel><Input {...inputFocus} {...bind("ic_chairperson_name")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">IC Contact Email</FormLabel><Input {...inputFocus} type="email" {...bind("ic_contact_email")} /></FormControl>
-                <FormControl><FormLabel fontSize="13px" color="gray.600">HR / Alternate Complaint Contact</FormLabel><Input {...inputFocus} {...bind("hr_alternate_contact")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">Internal Committee Chairperson</FormLabel><Input {...inputFocus} {...bind("ic_chairperson_name")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">IC Contact Email</FormLabel><Input {...inputFocus} type="email" {...bind("ic_contact_email")} /></FormControl>
+                <FormControl><FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">HR / Alternate Complaint Contact</FormLabel><Input {...inputFocus} {...bind("hr_alternate_contact")} /></FormControl>
               </SimpleGrid>
             </AccordionPanel>
           </AccordionItem>

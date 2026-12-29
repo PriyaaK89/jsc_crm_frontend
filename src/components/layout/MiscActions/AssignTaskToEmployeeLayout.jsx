@@ -12,7 +12,7 @@ import AssignTaskToEmployee from '../../../pages/Misc/AssignTaskToEmployee';
 
 const AssignTaskToEmployeeLayout = () => {
     return (
-        <Box bg="#f2f1f1" minH="100vh" >
+        <Box bg="dkbg.hf2f1f1" minH="100vh" >
             <Box display={{ base: "none", md: "block" }}>
                 <Sidebar />
             </Box>
@@ -24,7 +24,7 @@ const AssignTaskToEmployeeLayout = () => {
             </Box>
             <Box ml={{ base: 5, md: "295px" }} mr={{ base: 5, md: 5 }} pt="5rem" pb={6} >
                 <NotificationBtn />
-                <Box bg="white"
+                <Box bg="surface.card"
                     mt={{ base: 2, md: 5 }}
                     px={{ base: 3, md: 6 }}
                     py={{ base: 3, md: 4 }}

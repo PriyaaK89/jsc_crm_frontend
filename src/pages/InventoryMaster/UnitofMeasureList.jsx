@@ -9,6 +9,7 @@ import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import EditUnitOfMeasureModal from "../../components/models/EditUnitofMeasureModal";
 import DeleteUnitOfMeasureModal from "../../components/models/DeleteUnitOfMeasureModal";
 import { usePermissions } from "../../context/PermissionContext";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const UnitOfMeasureList = () => {
 
@@ -92,7 +93,7 @@ const UnitOfMeasureList = () => {
     return (
         <>
 
-            <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="sm" >
+            <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="sm" >
 
                 {/* ================= BREADCRUMB ================= */}
 
@@ -116,7 +117,7 @@ const UnitOfMeasureList = () => {
                 {/* ================= HEADING ================= */}
 
                 <Flex justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={3} mb={5}>
-                    <Heading size="md" color="gray.700" fontSize="22px" >  Unit of Measure List </Heading>
+                    <Heading size="md" color="var(--chakra-colors-tx-gray-700)" fontSize="22px" >  Unit of Measure List </Heading>
 
                     {/* ================= SEARCH ================= */}
 
@@ -250,50 +251,17 @@ const UnitOfMeasureList = () => {
                 </Box>
 
                 {/* ================= FOOTER ================= */}
-
-                <Flex justifyContent="space-between" alignItems="center" mt={5} flexWrap="wrap" gap={3} >
-
-                    {/* ================= SHOWING TEXT ================= */}
-
-                    <Text fontSize="14px" color="gray.600">
-                        Showing
-                        {" "}
-                        <Text as="span" fontWeight="600"> {unitList?.length} </Text>
-                        {" "}of{" "}
-                        <Text as="span" fontWeight="600"> {pagination?.total || 0} </Text>
-                        {" "}results
-
-                    </Text>
-
-                    {/* ================= PAGINATION ================= */}
-
-                    <HStack spacing={3}>
-
-                        {/* LIMIT */}
-
-                        <Select w="90px" value={limit}
-                            onChange={(e) => {
-                                setLimit(Number(e.target.value));
-                                setPage(1);
-                            }}
-                        >
-
-                            <option value={10}>10</option>
-                            <option value={20}>20</option>
-                            <option value={50}>50</option>
-                            <option value={100}>100</option>
-
-                        </Select>
-
-                        {/* PREVIOUS */}
-
-                        <IconButton icon={<ChevronLeftIcon />} onClick={handlePrevious} isDisabled={page === 1} aria-label="Previous" />
-                        <Text  fontSize="14px"  fontWeight="600"  minW="80px"  textAlign="center"> {page} / {pagination?.totalPages || 1} </Text>
-                        <IconButton icon={<ChevronRightIcon />} onClick={handleNext} isDisabled={  page === pagination?.totalPages } aria-label="Next" />
-
-                    </HStack>
-
-                </Flex>
+                {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+                <Box mt={5}>
+                    <Pagination
+                        page={page}
+                        limit={limit}
+                        totalItems={pagination?.total || 0}
+                        totalPages={pagination?.totalPages || 1}
+                        onPageChange={(p) => { if (p >= 1 && p <= (pagination?.totalPages || 1)) setPage(p); }}
+                        onLimitChange={(n) => { setLimit(n); setPage(1); }}
+                    />
+                </Box>
                 <EditUnitOfMeasureModal isEditModelOpen={isEditModelOpen} onEditModelClose={onEditModelClose} selectedId={selectedId} getUnitList={getUnitList}/>
                 <DeleteUnitOfMeasureModal deleteModelIsOpen={deleteModelIsOpen} deleteModelOnClose={deleteModelOnClose} selectedId={selectedId} getUnitList={getUnitList}/>
             </Box>

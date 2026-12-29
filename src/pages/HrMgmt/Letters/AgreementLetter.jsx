@@ -89,7 +89,7 @@ const AgreementLetter = () => {
   }
   return (
     <>
-      <Box bg="white" p={6} borderRadius="12px">
+      <Box bg="surface.card" p={6} borderRadius="12px">
         <HStack justifyContent='space-between'>
                                           <Breadcrumb color="#8B8D97" padding='10px 0px 1rem 0px' >
                                             <BreadcrumbItem>
@@ -118,10 +118,10 @@ const AgreementLetter = () => {
           bg="gray.50"
           borderRadius="lg"
           border="1px solid"
-          borderColor="gray.300"
+          borderColor="bd.gray.300"
           mb={8}
         >
-          <Heading size="sm" mb={4} color="gray.600">
+          <Heading size="sm" mb={4} color="var(--chakra-colors-tx-gray-600)">
             Employee Information 
           </Heading>
         <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={4}>

@@ -186,7 +186,7 @@ const UploadEmployeeExpensives = () => {
     <>
       <UploadEmpExpense isOpen={isOpen} onClose={onClose} selectData={selectData} />
       <Box
-        bg="white"
+        bg="surface.card"
         mt={{ base: 2, md: 5 }}
         px={{ base: 3, md: 6 }}
         py={{ base: 3, md: 4 }}
@@ -302,7 +302,7 @@ const UploadEmployeeExpensives = () => {
           justifyContent="space-between" alignItems="end"
         >
 
-          <Text flexShrink={0} mr={{ base: 0, md: 0, lg: 3 }} mt={{ base: 2, md: 4 }} fontWeight="500" fontSize="12px" width="250px" color="blue.600" >
+          <Text flexShrink={0} mr={{ base: 0, md: 0, lg: 3 }} mt={{ base: 2, md: 4 }} fontWeight="500" fontSize="12px" width="250px" color="var(--chakra-colors-tx-blue-600)" >
             Allocate Expense Table
           </Text>
           {/* <Flex> */}
@@ -350,7 +350,7 @@ const UploadEmployeeExpensives = () => {
                   <FiSearch fontSize='20px' />
                 </Box>
 
-                <Input placeholder="Search by Employee Name" border='1px solid #CFD3D4' _placeholder={{ fontSize: '12px', color: '#8C8C91' }}
+                <Input placeholder="Search by Employee Name" border='1px solid var(--chakra-colors-dkbd-hcfd3d4)' _placeholder={{ fontSize: '12px', color: '#8C8C91' }}
                   value={search} onChange={(e) => setSearch(e.target.value)} />
               </InputGroup>
             </Box>
@@ -362,7 +362,7 @@ const UploadEmployeeExpensives = () => {
         {/* </Flex> */}
 
         {/* Table */}
-        <Box bg="white" borderRadius="md" boxShadow="sm" border="1px solid #ccc" mt={3} >
+        <Box bg="surface.card" borderRadius="md" boxShadow="sm" border="1px solid var(--chakra-colors-dkbd-hcccccc)" mt={3} >
           {
             loading ? (
               <Flex justifyContent="center" align="center" py={10}>
@@ -379,7 +379,7 @@ const UploadEmployeeExpensives = () => {
                     borderRadius: "4px",
                   },
                   "&::-webkit-scrollbar-track": {
-                    background: "#E8E8E8",
+                    background: "var(--chakra-colors-dkbg-he8e8e8)",
                     borderRadius: "4px",
                   },
                 }}
@@ -389,10 +389,10 @@ const UploadEmployeeExpensives = () => {
                     <Tr>
                       {
                         tableHeader.map((header, index) => (
-                          <Th key={index} fontWeight='500' color='#2C2D33' textTransform='capitalize' whiteSpace="nowrap" width={header[tableWidth]}>
+                          <Th key={index} fontWeight='500' color='var(--chakra-colors-dktx-h2c2d33)' textTransform='capitalize' whiteSpace="nowrap" width={header[tableWidth]}>
 
                             <Flex alignItems="center" gap='7px'>
-                              <Text fontSize='13px' color='#2C2D33' fontWeight='400' textTransform='capitalize' fontFamily='InterRegular' >
+                              <Text fontSize='13px' color='var(--chakra-colors-dktx-h2c2d33)' fontWeight='400' textTransform='capitalize' fontFamily='InterRegular' >
                                 {header}
                               </Text>
                               <Img src={sort_icon} alt='sort_icon' />

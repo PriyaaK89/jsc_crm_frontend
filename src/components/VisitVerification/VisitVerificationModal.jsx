@@ -118,7 +118,7 @@ const VisitVerificationModal = ({ isOpen, onClose, visit, canVerify, onUpdated }
                     </Stack>
                   </RadioGroup>
                   {status === "NOT_VERIFIED" && (
-                    <Text fontSize="12px" color="red.600">
+                    <Text fontSize="12px" color="var(--chakra-colors-tx-red-600)">
                       A Not Verified visit is not counted in attendance (4-visit rule), performance, visit targets or
                       visit reports. If the day is already closed, its attendance and daily salary are recalculated
                       (never for a locked salary month).
@@ -142,18 +142,18 @@ const VisitVerificationModal = ({ isOpen, onClose, visit, canVerify, onUpdated }
                 <Text fontSize="13px" color="gray.500">No changes yet - the visit is Pending (counted).</Text>
               ) : (
                 history.map((h) => (
-                  <Box key={h.id} p={2} border="1px solid #eee" borderRadius="md" fontSize="13px">
+                  <Box key={h.id} p={2} border="1px solid var(--chakra-colors-dkbd-heeeeee)" borderRadius="md" fontSize="13px">
                     <HStack spacing={2} flexWrap="wrap">
                       <VerificationBadge status={h.old_status} />
                       <Text>to</Text>
                       <VerificationBadge status={h.new_status} />
-                      <Text color="gray.600">
+                      <Text color="var(--chakra-colors-tx-gray-600)">
                         by {h.changed_by_name || `#${h.changed_by}`} on {h.changed_at}
                       </Text>
                     </HStack>
                     {h.remarks && <Text mt={1}>{h.remarks}</Text>}
                     {(h.attendance_unit_before || h.recalculation_note) && (
-                      <Text mt={1} color="gray.600">
+                      <Text mt={1} color="var(--chakra-colors-tx-gray-600)">
                         Attendance: {unitText(h.attendance_unit_before)} to {unitText(h.attendance_unit_after)}
                         {Number(h.salary_regenerated) === 1 ? " - daily salary regenerated" : ""}
                         {h.recalculation_note ? ` (${h.recalculation_note})` : ""}

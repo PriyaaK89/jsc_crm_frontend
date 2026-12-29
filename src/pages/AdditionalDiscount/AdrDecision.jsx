@@ -27,7 +27,7 @@ const LineDecision = ({ item, value, onChange }) => {
       <Flex justify="space-between" align="flex-start" gap={2} wrap="wrap">
         <Box>
           <Text fontWeight="800">{item.item_name}</Text>
-          <Text fontSize="xs" color="gray.600">
+          <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)">
             Price {rs(item.base_rate)} · requested {item.discount_type === "PERCENT" ? pctText(item.requested_value) : rs(item.requested_value)} = {rs(item.requested_per_unit)}/unit × {item.requested_qty} = {rs(item.requested_amount)}
           </Text>
         </Box>
@@ -53,7 +53,7 @@ const LineDecision = ({ item, value, onChange }) => {
       {(value.decision === "REJECT" || value.decision === "MODIFY") && (
         <Input size="sm" mt={2} placeholder={value.decision === "REJECT" ? "Rejection remarks (required)" : "Remarks (optional)"} value={value.remarks} onChange={(e) => set("remarks", e.target.value)} />
       )}
-      <Text fontSize="sm" mt={2} color={over ? "red.600" : "gray.700"}>
+      <Text fontSize="sm" mt={2} color={over ? "var(--chakra-colors-tx-red-600)" : "var(--chakra-colors-tx-gray-700)"}>
         {value.decision === "REJECT" ? "Rejected — nothing approved for this product" : over ? "Not allowed: quantity and discount must be above 0 and not more than requested" : `Approves ${rs(pu)}/unit × ${q} = ${rs(pu * q)} · net rate ${rs(item.base_rate - item.regular_discount_per_unit - pu)}`}
       </Text>
     </Box>
@@ -164,9 +164,9 @@ const AdrDecision = ({ mode }) => {
 
       <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3} mb={4}>
         <Box p={3} bg="gray.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Gross value</Text><Text fontWeight="800">{rs(r.gross_value)}</Text></Box>
-        <Box p={3} bg="orange.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Requested</Text><Text fontWeight="800" color="orange.700">{rs(r.requested_discount_value)}</Text></Box>
+        <Box p={3} bg="orange.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Requested</Text><Text fontWeight="800" color="var(--chakra-colors-tx-orange-700)">{rs(r.requested_discount_value)}</Text></Box>
         <Box p={3} bg="gray.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Requested % of gross</Text><Text fontWeight="800">{pctText(r.gross_value ? (r.requested_discount_value / r.gross_value) * 100 : 0)}</Text></Box>
-        {mode === "final" ? <Box p={3} bg="green.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Will be approved</Text><Text fontWeight="800" color="green.700">{rs(preview.approved)}</Text></Box> : <Box p={3} bg="gray.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Credit review</Text><Text fontWeight="800">{r.credit_review_done ? "Done" : "Not recorded"}</Text></Box>}
+        {mode === "final" ? <Box p={3} bg="green.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Will be approved</Text><Text fontWeight="800" color="var(--chakra-colors-tx-green-700)">{rs(preview.approved)}</Text></Box> : <Box p={3} bg="gray.50" borderRadius="10px"><Text fontSize="xs" color="gray.500">Credit review</Text><Text fontWeight="800">{r.credit_review_done ? "Done" : "Not recorded"}</Text></Box>}
       </SimpleGrid>
 
       <Section title="Request"><RequestSummary r={r} linkedOrder={data.linked_order} />{r.justification && <Box mt={3}><Text fontSize="xs" color="gray.500">Justification</Text><Text fontSize="sm" whiteSpace="pre-wrap">{r.justification}</Text></Box>}</Section>

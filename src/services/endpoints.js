@@ -230,6 +230,9 @@ export const API_ENDPOINTS = {
   GET_PARTYTRANSACTION_BILLS: "get-partyTransactionBills",
   GET_PARTY_TRANSACTION_REPORT: "get-party-transaction-report",
   DELETE_PARTY_TRANSACTION: "cancel-party-transaction",
+  // NEW (Dec 2026): Tally-like voucher cancellation — `${VOUCHER_CANCEL_BASE}/:type/:id/cancel-preview | cancel | cancellation`
+  VOUCHER_CANCEL_BASE: "vouchers",
+  VOUCHER_CANCELLATIONS: "voucher-cancellations",
 
   CREATE_TRANSACTION_APPROVAL: "create-transaction-approval-config",
   GET_TRANSACTION_APPROVAL: "get-transaction-approval-config",

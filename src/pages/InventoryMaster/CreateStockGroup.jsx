@@ -70,7 +70,7 @@ const CreateStockGroup = () => {
   };
 
   return (
-    <Box bg="white" px={6} py={4}>
+    <Box bg="surface.card" px={6} py={4}>
 
       {/* Top */}
       <HStack justifyContent="space-between">
@@ -92,7 +92,7 @@ const CreateStockGroup = () => {
       <Box as="form" onSubmit={handleSubmit}>
         <VStack spacing={4} align="stretch">
 
-          <Text fontSize="16px" fontWeight="500" color="#45464E">
+          <Text fontSize="16px" fontWeight="500" color="var(--chakra-colors-dktx-h45464e)">
             Create Stock Group
           </Text>
 

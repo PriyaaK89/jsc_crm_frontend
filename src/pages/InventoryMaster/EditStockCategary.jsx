@@ -158,7 +158,7 @@ const EditStockCategory = () => {
   }
 
   return (
-    <Box bg="white" px={6} py={4}>
+    <Box bg="surface.card" px={6} py={4}>
 
       {/* Breadcrumb */}
       <HStack justifyContent="space-between" mb={6}>

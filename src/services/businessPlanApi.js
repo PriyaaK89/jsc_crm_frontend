@@ -159,6 +159,8 @@ export const bpApi = {
   rebaseSheet: withId("target sheet", (id) => API.post(`${BASE}/target-sheets/${id}/rebase`).then((r) => r.data)),
   // approved Business Plan targets of an employee's quarter
   quarterTargets: (params) => API.get(`${BASE}/target-sheets/quarter-targets`, { params: clean(params) }).then(data),
+  // NEW (Dec 2026): assigned Target Management targets + the quarter's share ({ sheet_id } or { financial_year, quarter, user_id })
+  assignedTargets: (params) => API.get(`${BASE}/target-sheets/assigned-targets`, { params: clean(params) }).then(data),
 
   // target revision requests. scope: mine | pending (I can decide) | all (my team)
   revisionRequests: (scope = "pending") => API.get(`${BASE}/target-revision-requests`, { params: { scope } }).then(data),

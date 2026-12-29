@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { bpApi, apiError, toRecordId } from "../../services/businessPlanApi";
 import { usePermissions } from "../../context/PermissionContext";
 import { DataTable, ErrorBox, PageTitle, StatusBadge, fmtDate, fmtDateTime, money, useBpToast } from "./bpShared";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const STATUSES = [
   ["", "All statuses"],
@@ -34,6 +35,7 @@ const BpTargetSheets = () => {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20); // NEW (Dec 2026): Items per page
   const [result, setResult] = useState({ items: [], total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -52,13 +54,13 @@ const BpTargetSheets = () => {
     setError(null);
     try {
       if (scope === "requests") setRequests((await bpApi.revisionRequests(requestScope)) || []);
-      else setResult(await bpApi.sheets({ scope, status, search: query, page, limit: 20 }));
+      else setResult(await bpApi.sheets({ scope, status, search: query, page, limit }));
     } catch (err) {
       setError(apiError(err, scope === "requests" ? "Could not load revision requests" : "Could not load target sheets"));
     } finally {
       setLoading(false);
     }
-  }, [scope, status, query, page, requestScope]);
+  }, [scope, status, query, page, limit, requestScope]);
 
   const openSheet = (sheetId) => {
     const sid = toRecordId(sheetId);
@@ -146,13 +148,17 @@ const BpTargetSheets = () => {
           { key: "approval", label: "Approval", render: (s) => (s.pending_level ? `L${s.pending_level} · ${s.pending_with || "—"}` : "—") },
         ]}
       />
-      <Flex justify="space-between" align="center" mt={3}>
-        <Text fontSize="sm" color="gray.500">{result.total} sheet(s) · page {page} of {result.totalPages || 1}</Text>
-        <HStack>
-          <Button size="sm" onClick={() => setPage((p) => p - 1)} isDisabled={page <= 1 || loading}>Previous</Button>
-          <Button size="sm" onClick={() => setPage((p) => p + 1)} isDisabled={page >= (result.totalPages || 1) || loading}>Next</Button>
-        </HStack>
-      </Flex>
+      {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      <Box mt={3}>
+        <Pagination
+          page={page}
+          limit={limit}
+          totalItems={result.total || 0}
+          totalPages={result.totalPages || 1}
+          onPageChange={(p) => { if (!loading && p >= 1 && p <= (result.totalPages || 1)) setPage(p); }}
+          onLimitChange={(n) => { setLimit(n); setPage(1); }}
+        />
+      </Box>
       </>
       )}
     </Box>

@@ -3,7 +3,7 @@ import React, { useRef, useState } from "react";
 import {
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton,
   ModalBody, Box, Flex, Text, Table, Thead, Tbody, Tr, Td, Th,
-  Button, Divider, VStack, HStack, Img,
+  Button, Divider, VStack, HStack, Img, LightMode
 } from "@chakra-ui/react";
 import stamp_img from "../../../assets/images/stamp_jsc.png";
 import jamidara_seeds_logo from "../../../assets/images/jsc_logo_.png";
@@ -158,9 +158,9 @@ const SalesOrderPreviewModal = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="5xl">
+    <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose} size="5xl">
       <ModalOverlay />
-      <ModalContent maxW="960px">
+      <ModalContent data-theme="light" maxW="960px">
 
         {/* ── Header ── */}
         <ModalHeader borderBottom="1px solid #e2e8f0" py={3}>
@@ -500,7 +500,7 @@ const SalesOrderPreviewModal = ({
           </Box>
         </ModalBody>
       </ModalContent>
-    </Modal>
+    </Modal></LightMode>
   );
 };
 

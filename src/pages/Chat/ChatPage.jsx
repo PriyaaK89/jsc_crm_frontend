@@ -514,7 +514,7 @@ const ChatPage = () => {
 
     const day = showDay ? (
       <Center key={`d-${key}`} my={2}>
-        <Badge bg="white" color="gray.600" fontWeight="500" fontSize="11px" px={2} borderRadius="md" boxShadow="sm">{dayLabel(m.created_at)}</Badge>
+        <Badge bg="surface.card" color="var(--chakra-colors-tx-gray-600)" fontWeight="500" fontSize="11px" px={2} borderRadius="md" boxShadow="sm">{dayLabel(m.created_at)}</Badge>
       </Center>
     ) : null;
 
@@ -522,7 +522,7 @@ const ChatPage = () => {
       return (
         <React.Fragment key={key}>
           {day}
-          <Center my={1}><Text fontSize="11px" color="gray.600" bg="#eef3ff" px={2} py="2px" borderRadius="md">{m.body}</Text></Center>
+          <Center my={1}><Text fontSize="11px" color="var(--chakra-colors-tx-gray-600)" bg="dkbg.heef3ff" px={2} py="2px" borderRadius="md">{m.body}</Text></Center>
         </React.Fragment>
       );
     }
@@ -533,18 +533,18 @@ const ChatPage = () => {
         <Flex justify={mine ? "flex-end" : "flex-start"} mb={1} role="group" data-testid={`msg-${m.id || m.client_msg_id}`}>
           <Box
             maxW="70%"
-            bg={mine ? "#dcf8c6" : "white"}
+            bg={mine ? "var(--chakra-colors-dkbg-hdcf8c6)" : "var(--chakra-colors-surface-card)"}
             px={3}
             py={2}
             borderRadius="lg"
             boxShadow="sm"
             position="relative"
           >
-            {isGroup && !mine ? <Text fontSize="11px" fontWeight="700" color="blue.600">{m.sender_name}</Text> : null}
+            {isGroup && !mine ? <Text fontSize="11px" fontWeight="700" color="var(--chakra-colors-tx-blue-600)">{m.sender_name}</Text> : null}
             {m.reply_to ? (
               <Box borderLeft="3px solid #5570F1" bg="rgba(0,0,0,0.04)" px={2} py={1} mb={1} borderRadius="sm">
-                <Text fontSize="11px" fontWeight="700" color="blue.600">{m.reply_to.sender_name}</Text>
-                <Text fontSize="12px" color="gray.600" noOfLines={2}>{m.reply_to.preview}</Text>
+                <Text fontSize="11px" fontWeight="700" color="var(--chakra-colors-tx-blue-600)">{m.reply_to.sender_name}</Text>
+                <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" noOfLines={2}>{m.reply_to.preview}</Text>
               </Box>
             ) : null}
             {m.is_deleted ? (
@@ -589,7 +589,7 @@ const ChatPage = () => {
             ) : null}
             {!m.is_deleted && m.id ? (
               <HStack position="absolute" top="-10px" right={mine ? undefined : "-60px"} left={mine ? "-60px" : undefined}
-                spacing={0} opacity={0} _groupHover={{ opacity: 1 }} bg="white" borderRadius="md" boxShadow="sm">
+                spacing={0} opacity={0} _groupHover={{ opacity: 1 }} bg="surface.card" borderRadius="md" boxShadow="sm">
                 <Tooltip label="Reply"><IconButton size="xs" variant="ghost" aria-label="Reply" icon={<MdReply />} onClick={() => setReplyTo(m)} /></Tooltip>
                 {mine ? (
                   <Tooltip label="Delete for everyone"><AsyncIconButton size="xs" variant="ghost" aria-label="Delete" icon={<MdDeleteOutline />} onClick={() => deleteMessage(m)} /></Tooltip>
@@ -604,11 +604,11 @@ const ChatPage = () => {
 
   // ---------------- render
   return (
-    <Flex h={{ base: "auto", md: "calc(100vh - 230px)" }} minH="520px" border="1px solid #e5e5e5" borderRadius="lg" overflow="hidden" bg="white">
+    <Flex h={{ base: "auto", md: "calc(100vh - 230px)" }} minH="520px" border="1px solid var(--chakra-colors-dkbd-he5e5e5)" borderRadius="lg" overflow="hidden" bg="surface.card">
       {/* ===== conversation list ===== */}
       <Flex direction="column" w={{ base: openId ? "0" : "100%", md: "340px" }} display={{ base: openId ? "none" : "flex", md: "flex" }}
-        borderRight="1px solid #e5e5e5" minW={{ md: "340px" }}>
-        <Box p={3} borderBottom="1px solid #f0f0f0">
+        borderRight="1px solid var(--chakra-colors-dkbd-he5e5e5)" minW={{ md: "340px" }}>
+        <Box p={3} borderBottom="1px solid var(--chakra-colors-dkbd-hf0f0f0)">
           <Flex justify="space-between" align="center" mb={2}>
             <HStack>
               <Text fontWeight="700">Chats</Text>
@@ -644,7 +644,7 @@ const ChatPage = () => {
           ) : null}
           {conversations.map((c) => (
             <Flex key={c.conversation_id} px={3} py={2} gap={3} align="center" cursor="pointer"
-              bg={c.conversation_id === openId ? "#eef3ff" : undefined} _hover={{ bg: "gray.50" }}
+              bg={c.conversation_id === openId ? "var(--chakra-colors-dkbg-heef3ff)" : undefined} _hover={{ bg: "gray.50" }}
               onClick={() => openConversation(c.conversation_id)} data-testid={`conv-${c.conversation_id}`}>
               <Box position="relative">
                 <Avatar size="sm" name={c.title} src={c.avatar_url || undefined} />
@@ -653,12 +653,12 @@ const ChatPage = () => {
               <Box flex="1" minW={0}>
                 <Flex justify="space-between" align="center">
                   <Text fontSize="14px" fontWeight={c.unread_count ? "700" : "600"} noOfLines={1}>{c.title}</Text>
-                  <Text fontSize="11px" color={c.unread_count ? "green.600" : "gray.500"} flexShrink={0} ml={2}>{listTime(c.last_message_at)}</Text>
+                  <Text fontSize="11px" color={c.unread_count ? "var(--chakra-colors-tx-green-600)" : "gray.500"} flexShrink={0} ml={2}>{listTime(c.last_message_at)}</Text>
                 </Flex>
                 <Flex justify="space-between" align="center">
-                  <Text fontSize="12px" color="gray.600" noOfLines={1}>
+                  <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" noOfLines={1}>
                     {typing[c.conversation_id] && Object.keys(typing[c.conversation_id]).length
-                      ? <Text as="span" color="green.600">typing…</Text>
+                      ? <Text as="span" color="var(--chakra-colors-tx-green-600)">typing…</Text>
                       : c.last_message
                         ? `${c.last_message.is_mine ? "You: " : c.type === "GROUP" && c.last_message.sender_name ? `${c.last_message.sender_name}: ` : ""}${c.last_message.preview || ""}`
                         : c.type === "GROUP" ? "Group created" : ""}
@@ -674,7 +674,7 @@ const ChatPage = () => {
       </Flex>
 
       {/* ===== conversation ===== */}
-      <Flex direction="column" flex="1" display={{ base: openId ? "flex" : "none", md: "flex" }} bg="#f5f1eb" minW={0}>
+      <Flex direction="column" flex="1" display={{ base: openId ? "flex" : "none", md: "flex" }} bg="dkbg.hf5f1eb" minW={0}>
         {!openId ? (
           <Center flex="1" flexDirection="column" color="gray.500">
             <Text fontSize="15px" fontWeight="600">Select a chat</Text>
@@ -682,12 +682,12 @@ const ChatPage = () => {
           </Center>
         ) : (
           <>
-            <Flex px={4} py={2} bg="white" borderBottom="1px solid #e5e5e5" align="center" gap={3}>
+            <Flex px={4} py={2} bg="surface.card" borderBottom="1px solid var(--chakra-colors-dkbd-he5e5e5)" align="center" gap={3}>
               <IconButton display={{ base: "flex", md: "none" }} size="sm" variant="ghost" aria-label="Back" icon={<CloseIcon boxSize={3} />} onClick={() => setOpenId(null)} />
               <Avatar size="sm" name={openConv?.title} src={openConv?.avatar_url || undefined} />
               <Box flex="1" minW={0}>
                 <Text fontWeight="700" fontSize="14px" noOfLines={1} data-testid="conv-title">{openConv?.title || "Chat"}</Text>
-                <Text fontSize="12px" color={typingText ? "green.600" : "gray.500"} noOfLines={1} data-testid="conv-subtitle">{subtitle}</Text>
+                <Text fontSize="12px" color={typingText ? "var(--chakra-colors-tx-green-600)" : "gray.500"} noOfLines={1} data-testid="conv-subtitle">{subtitle}</Text>
               </Box>
               <Tooltip label="Info"><IconButton size="sm" variant="ghost" aria-label="Info" icon={<MdInfoOutline size={20} />} onClick={() => setInfoOpen(true)} /></Tooltip>
             </Flex>
@@ -695,7 +695,7 @@ const ChatPage = () => {
             <Box flex="1" overflowY="auto" px={4} py={3} ref={scrollRef} onScroll={onScroll} data-testid="messages">
               {hasMore ? (
                 <Center mb={2}>
-                  <Button size="xs" variant="outline" bg="white" onClick={loadOlder} isLoading={olderLoading}>Load earlier messages</Button>
+                  <Button size="xs" variant="outline" bg="surface.card" onClick={loadOlder} isLoading={olderLoading}>Load earlier messages</Button>
                 </Center>
               ) : null}
               {msgLoading && !messages.length ? <Center py={8}><Spinner /></Center> : null}
@@ -707,25 +707,25 @@ const ChatPage = () => {
             </Box>
 
             {replyTo ? (
-              <Flex bg="white" px={4} pt={2} align="center" gap={2}>
+              <Flex bg="surface.card" px={4} pt={2} align="center" gap={2}>
                 <Box flex="1" borderLeft="3px solid #5570F1" bg="gray.50" px={2} py={1} borderRadius="sm" minW={0}>
-                  <Text fontSize="11px" fontWeight="700" color="blue.600">Replying to {replyTo.sender_id === myId ? "yourself" : replyTo.sender_name}</Text>
-                  <Text fontSize="12px" color="gray.600" noOfLines={1}>{previewOf(replyTo)}</Text>
+                  <Text fontSize="11px" fontWeight="700" color="var(--chakra-colors-tx-blue-600)">Replying to {replyTo.sender_id === myId ? "yourself" : replyTo.sender_name}</Text>
+                  <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" noOfLines={1}>{previewOf(replyTo)}</Text>
                 </Box>
                 <IconButton size="xs" variant="ghost" aria-label="Cancel reply" icon={<CloseIcon boxSize={2} />} onClick={() => setReplyTo(null)} />
               </Flex>
             ) : null}
             {/* NEW (Package D): emoji panel above the composer */}
             {emojiOpen ? (
-              <Box bg="white" px={3} pt={2} position="relative">
+              <Box bg="surface.card" px={3} pt={2} position="relative">
                 <EmojiPanel onPick={pickEmoji} />
               </Box>
             ) : null}
-            <Flex bg="white" px={3} py={2} gap={2} align="flex-end" borderTop="1px solid #e5e5e5">
+            <Flex bg="surface.card" px={3} py={2} gap={2} align="flex-end" borderTop="1px solid var(--chakra-colors-dkbd-he5e5e5)">
               <Tooltip label={emojiOpen ? "Close emoji" : "Emoji"}>
                 <IconButton size="sm" variant="ghost" aria-label="Emoji" data-testid="emoji-toggle"
                   icon={emojiOpen ? <MdKeyboard size={20} /> : <MdInsertEmoticon size={20} />}
-                  color={emojiOpen ? "green.600" : undefined}
+                  color={emojiOpen ? "var(--chakra-colors-tx-green-600)" : undefined}
                   onClick={() => {
                     setEmojiOpen((o) => !o);
                     requestAnimationFrame(() => composerRef.current && composerRef.current.focus());

@@ -132,3 +132,27 @@
   .inc-mgmt table.data{min-width:640px}
 }
 .inc-mgmt .inc-section-title{font-size:15px;font-weight:700;color:var(--green-950);margin:2px 0 0}
+
+/* ===================================================================================
+   NEW (Dec 2026): DARK THEME for the Incentive Management screens (only when the CRM dark
+   theme is on: .chakra-ui-dark on <body>). Light mode is unchanged.
+   =================================================================================== */
+.chakra-ui-dark .inc-mgmt, .chakra-ui-dark .inc-mgmt-layer {
+  --ink:#E2E8F0; --muted:#A0AEC0; --faint:#718096; --line:#2D3748; --line-soft:#263040; --bg:#12161C; --card:#1A202C;
+  --surface:#1A202C; --surface-2:#212836;
+  --green-100:#1F3A2B; --green-50:#1A2D23; --gold-100:#3A3120; --red-100:#3D2424; --amber-100:#3A3020; --blue-100:#1F2F45;
+  --green-900:#9AE6B4; --green-800:#9AE6B4; --green-700:#68D391;
+  --red-700:#FEB2B2; --gold-700:#F6E05E; --amber-700:#F6AD55; --blue-700:#90CDF4;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.5);
+}
+.chakra-ui-dark .inc-mgmt .inc-head h2, .chakra-ui-dark .inc-mgmt-layer .inc-head h2, .chakra-ui-dark .inc-mgmt .card-h h3, .chakra-ui-dark .inc-mgmt-layer .card-h h3, .chakra-ui-dark .inc-mgmt .modal-h h3, .chakra-ui-dark .inc-mgmt-layer .modal-h h3, .chakra-ui-dark .inc-mgmt .inc-section-title, .chakra-ui-dark .inc-mgmt-layer .inc-section-title { color:#E2E8F0 }
+.chakra-ui-dark .inc-mgmt .btn-primary, .chakra-ui-dark .inc-mgmt-layer .btn-primary { background:linear-gradient(180deg,#177245,#104E2E) }
+.chakra-ui-dark .inc-mgmt .inc-tab:hover, .chakra-ui-dark .inc-mgmt-layer .inc-tab:hover, .chakra-ui-dark .inc-mgmt .inc-tab.on, .chakra-ui-dark .inc-mgmt-layer .inc-tab.on, .chakra-ui-dark .inc-mgmt .btn-outline, .chakra-ui-dark .inc-mgmt-layer .btn-outline, .chakra-ui-dark .inc-mgmt .control, .chakra-ui-dark .inc-mgmt-layer .control, .chakra-ui-dark .inc-mgmt .table-wrap, .chakra-ui-dark .inc-mgmt-layer .table-wrap, .chakra-ui-dark .inc-mgmt .modal, .chakra-ui-dark .inc-mgmt-layer .modal, .chakra-ui-dark .inc-mgmt .toast, .chakra-ui-dark .inc-mgmt-layer .toast { background:#1A202C }
+.chakra-ui-dark .inc-mgmt .control:disabled, .chakra-ui-dark .inc-mgmt-layer .control:disabled { background:#212836 }
+.chakra-ui-dark .inc-mgmt table.data thead th, .chakra-ui-dark .inc-mgmt-layer table.data thead th { background:#062B1A }
+.chakra-ui-dark .inc-mgmt table.data tbody tr:nth-child(even), .chakra-ui-dark .inc-mgmt-layer table.data tbody tr:nth-child(even) { background:#1D2431 }
+.chakra-ui-dark .inc-mgmt .toggle-row, .chakra-ui-dark .inc-mgmt-layer .toggle-row, .chakra-ui-dark .inc-mgmt .modal-f, .chakra-ui-dark .inc-mgmt-layer .modal-f { background:#1D2431 }
+.chakra-ui-dark .inc-mgmt .row-overdue td, .chakra-ui-dark .inc-mgmt-layer .row-overdue td { background:#3A3020 !important }
+.chakra-ui-dark .inc-mgmt .inc-banner.warn, .chakra-ui-dark .inc-mgmt-layer .inc-banner.warn { background:#3A3020; border-color:#5F4B1E; color:#F6E05E }
+.chakra-ui-dark .inc-mgmt .inc-banner.red, .chakra-ui-dark .inc-mgmt-layer .inc-banner.red, .chakra-ui-dark .inc-mgmt .inc-err, .chakra-ui-dark .inc-mgmt-layer .inc-err { background:#3D2424; border-color:#6B2C2C; color:#FEB2B2 }
+.chakra-ui-dark .inc-mgmt .skel, .chakra-ui-dark .inc-mgmt-layer .skel { background:linear-gradient(90deg,#212836 25%,#2A3342 50%,#212836 75%); background-size:200% 100% }

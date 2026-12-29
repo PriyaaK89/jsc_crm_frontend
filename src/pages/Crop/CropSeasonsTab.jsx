@@ -68,7 +68,7 @@ const CropSeasonsTab = () => {
       <Box {...sectionStyle}>
         <Box {...sectionHeaderStyle}><Text fontWeight="500" fontSize="sm">Crop Seasons</Text></Box>
         {!rows ? (
-          <Center py={10}><Spinner color="#4f9190" /></Center>
+          <Center py={10}><Spinner color="var(--chakra-colors-dktx-h4f9190)" /></Center>
         ) : (
           <Box overflowX="auto">
             <Table size="sm">
@@ -78,7 +78,7 @@ const CropSeasonsTab = () => {
               <Tbody>
                 {rows.length === 0 && <Tr><Td colSpan={4} textAlign="center" py={6} fontSize="12px" color="gray.500">No season yet</Td></Tr>}
                 {rows.map((s, i) => (
-                  <Tr key={s.id} bg={i % 2 === 0 ? "white" : "#f7faf8"}>
+                  <Tr key={s.id} bg={i % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                     <Td {...tdStyle} fontSize="12px">{i + 1}</Td>
                     <Td {...tdStyle} fontSize="12px" fontWeight="600">{s.name}</Td>
                     <Td {...tdStyle} fontSize="12px">{s.crop_count}</Td>

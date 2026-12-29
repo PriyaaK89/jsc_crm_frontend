@@ -1,4 +1,4 @@
-import { Box, VStack, Text, Button, Collapse, Icon, Image, useToast } from "@chakra-ui/react";
+import { Box, VStack, Text, Button, Collapse, Icon, Image, useToast, useColorModeValue } from "@chakra-ui/react";
 import { ChevronDownIcon, ChevronRightIcon } from "@chakra-ui/icons";
 import {
   MdDashboard,
@@ -110,7 +110,7 @@ import {
   MdDataUsage,
   MdEventBusy,
 } from "react-icons/md";
-import logo from '../../assets/images/jamidaralogo_adminpannel.jpeg'
+import logo from '../../assets/images/jamidaralogo1.png';
 import { useState, useContext, useEffect, memo } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { FiLogOut } from "react-icons/fi";
@@ -134,6 +134,8 @@ const Newsidebar = () => {
   const adrQueue = adr?.queue || {};
 
   const role = auth?.user?.role;
+  // light theme: #64748B, dark theme: #cad3e1
+const menuColor = useColorModeValue("#64748B", "#cad3e1");
 
   // const [openMenu, setOpenMenu] = useState(null);
 
@@ -175,12 +177,12 @@ const Newsidebar = () => {
     justifyContent: "flex-start",
     fontWeight: "600",
     fontSize: "13.5px",
-    color: "#334155",
+    color: "var(--chakra-colors-dktx-h334155)",
     borderRadius: "10px",
     height: "40px",
     transition: "background 0.15s ease, color 0.15s ease",
     _hover: {
-      bg: "#F1F5F9",
+      bg: "var(--chakra-colors-dkbg-hf1f5f9)",
     },
   };
 
@@ -189,12 +191,12 @@ const Newsidebar = () => {
     variant: "ghost",
     justifyContent: "flex-start",
     fontWeight: "500",
-    color: "#334155",
+    color: "var(--chakra-colors-dktx-h334155)",
     fontSize: "13.5px",
     borderRadius: "10px",
     transition: "background 0.15s ease, color 0.15s ease",
     _hover: {
-      bg: "#F1F5F9",
+      bg: "var(--chakra-colors-dkbg-hf1f5f9)",
     },
     marginTop: "1px",
     marginBottom: "1px",
@@ -202,10 +204,10 @@ const Newsidebar = () => {
   };
 
   // ── UI: active state — soft tint + left accent bar instead of bold text ──
-  const ACCENT = "#2f6a8a";
+  const ACCENT = "var(--chakra-colors-dktx-h2f6a8a)"; // CHANGED (Dec 2026): #2f6a8a in light, readable in dark
 
   const activeStyle = {
-    background: "#EFF4FF",
+    background: "var(--chakra-colors-dkbg-heff4ff)",
     color: ACCENT,
     fontWeight: "600",
     borderRadius: "10px",
@@ -493,10 +495,10 @@ const Newsidebar = () => {
       top="0"
       left="0"
       w="280px"
-      bg="#FFFFFF"
-      color="#334155"
+      bg="surface.card"
+      color="var(--chakra-colors-dktx-h334155)"
       position="fixed"
-      borderRight="1px solid #EDF0F3"
+      borderRight="1px solid var(--chakra-colors-dkbd-hedf0f3)"
       overflowY="auto"
       h="100vh"
       sx={{
@@ -509,8 +511,8 @@ const Newsidebar = () => {
     >
       {/* Logo */}
       <Box
-        borderBottom="1px solid #EDF0F3"
-        bg="#FFFFFF"
+        borderBottom="1px solid var(--chakra-colors-dkbd-hedf0f3)"
+        bg="surface.card"
         position="fixed"
         zIndex="9999"
         w="280px"
@@ -554,11 +556,11 @@ const Newsidebar = () => {
               <Button
                 w="100%"
                 leftIcon={
-                  <IconComponent
-                    size={17}
-                    color={parentActive ? ACCENT : "#64748B"}
-                  />
-                }
+  <IconComponent
+    size={17}
+    color={parentActive ? ACCENT : menuColor}
+  />
+}
                 rightIcon={
                   <Icon
                     as={isOpen ? ChevronDownIcon : ChevronRightIcon}
@@ -581,7 +583,7 @@ const Newsidebar = () => {
                   mb={1}
                   pl={4}
                   ml="17px"
-                  borderLeft="1px solid #E7EAEE"
+                  borderLeft="1px solid var(--chakra-colors-dkbd-he7eaee)"
                 >
                   {menu.children.map((item, i) => {
                     const ChildIcon = item.icon;
@@ -597,7 +599,7 @@ const Newsidebar = () => {
                         height="34px"
                         fontSize="12.5px"
                         fontWeight="500"
-                        color="#64748B"
+                         color={menuColor}  
                         overflowX="auto"
                         sx={{
                           scrollbarWidth: "none",
@@ -625,11 +627,11 @@ const Newsidebar = () => {
           fontSize="13.5px"
           height="40px"
           borderRadius="10px"
-          color="#B91C1C"
+          color="var(--chakra-colors-dktx-hb91c1c)"
           mt={3}
           className="logout_btn"
           onClick={logout}
-          _hover={{ bg: "#FEF2F2" }}
+          _hover={{ bg: "var(--chakra-colors-dkbg-hfef2f2)" }}
         >
           Logout
         </Button>

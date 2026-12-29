@@ -16,6 +16,7 @@ import SubGroupSelect from "../../../components/Accountingmastercomponents/SubGr
 import { FiSlash } from "react-icons/fi";
 import LedgerStatusBadge from "../../../components/Ledger/LedgerStatusBadge";
 import LedgerStatusModal from "../../../components/Ledger/LedgerStatusModal";
+import Pagination from "../../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 function ViewLedger() {
 
@@ -121,7 +122,7 @@ function ViewLedger() {
     <>
 
       <Box
-        bg="white"
+        bg="surface.card"
         mt={{ base: 2, md: 5 }}
         px={{ base: 3, md: 6 }}
         py={{ base: 3, md: 5 }}
@@ -149,7 +150,7 @@ function ViewLedger() {
               </BreadcrumbItem>
             </Breadcrumb>
 
-            <Heading size="md" color="#1A202C" > Ledger List </Heading>
+            <Heading size="md" color="var(--chakra-colors-dktx-h1a202c)" > Ledger List </Heading>
 
           </Box>
         </Flex>
@@ -158,7 +159,7 @@ function ViewLedger() {
         <Flex gap={4} mb={6} flexWrap="wrap" alignItems="end" justifyContent="space-between" >
           <FormControl maxW="300px">
             {/* <FormLabel fontSize="13px"> Search Ledger </FormLabel> */}
-            <Input placeholder="Search by ledger name" value={search} onChange={(e) => setSearch(e.target.value)} bg="white" />
+            <Input placeholder="Search by ledger name" value={search} onChange={(e) => setSearch(e.target.value)} bg="surface.card" />
           </FormControl>
 
           <FormControl maxW="240px">
@@ -166,7 +167,7 @@ function ViewLedger() {
               placeholder="All groups"
               value={groupFilter}
               onChange={(e) => { setGroupFilter(e.target.value); setSubGroupFilter(""); setCurrentPage(1); }}
-              bg="white"
+              bg="surface.card"
             >
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>{g.group_name}</option>
@@ -186,7 +187,7 @@ function ViewLedger() {
 
           {/* NEW (stock-ledger) */}
           <FormControl maxW="220px">
-            <Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} bg="white">
+            <Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} bg="surface.card">
               <option value="">All statuses</option>
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Deactivated (any)</option>
@@ -211,9 +212,9 @@ function ViewLedger() {
           </Flex>
         ) : (
           <>
-            <TableContainer border="1px solid #E2E8F0" borderRadius="14px" overflowX="auto">
+            <TableContainer border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="14px" overflowX="auto">
               <Table variant="simple" size="sm" className="productsTable">
-                <Thead bg="#F8FAFC">
+                <Thead bg="dkbg.hf8fafc">
                   <Tr>
                     <Th>S.No</Th>
                     <Th>Ledger</Th>
@@ -246,7 +247,7 @@ function ViewLedger() {
                         <Td minW="220px">
 
                           <Box>
-                            <Text fontWeight="700" color="#1A202C" > {item?.ledger_name || "-"} </Text>
+                            <Text fontWeight="700" color="var(--chakra-colors-dktx-h1a202c)" > {item?.ledger_name || "-"} </Text>
                             <Text fontSize="11px" color="gray.500" > ID : {item?.id} </Text>
                             {/* NEW (stock-ledger) */}
                             <LedgerStatusBadge status={item?.ledger_status} remarks={item?.ledger_status_remarks} mt={1} />
@@ -258,7 +259,7 @@ function ViewLedger() {
                         <Td>
                           <Badge colorScheme="blue" className="ledger_badge"> {item?.group?.name || "-"} </Badge>
                           {item?.sub_group?.name && (
-                            <Text fontSize="11px" color="gray.600" mt={1}>{item.sub_group.name}</Text>
+                            <Text fontSize="11px" color="var(--chakra-colors-tx-gray-600)" mt={1}>{item.sub_group.name}</Text>
                           )}
                         </Td>
 
@@ -333,7 +334,7 @@ function ViewLedger() {
                               icon={<FiEdit2 />}
                               size="md"
                               variant="ghost"
-                              color="blue.600"
+                              color="var(--chakra-colors-tx-blue-600)"
                               _hover={{ bg: "blue.50" }}
                               aria-label="Edit Ledger"
                               onClick={() =>
@@ -347,7 +348,7 @@ function ViewLedger() {
                               icon={<FiSlash />}
                               size="md"
                               variant="ghost"
-                              color="orange.600"
+                              color="var(--chakra-colors-tx-orange-600)"
                               _hover={{ bg: "orange.50" }}
                               aria-label="Change ledger status"
                               onClick={() => setStatusLedger(item)}
@@ -359,7 +360,7 @@ function ViewLedger() {
                               icon={<FiTrash2 />}
                               size="md"
                               variant="ghost"
-                              color="red.600"
+                              color="var(--chakra-colors-tx-red-600)"
                               _hover={{ bg: "red.50" }}
                               aria-label="Delete Ledger"
                               onClick={() => handleDelete(item?.id)}
@@ -393,63 +394,17 @@ function ViewLedger() {
 
             </TableContainer>
 
-            <Flex
-              justifyContent="space-between"
-              alignItems="center"
-              mt={6}
-              flexWrap="wrap"
-              gap={4}
-            >
-              <HStack w="80%">
-                <FormControl maxW="120px">
-
-                  <Select
-                    value={perPage}
-                    onChange={(e) => {
-                      setPerPage(Number(e.target.value));
-                      setCurrentPage(1);
-                    }}
-                  >
-                    <option value={10}>10</option>
-                    <option value={20}>20</option>
-                    <option value={50}>50</option>
-                    <option value={100}>100</option>
-                  </Select>
-
-                </FormControl>
-
-                <Text
-                  fontSize="14px"
-                  color="gray.600"
-                  fontWeight="500" >
-                  Showing Page {currentPage} of {totalPages}
-                </Text>
-              </HStack>
-              <HStack>
-
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    setCurrentPage((prev) => prev - 1)
-                  }
-                  isDisabled={currentPage === 1}
-                >
-                  Previous
-                </Button>
-
-                <Button
-                  size="sm"
-                  colorScheme="blue"
-                  onClick={() =>
-                    setCurrentPage((prev) => prev + 1)
-                  }
-                  isDisabled={currentPage === totalPages}
-                >
-                  Next
-                </Button>
-              </HStack>
-            </Flex>
+            {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+            <Box mt={6}>
+              <Pagination
+                page={currentPage}
+                limit={perPage}
+                totalItems={totalRecords}
+                totalPages={totalPages}
+                onPageChange={(p) => { if (p >= 1 && p <= totalPages) setCurrentPage(p); }}
+                onLimitChange={(n) => { setPerPage(n); setCurrentPage(1); }}
+              />
+            </Box>
           </>
         )}
         <DeleteLedgerModal isDeleteModalOpen={isDeleteModalOpen} onDeleteModalClose={onDeleteModalClose} selectedId={selectedId} getLedgerList={getLedgerList}/>

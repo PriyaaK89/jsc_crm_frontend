@@ -101,8 +101,8 @@ const initialForm = {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const sectionStyle = {
-    bg: "white",
-    border: "1px solid #d0d7de",
+    bg: "var(--chakra-colors-surface-card)",
+    border: "1px solid var(--chakra-colors-dkbd-hd0d7de)",
     borderRadius: "6px",
     p: 0,
     mb: 3,
@@ -113,15 +113,15 @@ const sectionStyle = {
 
 const labelStyle = {
     fontSize: "12px",
-    color: "#494949",
+    color: "var(--chakra-colors-dktx-h494949)",
     marginBottom: "3px",
 };
 
 const inputStyle = {
     size: "sm",
     borderRadius: "6px",
-    borderColor: "#c8d0d8",
-    bg: "white",
+    borderColor: "var(--chakra-colors-dkbd-hc8d0d8)",
+    bg: "var(--chakra-colors-surface-card)",
     fontSize: "12px",
     height: "40px",
 
@@ -130,15 +130,15 @@ const inputStyle = {
 
 const readonlyInputStyle = {
     ...inputStyle,
-    bg: "#f0f4f0",
-    color: "#555",
+    bg: "var(--chakra-colors-dkbg-hf0f4f0)",
+    color: "var(--chakra-colors-dktx-h555555)",
 };
 
 const thStyle = {
     // fontSize: "11px",
-    // bg: "#e4ede6",
-    // color: "#2d5a3d",
-    borderColor: "#c8d8cc",
+    // bg: "var(--chakra-colors-dkbg-he4ede6)",
+    // color: "var(--chakra-colors-dktx-h2d5a3d)",
+    borderColor: "var(--chakra-colors-dkbd-hc8d8cc)",
     p: "6px 4px",
     // textAlign: "center",
     fontWeight: "700",
@@ -148,7 +148,7 @@ const thStyle = {
 
 const tdStyle = {
     p: "2px 3px",
-    borderColor: "#e0e8e2",
+    borderColor: "var(--chakra-colors-dkbd-he0e8e2)",
     verticalAlign: "middle",
 
 };
@@ -869,7 +869,7 @@ const Purchase = () => {
                                 </Tr>
                             </Thead>
                             <Tbody>
-                                <Tr bg="white">
+                                <Tr bg="surface.card">
                                     {["dealer_name", "proprietor_name", "consignee_contact_no", "consignee_address", "consignee_gstn_no"].map((name) => (
                                         <Td key={name} >
                                             <Input name={name} value={formData[name]} onChange={handleChange} />
@@ -976,7 +976,7 @@ const Purchase = () => {
                             { label: "Credit Limit", key: "credit_limit" },
                         ].map(({ label, key, extra }) => (
                             <Box key={key}>
-                                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>{label}</Text>
+                                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>{label}</Text>
                                 <Flex gap={1} align="center">
                                     <Input {...readonlyInputStyle} value={supplierInfo[key]} readOnly />
                                     {extra && (
@@ -1007,7 +1007,7 @@ const Purchase = () => {
                             { label: "Destination", name: "destination" },
                         ].map(({ label, name }) => (
                             <Box key={name}>
-                                <Text fontSize="11px" fontWeight="600" color="#555" mb={1}>{label}</Text>
+                                <Text fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={1}>{label}</Text>
                                 <Input name={name} value={formData[name]} onChange={handleChange} />
                             </Box>
                         ))}
@@ -1021,7 +1021,7 @@ const Purchase = () => {
                                 <Text
                                     fontSize="11px"
                                     fontWeight="600"
-                                    color="#555"
+                                    color="var(--chakra-colors-dktx-h555555)"
                                     mb={1}
                                 >
                                     {label}
@@ -1039,7 +1039,7 @@ const Purchase = () => {
                             <Text
                                 fontSize="11px"
                                 fontWeight="600"
-                                color="#555"
+                                color="var(--chakra-colors-dktx-h555555)"
                                 mb={1}
                             >
                                 Transport Freight
@@ -1059,7 +1059,7 @@ const Purchase = () => {
                             <Text
                                 fontSize="11px"
                                 fontWeight="600"
-                                color="#555"
+                                color="var(--chakra-colors-dktx-h555555)"
                                 mb={1}
                             >
                                 Bill-T Image
@@ -1079,7 +1079,7 @@ const Purchase = () => {
                             <Text
                                 fontSize="11px"
                                 fontWeight="600"
-                                color="#555"
+                                color="var(--chakra-colors-dktx-h555555)"
                                 mb={1}
                             >
                                 Dispatch Document Image
@@ -1134,8 +1134,8 @@ const Purchase = () => {
                             {formData.items.map((item, index) => (
                                 <Tr
                                     key={index}
-                                    bg={index % 2 === 0 ? "white" : "#f7faf8"}
-                                    _hover={{ bg: "#edf5ef" }}
+                                    bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}
+                                    _hover={{ bg: "var(--chakra-colors-dkbg-hedf5ef)" }}
                                 >
                                     {/* NEW (Package G): Stock Group of this row (not saved; filters the item list) */}
                                     <Td {...tdStyle}>
@@ -1156,7 +1156,7 @@ const Purchase = () => {
                                             value={item.stock_item_id}
                                             onChange={(e) => handleStockItemSelect(index, e.target.value)}
                                             minW="140px"
-                                            borderColor="#c8d0d8"
+                                            borderColor="dkbd.hc8d0d8"
                                             data-testid={`item-select-${index}`}
                                         >
                                             <option value="">-- End Of List --</option>
@@ -1173,7 +1173,7 @@ const Purchase = () => {
                                             value={item.godown_id}
                                             onChange={(e) => handleGodownSelect(index, e.target.value)}
                                             minW="90px"
-                                            borderColor="#c8d0d8"
+                                            borderColor="dkbd.hc8d0d8"
                                         >
                                             <option value="">Select</option>
                                             {godownList.map((g) => (
@@ -1187,7 +1187,7 @@ const Purchase = () => {
                                         <Input
                                             value={item.available_qty ?? 0}
                                             readOnly
-                                            bg="#f0f4f0"
+                                            bg="dkbg.hf0f4f0"
                                             textAlign="right"
                                             minW="60px"
                                         />
@@ -1202,7 +1202,7 @@ const Purchase = () => {
                                             onChange={(e) => handleItemChange(index, "billed_qty", e.target.value)}
                                             textAlign="right"
                                             minW="70px"
-                                            borderColor="#c8d0d8"
+                                            borderColor="dkbd.hc8d0d8"
                                         />
                                     </Td>
 
@@ -1214,7 +1214,7 @@ const Purchase = () => {
                                             onChange={(e) => handleItemChange(index, "rate", e.target.value)}
                                             textAlign="right"
                                             minW="60px"
-                                            borderColor="#c8d0d8"
+                                            borderColor="dkbd.hc8d0d8"
                                         />
                                     </Td>
 
@@ -1223,7 +1223,7 @@ const Purchase = () => {
                                         <Input
                                             value={item.unit_name}
                                             readOnly
-                                            bg="#f0f4f0"
+                                            bg="dkbg.hf0f4f0"
                                             textAlign="center"
                                             minW="50px"
                                         />
@@ -1235,7 +1235,7 @@ const Purchase = () => {
                                             value={item.alt_unit_qty && item.alt_unit_name
                                                 ? `${item.alt_unit_qty} ${item.alt_unit_name}` : ""}
                                             readOnly
-                                            bg="#f0f4f0"
+                                            bg="dkbg.hf0f4f0"
                                             textAlign="center"
                                             minW="80px"
                                         />
@@ -1246,7 +1246,7 @@ const Purchase = () => {
                                         <Input
                                             value={item.amount > 0 ? item.amount.toFixed(2) : "0.00"}
                                             readOnly
-                                            bg="#f0f4f0"
+                                            bg="dkbg.hf0f4f0"
                                             textAlign="right"
                                             minW="70px"
                                         />
@@ -1260,7 +1260,7 @@ const Purchase = () => {
                                             onChange={(e) => handleItemChange(index, "igst_percent", e.target.value)}
                                             textAlign="right"
                                             minW="50px"
-                                            borderColor="#c8d0d8"
+                                            borderColor="dkbd.hc8d0d8"
                                         />
                                     </Td>
 
@@ -1272,7 +1272,7 @@ const Purchase = () => {
 
                                             ).toFixed(2)}
                                             readOnly
-                                            bg="#f0f4f0"
+                                            bg="dkbg.hf0f4f0"
                                             textAlign="right"
                                             minW="70px"
                                         />
@@ -1283,10 +1283,10 @@ const Purchase = () => {
                                         <Input
                                             value={item.total_amount > 0 ? item.total_amount.toFixed(2) : "0.00"}
                                             readOnly
-                                            bg="#e8f5ec"
+                                            bg="dkbg.he8f5ec"
                                             textAlign="right"
                                             fontWeight="600"
-                                            color="#1e4a2e"
+                                            color="var(--chakra-colors-dktx-h1e4a2e)"
                                             minW="80px"
                                         />
                                     </Td>
@@ -1316,12 +1316,12 @@ const Purchase = () => {
                         mt={2}
                         justify="flex-end"
                         gap={4}
-                        bg="#e4ede6"
+                        bg="dkbg.he4ede6"
                         p={2}
                         borderRadius="4px"
                         fontSize="12px"
                         fontWeight="600"
-                        color="#2d5a3d"
+                        color="var(--chakra-colors-dktx-h2d5a3d)"
                     >
                         <Text>Subtotal: ₹{formData.subtotal.toFixed(2)}</Text>
                         <Text>|</Text>
@@ -1357,13 +1357,13 @@ const Purchase = () => {
                         </Thead>
                         <Tbody>
                             {extraLedgers.map((row, i) => (
-                                <Tr key={i} bg={i % 2 === 0 ? "white" : "#f7faf8"}>
+                                <Tr key={i} bg={i % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                                     <Td {...tdStyle}>
                                         <Select
                                             {...inputStyle}
                                             value={row.ledger_id}
                                             onChange={(e) => handleExtraLedger(i, "ledger_id", e.target.value)}
-                                            borderColor="#c8d0d8"
+                                            borderColor="dkbd.hc8d0d8"
                                         >
                                             <option value="">-- End Of List --</option>
                                             {allLedgers.map((l) => (
@@ -1378,7 +1378,7 @@ const Purchase = () => {
                                             value={row.amount}
                                             onChange={(e) => handleExtraLedger(i, "amount", e.target.value)}
                                             textAlign="right"
-                                            borderColor="#c8d0d8"
+                                            borderColor="dkbd.hc8d0d8"
                                             placeholder="0.00"
                                         />
                                     </Td>
@@ -1387,7 +1387,7 @@ const Purchase = () => {
 
                                             value={row.comments}
                                             onChange={(e) => handleExtraLedger(i, "comments", e.target.value)}
-                                            borderColor="#c8d0d8"
+                                            borderColor="dkbd.hc8d0d8"
                                             placeholder="Optional note"
                                         />
                                     </Td>
@@ -1426,8 +1426,8 @@ const Purchase = () => {
                                 value={formData.narration}
                                 onChange={handleChange}
                                 rows={6}
-                                borderColor="#c8d0d8"
-                                bg="white"
+                                borderColor="dkbd.hc8d0d8"
+                                bg="surface.card"
                                 _focus={{ borderColor: "#3d7a52" }}
                                 resize="vertical"
                             />
@@ -1440,34 +1440,34 @@ const Purchase = () => {
                                 <Text fontWeight="500" fontSize="sm" textAlign="left">
                                     Tax Summary
                                 </Text> </Box>
-                            <Box bg="white" border="1px solid #d0d7de" borderRadius="6px" overflow="hidden" >
+                            <Box bg="surface.card" border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="6px" overflow="hidden" >
                                 {[
                                     {
                                         label: `IGST (${formData.items.some(i => i.igst_percent > 0)
                                             ? formData.items.find(i => i.igst_percent > 0)?.igst_percent ?? 0
                                             : 0}%)`,
-                                        value: formData.igst_total, color: "#555"
+                                        value: formData.igst_total, color: "var(--chakra-colors-dktx-h555555)"
                                     },
                                     {
                                         label: `CGST (${formData.items.some(i => i.cgst_percent > 0)
                                             ? formData.items.find(i => i.cgst_percent > 0)?.cgst_percent ?? 0
                                             : 0}%)`,
-                                        value: formData.cgst_total, color: "#555"
+                                        value: formData.cgst_total, color: "var(--chakra-colors-dktx-h555555)"
                                     },
                                     {
                                         label: `SGST (${formData.items.some(i => i.sgst_percent > 0)
                                             ? formData.items.find(i => i.sgst_percent > 0)?.sgst_percent ?? 0
                                             : 0}%)`,
-                                        value: formData.sgst_total, color: "#555"
+                                        value: formData.sgst_total, color: "var(--chakra-colors-dktx-h555555)"
                                     },
-                                    { label: "Subtotal", value: formData.subtotal, color: "#333", dividerBefore: true },
-                                    //   { label: "Transport Freight", value: Number(formData.transport_freight || 0), color: "#333" },
-                                    { label: "Extra Charges", value: extraLedgers.reduce((s, r) => s + Number(r.amount || 0), 0), color: "#333" },
+                                    { label: "Subtotal", value: formData.subtotal, color: "var(--chakra-colors-dktx-h333333)", dividerBefore: true },
+                                    //   { label: "Transport Freight", value: Number(formData.transport_freight || 0), color: "var(--chakra-colors-dktx-h333333)" },
+                                    { label: "Extra Charges", value: extraLedgers.reduce((s, r) => s + Number(r.amount || 0), 0), color: "var(--chakra-colors-dktx-h333333)" },
                                 ].map(({ label, value, color, dividerBefore }, i) => (
                                     <React.Fragment key={label}>
-                                        {dividerBefore && <Divider borderColor="#e0e8e2" />}
+                                        {dividerBefore && <Divider borderColor="dkbd.he0e8e2" />}
                                         <Flex justify="space-between" align="center" px={3} py="6px"
-                                            borderBottom="1px solid #f0f4f0" >
+                                            borderBottom="1px solid var(--chakra-colors-dkbd-hf0f4f0)" >
                                             <Text fontSize="12px" color={color} fontWeight="500">{label}</Text>
                                             <Text fontSize="12px" color={color} fontWeight="600">
                                                 ₹{value > 0 ? value.toFixed(2) : "0.00"}
@@ -1522,9 +1522,9 @@ const Purchase = () => {
             {/* ══ Godown / Batch Modal ══ */}
             <Modal isOpen={isGodownOpen} onClose={closeGodown} size="4xl" isCentered>
                 <ModalOverlay bg="blackAlpha.500" backdropFilter="blur(2px)" />
-                <ModalContent borderRadius="8px" border="1px solid #c0cfc4" overflow="hidden">
+                <ModalContent borderRadius="8px" border="1px solid var(--chakra-colors-dkbd-hc0cfc4)" overflow="hidden">
 
-                    <ModalHeader bg="#e4eced" borderBottom="2px solid #c0d4c8" fontSize="13px" fontWeight="700" color="#1e4a2e" >
+                    <ModalHeader bg="dkbg.he4eced" borderBottom="2px solid var(--chakra-colors-dkbd-hc0d4c8)" fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-h1e4a2e)" >
                         <Flex align="center" gap={2}>
                             <Box w="10px" h="10px" bg="#31848f" borderRadius="50%" />
                             Godown & Batch Details
@@ -1532,9 +1532,9 @@ const Purchase = () => {
                         <ModalCloseButton />
                     </ModalHeader>
 
-                    <ModalBody p={4} bg="#ffffff">
+                    <ModalBody p={4} bg="surface.card">
                         {/* Input row */}
-                        <Box border="1px solid #E2E8F0" overflowX="auto" borderRadius="0px 0px 12px 12px">
+                        <Box border="1px solid var(--chakra-colors-dkbd-he2e8f0)" overflowX="auto" borderRadius="0px 0px 12px 12px">
                             <Table size="sm" mb={4} className="material_mfg">
                                 <Thead bg='gray.100'>
                                     <Tr>
@@ -1546,7 +1546,7 @@ const Purchase = () => {
                                         <Th {...thStyle} minW="110px">Remind Date</Th>
                                     </Tr>
                                 </Thead>
-                                <Tbody bg="white">
+                                <Tbody bg="surface.card">
                                     <Tr >
                                         {/* Batch No SELECT — always visible */}
                                         <Td >
@@ -1622,10 +1622,10 @@ const Purchase = () => {
                         {/* Existing batches */}
                         {batchList.length > 0 && (
                             <Box>
-                                <Text fontSize="11px" fontWeight="700" color="#3d7a52" mb={2} textTransform="uppercase" letterSpacing="0.5px">
+                                <Text fontSize="11px" fontWeight="700" color="var(--chakra-colors-dktx-h3d7a52)" mb={2} textTransform="uppercase" letterSpacing="0.5px">
                                     Existing Batches (click to select)
                                 </Text>
-                                <Box overflowX="auto" border="1px solid #d0d7de" borderRadius="4px">
+                                <Box overflowX="auto" border="1px solid var(--chakra-colors-dkbd-hd0d7de)" borderRadius="4px">
                                     <Table size="sm" variant="simple">
                                         <Thead>
                                             <Tr>
@@ -1637,10 +1637,10 @@ const Purchase = () => {
                                         <Tbody>
                                             {batchList.map((b, bi) => (
                                                 <Tr key={bi}
-                                                    _hover={{ bg: "#e4ede6", cursor: "pointer" }}
-                                                    bg={godownModal.batch_no === b.batch_no ? "#d4e8d8" : bi % 2 === 0 ? "white" : "#f7faf8"}
+                                                    _hover={{ bg: "var(--chakra-colors-dkbg-he4ede6)", cursor: "pointer" }}
+                                                    bg={godownModal.batch_no === b.batch_no ? "var(--chakra-colors-dkbg-hd4e8d8)" : bi % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}
                                                     onClick={() => handleBatchSelect(b.batch_no)} >
-                                                    <Td {...tdStyle} fontSize="11px" fontWeight="600" color="#2d5a3d">{b.batch_no}</Td>
+                                                    <Td {...tdStyle} fontSize="11px" fontWeight="600" color="var(--chakra-colors-dktx-h2d5a3d)">{b.batch_no}</Td>
                                                     <Td {...tdStyle} fontSize="11px" textAlign="right">{b.total_qty ?? b.qty}</Td>
                                                     <Td {...tdStyle} fontSize="11px">{b.godown_name}</Td>
                                                     <Td {...tdStyle} fontSize="11px" textAlign="right">{b.available_qty ?? b.qty}</Td>

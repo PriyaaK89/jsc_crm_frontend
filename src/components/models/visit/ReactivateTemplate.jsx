@@ -123,12 +123,12 @@ const ReactivateTemplateModal = ({ isOpen, onClose, templateId, onSuccess }) => 
     <Modal isOpen={isOpen} onClose={onClose} isCentered>
       <ModalOverlay />
       <ModalContent>
-        <ModalHeader bg="#e5eef0" padding="20px 4px 20px 16px" fontSize='15px' color="#4d4d4d" borderRadius="8px 8px 0px 0px" fontWeight="600">Reactivate Template</ModalHeader>
+        <ModalHeader bg="dkbg.he5eef0" padding="20px 4px 20px 16px" fontSize='15px' color="var(--chakra-colors-dktx-h4d4d4d)" borderRadius="8px 8px 0px 0px" fontWeight="600">Reactivate Template</ModalHeader>
         <ModalCloseButton top={1} right={2} fontSize="11px"/>
 
         <ModalBody>
           {phase === "confirm" && (
-            <Text color="gray.600" fontSize="14px" pt={3}>
+            <Text color="var(--chakra-colors-tx-gray-600)" fontSize="14px" pt={3}>
               This will reactivate the template and create fresh active assignments for its
               employees. Are you sure you want to continue?
             </Text>
@@ -170,7 +170,7 @@ const ReactivateTemplateModal = ({ isOpen, onClose, templateId, onSuccess }) => 
               </Alert>
 
               {Array.isArray(conflicts) && conflicts.length > 0 && (
-                <Box fontSize="13px" color="gray.600">
+                <Box fontSize="13px" color="var(--chakra-colors-tx-gray-600)">
                   <Text fontWeight="600" mb={1}>Conflicting employees:</Text>
                   {conflicts.map((c, idx) => (
                     <Text key={idx}>

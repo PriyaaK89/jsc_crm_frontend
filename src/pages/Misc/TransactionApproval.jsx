@@ -6,7 +6,7 @@ import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 
 const SectionHeader = ({ title }) => (
-    <Flex align="center" gap={2} bg="#6a9493" px={4} borderRadius="8px 8px 0px 0px" py={2} borderBottom="1px solid #ccc" >
+    <Flex align="center" gap={2} bg="#6a9493" px={4} borderRadius="8px 8px 0px 0px" py={2} borderBottom="1px solid var(--chakra-colors-dkbd-hcccccc)" >
         <SettingsIcon color="white" boxSize={4} />
         <Text fontWeight="500" fontSize="sm" color="white">
             {title}
@@ -16,7 +16,7 @@ const SectionHeader = ({ title }) => (
 
 const FormRow = ({ label, children }) => (
     <Flex align="center" px={6} py={3} gap={4}  ml={20}>
-        <Text fontSize="12px" color="gray.700" minW="200px" textAlign="right" >
+        <Text fontSize="12px" color="var(--chakra-colors-tx-gray-700)" minW="200px" textAlign="right" >
             {label}
         </Text>
         {children}
@@ -228,7 +228,7 @@ const TransactionApproval = () => {
 
 
             {/* ── Search Card ─────────────────────────────────────────── */}
-            <Box bg="white" border="1px solid #ccc" borderRadius="10px" mb={4} mt={6}>
+            <Box bg="surface.card" border="1px solid var(--chakra-colors-dkbd-hcccccc)" borderRadius="10px" mb={4} mt={6}>
                 <SectionHeader title="Transaction Approval" />
 
                 <FormRow label="Employee Name:">
@@ -257,8 +257,8 @@ const TransactionApproval = () => {
                         gap={2}
                         px={4}
                         py={1}
-                        borderTop="1px solid #ddd"
-                        bg="#eef3f5">
+                        borderTop="1px solid var(--chakra-colors-dkbd-hdddddd)"
+                        bg="dkbg.heef3f5">
                     <Button 
                         onClick={handleSearch}
                         isLoading={searching}
@@ -276,7 +276,7 @@ const TransactionApproval = () => {
 
             {/* ── Approval Config Card (shown after search) ───────────── */}
             {existingConfig !== null && (
-                <Box bg="white" border="1px solid #ccc" borderRadius="10px">
+                <Box bg="surface.card" border="1px solid var(--chakra-colors-dkbd-hcccccc)" borderRadius="10px">
                     <SectionHeader
                         title={`Employee Transaction Approval${existingConfig ? " (Edit)" : " (New)"}`}
                     />
@@ -341,8 +341,8 @@ const TransactionApproval = () => {
                         gap={2}
                         px={4}
                         py={3}
-                        borderTop="1px solid #ddd"
-                        bg="#eef3f5"
+                        borderTop="1px solid var(--chakra-colors-dkbd-hdddddd)"
+                        bg="dkbg.heef3f5"
                     >
                         <Button
                             size="sm"

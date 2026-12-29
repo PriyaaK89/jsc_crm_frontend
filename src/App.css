@@ -331,3 +331,56 @@ height: 50px !important;
 .chakra-textarea:focus {
   border-color: var(--crm-primary) !important;
 }
+
+
+/* ===================================================================================
+   NEW (Dec 2026): DARK THEME. Everything below applies only when the dark theme is on
+   (Chakra puts .chakra-ui-dark on <body>). Light mode is unchanged. Paper (invoices,
+   letters, labels) is marked data-theme="light" and keeps its light look.
+   =================================================================================== */
+.chakra-ui-dark {
+  --crm-surface: #1a202c;
+  --crm-surface-2: #212836;
+  --crm-text-2: #cbd5e0;
+  --crm-border: rgba(255, 255, 255, 0.16);
+}
+.chakra-ui-dark .productsTable tbody tr td { color: #cbd5e0; border-bottom-color: #2d3748; border-top-color: #2d3748; }
+.chakra-ui-dark .productsTable tbody { border-left-color: #2d3748; border-right-color: #2d3748; }
+.chakra-ui-dark .productsTable Thead Tr Th { border-bottom-color: #2d3748; }
+.chakra-ui-dark .productsTable Thead { border-top-color: #2d3748; border-left-color: #2d3748; border-right-color: #2d3748; }
+.chakra-ui-dark .chakra-form__label { color: #cbd5e0; }
+.chakra-ui-dark .chakra-input,
+.chakra-ui-dark .css-1w1pjt7 { color: #e2e8f0; }
+.chakra-ui-dark .logout_btn { color: #e2e8f0; background: #1a202c; border-color: #4a5568; }
+.chakra-ui-dark .purchase_invoice_table thead tr th,
+.chakra-ui-dark .purchase_invoice_table tbody tr td { border-color: #2d3748; }
+/* paper stays paper */
+.chakra-ui-dark [data-theme="light"] .productsTable tbody tr td { color: #4d4e4e; border-bottom-color: #e6e6e6; border-top-color: #e6e6e6; }
+.chakra-ui-dark [data-theme="light"] .chakra-form__label { color: #494949; }
+.chakra-ui-dark [data-theme="light"] .chakra-input { color: #464646; }
+.chakra-ui-dark [data-theme="light"] .purchase_invoice_table thead tr th,
+.chakra-ui-dark [data-theme="light"] .purchase_invoice_table tbody tr td { border-color: #ddd; }
+/* third-party widgets used by the CRM */
+.chakra-ui-dark .react-datepicker { background-color: #1a202c; color: #e2e8f0; border-color: #4a5568; }
+.chakra-ui-dark .react-datepicker__header { background-color: #212836; border-bottom-color: #4a5568; }
+.chakra-ui-dark .react-datepicker__current-month,
+.chakra-ui-dark .react-datepicker__day-name,
+.chakra-ui-dark .react-datepicker__day,
+.chakra-ui-dark .react-datepicker-time__header { color: #e2e8f0; }
+.chakra-ui-dark .react-datepicker__day:hover { background-color: #2d3748; }
+.chakra-ui-dark .react-datepicker__day--disabled { color: #4a5568; }
+.chakra-ui-dark .recharts-default-tooltip { background-color: #1a202c !important; border-color: #4a5568 !important; color: #e2e8f0; }
+.chakra-ui-dark .recharts-cartesian-axis-tick-value { fill: #a0aec0; }
+.chakra-ui-dark .recharts-cartesian-grid line { stroke: #2d3748; }
+.chakra-ui-dark .recharts-legend-item-text { color: #cbd5e0 !important; }
+
+.chakra-ui-dark .crm-rs__control { background-color: #1a202c; border-color: rgba(255, 255, 255, 0.16); }
+.chakra-ui-dark .crm-rs__menu { background-color: #1a202c; border: 1px solid #2d3748; }
+.chakra-ui-dark .crm-rs__option { background-color: transparent; color: #e2e8f0; }
+.chakra-ui-dark .crm-rs__option--is-focused { background-color: #283141; }
+.chakra-ui-dark .crm-rs__option--is-selected { background-color: #2b6cb0; color: #fff; }
+.chakra-ui-dark .crm-rs__single-value,
+.chakra-ui-dark .crm-rs__input-container { color: #e2e8f0; }
+.chakra-ui-dark .crm-rs__multi-value { background-color: #283141; }
+.chakra-ui-dark .crm-rs__multi-value__label { color: #e2e8f0; }
+.chakra-ui-dark .crm-rs__placeholder { color: #718096; }

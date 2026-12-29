@@ -120,7 +120,7 @@ const ChatContactPicker = ({ isOpen, onClose, multi = false, title, excludeIds =
         </ModalBody>
         {multi ? (
           <ModalFooter gap={2}>
-            <Text fontSize="12px" color="gray.600" mr="auto">{picked.length} selected</Text>
+            <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" mr="auto">{picked.length} selected</Text>
             <Button size="sm" variant="ghost" onClick={onClose}>Cancel</Button>
             <Button size="sm" colorScheme="blue" isDisabled={!picked.length} onClick={() => onPick(picked)} data-testid="contact-confirm">
               {confirmLabel || "Add"}

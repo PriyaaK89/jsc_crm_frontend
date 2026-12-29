@@ -85,7 +85,7 @@ const UploadDocumentModal = ({ isOpen, onClose, userId, documentType, onUploadSu
 
         <ModalBody mt={4}>
           <Box
-            border="2px dashed #CBD5E0"
+            border="2px dashed var(--chakra-colors-dkbd-hcbd5e0)"
             borderRadius="md"
             p={7}
             textAlign="center"

@@ -161,7 +161,7 @@ const AssignVisitTarget=()=> {
 
   return (
     <Box
-      bg="white"
+      bg="surface.card"
       mt={{ base: 2, md: 5 }}
       px={{ base: 3, md: 6 }}
       py={{ base: 3, md: 5 }}
@@ -184,7 +184,7 @@ const AssignVisitTarget=()=> {
             </BreadcrumbItem>
           </Breadcrumb>
 
-          <Heading size="md" color="#1A202C"> Visit Target Progress </Heading>
+          <Heading size="md" color="var(--chakra-colors-dktx-h1a202c)"> Visit Target Progress </Heading>
         </Box>
       </Flex>
 
@@ -221,9 +221,9 @@ const AssignVisitTarget=()=> {
           <Spinner size="xl" />
         </Flex>
       ) : (
-        <TableContainer border="1px solid #E2E8F0" borderRadius="14px" overflowX="auto">
+        <TableContainer border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="14px" overflowX="auto">
           <Table variant="simple" size="sm" className="productsTable">
-            <Thead bg="#F8FAFC">
+            <Thead bg="dkbg.hf8fafc">
               <Tr>
                 <Th>S.No</Th>
                 <Th>Employee</Th>
@@ -255,7 +255,7 @@ const AssignVisitTarget=()=> {
                       <Td fontWeight="600">{index + 1}</Td>
 
                       <Td minW="160px">
-                        <Text fontWeight="700" color="#1A202C"> {assignment?.employee_name || "-"} </Text>
+                        <Text fontWeight="700" color="var(--chakra-colors-dktx-h1a202c)"> {assignment?.employee_name || "-"} </Text>
                         <Text fontSize="12px" color="gray.500"> ID : {assignment?.employee_id} </Text>
                       </Td>
 
@@ -279,7 +279,7 @@ const AssignVisitTarget=()=> {
                           borderRadius="full"
                           colorScheme={overallPct >= 100 ? "green" : "blue"}
                           mb={1} />
-                        <Text fontSize="12px" color="gray.600"> {overallPct} % </Text>
+                        <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)"> {overallPct} % </Text>
                       </Td>
 
                       <Td>
@@ -296,7 +296,7 @@ const AssignVisitTarget=()=> {
                                 icon={<FiCheckCircle />}
                                 size="sm"
                                 variant="ghost"
-                                color="green.600"
+                                color="var(--chakra-colors-tx-green-600)"
                                 _hover={{ bg: "green.50" }}
                                 aria-label="Complete assignment"
                                 onClick={() => openConfirm("complete", assignment.id)}
@@ -308,7 +308,7 @@ const AssignVisitTarget=()=> {
                                 icon={<FiXCircle />}
                                 size="sm"
                                 variant="ghost"
-                                color="red.600"
+                                color="var(--chakra-colors-tx-red-600)"
                                 _hover={{ bg: "red.50" }}
                                 aria-label="Expire assignment"
                                 onClick={() => openConfirm("expire", assignment.id)}
@@ -379,7 +379,7 @@ const AssignVisitTarget=()=> {
           <Text
             fontSize="18px"
             fontWeight="600"
-            color="gray.700"
+            color="var(--chakra-colors-tx-gray-700)"
             textAlign="center"
           >
             {pendingAction?.type === "complete"
@@ -393,7 +393,7 @@ const AssignVisitTarget=()=> {
       <AlertDialogBody px={8} pb={2}>
         <Text
           textAlign="center"
-          color="gray.600"
+          color="var(--chakra-colors-tx-gray-600)"
           fontSize="13px"
           lineHeight="1.8"
         >

@@ -33,6 +33,7 @@ import { useEffect, useState } from "react";
 import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import DeleteVoucherModal from "../../../components/models/DeleteVoucherModal";
 import { usePermissions } from "../../../context/PermissionContext";
+import Pagination from "../../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const ViewLedger = () => {
   const { can } = usePermissions();
@@ -56,7 +57,7 @@ const ViewLedger = () => {
       setLoading(true);
 
       const response = await API.get(
-        `${API_ENDPOINTS.GET_VOUCHER_LIST}?page=${currentPage}&per_page=${perPage}&search=${search}`
+        `${API_ENDPOINTS.GET_VOUCHER_LIST}?page=${currentPage}&per_page=${perPage}&limit=${perPage}&search=${search}` // CHANGED (Dec 2026): + limit (read by the server)
       );
 
       if (response?.status === 200) {
@@ -93,7 +94,7 @@ const ViewLedger = () => {
   }
 
   return (
-    <Box   bg="white"
+    <Box   bg="surface.card"
         mt={{ base: 2, md: 5 }}
         px={{ base: 3, md: 6 }}
         py={{ base: 3, md: 5 }}
@@ -171,12 +172,12 @@ const ViewLedger = () => {
 
       {/* Table */}
       <Box
-        border="1px solid #E2E8F0"
+        border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
         borderRadius="lg"
         overflowX="auto"
       >
         <Table variant="simple" className="productsTable">
-          <Thead bg="#F9FAFB">
+          <Thead bg="dkbg.hf9fafb">
             <Tr>
               <Th>S.NO</Th>
               <Th>Voucher Name</Th>
@@ -249,7 +250,7 @@ const ViewLedger = () => {
                           icon={<FiEdit2 />}
                           size="md"
                           variant="ghost"
-                          color="blue.600"
+                          color="var(--chakra-colors-tx-blue-600)"
                           _hover={{ bg: "blue.50" }}
                           aria-label="Edit Group"
                           onClick={() =>
@@ -262,7 +263,7 @@ const ViewLedger = () => {
                           icon={<FiTrash2 />}
                           size="md"
                           variant="ghost"
-                          color="red.600"
+                          color="var(--chakra-colors-tx-red-600)"
                           _hover={{ bg: "red.50" }}
                           aria-label="Delete Group"
                           onClick={() => handleDelete(item?.id)}
@@ -284,50 +285,17 @@ const ViewLedger = () => {
         </Table>
       </Box>
 
-      {/* Pagination */}
-      <Flex
-        justifyContent="space-between"
-        alignItems="center"
-        mt={5}
-        flexWrap="wrap"
-        gap={4}
-      >
-        <Text fontSize="14px" color="gray.600">
-          Showing{" "}
-          <strong>
-            {voucherList?.length > 0
-              ? (currentPage - 1) * perPage + 1
-              : 0}
-          </strong>{" "}
-          to{" "}
-          <strong>
-            {(currentPage - 1) * perPage + voucherList?.length}
-          </strong>{" "}
-          of <strong>{totalRecords}</strong> entries
-        </Text>
-
-        <HStack>
-          <Button
-            size="sm"
-            onClick={() => setCurrentPage((prev) => prev - 1)}
-            isDisabled={currentPage === 1}
-          >
-            Previous
-          </Button>
-
-          <Text fontSize="14px">
-            Page {currentPage} of {totalPages}
-          </Text>
-
-          <Button
-            size="sm"
-            onClick={() => setCurrentPage((prev) => prev + 1)}
-            isDisabled={currentPage === totalPages}
-          >
-            Next
-          </Button>
-        </HStack>
-      </Flex>
+      {/* Pagination — CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      <Box mt={5}>
+        <Pagination
+          page={currentPage}
+          limit={perPage}
+          totalItems={totalRecords}
+          totalPages={totalPages}
+          onPageChange={(p) => { if (p >= 1 && p <= totalPages) setCurrentPage(p); }}
+          onLimitChange={(n) => { setPerPage(n); setCurrentPage(1); }}
+        />
+      </Box>
 
       <DeleteVoucherModal deleteModelIsOpen={deleteModelIsOpen} deleteModelOnClose={deleteModalOnClose} selectedId={selectedId} getVoucherList={getVoucherList}/>
     </Box>

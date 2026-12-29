@@ -53,7 +53,7 @@ console.log(email, "email");
 console.log(mustChangePassword, "mustChangePassword");
 
   return (
-    <Box  bg="white" rounded="md" p={5} >
+    <Box  bg="surface.card" rounded="md" p={5} >
       <Text fontSize="lg" fontWeight="bold" mb={6}>
         Upload Employee Documents
       </Text>

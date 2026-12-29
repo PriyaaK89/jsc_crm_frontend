@@ -166,7 +166,7 @@ const SourceTree = ({ employeeId, source, selected, onToggle, isCovered }) => {
   }, [employeeId, source.territory_id]);
 
   if (!tree) return <Spinner size="sm" />;
-  if (error) return <Text fontSize="sm" color="red.600">{error}</Text>;
+  if (error) return <Text fontSize="sm" color="var(--chakra-colors-tx-red-600)">{error}</Text>;
 
   return (
     <Box data-testid={`tree-${srcKey(source.territory_id)}`}>
@@ -315,7 +315,7 @@ const BeatAreaSelector = ({ employeeId, value, onChange, legacyAreas = [], onLeg
       )}
       <Text fontSize="sm" fontWeight="600" mb={2}>Areas of the beat (from the employee's assigned areas)</Text>
       {!sources.length && !error && (
-        <Text fontSize="sm" color="gray.600" mb={2} data-testid="no-sources">
+        <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)" mb={2} data-testid="no-sources">
           This employee has no assigned areas. The beat can still be made of parties only.
         </Text>
       )}
@@ -347,7 +347,7 @@ const BeatAreaSelector = ({ employeeId, value, onChange, legacyAreas = [], onLeg
           <Text fontSize="sm" fontWeight="600">
             Legacy areas <Badge colorScheme="orange">LEGACY</Badge>
           </Text>
-          <Text fontSize="xs" color="gray.600" mb={1}>
+          <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)" mb={1}>
             Saved before the new rules; kept exactly as they are (old tehsil rule) unless you remove them. Use
             "Legacy Beats → Convert" to move them to the new rules with a preview.
           </Text>

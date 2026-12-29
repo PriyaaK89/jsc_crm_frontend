@@ -434,7 +434,7 @@ const CreateStockItem = () => {
     }, [selectedGroup])
 
     return (
-        <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
+        <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md">
 
             <HStack justifyContent="space-between">
                 <Breadcrumb color="#8B8D97" padding="10px 0px 1rem 0px" >
@@ -449,7 +449,7 @@ const CreateStockItem = () => {
                     </BreadcrumbItem>
                 </Breadcrumb>
             </HStack>
-            <Heading size="md" color="gray.600" fontSize="18px" mb={6}> Create Stock Item</Heading>
+            <Heading size="md" color="var(--chakra-colors-tx-gray-600)" fontSize="18px" mb={6}> Create Stock Item</Heading>
 
             <VStack spacing={6} align="stretch">
                 <Box>
@@ -530,13 +530,13 @@ const CreateStockItem = () => {
                                 <GridItem colSpan={2} minW="0">
 
                                     <Box
-                                        border="1px solid #E2E8F0"
+                                        border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
                                         borderRadius="10px"
                                         p={{ base: 3, md: 5 }}
                                         overflow="hidden"
                                     >
 
-                                        <Text fontSize="16px" fontWeight="600" mb={5} color="gray.600" >
+                                        <Text fontSize="16px" fontWeight="600" mb={5} color="var(--chakra-colors-tx-gray-600)" >
                                             Unit Configuration
                                         </Text>
 
@@ -600,7 +600,7 @@ const CreateStockItem = () => {
                                                         minW={{ base: "auto", md: "60px" }}
                                                         flexShrink={0}
                                                         fontWeight="600"
-                                                        color="gray.600" fontSize="11px"
+                                                        color="var(--chakra-colors-tx-gray-600)" fontSize="11px"
                                                     >
                                                         {
                                                             units.find(
@@ -632,7 +632,7 @@ const CreateStockItem = () => {
                                                         flexShrink={0}
                                                         fontSize="11px"
                                                         fontWeight="600"
-                                                        color="gray.600"
+                                                        color="var(--chakra-colors-tx-gray-600)"
                                                     >
                                                         {selectedBaseUnit?.symbol || ""}
                                                     </Text>
@@ -707,7 +707,7 @@ const CreateStockItem = () => {
                                                         minW={{ base: "auto", md: "60px" }}
                                                         flexShrink={0}
                                                         fontWeight="600"
-                                                        color="gray.600" fontSize="11px"
+                                                        color="var(--chakra-colors-tx-gray-600)" fontSize="11px"
                                                     >
                                                         {
                                                             units.find(
@@ -738,7 +738,7 @@ const CreateStockItem = () => {
                                                         minW={{ base: "auto", md: "80px" }}
                                                         flexShrink={0}
                                                         fontWeight="600"
-                                                        color="gray.600" fontSize="11px">
+                                                        color="var(--chakra-colors-tx-gray-600)" fontSize="11px">
                                                         {selectedBaseUnit?.symbol || ""}
                                                     </Text>
 
@@ -773,9 +773,9 @@ const CreateStockItem = () => {
 
                         <GridItem colSpan={2}>
 
-                            <Box border="1px solid #E2E8F0" borderRadius="10px" p={5} >
+                            <Box border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="10px" p={5} >
 
-                                <Text fontSize="16px" fontWeight="600" mb={5} color="gray.600"> Inventory Settings </Text>
+                                <Text fontSize="16px" fontWeight="600" mb={5} color="var(--chakra-colors-tx-gray-600)"> Inventory Settings </Text>
 
                                 <Grid templateColumns="repeat(2, 1fr)" gap={5} >
                                     <GridItem>
@@ -1043,12 +1043,12 @@ const CreateStockItem = () => {
 
                 {formData.set_gst_details === "1" && (
                     <Box
-                        border="1px solid #E2E8F0"
+                        border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
                         borderRadius="10px"
                         p={5}
                     >
 
-                        <Text fontSize="15px" fontWeight="600" mb={5} color="gray.600" >
+                        <Text fontSize="15px" fontWeight="600" mb={5} color="var(--chakra-colors-tx-gray-600)" >
                             GST Details
                         </Text>
 
@@ -1094,7 +1094,7 @@ const CreateStockItem = () => {
 
                             <Tbody>
                                 <Tr>
-                                    <Td fontSize="12px" color="gray.600">Integrated Tax</Td>
+                                    <Td fontSize="12px" color="var(--chakra-colors-tx-gray-600)">Integrated Tax</Td>
                                     <Td>
                                         <Input type="number" name="integrated_tax"
                                             value={formData.gst_details.integrated_tax}
@@ -1102,7 +1102,7 @@ const CreateStockItem = () => {
                                     </Td>
                                 </Tr>
                                 <Tr>
-                                    <Td fontSize="12px" color="gray.600">Central Tax</Td>
+                                    <Td fontSize="12px" color="var(--chakra-colors-tx-gray-600)">Central Tax</Td>
                                     <Td>
                                         <Input type="number" name="central_tax"
                                             value={formData.gst_details.central_tax} onChange={handleGSTChange} />
@@ -1110,7 +1110,7 @@ const CreateStockItem = () => {
                                 </Tr>
 
                                 <Tr>
-                                    <Td fontSize="12px" color="gray.600">State Tax</Td>
+                                    <Td fontSize="12px" color="var(--chakra-colors-tx-gray-600)">State Tax</Td>
                                     <Td>
                                         <Input
                                             type="number"
@@ -1121,7 +1121,7 @@ const CreateStockItem = () => {
                                     </Td>
                                 </Tr>
                                 {/* <Tr>
-                                    <Td fontSize="12px" color="gray.600">Cess</Td>
+                                    <Td fontSize="12px" color="var(--chakra-colors-tx-gray-600)">Cess</Td>
                                     <Td> <Input type="number" name="cess" value={formData.gst_details.cess} onChange={handleGSTChange} /></Td>
                                 </Tr> */}
                             </Tbody>
@@ -1131,8 +1131,8 @@ const CreateStockItem = () => {
 
                 {/* OPENING STOCK */}
 
-                <Box border="1px solid #E2E8F0" borderRadius="10px" p={5}>
-                    {/* <Text fontSize="15px" fontWeight="600" mb={5} color="gray.600" > Opening Stock </Text> */}
+                <Box border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="10px" p={5}>
+                    {/* <Text fontSize="15px" fontWeight="600" mb={5} color="var(--chakra-colors-tx-gray-600)" > Opening Stock </Text> */}
                     <Grid templateColumns="repeat(4, 1fr)" gap={5} >
 
                         <GridItem>
@@ -1259,7 +1259,7 @@ const CreateStockItem = () => {
                                 <Input
                                     value={formData.opening_stock.amount}
                                     isReadOnly
-                                    bg="#F5F5F5" />
+                                    bg="dkbg.hf5f5f5" />
                             </FormControl>
                         </GridItem>
                     </Grid>

@@ -10,7 +10,7 @@ import PurchaseApproval from '../../../pages/Order Vochar/PurchaseApproval';
 
 const PurchaseApprovalLayout = () => {
     return (
-        <Box bg="#f2f1f1" minH="100vh" >
+        <Box bg="dkbg.hf2f1f1" minH="100vh" >
             <Box display={{ base: "none", md: "block" }}>
                 <Sidebar />
 
@@ -28,7 +28,7 @@ const PurchaseApprovalLayout = () => {
                 pb={6}
             >
                 <NotificationBtn />
-                <Box bg="white"
+                <Box bg="surface.card"
                     mt={{ base: 2, md: 5 }}
                     px={{ base: 3, md: 6 }}
                     py={{ base: 3, md: 4 }}

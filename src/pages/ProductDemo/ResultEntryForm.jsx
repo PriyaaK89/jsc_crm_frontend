@@ -23,8 +23,8 @@ const STAGE_TITLE = { 1: "Sowing & Germination", 2: "Crop Growth", 3: "Final Eva
 const pretty = (v) => String(v).replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 const blank = (v) => v === undefined || v === null || String(v).trim() === "";
 
-const labelStyle = { fontSize: "11px", color: "#555", fontWeight: "600", mb: 1 };
-const inputStyle = { size: "sm", fontSize: "12px", borderColor: "#c8d0d8", bg: "white" };
+const labelStyle = { fontSize: "11px", color: "var(--chakra-colors-dktx-h555555)", fontWeight: "600", mb: 1 };
+const inputStyle = { size: "sm", fontSize: "12px", borderColor: "var(--chakra-colors-dkbd-hc8d0d8)", bg: "var(--chakra-colors-surface-card)" };
 
 const Field = ({ label, required, children }) => (
   <Box>
@@ -196,11 +196,11 @@ const ResultEntryForm = ({ demoId, customerId, demoItemId, resultNo, onSaved }) 
     }
   };
 
-  if (loading) return <Center py={8}><Spinner color="#4f9190" /></Center>;
+  if (loading) return <Center py={8}><Spinner color="var(--chakra-colors-dktx-h4f9190)" /></Center>;
   if (error) {
     return (
       <Center py={8} flexDirection="column">
-        <Text fontSize="12px" color="red.600" mb={2} data-testid="result-form-error">{error}</Text>
+        <Text fontSize="12px" color="var(--chakra-colors-tx-red-600)" mb={2} data-testid="result-form-error">{error}</Text>
         <Button size="sm" variant="outline" onClick={load}>Retry</Button>
       </Center>
     );
@@ -211,7 +211,7 @@ const ResultEntryForm = ({ demoId, customerId, demoItemId, resultNo, onSaved }) 
   // Result 2 / 3 of a product whose stock item has no crop: choose it first (this product only)
   if (form && form.crop_required) {
     return (
-      <Box p={3} border="1px dashed #c8d0d8" borderRadius="6px" data-testid="product-crop-gate">
+      <Box p={3} border="1px dashed var(--chakra-colors-dkbd-hc8d0d8)" borderRadius="6px" data-testid="product-crop-gate">
         <Text fontSize="12px" fontWeight="700" mb={2}>{productName} has no crop yet. Select its crop *</Text>
         <Flex gap={2} wrap="wrap">
           <Select {...inputStyle} maxW="260px" value={cropChoice} onChange={(e) => setCropChoice(e.target.value)} data-testid="product-crop-select">
@@ -228,7 +228,7 @@ const ResultEntryForm = ({ demoId, customerId, demoItemId, resultNo, onSaved }) 
   return (
     <Box data-testid={`result-form-${resultNo}`}>
       <Flex gap={2} align="center" mb={3} wrap="wrap">
-        <Text fontSize="13px" fontWeight="700" color="#237086">Enter Result {resultNo} of 3 · {STAGE_TITLE[resultNo]}</Text>
+        <Text fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-h237086)">Enter Result {resultNo} of 3 · {STAGE_TITLE[resultNo]}</Text>
         <Badge colorScheme="teal">{productName}</Badge>
         {form?.crop?.crop_name && <Badge colorScheme="green" data-testid="result-form-crop">Crop: {form.crop.crop_name}</Badge>}
       </Flex>
@@ -289,7 +289,7 @@ const ResultEntryForm = ({ demoId, customerId, demoItemId, resultNo, onSaved }) 
 
       {(resultNo === 2 || resultNo === 3) && (
         <Box mt={4}>
-          <Text fontSize="12px" fontWeight="700" color="#237086" mb={2}>
+          <Text fontSize="12px" fontWeight="700" color="var(--chakra-colors-dktx-h237086)" mb={2}>
             {resultNo === 3 ? "Final crop observations" : "Crop growth observations"}{form?.crop?.crop_name ? ` (${form.crop.crop_name})` : ""}
           </Text>
           {fields.length === 0 ? (
@@ -308,7 +308,7 @@ const ResultEntryForm = ({ demoId, customerId, demoItemId, resultNo, onSaved }) 
       {resultNo === 3 && (
         <Box mt={3}>
           <Text {...labelStyle}>Customer Feedback</Text>
-          <Textarea rows={2} fontSize="12px" borderColor="#c8d0d8" value={v.customer_feedback || ""} onChange={(e) => set("customer_feedback")(e.target.value)} />
+          <Textarea rows={2} fontSize="12px" borderColor="dkbd.hc8d0d8" value={v.customer_feedback || ""} onChange={(e) => set("customer_feedback")(e.target.value)} />
         </Box>
       )}
 
@@ -320,7 +320,7 @@ const ResultEntryForm = ({ demoId, customerId, demoItemId, resultNo, onSaved }) 
           </Select>
         </Field>
         <Field label="Remarks">
-          <Textarea rows={2} fontSize="12px" borderColor="#c8d0d8" value={v.remarks || ""} onChange={(e) => set("remarks")(e.target.value)} />
+          <Textarea rows={2} fontSize="12px" borderColor="dkbd.hc8d0d8" value={v.remarks || ""} onChange={(e) => set("remarks")(e.target.value)} />
         </Field>
       </Grid>
 

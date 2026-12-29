@@ -114,7 +114,7 @@ const BpDashboard = () => {
         />
       </StatGrid>
 
-      <Text fontSize="sm" fontWeight="800" color="gray.700" mb={2}>
+      <Text fontSize="sm" fontWeight="800" color="var(--chakra-colors-tx-gray-700)" mb={2}>
         Distributor / Retailer Coverage
       </Text>
       <SimpleGrid columns={{ base: 2, md: 3, xl: 6 }} spacing={3} mb={5}>
@@ -158,7 +158,7 @@ const BpDashboard = () => {
         </ChartCard>
         <Box
           gridColumn={{ xl: "span 5" }}
-          bg="white"
+          bg="surface.card"
           borderRadius="14px"
           p={{ base: 3, md: 4 }}
           boxShadow="sm"
@@ -196,7 +196,7 @@ const BpDashboard = () => {
               </Alert>
             ))
           )}
-          <Text fontSize="xs" fontWeight="700" color="gray.600" mt={4} mb={1}>
+          <Text fontSize="xs" fontWeight="700" color="var(--chakra-colors-tx-gray-600)" mt={4} mb={1}>
             Plans by status
           </Text>
           <HStack wrap="wrap" spacing={2}>
@@ -207,7 +207,7 @@ const BpDashboard = () => {
         </Box>
       </ChartGrid>
 
-      <Text fontSize="sm" fontWeight="800" color="gray.700" mt={6} mb={2}>
+      <Text fontSize="sm" fontWeight="800" color="var(--chakra-colors-tx-gray-700)" mt={6} mb={2}>
         Business Plans
       </Text>
       <DataTable

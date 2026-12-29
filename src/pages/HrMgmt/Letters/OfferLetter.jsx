@@ -55,7 +55,7 @@ const SectionHeading = ({ icon, title, subtitle }) => (
       <Icon as={icon} boxSize={4} />
     </Flex>
     <Box>
-      <Heading size="sm" color="gray.700">{title}</Heading>
+      <Heading size="sm" color="var(--chakra-colors-tx-gray-700)">{title}</Heading>
       {subtitle && (
         <Text fontSize="12px" color="gray.500" mt="0px">{subtitle}</Text>
       )}
@@ -71,7 +71,7 @@ const InfoRow = ({ icon, label, value }) => (
       w="28px"
       h="28px"
       borderRadius="8px"
-      bg="white"
+      bg="surface.card"
       border="1px solid"
       borderColor="gray.200"
       color="#5570F1"
@@ -83,7 +83,7 @@ const InfoRow = ({ icon, label, value }) => (
       <Text fontSize="10px" color="gray.500" fontWeight="600" letterSpacing="0.03em" textTransform="uppercase">
         {label}
       </Text>
-      <Text fontSize={{ base: "12px", md: "13px" }} color="gray.800" fontWeight="500">
+      <Text fontSize={{ base: "12px", md: "13px" }} color="var(--chakra-colors-tx-gray-800)" fontWeight="500">
         {value || "—"}
       </Text>
     </Box>
@@ -217,7 +217,7 @@ useEffect(() => {
   }
 
   return (
-    <Box bg="white" p={{ base: 4, md: 6 }} borderRadius="16px">
+    <Box bg="surface.card" p={{ base: 4, md: 6 }} borderRadius="16px">
       <HStack justifyContent='space-between' gap={0}>
         <Breadcrumb color="#8B8D97" padding='10px 0px 1rem 0px' >
           <BreadcrumbItem>
@@ -237,7 +237,7 @@ useEffect(() => {
       </HStack>
 
       <Box mb={6} ml={2}>
-        <Heading size="md" color="gray.800"> Generate Offer Letter </Heading>
+        <Heading size="md" color="var(--chakra-colors-tx-gray-800)"> Generate Offer Letter </Heading>
         <Text fontSize="13px" color="gray.500" mt={0}>
           Fill in the details below to prepare and preview this employee's offer letter.
         </Text>
@@ -246,16 +246,16 @@ useEffect(() => {
       {/* ===== Prefilled Employee Info ===== */}
       <Box
         p={{ base: 4, md: 6 }}
-        bg="linear-gradient(135deg, #F6F8FF 0%, #FAFBFF 100%)"
+        bg="linear-gradient(135deg, var(--chakra-colors-dkbg-hf6f8ff) 0%, var(--chakra-colors-dkbg-hfafbff) 100%)"
         borderRadius="14px"
         border="1px solid"
-        borderColor="#E4E9FC"
+        borderColor="dkbd.he4e9fc"
         mb={8}
       >
         <HStack justify="space-between" mb={5} flexWrap="wrap" rowGap={2}>
           <HStack spacing={2}>
             <Icon as={FiUser} color="#5570F1" boxSize={4} />
-            <Heading size="sm" color="gray.700">Employee Information</Heading>
+            <Heading size="sm" color="var(--chakra-colors-tx-gray-700)">Employee Information</Heading>
           </HStack>
           <Tag size="sm" borderRadius="full" bg="#506ae9" color="white" px={3} py={1} fontWeight="500">
             {employee.job_role_name || "Employee"}
@@ -297,7 +297,7 @@ useEffect(() => {
           <SectionHeading icon={FiFileText} title="Offer Reference" subtitle="Document identifiers and key dates" />
           <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Offer Ref. No.</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Offer Ref. No.</FormLabel>
               {/* <Input borderRadius="8px" placeholder="Enter Offer Ref. No." value={formData.offer_ref_no}
                 onChange={(e) => setField("offer_ref_no", e.target.value)} /> */}
                 <Input value={formData.offer_ref_no} isReadOnly bg="gray.50"/>
@@ -322,48 +322,48 @@ useEffect(() => {
           <SectionHeading icon={FiBriefcase} title="Role & Posting" subtitle="Position, reporting line, and location" />
           <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Designation</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Designation</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Designation" value={formData.designation}
                 onChange={(e) => setField("designation", e.target.value)} />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Department</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Department</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Department" value={formData.department}
                 onChange={(e) => setField("department", e.target.value)} />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Reporting Manager</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Reporting Manager</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Reporting Manager" value={formData.reporting_officer_name}
                 onChange={(e) => setField("reporting_officer_name", e.target.value)} />
             </FormControl>
              <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Authorized Signatory</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Authorized Signatory</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Autohrized Signatory Name" value={formData.authorised_signatory}
                 onChange={(e) => setField("authorised_signatory", e.target.value)} />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Headquarter</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Headquarter</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Headquarter" value={formData.headquarter}
                 onChange={(e) => setField("headquarter", e.target.value)} />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Territory / Area</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Territory / Area</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Territory / Area" value={formData.working_area}
                 onChange={(e) => setField("working_area", e.target.value)} />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Place of Posting</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Place of Posting</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Place of Posting" value={formData.place_of_posting}
                 onChange={(e) => setField("place_of_posting", e.target.value)} />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">State</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">State</FormLabel>
               <Input borderRadius="8px" placeholder="Enter State" value={formData.emp_state}
                 onChange={(e) => setField("emp_state", e.target.value)} />
             </FormControl>
@@ -375,13 +375,13 @@ useEffect(() => {
           <SectionHeading icon={FiDollarSign} title="Compensation" subtitle="Earning opportunity offered to the employee" />
           <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Monthly Earning Opportunity (₹)</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Monthly Earning Opportunity (₹)</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Monthly Earning Opportunity" value={formData.monthly_earning}
                 onChange={(e) => setField("monthly_earning", e.target.value)} />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Annual Earning Opportunity (₹)</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Annual Earning Opportunity (₹)</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Annual Earning Opportunity" value={formData.annual_earning}
                 onChange={(e) => setField("annual_earning", e.target.value)} />
             </FormControl>
@@ -393,25 +393,25 @@ useEffect(() => {
           <SectionHeading icon={FiTarget} title="Performance & Target Commitment" subtitle="Overall commitments for the role" />
           <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Annual / Monthly / Seasonal Sales Commitment (₹)</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Annual / Monthly / Seasonal Sales Commitment (₹)</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Annual / Monthly / Seasonal Sales Commitment" value={formData.annual_sales_commitment}
                 onChange={(e) => setField("annual_sales_commitment", e.target.value)} />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Collection Commitment (₹)</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Collection Commitment (₹)</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Collection Commitment" value={formData.collection_commitment}
                 onChange={(e) => setField("collection_commitment", e.target.value)} />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">New Dealer / Distributor Commitment</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">New Dealer / Distributor Commitment</FormLabel>
               <Input borderRadius="8px" placeholder="Enter New Dealer / Distributor Commitment" value={formData.new_dealer_commitment}
                 onChange={(e) => setField("new_dealer_commitment", e.target.value)} />
             </FormControl>
 
             <FormControl>
-              <FormLabel fontSize="13px" fontWeight="600" color="gray.600">Other Key Performance Commitment</FormLabel>
+              <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)">Other Key Performance Commitment</FormLabel>
               <Input borderRadius="8px" placeholder="Enter Other Key Performance Commitment" value={formData.other_kpi_commitment}
                 onChange={(e) => setField("other_kpi_commitment", e.target.value)} />
             </FormControl>
@@ -421,29 +421,29 @@ useEffect(() => {
 
           {/* ---- First Three-Month Performance Commitment Table ---- */}
           <Box>
-            <Text fontSize="13px" fontWeight="600" color="gray.600" mb={3}>
+            <Text fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-600)" mb={3}>
               First Three-Month Performance Commitment (Month 1 to Month 3)
             </Text>
             <Box overflowX="auto" border="1px solid" borderColor="gray.200" borderRadius="10px">
               <Table size="sm" variant="simple">
-                <Thead bg="#F6F8FF">
+                <Thead bg="dkbg.hf6f8ff">
                   <Tr>
-                    <Th color="gray.600" fontSize="11px">Performance Commitment</Th>
-                    <Th color="gray.600" fontSize="11px" textAlign="center">Month 1</Th>
-                    <Th color="gray.600" fontSize="11px" textAlign="center">Month 2</Th>
-                    <Th color="gray.600" fontSize="11px" textAlign="center">Month 3</Th>
+                    <Th color="var(--chakra-colors-tx-gray-600)" fontSize="11px">Performance Commitment</Th>
+                    <Th color="var(--chakra-colors-tx-gray-600)" fontSize="11px" textAlign="center">Month 1</Th>
+                    <Th color="var(--chakra-colors-tx-gray-600)" fontSize="11px" textAlign="center">Month 2</Th>
+                    <Th color="var(--chakra-colors-tx-gray-600)" fontSize="11px" textAlign="center">Month 3</Th>
                   </Tr>
                 </Thead>
                 <Tbody>
                   {TARGET_ROWS.map((row, idx) => (
-                    <Tr key={row.key} bg={idx % 2 === 0 ? "white" : "gray.50"}>
-                      <Td whiteSpace="nowrap" fontSize="13px" fontWeight="500" color="gray.700">{row.label}</Td>
+                    <Tr key={row.key} bg={idx % 2 === 0 ? "var(--chakra-colors-surface-card)" : "gray.50"}>
+                      <Td whiteSpace="nowrap" fontSize="13px" fontWeight="500" color="var(--chakra-colors-tx-gray-700)">{row.label}</Td>
                       {[0, 1, 2].map((monthIndex) => (
                         <Td key={monthIndex} minW="120px">
                           <Input
                             size="sm"
                             borderRadius="6px"
-                            bg="white"
+                            bg="surface.card"
                             placeholder="Enter value"
                             value={formData.month_targets[row.key][monthIndex]}
                             onChange={(e) => setMonthTarget(row.key, monthIndex, e.target.value)}
@@ -485,7 +485,7 @@ useEffect(() => {
           p={4}
           border="1px dashed"
           borderColor={formData.show_stamp ? "#5570F1" : "gray.200"}
-          bg={formData.show_stamp ? "#F6F8FF" : "white"}
+          bg={formData.show_stamp ? "var(--chakra-colors-dkbg-hf6f8ff)" : "var(--chakra-colors-surface-card)"}
           borderRadius="12px"
           transition="all 0.15s ease"
         >
@@ -495,7 +495,7 @@ useEffect(() => {
               onChange={(e) => setField("show_stamp", e.target.checked)}
               colorScheme="blue">
               <HStack spacing={3} align="center">
-                <Text fontSize="14px" fontWeight="500" color="gray.700"> Show Company Stamp </Text>
+                <Text fontSize="14px" fontWeight="500" color="var(--chakra-colors-tx-gray-700)"> Show Company Stamp </Text>
                 <Image src={jsc_stamp} width="97px" />
               </HStack>
             </Checkbox>

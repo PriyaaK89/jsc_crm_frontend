@@ -248,7 +248,7 @@ const CreateCompany = () => {
 
   return (
     <Box
-      bg="white"
+      bg="surface.card"
       mt={{ base: 2, md: 5 }}
       px={{ base: 3, md: 6 }}
       py={{ base: 3, md: 4 }}
@@ -269,7 +269,7 @@ const CreateCompany = () => {
 
 
       </HStack>
-      <Text size="md" textAlign="start" mb={6} color="#2C2D33">
+      <Text size="md" textAlign="start" mb={6} color="var(--chakra-colors-dktx-h2c2d33)">
         Create Company
       </Text>
 
@@ -582,7 +582,7 @@ const CreateCompany = () => {
             </FormControl>
 
             <FormControl isRequired isInvalid={errors.signature}>
-              <FormLabel fontSize="13px" color="gray.600">
+              <FormLabel fontSize="13px" color="var(--chakra-colors-tx-gray-600)">
                 Upload Signature
               </FormLabel>
 

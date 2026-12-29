@@ -315,11 +315,11 @@ const EditEmpIndividualTargetModal = ({
             <Modal isOpen={isEditModalOpen} onClose={handleClose} isCentered size="lg" scrollBehavior="inside">
                 <ModalOverlay />
                 <ModalContent borderRadius="20px" overflow="hidden" >
-                    <Box bg="#c3dae0" px={6} py={6} borderBottom="1px solid" borderColor="gray.100" >
+                    <Box bg="dkbg.hc3dae0" px={6} py={6} borderBottom="1px solid" borderColor="gray.100" >
                         <ModalHeader p={0}>
                             <VStack spacing={2} align="start" >
                                 <HStack>
-                                    <Text fontSize="16px" fontWeight="600" color="gray.700" > Edit Employee Target </Text>
+                                    <Text fontSize="16px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)" > Edit Employee Target </Text>
                                     <Text fontSize="13px" fontWeight="500">({empTargetInfo?.user_name})</Text>
                                 </HStack>
                             </VStack>
@@ -340,17 +340,17 @@ const EditEmpIndividualTargetModal = ({
                                 {/* ROLE */}
 
                                 <FormControl>
-                                    <FormLabel fontSize="14px" fontWeight="600" color="gray.700" > Role </FormLabel>
-                                    <Input name="role" value={empTargetInfo?.role} onChange={handleChange} placeholder="Enter role" bg="gray.50" fontSize="14px" color="gray.600" />
+                                    <FormLabel fontSize="14px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)" > Role </FormLabel>
+                                    <Input name="role" value={empTargetInfo?.role} onChange={handleChange} placeholder="Enter role" bg="gray.50" fontSize="14px" color="var(--chakra-colors-tx-gray-600)" />
                                 </FormControl>
 
                                 <FormControl>
 
-                                    <FormLabel fontSize="14px" fontWeight="600" color="gray.700" >
+                                    <FormLabel fontSize="14px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)" >
                                         Target Type
                                     </FormLabel>
 
-                                    <Select name="target_type" value={empTargetInfo?.target_type} onChange={handleChange} bg="gray.50"  fontSize="14px" color="gray.600">
+                                    <Select name="target_type" value={empTargetInfo?.target_type} onChange={handleChange} bg="gray.50"  fontSize="14px" color="var(--chakra-colors-tx-gray-600)">
                                         <option value=""> Select Target Type </option>
                                         <option value="SALE"> SALES </option>
                                         <option value="COLLECTION"> COLLECTION </option>
@@ -360,8 +360,8 @@ const EditEmpIndividualTargetModal = ({
                                 </FormControl>
 
                                 <FormControl>
-                                    <FormLabel fontSize="14px" fontWeight="600" color="gray.700"> Duration Type </FormLabel>
-                                    <Select name="duration_type" value={empTargetInfo?.duration_type} onChange={handleChange} bg="gray.50"  fontSize="14px" color="gray.600" >
+                                    <FormLabel fontSize="14px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)"> Duration Type </FormLabel>
+                                    <Select name="duration_type" value={empTargetInfo?.duration_type} onChange={handleChange} bg="gray.50"  fontSize="14px" color="var(--chakra-colors-tx-gray-600)" >
                                         <option value=""> Select Duration </option>
                                         <option value="MONTHLY"> MONTHLY </option>
                                         <option value="QUARTERLY"> QUARTERLY </option>
@@ -371,12 +371,12 @@ const EditEmpIndividualTargetModal = ({
                                 </FormControl>
 
                                 <FormControl>
-                                    <FormLabel fontSize="14px" fontWeight="600" color="gray.700" > Start Date </FormLabel>
-                                    <Input type="date" name="start_date" value={empTargetInfo?.start_date} onChange={handleChange} bg="gray.50"  fontSize="14px" color="gray.600"/>
+                                    <FormLabel fontSize="14px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)" > Start Date </FormLabel>
+                                    <Input type="date" name="start_date" value={empTargetInfo?.start_date} onChange={handleChange} bg="gray.50"  fontSize="14px" color="var(--chakra-colors-tx-gray-600)"/>
                                 </FormControl>
 
                                 <FormControl>
-                                    <FormLabel fontSize="14px" fontWeight="600" color="gray.700" >
+                                    <FormLabel fontSize="14px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)" >
                                         Target Amount
                                     </FormLabel>
                                     <Input
@@ -385,7 +385,7 @@ const EditEmpIndividualTargetModal = ({
                                         value={empTargetInfo?.target_amount}
                                         onChange={handleChange}
                                         placeholder="Enter target amount"
-                                        bg="gray.50"  fontSize="14px" color="gray.600"/>
+                                        bg="gray.50"  fontSize="14px" color="var(--chakra-colors-tx-gray-600)"/>
 
                                 </FormControl>
 
@@ -411,10 +411,10 @@ const EditEmpIndividualTargetModal = ({
                                 {/* PRODUCT CATEGORIES (SALE only) */}
                                 {empTargetInfo.target_type === "SALE" && (
                                     <FormControl isRequired>
-                                        <FormLabel fontSize="14px" fontWeight="600" color="gray.700">
+                                        <FormLabel fontSize="14px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)">
                                             Product Categories
                                         </FormLabel>
-                                        <ReactSelect
+                                        <ReactSelect classNamePrefix="crm-rs" /* NEW (Dec 2026): dark theme styles in App.css */
                                             isMulti
                                             options={selectOptions}
                                             value={selectedCategoryOptions}

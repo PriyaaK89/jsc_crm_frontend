@@ -52,8 +52,8 @@ const StockTransfer = ({ stockItem, godown, ledger }) => {
   const inputStyle = {
     size: "sm",
     borderRadius: "6px",
-    borderColor: "#c8d0d8",
-    bg: "white",
+    borderColor: "var(--chakra-colors-dkbd-hc8d0d8)",
+    bg: "var(--chakra-colors-surface-card)",
     fontSize: "12px",
     height: "38px",
     padding: "0px 6px",
@@ -634,7 +634,7 @@ if (field === "batch_no") {
 
       {/* ── SOURCE ─────────────────────────────────────────────────────── */}
       <Accordion allowToggle defaultIndex={[0]} mb={8} >
-        <AccordionItem bg="white" border="1px solid #E2E8F0" borderRadius="12px">
+        <AccordionItem bg="surface.card" border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="12px">
           <AccordionButton bg="#4f9190" borderRadius="12px 12px 0px 0px" _hover={{ bg: "#699b99" }}>
             <Box flex="1" textAlign="left" fontWeight="500" color="white">
               Source (Consumption)
@@ -652,7 +652,7 @@ if (field === "batch_no") {
             </HStack>
             <Box overflowX="auto" >
               <Table size="sm" className="stock_transfer_table">
-                <Thead bg="#e7e8e8">
+                <Thead bg="dkbg.he7e8e8">
                   <Tr>
                     <Th>Item</Th>
                     <Th>Godown</Th>
@@ -788,7 +788,7 @@ if (field === "batch_no") {
 
       {/* ── DESTINATION ────────────────────────────────────────────────── */}
       <Accordion allowToggle defaultIndex={[0]} mb={8}>
-        <AccordionItem bg="white" border="1px solid #E2E8F0" borderRadius="12px">
+        <AccordionItem bg="surface.card" border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="12px">
           <AccordionButton bg="#4f9190" borderRadius="12px 12px 0px 0px" _hover={{ bg: "#699b99" }}>
             <Box flex="1" textAlign="left" fontWeight="500" color="white">
               Destination (Production)
@@ -811,7 +811,7 @@ if (field === "batch_no") {
             </HStack>
             <Box overflowX="auto">
               <Table size="sm" className="stock_transfer_table">
-                <Thead bg="#e7e8e8">
+                <Thead bg="dkbg.he7e8e8">
                   <Tr>
                     <Th>Item</Th>
                     <Th>Godown</Th>
@@ -960,7 +960,7 @@ if (field === "batch_no") {
 
       {/* ── ADDITIONAL COSTS ───────────────────────────────────────────── */}
       <Accordion allowToggle defaultIndex={[0]} mb={8}>
-        <AccordionItem bg="white" border="1px solid #E2E8F0" borderRadius="12px">
+        <AccordionItem bg="surface.card" border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="12px">
           <AccordionButton bg="#4f9190" borderRadius="12px 12px 0px 0px" _hover={{ bg: "#699b99" }}>
             <Box flex="1" textAlign="left" fontWeight="500" color="white">
               Additional Costs
@@ -977,7 +977,7 @@ if (field === "batch_no") {
             </HStack>
 
             <Table size="sm" className="stock_transfer_table">
-              <Thead bg="#e7e8e8">
+              <Thead bg="dkbg.he7e8e8">
                 <Tr>
                   <Th>Ledger</Th>
                   <Th>Amount</Th>
@@ -1037,7 +1037,7 @@ if (field === "batch_no") {
         borderColor="gray.200"
         p={6}
         borderRadius="2xl"
-        bg="white"
+        bg="surface.card"
         mb={6}
         boxShadow="sm"
       >
@@ -1048,7 +1048,7 @@ if (field === "batch_no") {
           flexWrap="wrap"
           gap={3}
         >
-          <Heading size="md" color="blue.600">
+          <Heading size="md" color="var(--chakra-colors-tx-blue-600)">
             Transportation Details
           </Heading>
 
@@ -1127,7 +1127,7 @@ if (field === "batch_no") {
                   mb="2px"
                   fontSize="13px"
                   fontWeight="500"
-                  color="gray.600"
+                  color="var(--chakra-colors-tx-gray-600)"
                 >
                   {label}
                 </Text>
@@ -1154,7 +1154,7 @@ if (field === "batch_no") {
                   _focus={{
                     borderColor: "blue.400",
                     boxShadow: "0 0 0 1px #3182CE",
-                    bg: "white",
+                    bg: "var(--chakra-colors-surface-card)",
                   }}
                   borderRadius="lg"
                   size="md"
@@ -1182,7 +1182,7 @@ if (field === "batch_no") {
       {/* ── TOTALS ─────────────────────────────────────────────────────── */}
       <Flex justify="flex-end" mb={6} mt={4}>
         <Box
-          bg="white"
+          bg="surface.card"
           p={3}
           borderRadius="2xl"
           border="1px solid"
@@ -1191,7 +1191,7 @@ if (field === "batch_no") {
           boxShadow="sm"
         >
           <Flex justify="space-between" align="center" mb={3}>
-            <Heading size="sm" color="blue.600">
+            <Heading size="sm" color="var(--chakra-colors-tx-blue-600)">
               Transfer Summary
             </Heading>
           </Flex>
@@ -1218,14 +1218,14 @@ if (field === "batch_no") {
               <Text
                 fontSize="sm"
                 fontWeight="500"
-                color="gray.600" mb="2px"
+                color="var(--chakra-colors-tx-gray-600)" mb="2px"
               >
                 {label}
               </Text>
 
               <Text
                 fontWeight="700"
-                color="gray.800"
+                color="var(--chakra-colors-tx-gray-800)"
                 fontSize="md"
               >
                 ₹ {Number(value || 0).toFixed(2)}
@@ -1239,12 +1239,12 @@ if (field === "batch_no") {
             mt={3}
             pt={3}
             borderTop="2px dashed"
-            borderColor="gray.300"
+            borderColor="bd.gray.300"
           >
             <Text
               fontWeight="700"
               fontSize="18px"
-              color="gray.800"
+              color="var(--chakra-colors-tx-gray-800)"
             >
               Grand Total
             </Text>
@@ -1252,7 +1252,7 @@ if (field === "batch_no") {
             <Text
               fontWeight="800"
               fontSize="xl"
-              color="blue.600"
+              color="var(--chakra-colors-tx-blue-600)"
             >
               ₹ {Number(grandTotal || 0).toFixed(2)}
             </Text>

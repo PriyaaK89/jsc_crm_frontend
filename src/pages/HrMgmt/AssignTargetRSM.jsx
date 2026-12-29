@@ -441,7 +441,7 @@ const AssignTargetRSM = () => {
   };
 
 return (
-  <Box w="100%" bg="#f2f1f1">
+  <Box w="100%" bg="dkbg.hf2f1f1">
 
     {/* ================= TOP STATS ================= */}
 
@@ -457,7 +457,7 @@ return (
       {/* PENDING */}
 
       <Box
-        bg="white"
+        bg="surface.card"
         borderRadius="16px"
         p={5}
         border="1px solid"
@@ -481,7 +481,7 @@ return (
 
             <Heading
               size="md"
-              color="gray.700" lineHeight={1}
+              color="var(--chakra-colors-tx-gray-700)" lineHeight={1}
             >
               ₹ {pendingTarget}
             </Heading>
@@ -494,11 +494,11 @@ return (
             w="45px"
             h="45px"
             borderRadius="12px"
-            bg="#EDF2F7"
+            bg="dkbg.hedf2f7"
           >
             <FiTarget
               size={22}
-              color="#4A5568"
+              color="var(--chakra-colors-dktx-h4a5568)"
             />
           </Flex>
 
@@ -508,7 +508,7 @@ return (
       {/* REMAINING */}
 
       <Box
-        bg="white"
+        bg="surface.card"
         borderRadius="16px"
         p={5}
         border="1px solid"
@@ -560,7 +560,7 @@ return (
               color={
                 remainingTarget < 0
                   ? "#E53E3E"
-                  : "#38A169"
+                  : "var(--chakra-colors-dktx-h38a169)"
               }
             />
           </Flex>
@@ -573,7 +573,7 @@ return (
     {/* ================= FILTER SECTION ================= */}
 
     <Box
-      bg="white"
+      bg="surface.card"
       borderRadius="18px"
       border="1px solid"
       borderColor="gray.100"
@@ -601,7 +601,7 @@ return (
           <FormLabel
             fontSize="14px"
             fontWeight="500"
-            color="gray.600"
+            color="var(--chakra-colors-tx-gray-600)"
           >
             Team
           </FormLabel>
@@ -612,8 +612,8 @@ return (
             onChange={handleTeamChange}
             h="40px"
             borderRadius="12px"
-            borderColor="gray.300"
-            color="gray.700"
+            borderColor="bd.gray.300"
+            color="var(--chakra-colors-tx-gray-700)"
             fontSize="15px"
             _focus={{
               borderColor: "#237086",
@@ -640,7 +640,7 @@ return (
           <FormLabel
             fontSize="14px"
             fontWeight="500"
-            color="gray.600"
+            color="var(--chakra-colors-tx-gray-600)"
           >
             Sub Team
           </FormLabel>
@@ -651,8 +651,8 @@ return (
             onChange={handleSubTeamChange}
             h="40px"
             borderRadius="12px"
-            borderColor="gray.300"
-             color="gray.700"
+            borderColor="bd.gray.300"
+             color="var(--chakra-colors-tx-gray-700)"
             fontSize="15px"
             _focus={{
               borderColor: "#237086",
@@ -679,7 +679,7 @@ return (
           <FormLabel
             fontSize="14px"
             fontWeight="500"
-            color="gray.600"
+            color="var(--chakra-colors-tx-gray-600)"
           >
             Assign From
           </FormLabel>
@@ -693,8 +693,8 @@ return (
             }
             h="40px"
             borderRadius="12px"
-            borderColor="gray.300"
-             color="gray.700"
+            borderColor="bd.gray.300"
+             color="var(--chakra-colors-tx-gray-700)"
             fontSize="14px"
             _focus={{
               borderColor: "#237086",
@@ -737,7 +737,7 @@ return (
           <FormLabel
             fontSize="14px"
             fontWeight="500"
-            color="gray.600"
+            color="var(--chakra-colors-tx-gray-600)"
           >
             Assign To Role
           </FormLabel>
@@ -752,8 +752,8 @@ return (
             }
             h="40px"
             borderRadius="12px"
-            borderColor="gray.300"
-             color="gray.700"
+            borderColor="bd.gray.300"
+             color="var(--chakra-colors-tx-gray-700)"
             fontSize="15px"
             _focus={{
               borderColor: "#237086",
@@ -788,7 +788,7 @@ return (
             <FormLabel
               fontSize="14px"
               fontWeight="500"
-              color="gray.600"
+              color="var(--chakra-colors-tx-gray-600)"
             >
               Parent Assignment
             </FormLabel>
@@ -803,7 +803,7 @@ return (
               }
               h="40px"
               borderRadius="12px"
-              borderColor="gray.300"
+              borderColor="bd.gray.300"
               _focus={{
                 borderColor:
                   "#237086",
@@ -838,7 +838,7 @@ return (
     {/* ================= ASSIGNMENTS SECTION ================= */}
 
     <Box
-      bg="white"
+      bg="surface.card"
       borderRadius="18px"
       border="1px solid"
       borderColor="gray.100"
@@ -861,7 +861,7 @@ return (
 
           <Heading
             size="md"
-            color="gray.700"
+            color="var(--chakra-colors-tx-gray-700)"
           >
             User Assignments
           </Heading>
@@ -923,11 +923,11 @@ return (
                     w="42px"
                     h="42px"
                     borderRadius="10px"
-                    bg="white"
+                    bg="surface.card"
                   >
                     <FiUsers
                       size={18}
-                      color="#237086"
+                      color="var(--chakra-colors-dktx-h237086)"
                     />
                   </Flex>
 
@@ -935,7 +935,7 @@ return (
 
                     <Text
                       fontWeight="500"
-                      color="gray.700"
+                      color="var(--chakra-colors-tx-gray-700)"
                     >
                       Assignment #
                       {index + 1}
@@ -986,7 +986,7 @@ return (
                   <FormLabel
                     fontSize="14px"
                     fontWeight="500"
-                    color="gray.600"
+                    color="var(--chakra-colors-tx-gray-600)"
                   >
                     Select User
                   </FormLabel>
@@ -1006,10 +1006,10 @@ return (
                       )
                     }
                     h="40px"
-                    bg="white"
-                    borderRadius="12px"  color="gray.700"
+                    bg="surface.card"
+                    borderRadius="12px"  color="var(--chakra-colors-tx-gray-700)"
             fontSize="15px"
-                    borderColor="gray.300"
+                    borderColor="bd.gray.300"
                     _focus={{
                       borderColor:
                         "#237086",
@@ -1044,7 +1044,7 @@ return (
                   <FormLabel
                     fontSize="14px"
                     fontWeight="500"
-                    color="gray.600"
+                    color="var(--chakra-colors-tx-gray-600)"
                   >
                     Target Amount
                   </FormLabel>
@@ -1074,9 +1074,9 @@ return (
                         )
                       }
                       h="40px"
-                      bg="white"
+                      bg="surface.card"
                       borderRadius="12px"
-                      borderColor="gray.300"
+                      borderColor="bd.gray.300"
                       _focus={{
                         borderColor:
                           "#237086",
@@ -1115,8 +1115,8 @@ return (
           }
           color={
             remainingTarget < 0
-              ? "red.600"
-              : "green.600"
+              ? "var(--chakra-colors-tx-red-600)"
+              : "var(--chakra-colors-tx-green-600)"
           }
           px={5}
           py={3}

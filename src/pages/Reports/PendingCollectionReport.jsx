@@ -25,7 +25,7 @@ function PendingCollectionReport() {
   return (
            
            <Box
-                bg="white"
+                bg="surface.card"
                 mt={{base:2, md:5}}
                 px={{base:3, md:6}}
                 py={{base:3, md:4}}

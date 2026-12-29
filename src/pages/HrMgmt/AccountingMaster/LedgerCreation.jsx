@@ -37,15 +37,15 @@ const inputStyles = {
   borderRadius: "md",
   bg: "gray.50",
   borderColor: "gray.200",
-  _hover: { borderColor: "gray.300", bg: "white" },
-  _focus: { bg: "white", borderColor: BRAND, boxShadow: `0 0 0 1px ${BRAND}` },
-  _focusVisible: { bg: "white", borderColor: BRAND, boxShadow: `0 0 0 1px ${BRAND}` },
+  _hover: { borderColor: "var(--chakra-colors-bd-gray-300)", bg: "var(--chakra-colors-surface-card)" },
+  _focus: { bg: "var(--chakra-colors-surface-card)", borderColor: BRAND, boxShadow: `0 0 0 1px ${BRAND}` },
+  _focusVisible: { bg: "var(--chakra-colors-surface-card)", borderColor: BRAND, boxShadow: `0 0 0 1px ${BRAND}` },
 };
 
 const labelStyles = {
   fontSize: "12px",
   fontWeight: "600",
-  color: "gray.600",
+  color: "var(--chakra-colors-tx-gray-600)",
   mb: 1,
 };
 
@@ -72,7 +72,7 @@ const Field = ({ label, helper, children, ...rest }) => (
 
 const SectionCard = ({ icon, title, subtitle, accent = BRAND, rightSlot, children }) => (
   <Box
-    bg="white"
+    bg="surface.card"
     borderWidth="1px"
     borderColor="gray.100"
     borderRadius="xl"
@@ -103,7 +103,7 @@ const SectionCard = ({ icon, title, subtitle, accent = BRAND, rightSlot, childre
           <Icon as={icon} boxSize={4} />
         </Flex>
         <Box>
-          <Heading fontSize="14px" color="gray.800">{title}</Heading>
+          <Heading fontSize="14px" color="var(--chakra-colors-tx-gray-800)">{title}</Heading>
           {subtitle && <Text fontSize="11px" color="gray.500">{subtitle}</Text>}
         </Box>
       </HStack>
@@ -314,7 +314,7 @@ const SLAB_FIELDS = {
 // UI only: accent colour per slab box
 const SLAB_COLORS = {
   debit: { color: "#DC2626", scheme: "red" },
-  credit: { color: "#16A34A", scheme: "green" },
+  credit: { color: "var(--chakra-colors-dktx-h16a34a)", scheme: "green" },
   security: { color: "#2563EB", scheme: "blue" },
 };
 
@@ -970,7 +970,7 @@ const CreateLedger = () => {
 
         {/* ================= PAGE HEADER ================= */}
         <Box
-          bg="white"
+          bg="surface.card"
           borderRadius="xl"
           borderWidth="1px"
           borderColor="gray.100"
@@ -1009,7 +1009,7 @@ const CreateLedger = () => {
               <Icon as={FiBookOpen} boxSize={5} />
             </Flex>
             <Box>
-              <Heading fontSize="18px" color="gray.800">Create Ledger</Heading>
+              <Heading fontSize="18px" color="var(--chakra-colors-tx-gray-800)">Create Ledger</Heading>
               <Text fontSize="12px" color="gray.500">
                 Add a new account ledger. Verify the GSTIN first to auto-fill most of the details.
               </Text>
@@ -1024,13 +1024,13 @@ const CreateLedger = () => {
             borderRadius="xl"
             borderWidth="1px"
             borderColor="teal.100"
-            bgGradient="linear(to-br, #e6f7f3, white)"
+            bgGradient="linear(to-br, var(--chakra-colors-dkbg-he6f7f3), var(--chakra-colors-surface-card))"
             px={{ base: 3, md: 5 }}
             py={3}
           >
             <Flex align="center" gap={2} mb={2}>
               <Icon as={FiZap} boxSize={4} color={BRAND} />
-              <Text fontSize="13px" fontWeight="700" color="gray.800">Quick start with GSTIN</Text>
+              <Text fontSize="13px" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">Quick start with GSTIN</Text>
               <Text fontSize="11px" color="gray.500" display={{ base: "none", md: "block" }}>
                 — optional, verify a 15-character GSTIN to auto-fill name, PAN, address and area
               </Text>
@@ -1050,7 +1050,7 @@ const CreateLedger = () => {
                 )}
                 <Input
                   {...inputStyles}
-                  bg="white"
+                  bg="surface.card"
                   maxLength={40}
                   name="gst_no"
                   value={formData.gst_no}
@@ -1253,7 +1253,7 @@ const CreateLedger = () => {
                 py={2}
               >
                 <Box>
-                  <Text fontSize="13px" fontWeight="600" color="gray.700">Use for payroll</Text>
+                  <Text fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)">Use for payroll</Text>
                   <Text fontSize="11px" color="gray.500">Turn on to include this ledger in payroll</Text>
                 </Box>
                 <Switch
@@ -1362,7 +1362,7 @@ const CreateLedger = () => {
                           borderLeftWidth="4px"
                           borderLeftColor={slabColor.color}
                           borderRadius="lg"
-                          bg="white"
+                          bg="surface.card"
                           overflow="hidden"
                         >
                           <Flex
@@ -1374,7 +1374,7 @@ const CreateLedger = () => {
                             borderBottomWidth="1px"
                             borderColor="gray.100"
                           >
-                            <Heading size="xs" color="gray.700">
+                            <Heading size="xs" color="var(--chakra-colors-tx-gray-700)">
                               {SLAB_LABELS[slabType]}
                             </Heading>
                             <Badge colorScheme={slabColor.scheme} borderRadius="full" px={2.5}>

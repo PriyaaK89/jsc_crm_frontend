@@ -366,14 +366,14 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
           ) : (
             <>
               {/* ---- Basic Details Card ---- */}
-              <Box bg="white" borderRadius="12px" p={5} mb={4} boxShadow="sm" border="1px solid" borderColor="gray.100">
+              <Box bg="surface.card" borderRadius="12px" p={5} mb={4} boxShadow="sm" border="1px solid" borderColor="gray.100">
                 <Text fontSize="12px" fontWeight="700" color="gray.500" textTransform="uppercase" letterSpacing="0.5px" mb={4}>
                   Basic Details
                 </Text>
 
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} mb={4}>
                   <FormControl isRequired>
-                    <FormLabel fontSize="13px" fontWeight="600" color="gray.700">
+                    <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)">
                       Template Name
                     </FormLabel>
                     <Box position="relative" ref={nameDropdownRef}>
@@ -389,7 +389,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                         placeholder="e.g. Visit Target"
                         bg="gray.50"
                         borderRadius="8px"
-                        _focus={{ bg: "white", borderColor: "blue.400", boxShadow: "0 0 0 1px #4299E1" }}
+                        _focus={{ bg: "var(--chakra-colors-surface-card)", borderColor: "blue.400", boxShadow: "0 0 0 1px #4299E1" }}
                       />
 
                       {nameDropdownOpen && filteredNameSuggestions.length > 0 && (
@@ -398,7 +398,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                           top="calc(100% + 4px)"
                           left={0}
                           right={0}
-                          bg="white"
+                          bg="surface.card"
                           border="1px solid"
                           borderColor="gray.200"
                           borderRadius="8px"
@@ -411,7 +411,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                             <Text
                               key={t.id}
                               fontSize="13px"
-                              color="gray.600"
+                              color="var(--chakra-colors-tx-gray-600)"
                               px={3}
                               py={2}
                               cursor="pointer"
@@ -427,7 +427,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                   </FormControl>
 
                   <FormControl isRequired>
-                    <FormLabel fontSize="13px" fontWeight="600" color="gray.700">
+                    <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)">
                       Frequency
                     </FormLabel>
                     <Flex align="center" gap={2}>
@@ -436,7 +436,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                         onChange={(e) => handleChange("frequency", e.target.value)}
                         bg="gray.50"
                         borderRadius="8px"
-                        _focus={{ bg: "white", borderColor: "blue.400" }}
+                        _focus={{ bg: "var(--chakra-colors-surface-card)", borderColor: "blue.400" }}
                       >
                         {/* <option value="DAILY">Daily</option> */}
                         <option value="WEEKLY">Weekly</option>
@@ -457,7 +457,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                   </FormControl>
 
                   <FormControl isRequired>
-                    <FormLabel fontSize="13px" fontWeight="600" color="gray.700">
+                    <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)">
                       Start Date
                     </FormLabel>
                     <InputGroup>
@@ -470,13 +470,13 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                         onChange={(e) => handleChange("start_date", e.target.value)}
                         bg="gray.50"
                         borderRadius="8px"
-                        _focus={{ bg: "white", borderColor: "blue.400" }}
+                        _focus={{ bg: "var(--chakra-colors-surface-card)", borderColor: "blue.400" }}
                       />
                     </InputGroup>
                   </FormControl>
 
                   <FormControl isRequired>
-                    <FormLabel fontSize="13px" fontWeight="600" color="gray.700">
+                    <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)">
                       End Date
                     </FormLabel>
                     <InputGroup>
@@ -489,7 +489,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                         onChange={(e) => handleChange("end_date", e.target.value)}
                         bg="gray.50"
                         borderRadius="8px"
-                        _focus={{ bg: "white", borderColor: "blue.400" }}
+                        _focus={{ bg: "var(--chakra-colors-surface-card)", borderColor: "blue.400" }}
                       />
                     </InputGroup>
                   </FormControl>
@@ -499,7 +499,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
 
                 <FormControl display="flex" alignItems="center" justifyContent="space-between">
                   <Box>
-                    <FormLabel fontSize="13px" fontWeight="600" color="gray.700" mb={0}>
+                    <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)" mb={0}>
                       Recurring Template
                     </FormLabel>
                     <Text fontSize="12px" color="gray.500">
@@ -516,7 +516,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
               </Box>
 
               {/* ---- Targets Card ---- */}
-              <Box bg="white" borderRadius="12px" p={5} mb={4} boxShadow="sm" border="1px solid" borderColor="gray.100">
+              <Box bg="surface.card" borderRadius="12px" p={5} mb={4} boxShadow="sm" border="1px solid" borderColor="gray.100">
                 <Text fontSize="12px" fontWeight="700" color="gray.500" textTransform="uppercase" letterSpacing="0.5px" mb={4}>
                   Visit-type Targets (per period)
                 </Text>
@@ -524,7 +524,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                 <SimpleGrid columns={{ base: 1, sm: 3 }} spacing={4}>
                   {VISIT_TYPES.map((type) => (
                     <FormControl key={type}>
-                      <FormLabel fontSize="13px" fontWeight="600" color="gray.700" textTransform="capitalize">
+                      <FormLabel fontSize="13px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)" textTransform="capitalize">
                         {type}
                       </FormLabel>
                       <Input
@@ -537,7 +537,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                         borderRadius="8px"
                         textAlign="center"
                         fontWeight="600"
-                        _focus={{ bg: "white", borderColor: "blue.400" }}
+                        _focus={{ bg: "var(--chakra-colors-surface-card)", borderColor: "blue.400" }}
                       />
                     </FormControl>
                   ))}
@@ -545,7 +545,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
               </Box>
 
               {/* ---- Employee Assignment Card ---- */}
-              <Box bg="white" borderRadius="12px" p={5} boxShadow="sm" border="1px solid" borderColor="gray.100">
+              <Box bg="surface.card" borderRadius="12px" p={5} boxShadow="sm" border="1px solid" borderColor="gray.100">
                 <Flex justify="space-between" align="center" mb={4}>
                   <Text fontSize="12px" fontWeight="700" color="gray.500" textTransform="uppercase" letterSpacing="0.5px">
                     Assign Employee
@@ -570,7 +570,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                     boxShadow={empDropdownOpen ? "0 0 0 1px #4299E1" : "none"}
                     transition="all 0.15s"
                   >
-                    <Text fontSize="14px" color={form.employee_id ? "gray.700" : "gray.400"} fontWeight={form.employee_id ? "500" : "400"}>
+                    <Text fontSize="14px" color={form.employee_id ? "var(--chakra-colors-tx-gray-700)" : "gray.400"} fontWeight={form.employee_id ? "500" : "400"}>
                       {form.employee_id ? getEmployeeName(form.employee_id) : "Select an employee..."}
                     </Text>
 
@@ -600,7 +600,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                       bottom={dropUp ? "calc(100% + 4px)" : "auto"}
                       left={0}
                       right={0}
-                      bg="white"
+                      bg="surface.card"
                       border="1px solid"
                       borderColor="gray.200"
                       borderRadius="8px"
@@ -636,11 +636,11 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
                                 px={3}
                                 py={2}
                                 cursor="pointer"
-                                bg={selected ? "blue.50" : "white"}
+                                bg={selected ? "blue.50" : "var(--chakra-colors-surface-card)"}
                                 _hover={{ bg: selected ? "blue.50" : "gray.50" }}
                                 onClick={() => selectEmployee(emp.id)}
                               >
-                                <Text fontSize="14px" color="gray.700">
+                                <Text fontSize="14px" color="var(--chakra-colors-tx-gray-700)">
                                   {emp.name}
                                 </Text>
                                 {selected && <Icon as={CheckIcon} boxSize="12px" color="blue.500" />}
@@ -661,7 +661,7 @@ const TemplateFormModal = ({ isOpen, onClose, templateId, onSuccess }) => {
           )}
         </ModalBody>
 
-        <ModalFooter bg="white" borderTop="1px solid" borderColor="gray.100">
+        <ModalFooter bg="surface.card" borderTop="1px solid" borderColor="gray.100">
           <Button variant="ghost" border="1px solid grey" mr={3} onClick={onClose} borderRadius="8px" fontSize="14px" fontWeight="500">
             Cancel
           </Button>

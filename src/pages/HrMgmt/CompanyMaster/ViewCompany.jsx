@@ -37,7 +37,7 @@ const FieldBox = ({ label, value }) => {
       <Text fontSize="sm" color="gray.500" mb={1}>
         {label}
       </Text>
-      <Text fontSize="md" fontWeight="medium" color="gray.800">
+      <Text fontSize="md" fontWeight="medium" color="var(--chakra-colors-tx-gray-800)">
         {renderValue()}
       </Text>
     </Box>
@@ -46,14 +46,14 @@ const FieldBox = ({ label, value }) => {
 
 const SectionCard = ({ title, children }) => (
   <Box
-    bg="white"
+    bg="surface.card"
     border="1px solid"
-    borderColor="gray.300"
+    borderColor="bd.gray.300"
     borderRadius="xl"
     p={5}
     boxShadow="sm"
   >
-    <Heading size="md" mb={4} color="gray.700">
+    <Heading size="md" mb={4} color="var(--chakra-colors-tx-gray-700)">
       {title}
     </Heading>
     {children}
@@ -113,7 +113,7 @@ const ViewCompany = () => {
   }
 
   return (
-    <Box bg="#FFFFFF" minH="100vh" p={{ base: 2, md: 4 }} borderRadius="lg">
+    <Box bg="surface.card" minH="100vh" p={{ base: 2, md: 4 }} borderRadius="lg">
  <HStack justifyContent="space-between">
                     <Breadcrumb color="#8B8D97" padding="10px 0px 1rem 0px">
                         <BreadcrumbItem>
@@ -136,17 +136,17 @@ const ViewCompany = () => {
 
         {/* Header */}
         <Box
-          bg="white"
+          bg="surface.card"
           borderRadius="xl"
           p={4}
           border="1px solid"
-          borderColor="gray.300"
+          borderColor="bd.gray.300"
           boxShadow="sm"
         >
           <HStack justify="space-between" align="center">
 
             <Box>
-              <Heading size="lg" color="gray.800">
+              <Heading size="lg" color="var(--chakra-colors-tx-gray-800)">
                 {data.company_name || "Company"}
               </Heading>
               <Text fontSize="sm" color="gray.500">
@@ -160,7 +160,7 @@ const ViewCompany = () => {
                 name={data.company_name}
                 size="xl"
                 border="1px solid"
-                borderColor="gray.300"
+                borderColor="bd.gray.300"
               />
             ) : (
               <Avatar
@@ -252,7 +252,7 @@ const ViewCompany = () => {
                     maxH="150px"
                     borderRadius="lg"
                     border="1px solid"
-                    borderColor="gray.300"
+                    borderColor="bd.gray.300"
                   />
                 ) : (
                   <Text>-</Text>
@@ -265,7 +265,7 @@ const ViewCompany = () => {
                     maxH="150px"
                     borderRadius="lg"
                     border="1px solid"
-                    borderColor="gray.300"
+                    borderColor="bd.gray.300"
                   />
                 ) : (
                   <Text>-</Text>

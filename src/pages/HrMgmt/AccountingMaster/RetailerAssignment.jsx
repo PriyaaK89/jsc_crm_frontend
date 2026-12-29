@@ -174,7 +174,7 @@ function RetailerAssignment() {
 
   return (
 
-    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
+    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md" >
 
       <HStack justifyContent='space-between'>
         <Breadcrumb color="#8B8D97" padding='10px 0px 1rem 0px'>
@@ -192,7 +192,7 @@ function RetailerAssignment() {
         </Breadcrumb>
       </HStack>
 
-      <Heading size="md" textAlign="left" mb={6} color="#3d3d3d">
+      <Heading size="md" textAlign="left" mb={6} color="var(--chakra-colors-dktx-h3d3d3d)">
         Assign Retailer
       </Heading>
 
@@ -245,13 +245,13 @@ function RetailerAssignment() {
           mt={6}
           px={4}
           py={3}
-          border="1px solid #E2E8F0"
+          border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
           borderRadius="lg"
           bg="blue.50">
 
           <Text
             fontSize="17px"
-            color="blue.700"
+            color="var(--chakra-colors-tx-blue-700)"
             mb={2}>
             Currently Assigned Employee
           </Text>
@@ -259,7 +259,7 @@ function RetailerAssignment() {
           <Box
             fontSize="13px"
             fontWeight="500"
-            color="gray.700"
+            color="var(--chakra-colors-tx-gray-700)"
           >
             {assignedEmployeeName}
           </Box>

@@ -194,8 +194,8 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
                       </>
                     )}
                   </Row>
-                  <Row label="Email"><ChakraLink href={`mailto:${app.email}`} color="blue.600">{app.email}</ChakraLink></Row>
-                  <Row label="Phone"><ChakraLink href={`tel:${app.phone}`} color="blue.600">{app.phone}</ChakraLink></Row>
+                  <Row label="Email"><ChakraLink href={`mailto:${app.email}`} color="var(--chakra-colors-tx-blue-600)">{app.email}</ChakraLink></Row>
+                  <Row label="Phone"><ChakraLink href={`tel:${app.phone}`} color="var(--chakra-colors-tx-blue-600)">{app.phone}</ChakraLink></Row>
                   <Row label="Applied on">{fmtDateTime(app.created_at)}</Row>
                   {app.job?.application_deadline && <Row label="Job deadline">{fmtDate(app.job.application_deadline)}</Row>}
                   {app.remarks && <Row label="Latest remark">{app.remarks}</Row>}
@@ -212,7 +212,7 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
                   )}
                 </Flex>
                 {app.details?.length ? (
-                  <SimpleGrid columns={{ base: 1, md: 2 }} spacing={3} p={3} border="1px solid #EDF2F7" borderRadius="md">
+                  <SimpleGrid columns={{ base: 1, md: 2 }} spacing={3} p={3} border="1px solid var(--chakra-colors-dkbd-hedf2f7)" borderRadius="md">
                     {app.details.map((f) => (
                       <Box key={f.key} gridColumn={LONG_FIELDS.includes(f.key) ? "1 / -1" : undefined}>
                         <Text fontSize="12px" color="gray.500">{f.label}</Text>
@@ -242,14 +242,14 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
                   <Text fontSize="12px" color="gray.500" mt={1}>Word files cannot be previewed in the browser; download to open.</Text>
                 )}
                 {preview && (
-                  <Box mt={3} border="1px solid #E2E8F0" borderRadius="md" overflow="hidden" h={{ base: "60vh", md: "70vh" }}>
+                  <Box mt={3} border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="md" overflow="hidden" h={{ base: "60vh", md: "70vh" }}>
                     <iframe title="Resume preview" src={preview} style={{ width: "100%", height: "100%", border: 0 }} />
                   </Box>
                 )}
               </Box>
 
               {canManage && (
-                <Box p={3} border="1px solid #E2E8F0" borderRadius="md">
+                <Box p={3} border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="md">
                   <Text fontWeight="600" mb={2}>Update status</Text>
                   <SimpleGrid columns={{ base: 1 }} spacing={3}>
                     <FormControl>
@@ -271,7 +271,7 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
                     {nextStatus === "INTERVIEW_SCHEDULED" && (
                       <FormControl>
                         <FormLabel fontSize="sm">Documents candidate should bring (optional)</FormLabel>
-                        <Box border="1px solid #E2E8F0" borderRadius="md" p={3} maxH="260px" overflowY="auto">
+                        <Box border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="md" p={3} maxH="260px" overflowY="auto">
                           <CheckboxGroup colorScheme="blue" value={documents} onChange={(v) => setDocuments(v)}>
                             <VStack align="stretch" spacing={2}>
                               {INTERVIEW_DOCUMENTS.map((d) => (
@@ -316,7 +316,7 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
 
               <Box>
                 <Text fontWeight="600" mb={2}>History</Text>
-                <VStack align="stretch" spacing={0} divider={<Divider />} border="1px solid #EDF2F7" borderRadius="md">
+                <VStack align="stretch" spacing={0} divider={<Divider />} border="1px solid var(--chakra-colors-dkbd-hedf2f7)" borderRadius="md">
                   {(app.history || []).map((h) => (
                     <Box key={h.id} px={3} py={2}>
                       <HStack spacing={2} flexWrap="wrap">
@@ -324,7 +324,7 @@ const ApplicationDetail = ({ id, isOpen, onClose, canManage, statuses = [], onCh
                         {h.from_label && <Text fontSize="12px" color="gray.500">→</Text>}
                         <Badge colorScheme={APP_STATUS_COLOR[h.to_status] || "gray"}>{h.to_label}</Badge>
                       </HStack>
-                      <Text fontSize="12px" color="gray.600" mt={1}>{h.changed_by_name} · {fmtDateTime(h.created_at)}</Text>
+                      <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" mt={1}>{h.changed_by_name} · {fmtDateTime(h.created_at)}</Text>
                       {h.remarks && <Text fontSize="13px" mt={1}>{h.remarks}</Text>}
                     </Box>
                   ))}

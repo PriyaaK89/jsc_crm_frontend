@@ -142,14 +142,14 @@ const AbsDashboard = () => {
             { key: "booked_qty", label: "Booked", numeric: true, render: (r) => `${qty(r.booked_qty)} ${r.unit || ""}` },
             { key: "production_qty", label: "Production plan", numeric: true, render: (r) => (r.production_qty === null ? "—" : qty(r.production_qty)) },
             { key: "supply_qty", label: "Supply", numeric: true, render: (r) => qty(r.supply_qty) },
-            { key: "demand_gap", label: "Gap", numeric: true, render: (r) => (r.demand_gap === null ? "—" : <Text color={r.demand_gap < 0 ? "red.500" : "green.600"} fontWeight="700">{qty(r.demand_gap)}</Text>) },
+            { key: "demand_gap", label: "Gap", numeric: true, render: (r) => (r.demand_gap === null ? "—" : <Text color={r.demand_gap < 0 ? "red.500" : "var(--chakra-colors-tx-green-600)"} fontWeight="700">{qty(r.demand_gap)}</Text>) },
             {
               key: "progress",
               label: "Allocated / Dispatched / Delivered",
               render: (r) => (
                 <Box minW="180px">
                   <Progress size="xs" colorScheme="teal" value={r.supply_qty ? (r.dispatched_qty / r.supply_qty) * 100 : 0} borderRadius="full" mb={1} />
-                  <Text fontSize="xs" color="gray.600">{qty(r.allocated_qty)} / {qty(r.dispatched_qty)} / {qty(r.delivered_qty)}</Text>
+                  <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)">{qty(r.allocated_qty)} / {qty(r.dispatched_qty)} / {qty(r.delivered_qty)}</Text>
                 </Box>
               ),
             },

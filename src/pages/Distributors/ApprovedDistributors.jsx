@@ -69,7 +69,7 @@ const ApprovedDistributors = () => {
   }, [debounced, pagination.page, pagination.limit]);
 
   return (
-    <Box bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
+    <Box bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} borderRadius="16px" boxShadow="sm">
       <DistributorAgreementModel
         isOpen={agreementModal.isOpen}
         onClose={agreementModal.onClose}
@@ -85,10 +85,10 @@ const ApprovedDistributors = () => {
         </BreadcrumbItem>
       </Breadcrumb>
       <Flex justify="space-between" align="center" mb={4} wrap="wrap" gap={2}>
-        <Heading size="md" color="#1A202C">Approved Distributors</Heading>
+        <Heading size="md" color="var(--chakra-colors-dktx-h1a202c)">Approved Distributors</Heading>
         <Button as={Link} to="/distributor/agreement-requests" size="sm" variant="outline">Agreement Requests</Button>
       </Flex>
-      <Text fontSize="13px" color="gray.600" mb={4}>
+      <Text fontSize="13px" color="var(--chakra-colors-tx-gray-600)" mb={4}>
         Only distributors whose agreement request has received final approval are listed here.
       </Text>
 
@@ -104,9 +104,9 @@ const ApprovedDistributors = () => {
       {loading ? (
         <Flex justify="center" py={10}><Spinner /></Flex>
       ) : (
-        <TableContainer border="1px solid #E2E8F0" borderRadius="14px">
+        <TableContainer border="1px solid var(--chakra-colors-dkbd-he2e8f0)" borderRadius="14px">
           <Table size="sm">
-            <Thead bg="#F8FAFC">
+            <Thead bg="dkbg.hf8fafc">
               <Tr>
                 <Th>S.No</Th><Th>Distributor</Th><Th>Mobile / GST</Th><Th>Firm Type</Th><Th>Requested By</Th>
                 <Th>Approved By</Th><Th>Agreement Letter</Th><Th>Action</Th>

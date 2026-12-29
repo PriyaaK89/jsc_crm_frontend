@@ -36,6 +36,7 @@ import {
 
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 /* =====================================================
     CONSTANTS & HELPERS
@@ -94,7 +95,7 @@ const TaskPreview = ({ form }) => {
       borderColor="gray.200"
       borderRadius="16px"
       p={4}
-      bg="white"
+      bg="surface.card"
       boxShadow="sm"
     >
       <Text fontSize="xs" color="gray.500" mb={2}>
@@ -108,7 +109,7 @@ const TaskPreview = ({ form }) => {
         <Badge colorScheme={PRIORITY_COLORS[form.priority]}>{form.priority}</Badge>
       </Flex>
 
-      <Text fontSize="sm" color="gray.600" mt={1} noOfLines={3}>
+      <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)" mt={1} noOfLines={3}>
         {form.description || "Task description will appear here."}
       </Text>
 
@@ -473,6 +474,7 @@ const AssignedTaskList = ({ refreshKey }) => {
   const [tasks, setTasks] = useState([]);
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(LIMIT); // NEW (Dec 2026): Items per page
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
 
@@ -480,7 +482,7 @@ const AssignedTaskList = ({ refreshKey }) => {
     try {
       setLoading(true);
       const res = await API.get(API_ENDPOINTS.TASKS_ASSIGNED_BY_ME, {
-        params: { status: status || undefined, page, limit: LIMIT },
+        params: { status: status || undefined, page, limit },
       });
       setTasks(res?.data?.tasks || []);
       setTotal(res?.data?.total || 0);
@@ -496,13 +498,13 @@ const AssignedTaskList = ({ refreshKey }) => {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, page, refreshKey]);
+  }, [status, page, limit, refreshKey]);
 
   useEffect(() => {
     fetchTasks();
   }, [fetchTasks]);
 
-  const totalPages = Math.max(1, Math.ceil(total / LIMIT));
+  const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
     <Box>
@@ -520,7 +522,7 @@ const AssignedTaskList = ({ refreshKey }) => {
           <option value="IN_PROGRESS">In Progress</option>
           <option value="COMPLETED">Completed</option>
         </Select>
-        <Text fontSize="sm" color="gray.600">
+        <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)">
           {total} task{total === 1 ? "" : "s"}
         </Text>
       </HStack>
@@ -615,25 +617,17 @@ const AssignedTaskList = ({ refreshKey }) => {
         </Table>
       </TableContainer>
 
-      <HStack justify="flex-end" mt={4}>
-        <Button
-          size="sm"
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-          isDisabled={page <= 1 || loading}
-        >
-          Previous
-        </Button>
-        <Text fontSize="sm">
-          Page {page} of {totalPages}
-        </Text>
-        <Button
-          size="sm"
-          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          isDisabled={page >= totalPages || loading}
-        >
-          Next
-        </Button>
-      </HStack>
+      {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      <Box mt={4}>
+        <Pagination
+          page={page}
+          limit={limit}
+          totalItems={total}
+          totalPages={totalPages}
+          onPageChange={(p) => { if (!loading && p >= 1 && p <= totalPages) setPage(p); }}
+          onLimitChange={(n) => { setLimit(n); setPage(1); }}
+        />
+      </Box>
     </Box>
   );
 };

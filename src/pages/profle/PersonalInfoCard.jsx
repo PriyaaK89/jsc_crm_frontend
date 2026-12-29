@@ -79,11 +79,11 @@ const PersonalInfoCard = ({ data, fetchEmployeeDetails }) => {
    
   
     <Box
-    bg="white"
+    bg="surface.card"
     p={{ base: 4, md: 6 }}
     rounded="2xl"
     shadow="md"
-    border="1px solid #eee"
+    border="1px solid var(--chakra-colors-dkbd-heeeeee)"
     w="100%"
     h="100%"
     minW="0"

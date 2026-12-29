@@ -7,18 +7,18 @@ import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, HStack,Heading,Button,
 function CreateLedgerBankAccount() {
     const labelStyles = {
         fontSize: "12px",
-        color: "#494949",
+        color: "var(--chakra-colors-dktx-h494949)",
         marginBottom: "3px",
     };
   return (
     <>
      <Box w="100%"   borderRadius="lg"  mt={5} border="1px solid black">
-         <HStack justifyContent='space-between'  bg="#e9f2ff" borderBottom="1px solid #d9e5f8" borderTopRadius="lg" pt={1} pl={6}>
+         <HStack justifyContent='space-between'  bg="dkbg.he9f2ff" borderBottom="1px solid var(--chakra-colors-dkbd-hd9e5f8)" borderTopRadius="lg" pt={1} pl={6}>
                           <Breadcrumb  padding='5px 0px 1rem 0px' >
                             
                 
                             <BreadcrumbItem>
-                              <BreadcrumbLink  color='#000000' size="lg" >Bank Account :</BreadcrumbLink>
+                              <BreadcrumbLink  color='var(--chakra-colors-dktx-h000000)' size="lg" >Bank Account :</BreadcrumbLink>
                             </BreadcrumbItem>
                           </Breadcrumb>
                         </HStack>

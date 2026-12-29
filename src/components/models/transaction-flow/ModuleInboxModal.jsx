@@ -253,7 +253,7 @@ const ModuleInboxModal = ({ isOpen, onClose, category, onCountChange }) => {
           ) : items.length === 0 ? (
             <Center py={14}>
               <Box textAlign="center">
-                <Text fontWeight="600" color="gray.700">{cfg.empty}</Text>
+                <Text fontWeight="600" color="var(--chakra-colors-tx-gray-700)">{cfg.empty}</Text>
                 <Text fontSize="sm" color="gray.500" mt={1}>{cfg.emptyHint}</Text>
               </Box>
             </Center>
@@ -263,7 +263,7 @@ const ModuleInboxModal = ({ isOpen, onClose, category, onCountChange }) => {
                 const isUnread = !item.is_read;
                 const needsAction = cfg.actionTypes.includes(item.type);
                 return (
-                  <Box key={item.id} bg="white"
+                  <Box key={item.id} bg="surface.card"
                     borderRadius="12px" borderWidth="1px"
                     borderColor={isUnread ? `${cfg.accent}.200` : "gray.200"}
                     overflow="hidden" boxShadow={isUnread ? "md" : "sm"}
@@ -275,7 +275,7 @@ const ModuleInboxModal = ({ isOpen, onClose, category, onCountChange }) => {
                       <Flex justify="space-between" align="center" mb={1} gap={2}>
                         <Flex align="center" gap={2}>
                           {isUnread && <Box w="10px" h="10px" borderRadius="full" bg={`${cfg.accent}.500`} flexShrink={0} />}
-                          <Text fontSize="12px" fontWeight="700" color="gray.800">{item.title}</Text>
+                          <Text fontSize="12px" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">{item.title}</Text>
                         </Flex>
                         <Flex gap={2} flexShrink={0}>
                           {isUnread && (
@@ -287,7 +287,7 @@ const ModuleInboxModal = ({ isOpen, onClose, category, onCountChange }) => {
                         </Flex>
                       </Flex>
                       {item.message && (
-                        <Text fontSize="12px" color="gray.700" lineHeight="1.8">{item.message}</Text>
+                        <Text fontSize="12px" color="var(--chakra-colors-tx-gray-700)" lineHeight="1.8">{item.message}</Text>
                       )}
                       <Flex justify="space-between" align="center" mt={2} pt={1} borderTop="1px solid" borderColor="gray.100">
                         <Text fontSize="xs" color={needsAction ? "orange.600" : `${cfg.accent}.600`} fontWeight="700">

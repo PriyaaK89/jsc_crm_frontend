@@ -188,7 +188,7 @@ const GrowthFieldsTab = () => {
         </Box>
 
         {loading ? (
-          <Center py={10}><Spinner color="#4f9190" /></Center>
+          <Center py={10}><Spinner color="var(--chakra-colors-dktx-h4f9190)" /></Center>
         ) : (
           <Box overflowX="auto">
             <Table size="sm">
@@ -209,7 +209,7 @@ const GrowthFieldsTab = () => {
                   <Tr><Td colSpan={8} textAlign="center" py={6} fontSize="12px" color="gray.500">No fields yet. Click "Add Field".</Td></Tr>
                 )}
                 {fields.map((f, i) => (
-                  <Tr key={f.id} bg={i % 2 === 0 ? "white" : "#f7faf8"}>
+                  <Tr key={f.id} bg={i % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                     <Td {...tdStyle} fontSize="12px">{i + 1}</Td>
                     <Td {...tdStyle} fontSize="12px" fontWeight="600">{f.field_name}</Td>
                     <Td {...tdStyle} fontSize="12px">{f.field_code}</Td>
@@ -287,7 +287,7 @@ const GrowthFieldsTab = () => {
               )}
               <GridItem colSpan={{ base: 1, md: 2 }}>
                 <Text {...labelStyle}>Description</Text>
-                <Textarea rows={2} fontSize="12px" borderColor="#c8d0d8" value={form.description}
+                <Textarea rows={2} fontSize="12px" borderColor="dkbd.hc8d0d8" value={form.description}
                   onChange={(e) => setF("description", e.target.value)} />
               </GridItem>
               <GridItem colSpan={{ base: 1, md: 2 }}>

@@ -341,7 +341,7 @@ const ChatMonitor = () => {
             gap={3}
             p={2}
             minW="210px"
-            bg={onRight ? "#d3ebe0" : "#f1f4f6"}
+            bg={onRight ? "var(--chakra-colors-dkbg-hd3ebe0)" : "var(--chakra-colors-dkbg-hf1f4f6)"}
             borderRadius="10px"
             _hover={{ textDecoration: "none", opacity: 0.9 }}
           >
@@ -360,7 +360,7 @@ const ChatMonitor = () => {
               <Text fontSize="12.5px" fontWeight="700" noOfLines={1}>
                 {m.file.name || "File"}
               </Text>
-              <Text fontSize="10.5px" color="gray.600">
+              <Text fontSize="10.5px" color="var(--chakra-colors-tx-gray-600)">
                 {m.type === "KYC" ? "KYC / License" : "Document"}
                 {m.file.size ? ` · ${sizeLabel(m.file.size)}` : ""}
               </Text>
@@ -386,7 +386,7 @@ const ChatMonitor = () => {
     const showDay = !prev || !sameDay(asDate(prev.created_at), asDate(m.created_at));
     const dayChip = showDay ? (
       <Flex justify="center" my={3} key={`d-${m.id}`}>
-        <Text fontSize="11px" fontWeight="600" bg="#e6ebee" color="gray.600" px={3} py={0.5} borderRadius="full">
+        <Text fontSize="11px" fontWeight="600" bg="dkbg.he6ebee" color="var(--chakra-colors-tx-gray-600)" px={3} py={0.5} borderRadius="full">
           {dayLabel(m.created_at)}
         </Text>
       </Flex>
@@ -397,7 +397,7 @@ const ChatMonitor = () => {
         <React.Fragment key={m.id}>
           {dayChip}
           <Flex justify="center" mb={2}>
-            <Text fontSize="11px" bg="#e8f3ee" color="gray.600" px={3} py={1} borderRadius="10px" textAlign="center">
+            <Text fontSize="11px" bg="dkbg.he8f3ee" color="var(--chakra-colors-tx-gray-600)" px={3} py={1} borderRadius="10px" textAlign="center">
               {m.body}
             </Text>
           </Flex>
@@ -412,8 +412,8 @@ const ChatMonitor = () => {
         <Flex justify={onRight ? "flex-end" : "flex-start"} mb={2}>
           <Box
             maxW="72%"
-            bg={onRight ? "#e1f4ea" : "white"}
-            border="1px solid #e3e8ec"
+            bg={onRight ? "var(--chakra-colors-dkbg-he1f4ea)" : "var(--chakra-colors-surface-card)"}
+            border="1px solid var(--chakra-colors-dkbd-he3e8ec)"
             borderRadius="12px"
             borderTopLeftRadius={onRight ? "12px" : "4px"}
             borderTopRightRadius={onRight ? "4px" : "12px"}
@@ -438,7 +438,7 @@ const ChatMonitor = () => {
                 <Text fontSize="10.5px" fontWeight="800" color={colorFor(m.reply_to.sender_id)}>
                   {m.reply_to.sender_name}
                 </Text>
-                <Text fontSize="11.5px" color="gray.600" noOfLines={2}>
+                <Text fontSize="11.5px" color="var(--chakra-colors-tx-gray-600)" noOfLines={2}>
                   {m.reply_to.preview}
                 </Text>
               </Box>
@@ -463,28 +463,28 @@ const ChatMonitor = () => {
 
   return (
     <Flex
-      border="1px solid #d9dfe4"
+      border="1px solid var(--chakra-colors-dkbd-hd9dfe4)"
       borderRadius="10px"
       overflow="hidden"
       h={{ base: "75vh", md: "calc(100vh - 290px)" }}
       minH="520px"
-      bg="white"
+      bg="surface.card"
     >
       {/* ---------------- left: conversation list ---------------- */}
       <Flex
         direction="column"
         w={{ base: selected ? "0" : "100%", md: "340px" }}
         display={{ base: selected ? "none" : "flex", md: "flex" }}
-        borderRight="1px solid #e3e8ec"
+        borderRight="1px solid var(--chakra-colors-dkbd-he3e8ec)"
         flexShrink={0}
       >
-        <Box p={3} borderBottom="1px solid #e3e8ec" bg="#f7f9fa">
+        <Box p={3} borderBottom="1px solid var(--chakra-colors-dkbd-he3e8ec)" bg="dkbg.hf7f9fa">
           <InputGroup size="sm" mb={2}>
             <InputLeftElement pointerEvents="none">
               <SearchIcon color="gray.400" />
             </InputLeftElement>
             <Input
-              bg="white"
+              bg="surface.card"
               borderRadius="8px"
               placeholder="Search by name or group"
               value={search}
@@ -494,7 +494,7 @@ const ChatMonitor = () => {
           <HStack>
             <Select
               size="sm"
-              bg="white"
+              bg="surface.card"
               borderRadius="8px"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
@@ -530,7 +530,7 @@ const ChatMonitor = () => {
 
         <Box flex="1" overflowY="auto">
           {convLoading && convs.length === 0 ? (
-            <Center py={10}><Spinner color="#2f6a8a" /></Center>
+            <Center py={10}><Spinner color="var(--chakra-colors-dktx-h2f6a8a)" /></Center>
           ) : convs.length === 0 ? (
             <Text p={6} textAlign="center" fontSize="13px" color="gray.500">
               No conversations found
@@ -546,10 +546,10 @@ const ChatMonitor = () => {
                   gap={3}
                   align="center"
                   cursor="pointer"
-                  bg={active ? "#EFF4FF" : "white"}
-                  borderBottom="1px solid #f0f2f4"
+                  bg={active ? "var(--chakra-colors-dkbg-heff4ff)" : "var(--chakra-colors-surface-card)"}
+                  borderBottom="1px solid var(--chakra-colors-dkbd-hf0f2f4)"
                   boxShadow={active ? "inset 3px 0 0 0 #2f6a8a" : "none"}
-                  _hover={{ bg: active ? "#EFF4FF" : "#f7f9fa" }}
+                  _hover={{ bg: active ? "var(--chakra-colors-dkbg-heff4ff)" : "var(--chakra-colors-dkbg-hf7f9fa)" }}
                   onClick={() => openConversation(c)}
                 >
                   <Avatar
@@ -568,7 +568,7 @@ const ChatMonitor = () => {
                       </Text>
                     </Flex>
                     <Flex justify="space-between" gap={2} align="center">
-                      <Text fontSize="12px" color="gray.600" noOfLines={1}>
+                      <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)" noOfLines={1}>
                         {c.last_message
                           ? `${c.type === "GROUP" ? `${c.last_message.sender_name}: ` : ""}${c.last_message.preview}`
                           : "No messages yet"}
@@ -600,7 +600,7 @@ const ChatMonitor = () => {
         direction="column"
         flex="1"
         minW={0}
-        bg="#eef1f3"
+        bg="dkbg.heef1f3"
         display={{ base: selected ? "flex" : "none", md: "flex" }}
       >
         {!selected ? (
@@ -611,7 +611,7 @@ const ChatMonitor = () => {
         ) : (
           <>
             {/* header */}
-            <Box bg="white" borderBottom="1px solid #e3e8ec">
+            <Box bg="surface.card" borderBottom="1px solid var(--chakra-colors-dkbd-he3e8ec)">
               <Flex px={4} py={2.5} align="center" gap={3}>
                 <Button
                   display={{ base: "inline-flex", md: "none" }}
@@ -646,7 +646,7 @@ const ChatMonitor = () => {
               {showMembers && detail && (
                 <Flex px={4} pb={3} gap={2} wrap="wrap">
                   {detail.members.map((u) => (
-                    <HStack key={u.user_id} bg="#f1f4f6" borderRadius="full" pl={1} pr={3} py={1}>
+                    <HStack key={u.user_id} bg="dkbg.hf1f4f6" borderRadius="full" pl={1} pr={3} py={1}>
                       <Avatar size="xs" name={u.name} src={u.avatar_url || undefined} />
                       <Text fontSize="11.5px" fontWeight="600">
                         {u.name}
@@ -662,12 +662,12 @@ const ChatMonitor = () => {
             {/* messages */}
             <Box ref={scrollRef} flex="1" overflowY="auto" px={{ base: 3, md: 5 }} py={3}>
               {msgsLoading ? (
-                <Center h="100%"><Spinner size="lg" color="#2f6a8a" /></Center>
+                <Center h="100%"><Spinner size="lg" color="var(--chakra-colors-dktx-h2f6a8a)" /></Center>
               ) : (
                 <>
                   {msgsHasMore && (
                     <Center mb={3}>
-                      <Button size="xs" variant="outline" bg="white" onClick={loadOlder} isLoading={olderLoading}>
+                      <Button size="xs" variant="outline" bg="surface.card" onClick={loadOlder} isLoading={olderLoading}>
                         Load older messages
                       </Button>
                     </Center>
@@ -683,7 +683,7 @@ const ChatMonitor = () => {
               )}
             </Box>
 
-            <Box bg="white" borderTop="1px solid #e3e8ec" px={4} py={1.5}>
+            <Box bg="surface.card" borderTop="1px solid var(--chakra-colors-dkbd-he3e8ec)" px={4} py={1.5}>
               <Text fontSize="10.5px" color="gray.500">
                 Viewing as admin · updates every {POLL_MS / 1000}s · reading here does not mark anything as read
               </Text>

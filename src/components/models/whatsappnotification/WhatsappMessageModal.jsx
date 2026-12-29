@@ -75,14 +75,14 @@ const WhatsappMessageModal = ({
                 fontSize="16px"
                 fontWeight="semibold"
                 textAlign="center"
-                color="gray.800"
+                color="var(--chakra-colors-tx-gray-800)"
               >
                 Send WhatsApp Confirmation?
               </Text>
 
               <Text
                 textAlign="center"
-                color="gray.600"
+                color="var(--chakra-colors-tx-gray-600)"
                 lineHeight="1.7" fontSize="13px"
               >
                 Are you sure you want to send a WhatsApp confirmation
@@ -93,7 +93,7 @@ const WhatsappMessageModal = ({
                     <Text
                       as="span"
                       fontWeight="bold"
-                      color="gray.800"
+                      color="var(--chakra-colors-tx-gray-800)"
                     >
                       {ledgerName}
                     </Text>

@@ -87,7 +87,7 @@ const PlanVsActual = ({ filters, active }) => {
           { key: "name", label: "Plan", render: (r) => (<Box><Text fontWeight="700">{r.plan_code}</Text><Text fontSize="xs" color="gray.500">{r.name}</Text></Box>) },
           { key: "target", label: "Target", numeric: true, render: (r) => money(r.target) },
           { key: "actual", label: "Actual", numeric: true, render: (r) => money(r.actual) },
-          { key: "difference", label: "Diff", numeric: true, render: (r) => <Text as="span" color={r.difference < 0 ? "red.500" : "green.600"}>{signedMoney(r.difference)}</Text> },
+          { key: "difference", label: "Diff", numeric: true, render: (r) => <Text as="span" color={r.difference < 0 ? "red.500" : "var(--chakra-colors-tx-green-600)"}>{signedMoney(r.difference)}</Text> },
           { key: "pct", label: "Achv", render: (r) => <PerfBadge performance={r.performance} percent={r.achievement_percent} /> },
         ]}
       />

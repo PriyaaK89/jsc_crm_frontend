@@ -251,7 +251,7 @@ const AssignTargetIndividual = () => {
             <FormLabel>Select Role</FormLabel>
             <Select
               placeholder="Select Role"
-              name="role" bg="white" color="gray.700"
+              name="role" bg="surface.card" color="var(--chakra-colors-tx-gray-700)"
               fontSize="15px"
               value={formData.role} onChange={handleChange}
             >
@@ -269,8 +269,8 @@ const AssignTargetIndividual = () => {
             <FormLabel>Select Employee</FormLabel>
             <Select
               placeholder={loading ? "Loading employees..." : "Select Employee"}
-              bg="white"
-              name="user_id" color="gray.700"
+              bg="surface.card"
+              name="user_id" color="var(--chakra-colors-tx-gray-700)"
               fontSize="15px"
               value={formData.user_id}
               onChange={handleChange}
@@ -288,9 +288,9 @@ const AssignTargetIndividual = () => {
             <FormLabel>Target Type</FormLabel>
             <Select
               placeholder="Select Target Type"
-              name="target_type" bg="white"
+              name="target_type" bg="surface.card"
               value={formData.target_type}
-              onChange={handleChange} color="gray.700"
+              onChange={handleChange} color="var(--chakra-colors-tx-gray-700)"
               fontSize="15px"
             >
               <option value="SALE">SALE</option>
@@ -304,8 +304,8 @@ const AssignTargetIndividual = () => {
             <FormLabel>Duration Type</FormLabel>
             <Select
               placeholder="Select Duration"
-              name="duration_type" bg="white" value={formData.duration_type}
-              onChange={handleChange} color="gray.700" fontSize="15px"
+              name="duration_type" bg="surface.card" value={formData.duration_type}
+              onChange={handleChange} color="var(--chakra-colors-tx-gray-700)" fontSize="15px"
             >
               <option value="MONTHLY">MONTHLY</option>
               <option value="QUARTERLY">QUARTERLY</option>
@@ -319,9 +319,9 @@ const AssignTargetIndividual = () => {
             <FormLabel>Start Date</FormLabel>
             <Input
               type="date"
-              name="start_date" bg="white"
+              name="start_date" bg="surface.card"
               value={formData.start_date}
-              onChange={handleChange} color="gray.700"
+              onChange={handleChange} color="var(--chakra-colors-tx-gray-700)"
               fontSize="15px"
             />
           </FormControl>
@@ -339,7 +339,7 @@ const AssignTargetIndividual = () => {
                 isDistributor ? "Enter number of distributors" : "Enter target amount"
               }
               name="target_amount"
-              value={formData.target_amount} bg="white"
+              value={formData.target_amount} bg="surface.card"
               onChange={handleChange}
             />
           </FormControl>
@@ -359,7 +359,7 @@ const AssignTargetIndividual = () => {
         {isSale && (
           <FormControl isRequired>
             <FormLabel>Select Product Categories</FormLabel>
-            <ReactSelect
+            <ReactSelect classNamePrefix="crm-rs" /* NEW (Dec 2026): dark theme styles in App.css */
               isMulti
               options={selectOptions}
               value={selectedCategories}

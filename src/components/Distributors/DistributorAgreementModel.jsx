@@ -282,7 +282,7 @@ const DistributorAgreementModel = ({
 
               const status = getAgreementUIStatus(doc);
               return (
-                <Box key={doc.id} border="1px solid #E2E8F0"
+                <Box key={doc.id} border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
                   borderRadius="10px" p={4} mb={4}>
 
                   <Flex justify="space-between" align={{ base: "start", md: "center" }} direction={{ base: "column", md: "row" }} gap={{ base: 4, md: 'auto' }}>

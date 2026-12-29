@@ -67,7 +67,7 @@ const LedgerStatusModal = ({ isOpen, onClose, ledgerId, ledgerName, currentStatu
         <ModalCloseButton />
         <ModalBody>
           <HStack mb={3}>
-            <Text fontSize="sm" color="gray.600">Current:</Text>
+            <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)">Current:</Text>
             <LedgerStatusBadge status={currentStatus} />
           </HStack>
           <Text fontSize="sm" mb={1}>New status</Text>
@@ -79,7 +79,7 @@ const LedgerStatusModal = ({ isOpen, onClose, ledgerId, ledgerName, currentStatu
             placeholder={needsReason ? "Why is this ledger being deactivated?" : "Why is this ledger being activated again?"} />
           {status !== "ACTIVE" && (
             <Box mt={3} p={2} bg="orange.50" borderRadius="md" border="1px solid" borderColor="orange.200">
-              <Text fontSize="12px" color="orange.800">
+              <Text fontSize="12px" color="var(--chakra-colors-tx-orange-800)">
                 New Sale Orders and resubmissions will be blocked for this ledger. Pending orders, direct sales and
                 advance bookings continue with a warning.
               </Text>
@@ -92,12 +92,12 @@ const LedgerStatusModal = ({ isOpen, onClose, ledgerId, ledgerName, currentStatu
           ) : (
             <VStack align="stretch" spacing={2} maxH="200px" overflowY="auto">
               {history.map((h) => (
-                <Box key={h.id} fontSize="12px" borderLeft="3px solid" borderColor="gray.300" pl={2}>
+                <Box key={h.id} fontSize="12px" borderLeft="3px solid" borderColor="bd.gray.300" pl={2}>
                   <HStack spacing={1} flexWrap="wrap">
                     <Text>{h.from_label || "—"}</Text><Text>→</Text><LedgerStatusBadge status={h.to_status} size="xs" />
                     <Text color="gray.500">· {h.changed_by_name || "System"} · {fmt(h.created_at)} · {h.source}</Text>
                   </HStack>
-                  {h.remarks && <Text color="gray.700">{h.remarks}</Text>}
+                  {h.remarks && <Text color="var(--chakra-colors-tx-gray-700)">{h.remarks}</Text>}
                 </Box>
               ))}
             </VStack>

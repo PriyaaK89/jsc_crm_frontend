@@ -10,6 +10,7 @@ const AdrUtilization = () => {
   const [filters, setFilters] = useState({ date_from: "", date_to: "" });
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(50); // NEW (Dec 2026): Items per page
   const [result, setResult] = useState({ rows: [], pagination: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -19,13 +20,13 @@ const AdrUtilization = () => {
     setLoading(true);
     setError(null);
     try {
-      setResult(await adrApi.utilization({ ...filters, only_open: onlyOpen ? 1 : undefined, page, limit: 50 }));
+      setResult(await adrApi.utilization({ ...filters, only_open: onlyOpen ? 1 : undefined, page, limit }));
     } catch (err) {
       setError(apiError(err, "Could not load utilization"));
     } finally {
       setLoading(false);
     }
-  }, [filters, onlyOpen, page]);
+  }, [filters, onlyOpen, page, limit]);
   useEffect(() => {
     load();
   }, [load]);
@@ -46,14 +47,14 @@ const AdrUtilization = () => {
           { key: "item_name", label: "Product" },
           { key: "discount_per_unit", label: "₹ / unit", numeric: true, render: (r) => rs(r.discount_per_unit) },
           { key: "approved_qty", label: "Approved", numeric: true },
-          { key: "reserved_qty", label: "Reserved", numeric: true, render: (r) => <Text color={r.reserved_qty > 0 ? "orange.600" : undefined}>{r.reserved_qty}</Text> },
+          { key: "reserved_qty", label: "Reserved", numeric: true, render: (r) => <Text color={r.reserved_qty > 0 ? "var(--chakra-colors-tx-orange-600)" : undefined}>{r.reserved_qty}</Text> },
           { key: "used_qty", label: "Used", numeric: true, render: (r) => <Box><Text>{r.used_qty}</Text><Text fontSize="xs" color="gray.500">{rs(r.used_amount)}</Text></Box> },
-          { key: "balance_qty", label: "Remaining", numeric: true, render: (r) => <Box><Text fontWeight="700" color={r.balance_qty > 0 ? "green.600" : "gray.500"}>{r.balance_qty}</Text><Text fontSize="xs" color="gray.500">{rs(r.balance_amount)}</Text></Box> },
+          { key: "balance_qty", label: "Remaining", numeric: true, render: (r) => <Box><Text fontWeight="700" color={r.balance_qty > 0 ? "var(--chakra-colors-tx-green-600)" : "gray.500"}>{r.balance_qty}</Text><Text fontSize="xs" color="gray.500">{rs(r.balance_amount)}</Text></Box> },
           { key: "utilization_pct", label: "Used %", render: (r) => <Box minW="90px"><Progress value={r.utilization_pct} size="sm" colorScheme="teal" borderRadius="full" /><Text fontSize="xs">{r.utilization_pct}%</Text></Box> },
           { key: "valid_till", label: "Valid till", render: (r) => fmtDate(r.valid_till) },
         ]}
       />
-      <Pager pagination={result.pagination} onPage={setPage} loading={loading} what="line(s)" />
+      <Pager pagination={result.pagination} onPage={setPage} loading={loading} what="line(s)" limit={limit} onLimit={(n) => { setLimit(n); setPage(1); }} />
     </Box>
   );
 };

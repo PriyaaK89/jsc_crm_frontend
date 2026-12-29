@@ -88,7 +88,7 @@ const EmployeeImageModal = ({
     borderRadius="lg"
     overflow="hidden"
     border="1px solid"
-    borderColor="gray.300"
+    borderColor="bd.gray.300"
     boxShadow="sm"
     aspectRatio="1"
   >
@@ -105,7 +105,7 @@ const EmployeeImageModal = ({
           </Text>
 
           <Box
-            bg="white"
+            bg="surface.card"
             p={1}
             borderRadius="full"
             cursor="pointer"

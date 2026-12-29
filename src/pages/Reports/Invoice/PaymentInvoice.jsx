@@ -19,7 +19,7 @@ import {
   VStack,
   Img,
   Button,
-  Spinner,
+  Spinner, LightMode
 } from "@chakra-ui/react";
 import API from "../../../services/api";
 import { API_ENDPOINTS } from "../../../services/endpoints";
@@ -348,9 +348,9 @@ const PaymentInvoice = ({ isOpen, onClose, paymentId }) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="5xl">
+    <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose} size="5xl">
       <ModalOverlay />
-      <ModalContent maxW="960px">
+      <ModalContent data-theme="light" maxW="960px">
 
         {/* MODAL HEADER */}
         <ModalHeader borderBottom="1px solid #e2e8f0" py={3}>
@@ -392,7 +392,7 @@ const PaymentInvoice = ({ isOpen, onClose, paymentId }) => {
         </ModalBody>
 
       </ModalContent>
-    </Modal>
+    </Modal></LightMode>
   );
 };
 

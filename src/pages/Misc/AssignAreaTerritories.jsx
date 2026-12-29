@@ -230,7 +230,7 @@ const ActionModal = ({ action, territory, onClose, onDone }) => {
             </FormControl>
           )}
           {action === "deactivate" && holder && (
-            <Text fontSize="sm" color="orange.600" mb={3}>
+            <Text fontSize="sm" color="var(--chakra-colors-tx-orange-600)" mb={3}>
               Deactivating also ends {holder.employee_name}'s assignment of this territory.
             </Text>
           )}
@@ -269,7 +269,7 @@ const TerritoryDetail = ({ territory, onClose, canEdit, onEdit, onAction }) => {
             </Badge>
           </HStack>
           {territory.description && (
-            <Text fontSize="sm" fontWeight="normal" color="gray.600">{territory.description}</Text>
+            <Text fontSize="sm" fontWeight="normal" color="var(--chakra-colors-tx-gray-600)">{territory.description}</Text>
           )}
         </ModalHeader>
         <ModalCloseButton />

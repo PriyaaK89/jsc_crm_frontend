@@ -13,6 +13,7 @@ export {
   DataTable, Empty, ErrorBox, InfoGrid, Loading, PageTitle, fmtDate, fmtDateTime, qty, todayIST,
   useBpToast as useAdrToast, useCommentPrompt, useConfirm,
 } from "../BusinessPlan/bpShared";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 export { adrApi, apiError };
 
 // NEW — order link types that need a real Sales Order (server: form-data linkable_order_types)
@@ -27,7 +28,7 @@ export const LinkedOrderBox = ({ order, selected = false, onSelect = null }) => 
     <Box
       border="1px solid"
       borderColor={selected ? "green.400" : "gray.200"}
-      bg={selected ? "green.50" : "white"}
+      bg={selected ? "green.50" : "var(--chakra-colors-surface-card)"}
       borderRadius="10px"
       px={3}
       py={2}
@@ -42,7 +43,7 @@ export const LinkedOrderBox = ({ order, selected = false, onSelect = null }) => 
         </HStack>
         <Text fontWeight="800" fontSize="sm">{`₹${(Number(order.amount) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</Text>
       </Flex>
-      <Text fontSize="xs" color="gray.600">{[order.party_name, order.order_date].filter(Boolean).join(" · ")}</Text>
+      <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)">{[order.party_name, order.order_date].filter(Boolean).join(" · ")}</Text>
       <Text fontSize="xs" fontWeight="700" color={color}>{order.stage_label}</Text>
     </Box>
   );
@@ -92,7 +93,7 @@ export const Tile = ({ label, value, sub, tone = "gray", onClick }) => (
     onClick={onClick}
     _hover={onClick ? { boxShadow: "sm" } : undefined}
   >
-    <StatLabel fontSize="11px" color="gray.600" textTransform="uppercase" letterSpacing="0.03em">{label}</StatLabel>
+    <StatLabel fontSize="11px" color="var(--chakra-colors-tx-gray-600)" textTransform="uppercase" letterSpacing="0.03em">{label}</StatLabel>
     <StatNumber fontSize="xl" color={`${tone}.700`}>{value}</StatNumber>
     {sub ? <StatHelpText fontSize="11px" mb={0}>{sub}</StatHelpText> : null}
   </Stat>
@@ -105,7 +106,7 @@ export const Section = ({ title, right, children, ...rest }) => (
   <Box border="1px solid" borderColor="gray.100" borderRadius="12px" p={4} mb={4} {...rest}>
     {(title || right) && (
       <Flex justify="space-between" align="center" mb={3} gap={2} wrap="wrap">
-        <Text fontWeight="700" fontSize="sm" color="gray.700">{title}</Text>
+        <Text fontWeight="700" fontSize="sm" color="var(--chakra-colors-tx-gray-700)">{title}</Text>
         {right}
       </Flex>
     )}
@@ -153,8 +154,23 @@ export const FilterRow = ({ value, onChange, statuses, extra, noSearch = false, 
   );
 };
 
-export const Pager = ({ pagination, onPage, loading, what = "request(s)" }) => {
+// CHANGED (Dec 2026): with `onLimit` it is the shared pagination (Items per page 10 / 20 / 50 / 100)
+export const Pager = ({ pagination, onPage, loading, what = "request(s)", limit, onLimit }) => {
   const p = pagination || { page: 1, total: 0, total_pages: 1 };
+  if (onLimit) {
+    return (
+      <Box mt={3}>
+        <Pagination
+          page={p.page || 1}
+          limit={limit || p.limit || 20}
+          totalItems={p.total || 0}
+          totalPages={p.total_pages || 1}
+          onPageChange={(n) => { if (!loading && n >= 1 && n <= (p.total_pages || 1)) onPage(n); }}
+          onLimitChange={onLimit}
+        />
+      </Box>
+    );
+  }
   return (
     <Flex justify="space-between" align="center" mt={3}>
       <Text fontSize="sm" color="gray.500">{p.total} {what} · page {p.page} of {p.total_pages || 1}</Text>
@@ -222,7 +238,7 @@ export const Timeline = ({ history = [], fmtDateTime }) => (
             <Text fontSize="sm" fontWeight="700">{HISTORY_LABEL[h.event] || h.event.replace(/_/g, " ")}</Text>
             <Text fontSize="xs" color="gray.500">{fmtDateTime(h.created_at)}</Text>
           </Flex>
-          <Text fontSize="xs" color="gray.600">
+          <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)">
             {h.actor_name || (h.actor_role === "SYSTEM" ? "System" : "—")}
             {h.actor_role && h.actor_role !== "SYSTEM" ? ` · ${h.actor_role.replace(/_/g, " ").toLowerCase()}` : ""}
             {h.round_no ? ` · round ${h.round_no}` : ""}
@@ -306,7 +322,7 @@ export const ItemsTable = ({ items = [], showUsage = true }) => (
             <Td isNumeric>{rs(i.est_final_rate)}</Td>
             <Td>
               <AdrBadge status={i.item_status} />
-              {i.decision_remarks ? <Text fontSize="xs" color="gray.600" maxW="200px" whiteSpace="normal">{i.decision_remarks}</Text> : null}
+              {i.decision_remarks ? <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)" maxW="200px" whiteSpace="normal">{i.decision_remarks}</Text> : null}
             </Td>
             <Td isNumeric>{i.approved_qty === null ? "—" : Number(i.approved_qty).toLocaleString("en-IN")}</Td>
             <Td isNumeric>
@@ -319,12 +335,12 @@ export const ItemsTable = ({ items = [], showUsage = true }) => (
             </Td>
             {showUsage && (
               <>
-                <Td isNumeric color={i.reserved_qty > 0 ? "orange.600" : undefined}>{Number(i.reserved_qty).toLocaleString("en-IN")}</Td>
+                <Td isNumeric color={i.reserved_qty > 0 ? "var(--chakra-colors-tx-orange-600)" : undefined}>{Number(i.reserved_qty).toLocaleString("en-IN")}</Td>
                 <Td isNumeric>
                   <Text>{Number(i.used_qty).toLocaleString("en-IN")}</Text>
                   <Text fontSize="xs" color="gray.500">{rs(i.used_amount)}</Text>
                 </Td>
-                <Td isNumeric fontWeight="700" color={i.balance_qty > 0 ? "green.600" : "gray.500"}>{Number(i.balance_qty).toLocaleString("en-IN")}</Td>
+                <Td isNumeric fontWeight="700" color={i.balance_qty > 0 ? "var(--chakra-colors-tx-green-600)" : "gray.500"}>{Number(i.balance_qty).toLocaleString("en-IN")}</Td>
               </>
             )}
           </Tr>
@@ -387,7 +403,7 @@ export const AttachmentList = ({ attachments = [], onRemove }) =>
         <Flex key={a.id} justify="space-between" align="center" borderBottom="1px solid" borderColor="gray.100" py={1}>
           <Box>
             {a.url ? (
-              <CLink href={a.url} isExternal color="blue.600" fontSize="sm" fontWeight="600">{a.original_name}</CLink>
+              <CLink href={a.url} isExternal color="var(--chakra-colors-tx-blue-600)" fontSize="sm" fontWeight="600">{a.original_name}</CLink>
             ) : (
               <Text fontSize="sm">{a.original_name}</Text>
             )}

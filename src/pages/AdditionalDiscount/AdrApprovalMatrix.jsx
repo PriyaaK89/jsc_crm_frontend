@@ -32,7 +32,7 @@ const AdrApprovalMatrix = () => {
           <Box key={s.stage} border="1px solid" borderColor={s.activates_discount ? "green.200" : "orange.200"} bg={s.activates_discount ? "green.50" : "orange.50"} borderRadius="12px" p={4}>
             <Text fontWeight="800">Stage {s.stage}: {s.name}</Text>
             <Text fontSize="sm" mt={1}>{s.who}</Text>
-            {s.skipped_when && <Text fontSize="xs" color="gray.600" mt={1}>Skipped when: {s.skipped_when}</Text>}
+            {s.skipped_when && <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)" mt={1}>Skipped when: {s.skipped_when}</Text>}
             <Badge mt={2} colorScheme={s.activates_discount ? "green" : "orange"}>{s.activates_discount ? "Activates the discount" : "Recommendation only"}</Badge>
           </Box>
         ))}
@@ -81,7 +81,7 @@ const AdrApprovalMatrix = () => {
         {preview && (
           <Box mt={3} p={3} bg="gray.50" borderRadius="10px">
             <Text fontWeight="800">{preview.route === "RSM_THEN_FINAL" ? `RSM ${preview.rsm.name} → Final approval` : "Directly to final approval"}</Text>
-            <Text fontSize="sm" color="gray.600">{preview.reason}</Text>
+            <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)">{preview.reason}</Text>
             <Text fontSize="sm" mt={1}>Reporting line: {preview.chain.length ? preview.chain.map((c) => `${c.name}${c.job_role ? ` (${c.job_role})` : ""}${c.active ? "" : " [inactive]"}`).join(" → ") : "none"}</Text>
           </Box>
         )}

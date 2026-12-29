@@ -246,7 +246,7 @@ const BpPlanDetail = () => {
             </Text>
             <Text fontSize="sm" color="gray.500">
               {/* CHANGED (Package W): a plan made for an assigned area shows that area */}
-              FY {plan.financial_year} · {plan.season} · {plan.state_name} / {plan.assigned_area ? plan.assigned_area.label : plan.territory_name || "—"} · {plan.plan_type}
+              FY {plan.financial_year} · {plan.season} · {plan.state_name} / {plan.assigned_area ? (plan.area_labels || plan.assigned_area.label) : plan.territory_name || "—"} · {plan.plan_type}
             </Text>
           </Box>
           <HStack align="flex-start">
@@ -261,7 +261,7 @@ const BpPlanDetail = () => {
           {pct(plan.achievement_percent)} achieved · {plan.days_elapsed}/{plan.days_total} days ({pct(plan.elapsed_percent)}) elapsed
         </Text>
         {approval && approval.status === "IN_PROGRESS" && (
-          <Text fontSize="sm" mt={2} fontWeight="700" color="orange.600">
+          <Text fontSize="sm" mt={2} fontWeight="700" color="var(--chakra-colors-tx-orange-600)">
             Approval: Level {approval.current_level} of {approval.total_levels} — pending with {approval.pending_with}
             {approval.pending_role && approval.pending_role !== "Admin / Super Admin" ? ` (${approval.pending_role})` : ""}
           </Text>
@@ -284,7 +284,7 @@ const BpPlanDetail = () => {
                   {o.distributor}: {o.other_plan_code} ({o.other_season}, {fmtDate(o.other_start_date)} – {fmtDate(o.other_end_date)})
                 </Text>
               ))}
-              <Text fontSize="xs" color="gray.600" mt={1}>
+              <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)" mt={1}>
                 This plan is measured in its own dates. Combined dashboards and employee reports count each invoice and receipt once.
               </Text>
             </Box>
@@ -389,7 +389,7 @@ const BpPlanDetail = () => {
                   ["Period", `${fmtDate(plan.start_date)} – ${fmtDate(plan.end_date)}`],
                   ["Plan Type", plan.plan_type],
                   ...(plan.assigned_area
-                    ? [["State / Assigned Area", `${plan.state_name || "—"} / ${plan.assigned_area.label}`]] // NEW (Package W)
+                    ? [[(plan.area_keys || []).length > 1 ? "State / Assigned Areas" : "State / Assigned Area", `${plan.state_name || "—"} / ${plan.area_labels || plan.assigned_area.label}`]] // NEW (Package W); several areas (Dec 2026)
                     : [["State / Territory", `${plan.state_name || "—"} / ${plan.territory_name || "—"}`]]),
                   ["Created By", plan.created_by_name],
                   ["Submitted", plan.submitted_at ? fmtDateTime(plan.submitted_at) : "—"],
@@ -431,9 +431,9 @@ const BpPlanDetail = () => {
             )}
             <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3} mb={4}>
               <Kpi label={`Season Sales Target (${tg.plan_months || "—"} mo)`} value={money(k.sales_target)} />
-              <Kpi label="Sales Achieved" value={money(k.sales_achieved)} color="green.600" />
+              <Kpi label="Sales Achieved" value={money(k.sales_achieved)} color="var(--chakra-colors-tx-green-600)" />
               <Kpi label={`Season Collection Target (${tg.plan_months || "—"} mo)`} value={money(k.collection_target)} />
-              <Kpi label="Collection Achieved" value={money(k.collection_achieved)} color="green.600" />
+              <Kpi label="Collection Achieved" value={money(k.collection_achieved)} color="var(--chakra-colors-tx-green-600)" />
             </SimpleGrid>
             <Card title="Targets">
               <InfoGrid
@@ -447,7 +447,7 @@ const BpPlanDetail = () => {
                     ? [["Proposed (revision in progress)", `${money(tg.proposed_sales_target)} sales / ${money(tg.proposed_collection_target)} collection`]]
                     : []),
                   ...(tg.abs_enabled
-                    ? [["ABS Booking Target", money(tg.abs_booking_target)], ["ABS Advance Target", money(tg.abs_advance_target)]]
+                    ? [["ABS Sales Target", money(tg.abs_booking_target)], ["ABS Collection Target", money(tg.abs_advance_target)]] // RENAMED (Dec 2026)
                     : []),
                 ]}
               />
@@ -567,6 +567,10 @@ const BpPlanDetail = () => {
                     { key: "actual_qty", label: "Actual Qty", numeric: true, render: (r) => qty(r.performance_data?.actual_qty) },
                     { key: "value_target", label: "Value Target", numeric: true, render: (r) => money(r.value_target) },
                     { key: "actual_value", label: "Actual Value", numeric: true, render: (r) => money(r.performance_data?.actual_value) },
+                    // NEW (Dec 2026): ABS targets of the product
+                    { key: "abs_qty", label: "ABS Qty", numeric: true, render: (r) => qty(r.abs_qty) },
+                    { key: "abs_value", label: "ABS Value", numeric: true, render: (r) => money(r.abs_value) },
+                    { key: "per_kg_abs", label: "Per Kg ABS", numeric: true, render: (r) => (Number(r.abs_qty) > 0 ? money(r.per_kg_abs) : "—") },
                     { key: "pct", label: "Achv", render: (r) => <PerfBadge performance={r.performance_data?.performance} percent={r.performance_data?.achievement_percent} /> },
                     { key: "alloc", label: "States", wrap: true, render: (r) => (r.allocations || []).map((a) => `${a.state_name}: ${qty(a.qty)}`).join(", ") || "—" },
                     ...(canEdit
@@ -616,10 +620,10 @@ const BpPlanDetail = () => {
                         { key: "collection_target", label: "Coll. Tgt", numeric: true, render: (r) => money(r.collection_target) },
                         ...(d.abs_enabled
                           ? [
-                              { key: "abs_booking_target", label: "ABS Booking Tgt", numeric: true, render: (r) => (<>{money(r.abs_booking_target)}{r.abs_custom ? <Text as="span" fontSize="xs" color="teal.500"> · custom</Text> : null}</>) },
-                              { key: "actual_abs_booking", label: "ABS Booked", numeric: true, render: (r) => money(r.actual_abs_booking) },
-                              { key: "abs_advance_target", label: "ABS Advance Tgt", numeric: true, render: (r) => money(r.abs_advance_target) },
-                              { key: "actual_abs_advance", label: "Advance Recd.", numeric: true, render: (r) => money(r.actual_abs_advance) },
+                              { key: "abs_booking_target", label: "ABS Sales Tgt", numeric: true, render: (r) => (<>{money(r.abs_booking_target)}{r.abs_custom ? <Text as="span" fontSize="xs" color="teal.500"> · custom</Text> : null}</>) },
+                              { key: "actual_abs_booking", label: "ABS Sales", numeric: true, render: (r) => money(r.actual_abs_booking) },
+                              { key: "abs_advance_target", label: "ABS Collection Tgt", numeric: true, render: (r) => money(r.abs_advance_target) },
+                              { key: "actual_abs_advance", label: "ABS Collected", numeric: true, render: (r) => money(r.actual_abs_advance) },
                             ]
                           : []),
                       ]}
@@ -655,7 +659,7 @@ const BpPlanDetail = () => {
               <>
                 <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3} mb={4}>
                   <Kpi label="Collection Target" value={money(d.summary?.collection_target)} />
-                  <Kpi label="Achieved" value={money(d.summary?.achieved)} color="green.600" />
+                  <Kpi label="Achieved" value={money(d.summary?.achieved)} color="var(--chakra-colors-tx-green-600)" />
                   <Kpi label="Collection Gap" value={money(d.summary?.collection_gap)} color="red.500" />
                   <Kpi label="Achievement %" value={pct(d.summary?.achievement_percent)} />
                 </SimpleGrid>
@@ -681,7 +685,7 @@ const BpPlanDetail = () => {
               <>
                 <SimpleGrid columns={{ base: 1, md: 3 }} spacing={3} mb={3}>
                   <Kpi label="Target" value={money(d.target)} />
-                  <Kpi label="Achieved" value={money(d.achieved)} color="green.600" />
+                  <Kpi label="Achieved" value={money(d.achieved)} color="var(--chakra-colors-tx-green-600)" />
                   <Kpi label="Achievement" value={pct(d.achievement_percent)} />
                 </SimpleGrid>
                 <Alert status={d.performance?.tone === "green" ? "success" : d.performance?.tone === "orange" ? "warning" : "error"} borderRadius="10px" mb={4} fontSize="sm">
@@ -724,7 +728,7 @@ const BpPlanDetail = () => {
                     { key: "name", label: "Distributor" },
                     { key: "target", label: "Target", numeric: true, render: (r) => money(r.target) },
                     { key: "actual", label: "Actual", numeric: true, render: (r) => money(r.actual) },
-                    { key: "variance", label: "Variance", numeric: true, render: (r) => <Text as="span" color={r.variance < 0 ? "red.500" : "green.600"}>{signedMoney(r.variance)}</Text> },
+                    { key: "variance", label: "Variance", numeric: true, render: (r) => <Text as="span" color={r.variance < 0 ? "red.500" : "var(--chakra-colors-tx-green-600)"}>{signedMoney(r.variance)}</Text> },
                     { key: "pct", label: "Status", render: (r) => <PerfBadge performance={r.performance} percent={r.achievement_percent} /> },
                     { key: "open", label: "Open Actions", render: (r) => r.open_corrective_actions },
                     {
@@ -808,8 +812,8 @@ const BpPlanDetail = () => {
                         { key: "collection_target", label: "Collection", numeric: true, render: (r) => money(r.collection_target) },
                         ...(tg.abs_enabled
                           ? [
-                              { key: "abs_booking_target", label: "ABS Booking", numeric: true, render: (r) => money(r.abs_booking_target) },
-                              { key: "abs_advance_target", label: "ABS Advance", numeric: true, render: (r) => money(r.abs_advance_target) },
+                              { key: "abs_booking_target", label: "ABS Sales", numeric: true, render: (r) => money(r.abs_booking_target) },
+                              { key: "abs_advance_target", label: "ABS Collection", numeric: true, render: (r) => money(r.abs_advance_target) },
                             ]
                           : []),
                       ]}

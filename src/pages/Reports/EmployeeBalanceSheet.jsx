@@ -22,7 +22,7 @@ function EmployeeBalanceSheet() {
   const {users}=useUsersapi();
   return (
          <Box
-             bg="white"
+             bg="surface.card"
              mt={{base:2, md:5}}
              px={{base:3, md:6}}
              py={{base:3, md:4}}
@@ -49,7 +49,7 @@ function EmployeeBalanceSheet() {
         
               {/* Form Card */}
               <Box
-                bg="white"
+                bg="surface.card"
               >
         
                 <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>

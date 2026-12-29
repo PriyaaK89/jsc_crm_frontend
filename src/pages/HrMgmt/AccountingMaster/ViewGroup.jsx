@@ -8,6 +8,7 @@ import { API_ENDPOINTS } from "../../../services/endpoints";
 import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import DeleteGroupModal from "../../../components/models/DeleteAccountGroupModal";
 import { usePermissions } from "../../../context/PermissionContext";
+import Pagination from "../../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const ViewGroup = () => {
 
@@ -18,7 +19,7 @@ const ViewGroup = () => {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [limit] = useState(10);
+  const [limit, setLimit] = useState(10); // CHANGED (Dec 2026): Items per page
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedId, setSelectedId]= useState();
@@ -26,13 +27,14 @@ const ViewGroup = () => {
 
   const getAccountList = async (
     currentPage = page,
-    currentSearch = search
+    currentSearch = search,
+    currentLimit = limit // NEW (Dec 2026)
   ) => {
 
     try {
       setLoading(true);
       const response = await API.get(
-        `${API_ENDPOINTS?.get_account_group_list}?page=${currentPage}&limit=${limit}&search=${currentSearch}`
+        `${API_ENDPOINTS?.get_account_group_list}?page=${currentPage}&limit=${currentLimit}&search=${currentSearch}`
       );
       if (response?.status === 200) {
         setAccountsList(response?.data?.data || []);
@@ -101,7 +103,7 @@ const ViewGroup = () => {
 
   return (
     <Box
-     bg="white" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md"
+     bg="surface.card" mt={{ base: 2, md: 5 }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 4 }} borderRadius="lg" boxShadow="md"
     >
 
       {/* BREADCRUMB */}
@@ -190,13 +192,13 @@ const ViewGroup = () => {
 
       <Box
         overflowX="auto"
-        border="1px solid #E2E8F0"
+        border="1px solid var(--chakra-colors-dkbd-he2e8f0)"
         borderRadius="md"
       >
 
         <Table variant="simple" className="productsTable">
 
-          <Thead bg="#F9FAFB">
+          <Thead bg="dkbg.hf9fafb">
 
             <Tr>
               <Th>S.No</Th>
@@ -247,7 +249,7 @@ const ViewGroup = () => {
                           icon={<FiEdit2 />}
                           size="md"
                           variant="ghost"
-                          color="blue.600"
+                          color="var(--chakra-colors-tx-blue-600)"
                           _hover={{ bg: "blue.50" }}
                           aria-label="Edit Group"
                           onClick={() =>
@@ -260,7 +262,7 @@ const ViewGroup = () => {
                           icon={<FiTrash2 />}
                           size="md"
                           variant="ghost"
-                          color="red.600"
+                          color="var(--chakra-colors-tx-red-600)"
                           _hover={{ bg: "red.50" }}
                           aria-label="Delete Group"
                           onClick={() => handleDelete(group?.id)}
@@ -283,16 +285,17 @@ const ViewGroup = () => {
         </Table>
       </Box>
 
-      {/* PAGINATION */}
-
-      <Flex justifyContent="space-between" alignItems="center" mt={5}>
-        <Text fontSize="14px"> Page {page} of {totalPages} </Text>
-
-        <Flex gap={3}>
-          <Button onClick={handlePrevious} isDisabled={page === 1}>  Previous </Button>
-          <Button onClick={handleNext} isDisabled={page === totalPages}> Next </Button>
-        </Flex>
-      </Flex>
+      {/* PAGINATION — CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100) */}
+      <Box mt={5}>
+        <Pagination
+          page={page}
+          limit={limit}
+          totalItems={totalRecords}
+          totalPages={totalPages}
+          onPageChange={(p) => { if (p >= 1 && p <= totalPages) { setPage(p); getAccountList(p, search); } }}
+          onLimitChange={(n) => { setLimit(n); setPage(1); getAccountList(1, search, n); }}
+        />
+      </Box>
       <DeleteGroupModal isDeleteModalOpen={isDeleteModalOpen} onDeleteModalClose={onDeleteModalClose} selectedId={selectedId} getAccountList={getAccountList}/>
     </Box>
   );

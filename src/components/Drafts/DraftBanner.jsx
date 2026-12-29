@@ -23,27 +23,27 @@ const DraftBanner = ({ draft }) => {
         <HStack spacing={2}>
           <DraftStatusBadge status={d.status} />
           <Text fontSize="13px" fontWeight="600">Draft #{d.id}</Text>
-          <Text fontSize="12px" color="gray.600">
+          <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">
             last saved {when(d.updated_at)} by {d.updated_by_name || d.created_by_name || "—"}. Save/Post creates the voucher.
           </Text>
         </HStack>
-        <Link fontSize="12px" color="teal.700" onClick={draft.closeDraft}>Close draft</Link>
+        <Link fontSize="12px" color="var(--chakra-colors-tx-teal-700)" onClick={draft.closeDraft}>Close draft</Link>
       </Flex>
       {draft.readOnly && (
-        <Text fontSize="12px" color="red.700" mt={1}>
+        <Text fontSize="12px" color="var(--chakra-colors-tx-red-700)" mt={1}>
           View only{d.created_by_name ? ` — this draft belongs to ${d.created_by_name}` : ""}. You cannot save or post it; close the draft to enter a new transaction.
         </Text>
       )}
       {draft.savedAttachments.length > 0 && (
         <Box mt={2}>
-          <Text fontSize="12px" color="gray.700" mb={1}>Files saved with this draft (used when posting unless you choose a new file or untick):</Text>
+          <Text fontSize="12px" color="var(--chakra-colors-tx-gray-700)" mb={1}>Files saved with this draft (used when posting unless you choose a new file or untick):</Text>
           {draft.savedAttachments.map((a) => (
             <HStack key={a.id} spacing={2}>
               <Checkbox size="sm" isChecked={!!draft.keptFields[a.field_name]} onChange={(e) => draft.setKeepAttachment(a.field_name, e.target.checked)}>
                 <Text fontSize="12px">{FIELD_LABELS[a.field_name] || a.field_name}:</Text>
               </Checkbox>
               {a.url ? (
-                <Link href={a.url} isExternal fontSize="12px" color="teal.700">{a.original_name || "file"}</Link>
+                <Link href={a.url} isExternal fontSize="12px" color="var(--chakra-colors-tx-teal-700)">{a.original_name || "file"}</Link>
               ) : (
                 <Text fontSize="12px">{a.original_name || "file"}</Text>
               )}

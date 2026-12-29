@@ -11,7 +11,7 @@ import LedgerCreation from '../../../pages/HrMgmt/AccountingMaster/LedgerCreatio
 function CreateLedgerLayout() {
 
   return(
-    <Box bg="#f2f1f1" minH="100%" >
+    <Box bg="dkbg.hf2f1f1" minH="100%" >
       <Box display={{ base: "none", md: "block" }}>
         <Sidebar />
 

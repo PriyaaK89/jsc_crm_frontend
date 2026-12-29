@@ -287,7 +287,7 @@ const EmpAttendance = () => {
       </Modal>
 
       <Box
-        bg="white"
+        bg="surface.card"
         mt={{ base: 2, md: 5 }}
         px={{ base: 3, md: 6 }}
         py={{ base: 3, md: 4 }}
@@ -310,7 +310,7 @@ const EmpAttendance = () => {
 
         <EmpCard />
 
-        <Heading fontSize="18px" fontWeight="600" color="#4d4d4d" mb={4} mt={4}>
+        <Heading fontSize="18px" fontWeight="600" color="var(--chakra-colors-dktx-h4d4d4d)" mb={4} mt={4}>
           Attendance Report
         </Heading>
 
@@ -374,10 +374,10 @@ const EmpAttendance = () => {
 
         {/*  Table */}
         <Box
-          bg="white"
+          bg="surface.card"
           borderRadius="md"
           boxShadow="sm"
-          border="1px solid #e5e5e5"
+          border="1px solid var(--chakra-colors-dkbd-he5e5e5)"
           width="100%"
         >
           {loading ? (
@@ -396,7 +396,7 @@ const EmpAttendance = () => {
                   borderRadius: "4px",
                 },
                 "&::-webkit-scrollbar-track": {
-                  background: "#E8E8E8",
+                  background: "var(--chakra-colors-dkbg-he8e8e8)",
                   borderRadius: "4px",
                 },
               }}
@@ -414,7 +414,7 @@ const EmpAttendance = () => {
                         <Th key={index}
                           fontSize="14px"
                           fontWeight="500"
-                          color="#2C2D33"
+                          color="var(--chakra-colors-dktx-h2c2d33)"
                           textTransform="capitalize"
                           width={widthMap[header]}
                         >
@@ -576,7 +576,7 @@ const EmpAttendance = () => {
 
                         <Td>
                           <HStack spacing={2}>
-                            <Button size="md" color="purple.600" bg="white" border="1px solid blue"
+                            <Button size="md" color="var(--chakra-colors-tx-purple-600)" bg="surface.card" border="1px solid blue"
                               onClick={() => handleImage(item.employee_id, item.attendance_date)}>
                               <FaRegEye />
                             </Button>

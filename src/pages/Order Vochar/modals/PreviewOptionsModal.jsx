@@ -23,13 +23,13 @@ const PreviewOptionsModal = ({ isOpen, onClose, onContinue }) => {
     <Modal isOpen={isOpen} onClose={onClose} size="xl" isCentered scrollBehavior="inside">
       <ModalOverlay bg="blackAlpha.500" />
       <ModalContent borderRadius="8px" overflow="hidden">
-        <ModalHeader bg="#e4eced" fontSize="13px" fontWeight="700" color="#1e4a2e">
+        <ModalHeader bg="dkbg.he4eced" fontSize="13px" fontWeight="700" color="var(--chakra-colors-dktx-h1e4a2e)">
           Bill Preview Options
         </ModalHeader>
         <ModalCloseButton />
 
         <ModalBody p={4}>
-          <Text fontSize="12px" fontWeight="600" color="#555" mb={2}>
+          <Text fontSize="12px" fontWeight="600" color="var(--chakra-colors-dktx-h555555)" mb={2}>
             Rules Language
           </Text>
           <RadioGroup value={language} onChange={setLanguage} mb={4}>
@@ -49,7 +49,7 @@ const PreviewOptionsModal = ({ isOpen, onClose, onContinue }) => {
           </Checkbox>
 
           {showAdditional && (
-            <Box mt={3} p={3} bg="#f0f7f7" border="1px solid #c0d4c8" borderRadius="6px">
+            <Box mt={3} p={3} bg="dkbg.hf0f7f7" border="1px solid var(--chakra-colors-dkbd-hc0d4c8)" borderRadius="6px">
               {ADDITIONAL_RULES[language].map((rule, i) => (
                 <Text key={i} fontSize="11px" mt={i ? 1 : 0}>
                   {i + 1}. {rule}
@@ -59,7 +59,7 @@ const PreviewOptionsModal = ({ isOpen, onClose, onContinue }) => {
           )}
         </ModalBody>
 
-        <ModalFooter bg="#f7f9f8" gap={3}>
+        <ModalFooter bg="dkbg.hf7f9f8" gap={3}>
           <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
           <Button
             size="sm" px={6} borderRadius="12px" bg="#237086" color="white"

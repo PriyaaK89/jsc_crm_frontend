@@ -53,6 +53,7 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import API from "../../services/api";
 // NEW (Package U): areas from the assigned employee's territories / assigned areas
 import BeatAreaSelector from "./BeatAreaSelector";
+import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
 
 const STATUS_COLORS = {
   APPROVED: "green",
@@ -160,7 +161,7 @@ const BeatAreaPicker = ({ areas, onChange }) => {
           </SimpleGrid>
         </Box>
       )}
-      <Text fontSize="xs" color="gray.600" mb={1}>Tehsils of the beat ({areas.length}/60)</Text>
+      <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)" mb={1}>Tehsils of the beat ({areas.length}/60)</Text>
       <Wrap spacing={1} data-testid="beat-area-list">
         {areas.map((a) => (
           <WrapItem key={a.tehsil_id}>
@@ -235,14 +236,14 @@ const PartyPicker = ({ parties, onChange, assignedUserId, areas, beatId }) => {
                 <Text as="span" fontSize="sm">
                   {p.name} <Badge ml={1} fontSize="9px">{p.type}</Badge>
                   {p.location ? <Text as="span" color="gray.500"> · {p.location}</Text> : null}
-                  {taken ? <Text as="span" color="orange.600"> · in beat "{p.in_beat_name}"</Text> : null}
+                  {taken ? <Text as="span" color="var(--chakra-colors-tx-orange-600)"> · in beat "{p.in_beat_name}"</Text> : null}
                 </Text>
               </Checkbox>
             );
           })
         )}
       </Box>
-      <Text fontSize="xs" color="gray.600" mb={1}>Parties in the beat ({parties.length})</Text>
+      <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)" mb={1}>Parties in the beat ({parties.length})</Text>
       <Wrap spacing={1} data-testid="beat-party-list">
         {parties.map((p) => (
           <WrapItem key={p.id}>
@@ -515,14 +516,14 @@ export const ManageBeatsTab = () => {
     <Box>
       {/* CHANGED (Package X): toolbar look only */}
       <Flex gap={3} mb={4} flexWrap="wrap" align="center" bg="gray.50" border="1px solid" borderColor="gray.100" borderRadius="12px" px={4} py={3}>
-        <Input size="sm" maxW="240px" bg="white" placeholder="Search beat" value={search}
+        <Input size="sm" maxW="240px" bg="surface.card" placeholder="Search beat" value={search}
           onChange={(e) => setSearch(e.target.value)} data-testid="beats-search" />
-        <Select size="sm" maxW="140px" bg="white" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <Select size="sm" maxW="140px" bg="surface.card" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
           <option value="all">All</option>
         </Select>
-        <Select size="sm" maxW="240px" bg="white" placeholder="All employees" value={assignee}
+        <Select size="sm" maxW="240px" bg="surface.card" placeholder="All employees" value={assignee}
           onChange={(e) => setAssignee(e.target.value)}>
           {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </Select>
@@ -564,7 +565,7 @@ export const ManageBeatsTab = () => {
                   <Td>{b.assigned_user_name}{b.assigned_role ? ` (${b.assigned_role})` : ""}</Td>
                   <Td whiteSpace="normal" maxW="320px" data-testid={`beat-coverage-${b.id}`}>
                     {(b.territories || []).length > 0 && (
-                      <Text fontSize="xs" color="purple.700">{b.territories.map((x) => x.name).join(", ")}</Text>
+                      <Text fontSize="xs" color="var(--chakra-colors-tx-purple-700)">{b.territories.map((x) => x.name).join(", ")}</Text>
                     )}
                     {b.is_area_based
                       ? b.coverage_summary || b.areas.map((a) => `${a.district_name} / ${a.tehsil_name}`).join(", ")
@@ -724,7 +725,7 @@ const PlanEditor = ({ plan, beats, onChanged, employeeId, readOnly = false }) =>
       <Flex gap={3} align="center" mb={3} flexWrap="wrap">
         <Text fontWeight="700">{plan.user_name}: {plan.week_start} to {plan.week_end}</Text>
         <Badge colorScheme={STATUS_COLORS[plan.status] || "gray"}>{plan.status}</Badge>
-        <Text fontSize="sm" color="gray.600">{plan.days_planned}/{plan.total_days} days planned</Text>
+        <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)">{plan.days_planned}/{plan.total_days} days planned</Text>
         <Box flex="1" />
         {!readOnly && plan.can_submit && (
           <AsyncButton size="sm" colorScheme="blue" onClick={() => act(API_ENDPOINTS.beat_plan_submit(plan.id), "Submitted")}
@@ -740,12 +741,12 @@ const PlanEditor = ({ plan, beats, onChanged, employeeId, readOnly = false }) =>
         )}
       </Flex>
       {plan.route_to && (
-        <Text fontSize="xs" color="gray.600" mb={2}>
+        <Text fontSize="xs" color="var(--chakra-colors-tx-gray-600)" mb={2}>
           Goes for approval to {plan.route_to.name}{plan.route_to.job_role ? ` (${plan.route_to.job_role})` : ""}
         </Text>
       )}
       {plan.manager_remark && (
-        <Text fontSize="xs" color="orange.700" mb={2}>Manager remark: {plan.manager_remark}</Text>
+        <Text fontSize="xs" color="var(--chakra-colors-tx-orange-700)" mb={2}>Manager remark: {plan.manager_remark}</Text>
       )}
       <TableContainer>
         <Table size="sm">
@@ -842,7 +843,7 @@ export const EmployeePlansTab = ({ userId }) => {
       <Flex gap={3} mb={4} align="flex-end" flexWrap="wrap" bg="gray.50" border="1px solid" borderColor="gray.100" borderRadius="12px" px={4} py={3}>
         <FormControl maxW="200px">
           <FormLabel fontSize="sm">Any date of the week</FormLabel>
-          <Input size="sm" bg="white" type="date" value={week} onChange={(e) => setWeek(e.target.value)} data-testid="plan-week" />
+          <Input size="sm" bg="surface.card" type="date" value={week} onChange={(e) => setWeek(e.target.value)} data-testid="plan-week" />
         </FormControl>
         <AsyncButton size="sm" colorScheme="teal" onClick={openWeek} data-testid="plan-open-week">
           Open / create week plan
@@ -1025,7 +1026,7 @@ const SnapshotText = ({ s }) => {
   return (
     <Box fontSize="xs">
       <Text fontWeight="600">{s.name}{s.is_active === false ? " (inactive)" : ""}</Text>
-      <Text color="gray.600">{s.coverage || (s.areas || []).join("; ") || "No areas"}</Text>
+      <Text color="var(--chakra-colors-tx-gray-600)">{s.coverage || (s.areas || []).join("; ") || "No areas"}</Text>
       <Text color="gray.500">{s.party_count || 0} part{Number(s.party_count) === 1 ? "y" : "ies"}</Text>
     </Box>
   );
@@ -1040,7 +1041,8 @@ export const EmployeeBeatsTab = ({ compact = false }) => {
   const [to, setTo] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
-  const limit = compact ? 8 : 20;
+  const [pageSize, setPageSize] = useState(20); // NEW (Dec 2026): Items per page (full tab only)
+  const limit = compact ? 8 : pageSize;
 
   const load = useCallback(async () => {
     try {
@@ -1083,12 +1085,12 @@ export const EmployeeBeatsTab = ({ compact = false }) => {
   const pages = Math.max(1, Math.ceil((data.total || 0) / limit));
 
   return (
-    <Box data-testid={compact ? "ebeats-panel" : "ebeats-tab"} bg={compact ? "white" : undefined} borderRadius={compact ? "12px" : undefined}
+    <Box data-testid={compact ? "ebeats-panel" : "ebeats-tab"} bg={compact ? "var(--chakra-colors-surface-card)" : undefined} borderRadius={compact ? "12px" : undefined}
       border={compact ? "1px solid" : undefined} borderColor="gray.100" p={compact ? 4 : 0} mt={compact ? 6 : 0}>
       {compact && (
         <Flex justify="space-between" align="center" mb={3}>
           <Box>
-            <Text fontSize="sm" fontWeight="700" color="gray.800">Employee Beats</Text>
+            <Text fontSize="sm" fontWeight="700" color="var(--chakra-colors-tx-gray-800)">Employee Beats</Text>
             <Text fontSize="xs" color="gray.500">Beats employees created for themselves in the APK, and changes to them</Text>
           </Box>
           <Button size="xs" variant="outline" as="a" href="/misc/beatPlan?tab=employee-beats">View all</Button>
@@ -1096,20 +1098,20 @@ export const EmployeeBeatsTab = ({ compact = false }) => {
       )}
       <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3} mb={4}>
         {["CREATED", "EDITED", "DEACTIVATED", "ACTIVATED"].map((a) => (
-          <Box key={a} border="1px solid" borderColor="gray.100" borderRadius="10px" p={3} bg="white" data-testid={`ebeats-count-${a}`}>
+          <Box key={a} border="1px solid" borderColor="gray.100" borderRadius="10px" p={3} bg="surface.card" data-testid={`ebeats-count-${a}`}>
             <Text fontSize="xs" color="gray.500">{ACTION_TEXT[a]}</Text>
-            <Text fontSize="xl" fontWeight="800" color="gray.800">{counts[a] || 0}</Text>
+            <Text fontSize="xl" fontWeight="800" color="var(--chakra-colors-tx-gray-800)">{counts[a] || 0}</Text>
           </Box>
         ))}
       </SimpleGrid>
       {!compact && (
         <Flex gap={3} wrap="wrap" mb={4} bg="gray.50" border="1px solid" borderColor="gray.100" borderRadius="12px" px={4} py={3}>
-          <Select size="sm" maxW="180px" bg="white" value={action} onChange={(e) => { setAction(e.target.value); setPage(0); }} data-testid="ebeats-action">
+          <Select size="sm" maxW="180px" bg="surface.card" value={action} onChange={(e) => { setAction(e.target.value); setPage(0); }} data-testid="ebeats-action">
             <option value="">All actions</option>
             {Object.keys(ACTION_TEXT).map((a) => <option key={a} value={a}>{ACTION_TEXT[a]}</option>)}
           </Select>
-          <Input size="sm" type="date" maxW="160px" bg="white" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} />
-          <Input size="sm" type="date" maxW="160px" bg="white" value={to} onChange={(e) => { setTo(e.target.value); setPage(0); }} />
+          <Input size="sm" type="date" maxW="160px" bg="surface.card" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} />
+          <Input size="sm" type="date" maxW="160px" bg="surface.card" value={to} onChange={(e) => { setTo(e.target.value); setPage(0); }} />
           <Input size="sm" maxW="240px" placeholder="Beat or employee" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} data-testid="ebeats-search" />
         </Flex>
       )}
@@ -1138,12 +1140,18 @@ export const EmployeeBeatsTab = ({ compact = false }) => {
           </Table>
         </TableContainer>
       )}
-      {!compact && pages > 1 && (
-        <HStack justify="flex-end" mt={3}>
-          <Button size="xs" onClick={() => setPage((p) => Math.max(0, p - 1))} isDisabled={page === 0}>Previous</Button>
-          <Text fontSize="xs">{page + 1} / {pages}</Text>
-          <Button size="xs" onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} isDisabled={page >= pages - 1}>Next</Button>
-        </HStack>
+      {/* CHANGED (Dec 2026): shared pagination (Items per page 10 / 20 / 50 / 100); page is 0-based here */}
+      {!compact && (data.total || 0) > 0 && (
+        <Box mt={3}>
+          <Pagination
+            page={page + 1}
+            limit={limit}
+            totalItems={data.total || 0}
+            totalPages={pages}
+            onPageChange={(p) => setPage(Math.min(Math.max(p, 1), pages) - 1)}
+            onLimitChange={(n) => { setPageSize(n); setPage(0); }}
+          />
+        </Box>
       )}
     </Box>
   );
@@ -1205,7 +1213,7 @@ export const LegacyBeatsTab = () => {
 
   return (
     <Box>
-      <Text fontSize="sm" color="gray.600" mb={4} bg="blue.50" border="1px solid" borderColor="blue.100" borderRadius="10px" px={4} py={3}>
+      <Text fontSize="sm" color="var(--chakra-colors-tx-gray-600)" mb={4} bg="blue.50" border="1px solid" borderColor="blue.100" borderRadius="10px" px={4} py={3}>
         These beats have areas saved before the new territory rules. They work exactly as before (tehsil name rule)
         until you convert them. Converting never happens by itself.
       </Text>
@@ -1265,7 +1273,7 @@ export const LegacyBeatsTab = () => {
                       {t.district_name} / {t.tehsil_name}{" "}
                       {t.keepable
                         ? <Text as="span" fontSize="xs" color="gray.500">keep under "{t.source_name}"</Text>
-                        : <Text as="span" fontSize="xs" color="red.600">not in the employee's assigned areas - goes to history</Text>}
+                        : <Text as="span" fontSize="xs" color="var(--chakra-colors-tx-red-600)">not in the employee's assigned areas - goes to history</Text>}
                     </Checkbox>
                   </Box>
                 ))}
@@ -1279,8 +1287,8 @@ export const LegacyBeatsTab = () => {
                       onChange={(e) => setAdd((a) => ({ ...a, [p.id]: e.target.checked }))} data-testid={`add-party-${p.id}`}>
                       {p.name} <Badge ml={1} fontSize="9px">{p.type}</Badge>
                       {p.location ? <Text as="span" color="gray.500"> · {p.location}</Text> : null}
-                      {p.already_in_beat ? <Text as="span" color="green.600"> · already in this beat</Text> : null}
-                      {p.in_beat_id ? <Text as="span" color="orange.600"> · in beat "{p.in_beat_name}"</Text> : null}
+                      {p.already_in_beat ? <Text as="span" color="var(--chakra-colors-tx-green-600)"> · already in this beat</Text> : null}
+                      {p.in_beat_id ? <Text as="span" color="var(--chakra-colors-tx-orange-600)"> · in beat "{p.in_beat_name}"</Text> : null}
                     </Checkbox>
                   ))}
                 </Box>

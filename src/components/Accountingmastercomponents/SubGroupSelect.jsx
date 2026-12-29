@@ -114,7 +114,7 @@ const SubGroupSelect = ({
           <ModalHeader fontSize="16px">New sub-group</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            <Box fontSize="sm" mb={3} color="gray.600">
+            <Box fontSize="sm" mb={3} color="var(--chakra-colors-tx-gray-600)">
               Under account group: <b>{groupName || `#${groupId}`}</b>
             </Box>
             <Input

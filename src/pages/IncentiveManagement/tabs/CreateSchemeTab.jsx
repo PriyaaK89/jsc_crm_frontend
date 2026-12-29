@@ -377,7 +377,7 @@ const ProductPicker = ({ value, onChange }) => {
       <div style={{ maxHeight: 150, overflow: "auto", marginTop: 6 }}>
         {q.trim().length >= 2 ? (rows.length ? rows.slice(0, 12).map((p) => (
           <button key={p.id} type="button" onClick={() => { if (!value.some((x) => x.id === p.id)) onChange([...value, { id: p.id, name: p.name, group: p.group }]); setQ(""); }}
-            style={{ display: "flex", justifyContent: "space-between", width: "100%", gap: 10, textAlign: "left", background: "#fff", border: "1px solid var(--line-soft)", borderRadius: 8, padding: "6px 10px", marginBottom: 4, fontSize: 11 }}>
+            style={{ display: "flex", justifyContent: "space-between", width: "100%", gap: 10, textAlign: "left", background: "var(--chakra-colors-surface-card)", border: "1px solid var(--line-soft)", borderRadius: 8, padding: "6px 10px", marginBottom: 4, fontSize: 11 }}>
             <span>{p.name}</span><span className="hint" style={{ margin: 0 }}>{p.group || ""}{p.crop ? ` · ${p.crop}` : ""}</span>
           </button>
         )) : <p className="hint" style={{ padding: 6 }}>No matching products in the product master</p>) : null}

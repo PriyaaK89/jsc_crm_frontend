@@ -24,9 +24,9 @@ import {Link} from "react-router-dom";
 const InfoCard = ({ label, value }) => (
   <Box
     p={4}
-    bg="white"
+    bg="surface.card"
     borderRadius="10px"
-    border="1px solid #EDF2F7"
+    border="1px solid var(--chakra-colors-dkbd-hedf2f7)"
     _hover={{ boxShadow: "md" }}
   >
     <Text fontSize="12px" color="gray.500">
@@ -79,7 +79,7 @@ const ViewEmployeeDetails = () => {
 
   return (
      <Box
-         bg="white"
+         bg="surface.card"
          mt={{base:2, md:5}}
          px={{base:3, md:6}}
          py={{base:3, md:4}}
@@ -109,7 +109,7 @@ const ViewEmployeeDetails = () => {
 
       {/* Profile Header */}
       <Box
-        bg="white"
+        bg="surface.card"
         p={4}
         borderRadius="12px"
         boxShadow="sm"
@@ -146,7 +146,7 @@ const ViewEmployeeDetails = () => {
       </Box>
 
       {/* PERSONAL INFORMATION */}
-      <Box bg="white" p={4} borderRadius="12px" boxShadow="sm" mb={6}>
+      <Box bg="surface.card" p={4} borderRadius="12px" boxShadow="sm" mb={6}>
         <Heading size="sm" mb={4}>Personal Information</Heading>
 
         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
@@ -166,7 +166,7 @@ const ViewEmployeeDetails = () => {
       </Box>
 
       {/* ADDRESS */}
-      <Box bg="white" p={6} borderRadius="12px" boxShadow="sm" mb={6}>
+      <Box bg="surface.card" p={6} borderRadius="12px" boxShadow="sm" mb={6}>
         <Heading size="sm" mb={4}>Address Details</Heading>
 
         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
@@ -182,7 +182,7 @@ const ViewEmployeeDetails = () => {
       </Box>
 
       {/* JOB INFORMATION */}
-      <Box bg="white" p={6} borderRadius="12px" boxShadow="sm" mb={6}>
+      <Box bg="surface.card" p={6} borderRadius="12px" boxShadow="sm" mb={6}>
         <Heading size="sm" mb={4}>Job Information</Heading>
 
         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
@@ -201,7 +201,7 @@ const ViewEmployeeDetails = () => {
       </Box>
 
       {/* ALLOWANCES */}
-      <Box bg="white" p={6} borderRadius="12px" boxShadow="sm">
+      <Box bg="surface.card" p={6} borderRadius="12px" boxShadow="sm">
         <Heading size="sm" mb={4}>Allowances</Heading>
 
         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>

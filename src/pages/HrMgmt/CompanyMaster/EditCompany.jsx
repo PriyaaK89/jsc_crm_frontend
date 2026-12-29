@@ -193,7 +193,7 @@ const EditCompany = () => {
 
 
     return (
-        <Box bg="white" p={6} borderRadius="lg" boxShadow="md">
+        <Box bg="surface.card" p={6} borderRadius="lg" boxShadow="md">
             <EditpageUploadedImagesModel
                 isOpen={isOpen}
                 onClose={onClose}

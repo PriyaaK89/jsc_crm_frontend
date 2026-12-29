@@ -60,7 +60,7 @@ const CollectionAreaSelector = ({ employeeId, value, onChange, onLoaded }) => {
   const toggleAll = () => onChange(allSelected ? [] : areas.map((a) => a.id));
 
   return (
-    <Box border="1px solid" borderColor="gray.200" borderRadius="12px" p={4} bg="white">
+    <Box border="1px solid" borderColor="gray.200" borderRadius="12px" p={4} bg="surface.card">
       <Flex justify="space-between" align="center" mb={3}>
         <FormLabel m={0}>Collection areas for this target</FormLabel>
         {!loading && !failed && areas.length > 0 && (

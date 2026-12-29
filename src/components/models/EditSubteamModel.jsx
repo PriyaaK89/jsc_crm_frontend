@@ -147,11 +147,11 @@ const EditSubteamModel = ({ isEditModelOpen, onEditModelClose, getSubteamsList, 
 
         {/* HEADER */}
 
-        <Box bg="#c3dae0" px={6} py={6} borderBottom="1px solid" borderColor="gray.100" >
+        <Box bg="dkbg.hc3dae0" px={6} py={6} borderBottom="1px solid" borderColor="gray.100" >
           <ModalHeader p={0}>
             <VStack spacing={2} align="start" >
               <Box>
-                <Text fontSize="15px" fontWeight="600" color="gray.700" > Edit Sub Team </Text>
+                <Text fontSize="15px" fontWeight="600" color="var(--chakra-colors-tx-gray-700)" > Edit Sub Team </Text>
               </Box>
             </VStack>
           </ModalHeader>
@@ -167,7 +167,7 @@ const EditSubteamModel = ({ isEditModelOpen, onEditModelClose, getSubteamsList, 
               <FormLabel
                 fontSize="14px"
                 fontWeight="500"
-                color="gray.700"
+                color="var(--chakra-colors-tx-gray-700)"
               >
                 Sub Team Name
               </FormLabel>
@@ -179,7 +179,7 @@ const EditSubteamModel = ({ isEditModelOpen, onEditModelClose, getSubteamsList, 
                 onChange={handleChange}
                 h="40px"
                 borderRadius="12px"
-                borderColor="gray.300"
+                borderColor="bd.gray.300"
                 _focus={{
                   borderColor:
                     "#237086",
@@ -194,7 +194,7 @@ const EditSubteamModel = ({ isEditModelOpen, onEditModelClose, getSubteamsList, 
 
             <FormControl isRequired>
 
-              <FormLabel fontSize="14px" fontWeight="500" color="gray.700" >
+              <FormLabel fontSize="14px" fontWeight="500" color="var(--chakra-colors-tx-gray-700)" >
                 Target Amount
               </FormLabel>
 
@@ -206,7 +206,7 @@ const EditSubteamModel = ({ isEditModelOpen, onEditModelClose, getSubteamsList, 
                   name="sub_team_target_amount"
                   value={ formData.sub_team_target_amount  }
                   onChange={handleChange}
-                  h="40px" borderRadius="12px" borderColor="gray.300"
+                  h="40px" borderRadius="12px" borderColor="bd.gray.300"
                   _focus={{ borderColor: "#237086", boxShadow: "0 0 0 1px #237086" }} />
 
               </InputGroup>

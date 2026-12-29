@@ -1,4 +1,4 @@
-import { Box, Button, Divider, Heading, HStack, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, VStack } from "@chakra-ui/react";
+import { Box, Button, Divider, Heading, HStack, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, VStack, LightMode } from "@chakra-ui/react";
 import html2pdf from "html2pdf.js";
 import React from "react";
 
@@ -34,9 +34,9 @@ const EmpAgreementL = ({ isOpen, onClose, employee, formData, age }) => {
 
     return (
         <>
-            <Modal isOpen={isOpen} onClose={onClose}>
+            <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose}>
                 <ModalOverlay />
-                <ModalContent maxW="none"
+                <ModalContent data-theme="light" maxW="none"
                     width="fit-content"
                     bg="transparent"
                     boxShadow="none">
@@ -306,7 +306,7 @@ const EmpAgreementL = ({ isOpen, onClose, employee, formData, age }) => {
                               </Button>
                             </ModalFooter>
                 </ModalContent>
-            </Modal>
+            </Modal></LightMode>
         </>
     )
 }

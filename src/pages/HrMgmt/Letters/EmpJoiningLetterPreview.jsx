@@ -1,5 +1,6 @@
-import { Box, Button, HStack, Image, Modal, ModalBody, ModalContent, ModalOverlay, Text, VStack, Divider, Flex, CloseButton, useToast, LightMode } from "@chakra-ui/react";
-import React, { useState } from "react";
+import { Box, Button, HStack, Image, Modal, ModalBody, ModalContent, ModalOverlay, Text, VStack, Divider, Flex, CloseButton, LightMode } from "@chakra-ui/react";
+import React from "react";
+import LetterPdfActions from "./LetterPdfActions"; // NEW (Dec 2026 - Package HR): separate Download / Upload / Save Draft
 import top_ele1 from "../../../assets/images/pdf_logo__1.png";
 import bottom_ele1 from "../../../assets/images/pdf_logo__2.png";
 import company_logo from "../../../assets/images/jsc_logo_.png";
@@ -8,10 +9,6 @@ import emailIcon from "../../../assets/images/email_pdf.png";
 import webIcon from "../../../assets/images/web_pdf.png";
 import jsc_stamp from "../../../assets/images/stamp_jsc.png";
 import { formatDate, formatTime } from "../../../components/common/helper";
-import API from "../../../services/api";
-import { API_ENDPOINTS } from "../../../services/endpoints";
-import { toJpeg } from "html-to-image";
-import jsPDF from "jspdf";
 import PlainDocumentPages from "./PlainDocumentPages";
 
 /* ==========================================================================
@@ -61,10 +58,10 @@ const PageNumber = ({ children }) => (
   </Text>
 );
 
-const EmpJoiningLetterPreview = ({ isOpen, onClose, employee, formData }) => {
-
-  const [isDownloading, setIsDownloading] = useState(false);
- console.log("ref_no", formData?.ref_no) 
+const EmpJoiningLetterPreview = ({ isOpen, onClose, employee, formData, onSaveDraft, onDownloaded, onUploaded, missingForUpload = [] }) => {
+  // CHANGED (Dec 2026 - Package HR): Download and Upload are separate actions now (LetterPdfActions).
+  // Downloading no longer uploads; only "Upload to Verify Documents" does, and a failed upload keeps
+  // the saved draft so the details never have to be typed again.
 
   const handleClose = () => {
     onClose(true);
@@ -86,111 +83,6 @@ const EmpJoiningLetterPreview = ({ isOpen, onClose, employee, formData }) => {
 
   const employmentStartingDateTime = `${formatDate(employee?.date_of_joining) || "__________"}${formData?.employment_start_time ? `, ${formData.employment_start_time}` : ""
     }`;
-
-  const toast = useToast();
-  const handleDownloadJoiningPDF = async () => {
-    setIsDownloading(true)
-    try {
-      const pages = document.querySelectorAll(".pdf-page");
-      const pdf = new jsPDF("p", "mm", "a4");
-
-      for (let i = 0; i < pages.length; i++) {
-
-        const page = pages[i];
-
-        const dataUrl = await toJpeg(page, {
-          quality: 0.75,
-          pixelRatio: 1.5,
-          cacheBust: true
-        });
-
-        const imgProps = pdf.getImageProperties(dataUrl);
-        const pdfWidth = 210;
-        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-        if (i > 0) {
-          pdf.addPage();
-        }
-
-        pdf.addImage(dataUrl, "JPEG", 0, 0, pdfWidth, pdfHeight);
-      }
-
-      const pdfBlob = pdf.output("blob");
-
-      // DOWNLOAD
-
-      const url = URL.createObjectURL(pdfBlob);
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `Joining_Letter_${employee?.name}.pdf`;
-
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      // UPLOAD
-
-      const formDataObj = new FormData();
-
-      formDataObj.append(
-        "file",
-        pdfBlob,
-        `Joining_Letter_${employee?.name}.pdf`
-      );
-
-      formDataObj.append("type", "employee_letters");
-      formDataObj.append("employee_id", employee?.id);
-      formDataObj.append("employee_name", employee?.name);
-      formDataObj.append("document_type", "joining_letter");
-      formDataObj.append("email", employee?.email);
-      formDataObj.append("phone", employee?.contact_no);
-      formDataObj.append("reference_no", formData?.ref_no);
-
-      if (pdfBlob.size > 8 * 1024 * 1024) {
-        toast({
-          description: "PDF too large. Please reduce content.",
-          status: "error",
-        });
-        return;
-      }
-
-      const res = await API.post(
-        API_ENDPOINTS?.upload_emp_letters,
-        formDataObj,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data"
-          }
-        }
-      );
-
-      if (res?.status === 200) {
-        toast({
-          description:
-            "Joining Letter Uploaded Successfully!" || res?.data?.message,
-          duration: 2000,
-          status: "success"
-        });
-      }
-
-    } catch (error) {
-
-      console.error("PDF generation/upload error:", error);
-
-      toast({
-        description:
-          error?.response?.data?.message ||
-          "Something went wrong, Please try again!",
-        status: "error",
-        duration: 2000,
-        isClosable: true,
-        position: "top-right"
-      });
-    } finally {
-      setIsDownloading(false);
-    }
-  };
 
   return (
     <>
@@ -502,16 +394,19 @@ const EmpJoiningLetterPreview = ({ isOpen, onClose, employee, formData }) => {
               <PlainDocumentPages employee={employee} formData={formData} startContdAt={4} />
             </Box>
             <Flex p={1} justifyContent="center" borderTop="1px" borderColor="#bdbcbc">
-              <Button colorScheme="gray" onClick={handleClose} isDisabled={isDownloading}>Close</Button>
-              <Button
-                colorScheme="blue"
-                onClick={handleDownloadJoiningPDF}
-                ml={5}
-                isLoading={isDownloading}
-                loadingText="Downloading..."
-              >
-                Download Joining Letter
-              </Button>
+              <LetterPdfActions
+                employee={employee}
+                documentType="joining_letter"
+                letterName="Joining Letter"
+                fileLabel="Joining_Letter"
+                referenceNo={formData?.ref_no}
+                maxBytes={8 * 1024 * 1024}
+                onSaveDraft={onSaveDraft}
+                onDownloaded={onDownloaded}
+                onUploaded={onUploaded}
+                onClose={handleClose}
+                missingForUpload={missingForUpload}
+              />
             </Flex>
           </ModalBody>
         </ModalContent>

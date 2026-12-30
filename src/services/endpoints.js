@@ -289,6 +289,9 @@ export const API_ENDPOINTS = {
 
   GET_TRANSACTION_REPORT_IMAGES: "get-transaction-documents",
   get_next_offer_reference: "/next-offer-reference",
+  // NEW (Dec 2026 - Package HR): saved drafts (Offer / Joining Letter, Create User)
+  hr_letter_drafts: "/hr-drafts/letters",
+  hr_user_drafts: "/hr-drafts/create-user",
 
   send_penalty_message: "/send-penalty-notice",
 

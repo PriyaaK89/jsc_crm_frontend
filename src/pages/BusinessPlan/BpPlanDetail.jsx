@@ -7,6 +7,7 @@ import {
   Button,
   Flex,
   HStack,
+  Input,
   Progress,
   SimpleGrid,
   Tab,
@@ -114,6 +115,7 @@ const BpPlanDetail = () => {
   const [tabData, setTabData] = useState({});
   const [tabError, setTabError] = useState({});
   const [modal, setModal] = useState(null); // { type, item?, extra? }
+  const [distSearch, setDistSearch] = useState(""); // NEW (29 Dec 2026): Distributor Plan search (name / mobile)
   const [revision, setRevision] = useState(null); // an opened approved revision (snapshot)
 
   const plan = overview?.plan;
@@ -498,15 +500,35 @@ const BpPlanDetail = () => {
 
           {/* Distributors */}
           <TabPanel px={0}>
-            {tabBody("distributors", (rows) => (
+            {tabBody("distributors", (allRows) => {
+              // NEW (29 Dec 2026): search the plan's distributors by name or mobile number
+              const term = distSearch.trim().toLowerCase();
+              const digits = term.replace(/\D/g, "");
+              const rows = !term
+                ? allRows
+                : allRows.filter((r) =>
+                    String(r.name || "").toLowerCase().includes(term) ||
+                    (digits.length >= 3 && String(r.contact_number || "").replace(/\D/g, "").includes(digits)));
+              return (
               <>
-                {canEdit && <Button size="sm" colorScheme="teal" mb={3} onClick={() => setModal({ type: "distributor" })}>+ Add Distributor</Button>}
+                <Flex gap={3} mb={3} wrap="wrap" align="center">
+                  {canEdit && <Button size="sm" colorScheme="teal" onClick={() => setModal({ type: "distributor" })}>+ Add Distributor</Button>}
+                  <Input
+                    size="sm"
+                    maxW="320px"
+                    placeholder="Search distributor by name or mobile"
+                    value={distSearch}
+                    onChange={(e) => setDistSearch(e.target.value)}
+                    data-testid="bp-dist-search"
+                  />
+                  {term ? <Text fontSize="xs" color="gray.500">{rows.length} of {(allRows || []).length}</Text> : null}
+                </Flex>
                 <DataTable
                   rows={rows}
-                  emptyText="No distributors in this plan yet."
+                  emptyText={term ? "No distributor matches the search." : "No distributors in this plan yet."}
                   onRowClick={canEdit ? (r) => setModal({ type: "distributor", item: r }) : undefined}
                   columns={[
-                    { key: "name", label: "Distributor", render: (r) => (<Box><Text fontWeight="700">{r.name}</Text><Text fontSize="xs" color="gray.500">{r.location || r.district || ""}</Text></Box>) },
+                    { key: "name", label: "Distributor", render: (r) => (<Box><Text fontWeight="700">{r.name}</Text><Text fontSize="xs" color="gray.500">{[r.location || r.district || "", r.contact_number || ""].filter(Boolean).join(" · ")}</Text></Box>) },
                     { key: "annual_target", label: "Annual Target", numeric: true, render: (r) => money(r.annual_target) },
                     { key: "season_target", label: "Season Target", numeric: true, render: (r) => money(r.performance_data?.season_sales_target) },
                     { key: "actual", label: "Actual", numeric: true, render: (r) => money(r.performance_data?.actual) },
@@ -522,7 +544,8 @@ const BpPlanDetail = () => {
                   ]}
                 />
               </>
-            ))}
+              );
+            })}
           </TabPanel>
 
           {/* Retailers */}

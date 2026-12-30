@@ -423,8 +423,22 @@ function PartyLedgerReport() {
                           )
                           : "-"}
                       </Td>
-                      <Td>{item.purchase_ledger_name || "-"}</Td>
-                      <Td>{item.transaction_type || "-"}</Td>
+                      {/* CHANGED (29 Dec 2026): Tally-style particulars — the voucher's other ledger ("To" on
+                          debit, "By" on credit), the voucher's own text below */}
+                      <Td>
+                        <Text fontWeight="600">
+                          {item.particulars || item.purchase_ledger_name
+                            ? `${Number(item.debit) > 0 ? "To" : "By"} ${item.particulars || item.purchase_ledger_name}`
+                            : "-"}
+                          {item.particulars_more > 0 ? (
+                            <Text as="span" fontSize="xs" color="gray.500" fontWeight="400"> (+{item.particulars_more} more)</Text>
+                          ) : null}
+                        </Text>
+                        {item.remarks && item.remarks !== item.particulars ? (
+                          <Text fontSize="xs" color="gray.500" noOfLines={2}>{item.remarks}</Text>
+                        ) : null}
+                      </Td>
+                      <Td>{item.transaction_type ? typeLabel(item.transaction_type) : "-"}</Td>
                       <Td color="blue.500">
                         <Link
                           color="blue.500"

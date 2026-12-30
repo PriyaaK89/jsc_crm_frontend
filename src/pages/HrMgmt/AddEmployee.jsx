@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import API from "../../services/api";
 import { Link } from "react-router-dom";
 import { API_ENDPOINTS } from "../../services/endpoints";
@@ -19,11 +19,76 @@ import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
+  Flex,
+  Icon,
+  useDisclosure,
 } from "@chakra-ui/react";
+import { FiSave, FiFileText, FiTrash2, FiPlus } from "react-icons/fi"; // NEW (Dec 2026 - Package HR)
+import DraftStatusBar from "./Letters/DraftStatusBar"; // NEW (Dec 2026 - Package HR)
+import ConfirmActionModal from "../../components/common/ConfirmActionModal"; // NEW (Dec 2026 - Package HR)
+import {
+  userDraftApi,
+  mergeDraftInto,
+  draftPayload,
+  stableStringify,
+  isDraftNotSetUp,
+  draftErrorMessage,
+  formatSavedAt,
+} from "./Letters/letterDraft"; // NEW (Dec 2026 - Package HR)
 import CustomDatePicker from "../../components/common/CustomDatepicker";
 import { GoHomeFill } from "react-icons/go";
 import { FormErrorMessage } from "@chakra-ui/react";
 import { validateEmail, validatePan, validateAadhar, validateContact, validateRequiredFields } from "../../hook/Validation";
+
+// NEW (Dec 2026 - Package HR): the empty form (same fields and defaults as before)
+const emptyUserForm = () => ({
+  name: "",
+  gender: "",
+  contact_no: "",
+  alternate_contact_no: "",
+  date_of_birth: "",
+  email: "",
+  address_line1: "",
+  address_line2: "",
+  country: "India",
+  state: "",
+  city: "",
+  district: "",
+  area: "",
+  pincode: "",
+  father_name: "",
+  pan_number: "",
+  bank_account_number: "",
+  aadhar_no: "",
+  blood_group: "",
+  department_id: "",
+  job_role_id: "",
+  date_of_joining: "",
+  salary: "",
+  week_off: "Sunday",
+
+  two_wheeler_allowance_per_km: "",
+  four_wheeler_allowance_per_km: "",
+  // travelling_per_day: "",
+  avg_travel_km_per_day: "",
+  city_allowance_per_km: "",
+  daily_allowance_with_doc: "",
+  daily_allowance_without_doc: "",
+  hotel_allowance: "",
+   attendance_time: "11 A.M.",
+  total_leaves: "",
+  authentication_amount: "",
+  headquarter: "",
+  working_area: "",
+  login_time: "",
+  logout_time: "",
+  visit_upto: "",
+  pf: "",
+  esi: "",
+  approver_id: "",
+  reporting_under: "",
+  profile_image: null,
+});
 
 const AddEmployee = () => {
   const toast = useToast();
@@ -97,54 +162,18 @@ const AddEmployee = () => {
 
   const [areas, setAreas] = useState([]);
 
-  const [formData, setFormData] = useState({
-    name: "",
-    gender: "",
-    contact_no: "",
-    alternate_contact_no: "",
-    date_of_birth: "",
-    email: "",
-    address_line1: "",
-    address_line2: "",
-    country: "India",
-    state: "",
-    city: "",
-    district: "",
-    area: "",
-    pincode: "",
-    father_name: "",
-    pan_number: "",
-    bank_account_number: "",
-    aadhar_no: "",
-    blood_group: "",
-    department_id: "",
-    job_role_id: "",
-    date_of_joining: "",
-    salary: "",
-    week_off: "Sunday",
+  // CHANGED (Dec 2026 - Package HR): the empty form comes from emptyUserForm() (also used by drafts)
+  const [formData, setFormData] = useState(emptyUserForm);
 
-    two_wheeler_allowance_per_km: "",
-    four_wheeler_allowance_per_km: "",
-    // travelling_per_day: "",
-    avg_travel_km_per_day: "",
-    city_allowance_per_km: "",
-    daily_allowance_with_doc: "",
-    daily_allowance_without_doc: "",
-    hotel_allowance: "",
-     attendance_time: "11 A.M.",
-    total_leaves: "",
-    authentication_amount: "",
-    headquarter: "",
-    working_area: "",
-    login_time: "",
-    logout_time: "",
-    visit_upto: "",
-    pf: "",
-    esi: "",
-    approver_id: "",
-    reporting_under: "",
-    profile_image: null,
-  });
+  /* ===== NEW (Dec 2026 - Package HR): Save as Draft ===== */
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [draft, setDraft] = useState(null);          // the open draft (meta)
+  const [draftList, setDraftList] = useState([]);    // other saved drafts
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [draftsNotSetUp, setDraftsNotSetUp] = useState(false);
+  const [draftToDelete, setDraftToDelete] = useState(null);
+  const deleteConfirm = useDisclosure();
+  const savedJson = useRef(null);
   // const [empList, setEmpList] = useState([]);
 
 
@@ -316,6 +345,10 @@ const bankAccountError =
       );
 
       if (response?.status === 201) {
+        // NEW (Dec 2026 - Package HR): the draft has been used, remove it (a failure here is harmless)
+        if (draft?.id) {
+          userDraftApi.remove(draft.id).catch((e) => console.error("Draft cleanup failed", e));
+        }
         toast({
           title: "User created successfully",
           status: "success",
@@ -433,6 +466,136 @@ const bankAccountError =
     }
   };
 
+  /* ===================== NEW (Dec 2026 - Package HR): CREATE USER DRAFTS ===================== */
+
+  const fetchAreasForPincode = async (pin) => {
+    if (!pin || String(pin).length !== 6) return;
+    try {
+      const areaRes = await API.get(`/areas?pincode=${pin}`);
+      setAreas(areaRes.data.data || []);
+    } catch (err) {
+      console.error("Area lookup failed", err);
+    }
+  };
+
+  const refreshDraftList = async () => {
+    try {
+      setDraftList(await userDraftApi.list());
+    } catch (e) {
+      if (isDraftNotSetUp(e)) setDraftsNotSetUp(true);
+      else console.error("Draft list error", e);
+    }
+  };
+
+  const rememberDraft = (d) => {
+    setDraft(d || null);
+    savedJson.current = d ? stableStringify(d.form_data || {}) : null;
+  };
+
+  const openDraft = async (draftId) => {
+    try {
+      const d = await userDraftApi.get(draftId);
+      if (!d) return;
+      const restored = mergeDraftInto(emptyUserForm(), d.form_data || {});
+      setFormData(restored);
+      setError({});
+      rememberDraft({ ...d, form_data: draftPayload(restored, ["profile_image"]) });
+      if (restored.department_id) fetchRoleList(restored.department_id);
+      else setJobRole([]);
+      if (String(restored.pincode || "").length === 6) fetchAreasForPincode(restored.pincode);
+      else setAreas([]);
+      if (searchParams.get("draft") !== String(d.id)) setSearchParams({ draft: String(d.id) }, { replace: true });
+      toast({
+        title: "Draft loaded",
+        description: "Re-select the profile image if needed - images are not kept in drafts.",
+        status: "info",
+        duration: 3000,
+        isClosable: true,
+      });
+    } catch (e) {
+      if (isDraftNotSetUp(e)) setDraftsNotSetUp(true);
+      toast({ title: "Could not open the draft", description: draftErrorMessage(e), status: "error", duration: 3000, isClosable: true });
+      if (searchParams.get("draft")) setSearchParams({}, { replace: true });
+    }
+  };
+
+  const startNewForm = () => {
+    setFormData(emptyUserForm());
+    setError({});
+    setJobRole([]);
+    setAreas([]);
+    rememberDraft(null);
+    setSearchParams({}, { replace: true });
+  };
+
+  const saveDraft = async () => {
+    setSavingDraft(true);
+    try {
+      const saved = draft?.id
+        ? await userDraftApi.update(draft.id, formData)
+        : await userDraftApi.create(formData);
+      rememberDraft(saved);
+      if (saved?.id && searchParams.get("draft") !== String(saved.id)) {
+        setSearchParams({ draft: String(saved.id) }, { replace: true });
+      }
+      toast({
+        title: "Draft saved",
+        description: formData.profile_image ? "The profile image is not kept in drafts - select it again before creating the user." : undefined,
+        status: "success",
+        duration: 2500,
+        isClosable: true,
+      });
+      refreshDraftList();
+    } catch (e) {
+      if (isDraftNotSetUp(e)) setDraftsNotSetUp(true);
+      // the open draft was removed by someone else: save it as a new draft next time
+      if (e?.response?.status === 404 && draft?.id) rememberDraft(null);
+      toast({ title: "Could not save the draft", description: draftErrorMessage(e), status: "error", duration: 3000, isClosable: true });
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
+  const discardOpenDraft = async () => {
+    if (!draft?.id) return;
+    try {
+      await userDraftApi.remove(draft.id);
+      toast({ title: "Draft discarded", status: "info", duration: 2000 });
+      startNewForm();
+      refreshDraftList();
+    } catch (e) {
+      toast({ title: "Could not discard the draft", description: draftErrorMessage(e), status: "error", duration: 3000, isClosable: true });
+    }
+  };
+
+  const deleteListedDraft = async () => {
+    if (!draftToDelete) return;
+    try {
+      await userDraftApi.remove(draftToDelete.id);
+      toast({ title: "Draft deleted", status: "info", duration: 2000 });
+      if (draft?.id === draftToDelete.id) startNewForm();
+      refreshDraftList();
+    } catch (e) {
+      toast({ title: "Could not delete the draft", description: draftErrorMessage(e), status: "error", duration: 3000, isClosable: true });
+    } finally {
+      deleteConfirm.onClose();
+      setDraftToDelete(null);
+    }
+  };
+
+  // open ?draft=<id> (kept in the address so a page refresh returns to the same draft) and load the list
+  useEffect(() => {
+    const fromUrl = Number(searchParams.get("draft"));
+    if (Number.isInteger(fromUrl) && fromUrl > 0) openDraft(fromUrl);
+    refreshDraftList();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const draftDirty = savedJson.current
+    ? stableStringify(draftPayload(formData, ["profile_image"])) !== savedJson.current
+    : false;
+  const otherDrafts = draftList.filter((d) => d.id !== draft?.id);
+
   const lableStyles = {
     fontSize: "12px",
     color: "var(--chakra-colors-dktx-h494949)",
@@ -475,6 +638,66 @@ const bankAccountError =
           Create User
         </Text>
 
+        {/* NEW (Dec 2026 - Package HR): saved drafts */}
+        {otherDrafts.length > 0 && (
+          <Box mb={4} p={3} border="1px solid" borderColor="blue.100" bg="blue.50" borderRadius="12px">
+            <HStack justify="space-between" mb={2} flexWrap="wrap">
+              <HStack spacing={2}>
+                <Icon as={FiFileText} color="blue.500" />
+                <Text fontWeight="600" fontSize="14px">Saved drafts ({otherDrafts.length})</Text>
+              </HStack>
+              {draft?.id && (
+                <Button size="xs" variant="ghost" leftIcon={<FiPlus />} onClick={startNewForm}>
+                  Start a new user
+                </Button>
+              )}
+            </HStack>
+            <VStack align="stretch" spacing={2} maxH="220px" overflowY="auto">
+              {otherDrafts.map((d) => (
+                <Flex key={d.id} justify="space-between" align="center" gap={3} p={2} bg="surface.card" borderRadius="8px" flexWrap="wrap">
+                  <Box minW={0}>
+                    <Text fontSize="13px" fontWeight="600" noOfLines={1}>
+                      {d.summary?.name || d.title || "Untitled draft"}
+                    </Text>
+                    <Text fontSize="11px" color="gray.500" noOfLines={1}>
+                      {[d.summary?.email, d.summary?.contact_no].filter(Boolean).join(" · ") || "No contact details yet"}
+                      {" · "}saved {formatSavedAt(d.updated_at)}
+                      {d.updated_by_name || d.created_by_name ? ` by ${d.updated_by_name || d.created_by_name}` : ""}
+                    </Text>
+                  </Box>
+                  <HStack spacing={1}>
+                    <Button size="xs" colorScheme="blue" onClick={() => openDraft(d.id)}>
+                      Continue
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      colorScheme="red"
+                      leftIcon={<FiTrash2 />}
+                      onClick={() => {
+                        setDraftToDelete(d);
+                        deleteConfirm.onOpen();
+                      }}
+                    >
+                      Delete
+                    </Button>
+                  </HStack>
+                </Flex>
+              ))}
+            </VStack>
+          </Box>
+        )}
+
+        <DraftStatusBar
+          draft={draft}
+          dirty={draftDirty}
+          notSetUp={draftsNotSetUp}
+          saving={savingDraft}
+          onSave={saveDraft}
+          onDiscard={discardOpenDraft}
+          discardMessage="The saved details of this user will be removed."
+        />
+
         <VStack spacing={6} align="stretch">
           {/* BASIC DETAILS */}
           <Text fontWeight="bold">Basic Details</Text>
@@ -484,6 +707,7 @@ const bankAccountError =
               <FormLabel {...lableStyles} >Name</FormLabel>
               <Input
                 name="name"
+                value={formData.name ?? ""}
                 placeholder="Enter name"
                 onChange={handleChange}
               />
@@ -498,6 +722,7 @@ const bankAccountError =
                 fontSize="13px"
                 color="gray.400"
                 name="gender"
+                value={formData.gender ?? ""}
                 placeholder="Gender"
                 onChange={handleChange}
               >
@@ -568,6 +793,10 @@ const bankAccountError =
             </FormControl>
             <FormControl >
               <FormLabel {...lableStyles}>Profile Image</FormLabel>
+              {/* NEW (Dec 2026 - Package HR): a draft cannot keep a file */}
+              {draft && !formData.profile_image && (
+                <Text fontSize="11px" color="orange.600" mb={1}>Not kept in drafts - select it again.</Text>
+              )}
 
               <Input
                 type="file"
@@ -611,6 +840,7 @@ const bankAccountError =
               <FormLabel {...lableStyles}>Address</FormLabel>
               <Input
                 name="address_line1"
+                value={formData.address_line1 ?? ""}
                 placeholder="Address Line 1"
                 onChange={handleChange}
               />
@@ -620,6 +850,7 @@ const bankAccountError =
               <FormLabel {...lableStyles}>Address</FormLabel>
               <Input
                 name="address_line2"
+                value={formData.address_line2 ?? ""}
                 placeholder="Address Line 2"
                 onChange={handleChange}
               />
@@ -694,6 +925,7 @@ const bankAccountError =
               <FormLabel {...lableStyles}>Father's Name</FormLabel>
               <Input
                 name="father_name"
+                value={formData.father_name ?? ""}
                 placeholder="Father Name"
                 onChange={handleChange}
               />
@@ -769,7 +1001,7 @@ const bankAccountError =
 </FormControl>
             <FormControl >
               <FormLabel {...lableStyles}>Blood Group</FormLabel>
-              <Select name="blood_group" placeholder="Select Blood Group" onChange={handleChange}>
+              <Select name="blood_group" value={formData.blood_group ?? ""} placeholder="Select Blood Group" onChange={handleChange}>
                 <option value="A+">A+</option>
                 <option value="A-">A-</option>
                 <option value="B+">B+</option>
@@ -850,6 +1082,7 @@ const bankAccountError =
               <FormLabel {...lableStyles}>Annual Basic Salary</FormLabel>
               <Input
                 name="salary"
+                value={formData.salary ?? ""}
                 placeholder="Salary"
                 onChange={handleChange}
               />
@@ -863,6 +1096,7 @@ const bankAccountError =
               </FormLabel>
               <Input
                 name="two_wheeler_allowance_per_km"
+                value={formData.two_wheeler_allowance_per_km ?? ""}
                 placeholder=" Two Wheeler Travelling Allowance (per km)"
                 onChange={handleChange}
               />
@@ -875,6 +1109,7 @@ const bankAccountError =
               </FormLabel>
               <Input
                 name="four_wheeler_allowance_per_km"
+                value={formData.four_wheeler_allowance_per_km ?? ""}
                 placeholder=" Four Wheeler Travelling Allowance (per km)"
                 onChange={handleChange}
               />
@@ -887,6 +1122,7 @@ const bankAccountError =
               </FormLabel>
               <Input
                 name="avg_travel_km_per_day"
+                value={formData.avg_travel_km_per_day ?? ""}
                 placeholder="Avg Travel / Day (km)"
                 onChange={handleChange}
               />
@@ -897,6 +1133,7 @@ const bankAccountError =
               <FormLabel {...lableStyles}>City Allowance (Per K.M.)</FormLabel>
               <Input
                 name="city_allowance_per_km"
+                value={formData.city_allowance_per_km ?? ""}
                 placeholder="City Allowance (per km)"
                 onChange={handleChange}
               />
@@ -906,6 +1143,7 @@ const bankAccountError =
               <FormLabel {...lableStyles}>Daily Allowance</FormLabel>
               <Input
                 name="daily_allowance_with_doc"
+                value={formData.daily_allowance_with_doc ?? ""}
                 placeholder="Daily Allowance "
                 onChange={handleChange}
               />
@@ -914,12 +1152,14 @@ const bankAccountError =
             {/* <FormControl>
               <FormLabel {...lableStyles}> Daily Allowance (without DOC)</FormLabel>
               <Input name="daily_allowance_without_doc"
+                value={formData.daily_allowance_without_doc ?? ""}
                 placeholder="Daily Allowance (without doc)" onChange={handleChange} />
             </FormControl> */}
             <FormControl isRequired isInvalid={error.hotel_allowance}>
               <FormLabel {...lableStyles}>Hotel Allowance</FormLabel>
               <Input
                 name="hotel_allowance"
+                value={formData.hotel_allowance ?? ""}
                 placeholder="Hotel Allowance"
                 onChange={handleChange}
               />
@@ -947,23 +1187,24 @@ const bankAccountError =
             </FormControl>
             <FormControl isRequired isInvalid={error.total_leaves}>
               <FormLabel {...lableStyles}>Total Leaves</FormLabel>
-              <Input name="total_leaves" onChange={handleChange} />
+              <Input name="total_leaves" value={formData.total_leaves ?? ""} onChange={handleChange} />
               <FormErrorMessage>{error.total_leaves}</FormErrorMessage>
             </FormControl>
             <FormControl isRequired isInvalid={error.headquarter}>
               <FormLabel {...lableStyles}>Headquarter</FormLabel>
-              <Input name="headquarter" onChange={handleChange} />
+              <Input name="headquarter" value={formData.headquarter ?? ""} onChange={handleChange} />
               <FormErrorMessage>{error.headquarter}</FormErrorMessage>
             </FormControl>
             <FormControl isRequired isInvalid={error.working_area}>
               <FormLabel {...lableStyles}>Working Area</FormLabel>
-              <Input name="working_area" onChange={handleChange} />
+              <Input name="working_area" value={formData.working_area ?? ""} onChange={handleChange} />
               <FormErrorMessage>{error.working_area}</FormErrorMessage>
             </FormControl>
             <FormControl isRequired isInvalid={error.approver_id} >
               <FormLabel {...lableStyles}>Approver Name</FormLabel>
               <Select
                 name="approver_id"
+                value={formData.approver_id ?? ""}
                 placeholder="Select Approver"
                 onChange={handleChange}
               >
@@ -1024,20 +1265,37 @@ const bankAccountError =
 
             <FormControl>
               <FormLabel {...lableStyles}>Authentication Amount</FormLabel>
-              <Input name="authentication_amount" onChange={handleChange} />
+              <Input name="authentication_amount" value={formData.authentication_amount ?? ""} onChange={handleChange} />
             </FormControl>
 
             <FormControl>
               <FormLabel {...lableStyles}>PF Amount</FormLabel>
-              <Input name="pf" onChange={handleChange} />
+              <Input name="pf" value={formData.pf ?? ""} onChange={handleChange} />
             </FormControl>
 
             <FormControl>
               <FormLabel {...lableStyles}>ESI Amount</FormLabel>
-              <Input name="esi" onChange={handleChange} />
+              <Input name="esi" value={formData.esi ?? ""} onChange={handleChange} />
             </FormControl>
           </SimpleGrid>
 <Box textAlign="center" mt={1}>
+          {/* NEW (Dec 2026 - Package HR) */}
+          <Button
+            variant="outline"
+            colorScheme="orange"
+            fontWeight="500"
+            fontSize="14px"
+            px={8}
+            mr={3}
+            borderRadius="12px"
+            leftIcon={<FiSave />}
+            isLoading={savingDraft}
+            loadingText="Saving..."
+            isDisabled={draftsNotSetUp || loading}
+            onClick={saveDraft}
+          >
+            Save as Draft
+          </Button>
           <Button
              bg="#237086" fontWeight="500" 
                 fontSize="14px" color="white"
@@ -1054,6 +1312,20 @@ const bankAccountError =
           {/* <DocumentUploadTable/> */}
         </VStack>
       </Box>
+
+      {/* NEW (Dec 2026 - Package HR) */}
+      <ConfirmActionModal
+        isOpen={deleteConfirm.isOpen}
+        onClose={() => {
+          deleteConfirm.onClose();
+          setDraftToDelete(null);
+        }}
+        tone="danger"
+        title="Delete this draft?"
+        message={<>The saved details of <b>{draftToDelete?.summary?.name || draftToDelete?.title || "this user"}</b> will be removed.</>}
+        confirmLabel="Delete"
+        onConfirm={deleteListedDraft}
+      />
     </>
   );
 };

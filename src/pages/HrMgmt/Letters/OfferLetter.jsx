@@ -2,12 +2,15 @@ import React, { useEffect, useState } from "react";
 import {
   Box, HStack, Breadcrumb, BreadcrumbItem, BreadcrumbLink,
   Button, Checkbox, Flex, FormControl, FormLabel, Heading, Icon, Image, Input, SimpleGrid, Spinner,
-  Tag, Text, Textarea, useDisclosure, VStack, Table, Thead, Tbody, Tr, Th, Td, Divider
+  Tag, Text, Textarea, useDisclosure, VStack, Table, Thead, Tbody, Tr, Th, Td, Divider, useToast
 } from "@chakra-ui/react";
 import { useParams } from "react-router-dom";
 import API from "../../../services/api";
 import { API_ENDPOINTS } from "../../../services/endpoints";
 import OfferLetterPreviewModal from "./OfferLetterPreviewModal";
+import DraftStatusBar from "./DraftStatusBar"; // NEW (Dec 2026 - Package HR)
+import { useLetterDraft, mergeDraftInto, draftErrorMessage } from "./letterDraft"; // NEW (Dec 2026 - Package HR)
+import { FiSave } from "react-icons/fi"; // NEW (Dec 2026 - Package HR)
 import CustomDatePicker from "../../../components/common/CustomDatepicker";
 import jsc_stamp from "../../../assets/images/stamp_jsc.png"
 import { GoHomeFill } from "react-icons/go";
@@ -90,6 +93,59 @@ const InfoRow = ({ icon, label, value }) => (
   </HStack>
 );
 
+// NEW (Dec 2026 - Package HR): the empty form (same fields and defaults as before)
+const emptyOfferForm = () =>
+({
+  // Header / reference
+  offer_ref_no: "",
+  date_of_issue: "",
+
+  // Role & posting
+  designation: "",
+  department: "",
+  reporting_officer_name: "",
+  headquarter: "",
+  working_area: "",
+  place_of_posting: "",
+  city: "",
+  emp_state: "",
+  proposed_joining_date: "",
+
+  // Compensation
+  monthly_earning: "",
+  annual_earning: "",
+
+  // Performance & target commitment (overall)
+  annual_sales_commitment: "",
+  collection_commitment: "",
+  new_dealer_commitment: "",
+  other_kpi_commitment: "",
+
+  // Month 1-3 performance commitment table
+  month_targets: emptyMonthTargets(),
+
+  // Offer acceptance
+  acceptance_deadline: "",
+  salary_norms1: "",
+  authorised_signatory: "",
+
+  show_stamp: false,
+});
+
+// Fields filled from the employee record (same mapping as before)
+const prefillFromEmployee = (prev, emp) => ({
+  ...prev,
+  working_area: emp.working_area || "",
+  headquarter: emp.headquarter || "",
+  emp_state: emp.state || "",
+  designation: emp.job_role_name || "",
+  department: emp.department_name || "",
+  place_of_posting: emp.headquarter || "",
+  annual_earning: emp.salary || "",
+  city: emp.city || "",
+  reporting_officer_name: emp.reporting_officer_name || "",
+});
+
 const OfferLetterPage = () => {
   const { id } = useParams();
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -97,42 +153,13 @@ const OfferLetterPage = () => {
   const [employee, setEmployee] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const [formData, setFormData] = useState({
-    // Header / reference
-    offer_ref_no: "",
-    date_of_issue: "",
+  // CHANGED (Dec 2026 - Package HR): the empty form comes from emptyOfferForm() (also used by Discard Draft)
+  const [formData, setFormData] = useState(emptyOfferForm);
 
-    // Role & posting
-    designation: "",
-    department: "",
-    reporting_officer_name: "",
-    headquarter: "",
-    working_area: "",
-    place_of_posting: "",
-    city: "",
-    emp_state: "",
-    proposed_joining_date: "",
-
-    // Compensation
-    monthly_earning: "",
-    annual_earning: "",
-
-    // Performance & target commitment (overall)
-    annual_sales_commitment: "",
-    collection_commitment: "",
-    new_dealer_commitment: "",
-    other_kpi_commitment: "",
-
-    // Month 1-3 performance commitment table
-    month_targets: emptyMonthTargets(),
-
-    // Offer acceptance
-    acceptance_deadline: "",
-    salary_norms1: "",
-    authorised_signatory: "",
-
-    show_stamp: false,
-  });
+  // NEW (Dec 2026 - Package HR): saved draft for this employee's offer letter
+  const toast = useToast();
+  const letterDraft = useLetterDraft("offer_letter", id);
+  const [savingDraft, setSavingDraft] = useState(false);
 
   /* ===== Fetch Employee ===== */
   useEffect(() => {
@@ -146,18 +173,13 @@ const OfferLetterPage = () => {
       setEmployee(emp);
 
       // Prefill formData
-      setFormData((prev) => ({
-        ...prev,
-        working_area: emp.working_area || "",
-        headquarter: emp.headquarter || "",
-        emp_state: emp.state || "",
-        designation: emp.job_role_name || "",
-        department: emp.department_name || "",
-        place_of_posting: emp.headquarter || "",
-        annual_earning: emp.salary || "",
-        city: emp.city || "",
-        reporting_officer_name: emp.reporting_officer_name || "",
-      }));
+      setFormData((prev) => prefillFromEmployee(prev, emp));
+
+      // NEW (Dec 2026 - Package HR): a saved draft replaces the prefilled values
+      const saved = await letterDraft.load();
+      if (saved?.form_data) {
+        setFormData((prev) => mergeDraftInto(prev, saved.form_data));
+      }
 
       setLoading(false);
     };
@@ -190,6 +212,36 @@ useEffect(() => {
         fetchReference();
     }
 }, [employee]);
+
+  /* ===== NEW (Dec 2026 - Package HR): Save as Draft / Discard Draft ===== */
+  const saveDraftNow = async ({ silent = false } = {}) => {
+    if (!silent) setSavingDraft(true);
+    try {
+      const saved = await letterDraft.save(formData, formData.offer_ref_no);
+      if (!silent) {
+        toast({ description: "Offer letter details saved as draft", status: "success", duration: 2000, position: "top-right" });
+      }
+      return saved;
+    } catch (e) {
+      if (!silent) {
+        toast({ description: draftErrorMessage(e, "Could not save the draft"), status: "error", duration: 3000, isClosable: true, position: "top-right" });
+      }
+      throw e;
+    } finally {
+      if (!silent) setSavingDraft(false);
+    }
+  };
+
+  const discardDraft = async () => {
+    try {
+      await letterDraft.discard();
+      setFormData(() => (employee ? prefillFromEmployee(emptyOfferForm(), employee) : emptyOfferForm()));
+      if (employee?.id) fetchReference();
+      toast({ description: "Draft discarded", status: "info", duration: 2000, position: "top-right" });
+    } catch (e) {
+      toast({ description: draftErrorMessage(e, "Could not discard the draft"), status: "error", duration: 3000, isClosable: true, position: "top-right" });
+    }
+  };
 
   // Generic top-level field updater
   const setField = (field, value) =>
@@ -242,6 +294,16 @@ useEffect(() => {
           Fill in the details below to prepare and preview this employee's offer letter.
         </Text>
       </Box>
+
+      {/* NEW (Dec 2026 - Package HR): draft status, Save as Draft, Discard Draft */}
+      <DraftStatusBar
+        draft={letterDraft.draft}
+        dirty={letterDraft.isDirty(formData)}
+        notSetUp={letterDraft.notSetUp}
+        saving={savingDraft}
+        onSave={() => saveDraftNow().catch(() => {})}
+        onDiscard={discardDraft}
+      />
 
       {/* ===== Prefilled Employee Info ===== */}
       <Box
@@ -504,7 +566,22 @@ useEffect(() => {
 
       </VStack>
 
-      <Flex justify="center" mt={8}>
+      <Flex justify="center" mt={8} gap={3} wrap="wrap">
+        {/* NEW (Dec 2026 - Package HR) */}
+        <Button
+          variant="outline"
+          colorScheme="orange"
+          fontSize="14px"
+          size="lg" height="38px" px={8}
+          borderRadius="10px"
+          leftIcon={<FiSave />}
+          isLoading={savingDraft}
+          loadingText="Saving..."
+          isDisabled={letterDraft.notSetUp}
+          onClick={() => saveDraftNow().catch(() => {})}
+        >
+          Save as Draft
+        </Button>
         <Button colorScheme="blue"
           bg="#5570F1" fontSize="14px"
           _hover={{ bg: "#4560E0" }}
@@ -515,7 +592,20 @@ useEffect(() => {
       </Flex>
 
       {/* ===== Preview Modal ===== */}
-      <OfferLetterPreviewModal isOpen={isOpen} onClose={onClose} employee={employee} formData={formData} />
+      <OfferLetterPreviewModal
+        isOpen={isOpen}
+        onClose={onClose}
+        employee={employee}
+        formData={formData}
+        onSaveDraft={letterDraft.notSetUp ? undefined : saveDraftNow}
+        onDownloaded={letterDraft.markDownloaded}
+        onUploaded={letterDraft.load}
+        missingForUpload={[
+          !formData.offer_ref_no && "Offer Ref. No.",
+          !formData.date_of_issue && "Date of Issue",
+          !(formData.designation || employee?.job_role_name) && "Designation",
+        ].filter(Boolean)}
+      />
     </Box>
   );
 };

@@ -143,6 +143,37 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
     };
   }, [isOpen, form.assigned_user_id]);
 
+  // NEW (29 Dec 2026): the employee's assigned yearly targets (Target Management) for the plan's
+  // financial year, shown read-only above the ABS inputs (the ABS targets stay typed by the user)
+  const [assignedYear, setAssignedYear] = useState({ loading: false, data: null, error: "" });
+  useEffect(() => {
+    if (!isOpen || !form.assigned_user_id || !form.financial_year) {
+      setAssignedYear({ loading: false, data: null, error: "" });
+      return undefined;
+    }
+    let alive = true;
+    setAssignedYear({ loading: true, data: null, error: "" });
+    bpApi
+      .assignedYearTargets(form.assigned_user_id, form.financial_year)
+      .then((d) => alive && setAssignedYear({ loading: false, data: d || null, error: "" }))
+      .catch((e) => alive && setAssignedYear({ loading: false, data: null, error: apiError(e) }));
+    return () => {
+      alive = false;
+    };
+  }, [isOpen, form.assigned_user_id, form.financial_year]);
+  const assignedMoney = (v) =>
+    assignedYear.loading ? "Loading…" : `₹ ${Number(v || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  // NEW (30 Dec 2026): the value is the ORIGINAL yearly target_amount assigned in Target Management;
+  // the helper line shows that target's period (or that none is assigned)
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const shortDate = (iso) => (iso && String(iso).length >= 10 ? `${String(iso).slice(8, 10)} ${MON[Number(String(iso).slice(5, 7)) - 1]} ${String(iso).slice(0, 4)}` : "");
+  const assignedHelp = (t, name) => {
+    if (assignedYear.error) return assignedYear.error;
+    if (assignedYear.loading || !assignedYear.data) return `Assigned in Target Management for FY ${form.financial_year || "—"}`;
+    if (!t || !t.assigned) return `No yearly ${name} target is assigned for FY ${form.financial_year}`;
+    return `Yearly target assigned in Target Management · ${shortDate(t.start_date)} – ${shortDate(t.end_date)} · reference only, not saved on the plan`;
+  };
+
   const set = (key) => (e) => {
     const v = e.target.value;
     setForm((f) => ({
@@ -446,6 +477,19 @@ const BpPlanFormModal = ({ isOpen, onClose, plan, onSaved }) => {
                   </>
                 )}
                 {field("plan_type", "Plan Type", select("plan_type", masters.plan_types.map((v) => [v, v])))}
+                {/* NEW (29 Dec 2026): assigned yearly targets, auto-filled from Target Management (read-only) */}
+                <FormControl data-testid="bp-field-assigned_sales_target">
+                  <FormLabel fontSize="sm">Yearly Assigned Sales Target (₹)</FormLabel>
+                  <Input size="sm" isReadOnly value={form.assigned_user_id && form.financial_year ? assignedMoney(assignedYear.data?.yearly_sales_target) : ""} placeholder="Select the employee and financial year" bg="surface.subtle" />
+                  <FormHelperText fontSize="xs">
+                    {assignedHelp(assignedYear.data?.sales, "Sales")}
+                  </FormHelperText>
+                </FormControl>
+                <FormControl data-testid="bp-field-assigned_collection_target">
+                  <FormLabel fontSize="sm">Yearly Assigned Collection Target (₹)</FormLabel>
+                  <Input size="sm" isReadOnly value={form.assigned_user_id && form.financial_year ? assignedMoney(assignedYear.data?.yearly_collection_target) : ""} placeholder="Select the employee and financial year" bg="surface.subtle" />
+                  <FormHelperText fontSize="xs">{assignedHelp(assignedYear.data?.collection, "Collection")}</FormHelperText>
+                </FormControl>
                 {absEnabled ? (
                   <>
                     {/* RENAMED (Dec 2026): labels only; fields and calculations unchanged */}

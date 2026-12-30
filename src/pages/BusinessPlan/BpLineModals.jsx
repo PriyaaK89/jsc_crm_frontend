@@ -226,12 +226,12 @@ export const DistributorModal = ({ isOpen, onClose, plan, line, onSaved }) => {
       {!line ? (
         <LookupSelect
           label="Distributor"
-          placeholder="Select distributor"
-          helper={`Only distributors assigned to ${plan.assigned_user_name || "the plan's employee"} or his reporting team are listed.`}
+          placeholder="Search by name or mobile"
+          helper={`Only distributors assigned to ${plan.assigned_user_name || "the plan's employee"} or his reporting team are listed. Search by name or mobile number.`}
           isRequired
           load={(q) => bpApi.distributors(q, false, { plan_id: plan.id })}
           idOf={(o) => o.ledger_id}
-          labelOf={(o) => `${o.name}${o.location || o.district ? ` — ${o.location || o.district}` : ""}`}
+          labelOf={(o) => `${o.name}${o.location || o.district ? ` — ${o.location || o.district}` : ""}${o.contact_number ? ` · ${o.contact_number}` : ""}`}
           value={ledger?.ledger_id}
           onChange={(o) => setLedger(o)}
         />

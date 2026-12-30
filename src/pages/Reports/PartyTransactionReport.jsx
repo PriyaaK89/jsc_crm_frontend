@@ -8,6 +8,7 @@ import Pagination from "../../Pagination/Pagination";
 import CustomDatePicker from "../../components/common/CustomDatepicker";
 import { useDisclosure } from "@chakra-ui/react";
 import CancelVoucherModal from "../../components/models/CancelVoucherModal"; // NEW (Dec 2026): Tally-like cancellation
+import VoucherActionModal from "../../components/models/VoucherActionModal"; // NEW (29 Dec 2026): reactivate / permanent delete
 import ContraInvoice from "./Invoice/ContraInvoice";
 import JournalInvoice from "./Invoice/JournalInvoice";
 import DebitNoteInvoice from "./Invoice/DebitNoteInvoice";
@@ -199,6 +200,14 @@ function PartyTransactionReport() {
     fetchPartyTransactionReport(page, limit); // refresh current page
   };
 
+  // NEW (29 Dec 2026): Reactivate (cancelled vouchers) / Delete permanently
+  const { isOpen: isActionOpen, onOpen: onActionOpen, onClose: onActionClose } = useDisclosure();
+  const [action, setAction] = useState({ mode: "reactivate", row: null });
+  const openAction = (mode, row) => {
+    setAction({ mode, row });
+    onActionOpen();
+  };
+
   const openVoucher = (transactionType, referenceId) => {
     if (transactionType === "PURCHASE") {
       setSelectedInvoiceId(referenceId);
@@ -255,6 +264,16 @@ function PartyTransactionReport() {
           transactionType={selectedRow?.transaction_type}
           referenceId={selectedRow?.reference_id}
           voucherNo={selectedRow?.voucher_no}
+          onSuccess={handleDeleteSuccess}
+        />
+        {/* NEW (29 Dec 2026) */}
+        <VoucherActionModal
+          isOpen={isActionOpen}
+          onClose={onActionClose}
+          mode={action.mode}
+          transactionType={action.row?.transaction_type}
+          referenceId={action.row?.reference_id}
+          voucherNo={action.row?.voucher_no}
           onSuccess={handleDeleteSuccess}
         />
 
@@ -462,6 +481,17 @@ function PartyTransactionReport() {
                               <Text as="span" fontSize="10px" color="text.muted" noOfLines={2} maxW="160px" whiteSpace="normal">
                                 {row.cancel_reason || "Cancelled"}
                               </Text>
+                            )}
+                            {/* NEW (29 Dec 2026): Reactivate (REACTIVATE_VOUCHER) / Delete permanently (DELETE_VOUCHER) */}
+                            {row.is_cancelled && can("REACTIVATE_VOUCHER") && (
+                              <Button size="xs" colorScheme="green" variant="outline" mt={1} mr={1} onClick={() => openAction("reactivate", row)} data-testid="reactivate-btn">
+                                Reactivate
+                              </Button>
+                            )}
+                            {can("DELETE_VOUCHER") && (
+                              <Button size="xs" colorScheme="red" variant="ghost" mt={row.is_cancelled ? 1 : 0} ml={row.is_cancelled ? 0 : 1} onClick={() => openAction("delete", row)} data-testid="delete-btn">
+                                Delete
+                              </Button>
                             )}
                           </Td>
                         </Tr>

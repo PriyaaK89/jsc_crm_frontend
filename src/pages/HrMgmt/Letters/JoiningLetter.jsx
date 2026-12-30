@@ -22,6 +22,7 @@ import {
   Icon,
   Badge,
   Divider,
+  useToast,
 } from "@chakra-ui/react";
 import { GoHomeFill } from "react-icons/go";
 import {
@@ -36,6 +37,7 @@ import {
   FiPhone,
   FiMapPin,
   FiCalendar,
+  FiSave,
 } from "react-icons/fi";
 
 import React, { useEffect, useState } from "react";
@@ -43,10 +45,92 @@ import { useParams } from "react-router-dom";
 import API from "../../../services/api";
 import { API_ENDPOINTS } from "../../../services/endpoints";
 import EmpJoiningLetterPreview from "./EmpJoiningLetterPreview";
+import DraftStatusBar from "./DraftStatusBar"; // NEW (Dec 2026 - Package HR)
+import { useLetterDraft, mergeDraftInto, draftErrorMessage } from "./letterDraft"; // NEW (Dec 2026 - Package HR)
 import CustomDatePicker from "../../../components/common/CustomDatepicker";
 import jsc_stamp from "../../../assets/images/stamp_jsc.png";
 import { Link } from "react-router-dom";
 import useUsersapi from "../../../Apis/GetUsersapi";
+
+// NEW (Dec 2026 - Package HR): the empty form (same fields and defaults as before)
+const emptyJoiningForm = () => ({
+  // ---- existing joining-letter fields ----
+  working_area: "",
+  appoint_under: "",
+  appoint_under_name: "",
+  job_role_name: "",
+  department_name: "",
+  appointer_state: "",
+  date_of_issue: "",
+  basic: "",
+  house_rent: "",
+  medical: "",
+  dearness_allowance: "",
+  other_allowance: "",
+  petrol_per_km: "",
+  max_km: "",
+  min_km: "",
+  show_stamp: false,
+
+  // ---- Employee / appointment particulars (Joining Letter + Agreement) ----
+  ref_no: "",
+  employee_id: "",
+  father_spouse_name: "",
+  aadhaar_last4: "",
+  employment_start_time: "",
+  reporting_manager_name: "",
+  reporting_manager_id: "",
+  reporting_manager_designation: "",
+  territory_area: "",
+  place_of_posting: "",
+  notice_period_confirmed_days: "",
+  hr_email: "",
+  total_monthly_earning: "",
+  total_annual_earning: "",
+
+  // ---- Salary / notice pay (Annexure A) ----
+  variable_pay_upto: "",
+  notice_pay_base_amount: "",
+  salary_revision_after_months: "",
+  salary_revision_percent: "",
+
+  // ---- TA / DA & expenses (Annexure A + Schedule C-5) ----
+  approved_mode_of_travel: "",
+  car_rate_per_km: "",
+  hotel_limit_per_night: "",
+  ta_daily_allowance: "",
+  expense_submission_days: "",
+  expense_approval_authority: "",
+
+  // ---- Performance incentive matrix (Annexure A) ----
+  incentive_level1_percent: "",
+  incentive_level1_amount: "",
+  incentive_level2_percent: "",
+  incentive_level2_amount: "",
+  incentive_level3_percent: "",
+  incentive_level3_amount: "",
+  incentive_accelerator_percent: "",
+  incentive_accelerator_amount: "",
+  incentive_super_accelerator_percent: "",
+  incentive_super_accelerator_amount: "",
+
+  // ---- KPI / Target (Annexure B) ----
+  review_month_season: "",
+  annual_sales_commitment: "",
+  monthly_sales_target: "",
+  collection_target: "",
+  new_dealer_target: "",
+  product_booking_target: "",
+  field_visit_standard: "",
+  team_target: "",
+  other_kpi_name: "",
+  other_kpi_measurement: "",
+
+  // ---- Policy contacts (Schedule C-3) ----
+  ic_chairperson_name: "",
+  ic_contact_email: "",
+  hr_alternate_contact: "",
+});
 
 const EmpJoiningLetter = () => {
 
@@ -59,84 +143,14 @@ const EmpJoiningLetter = () => {
 
   const [loading, setLoading] = useState(true);
 
-  const [formData, setFormData] = useState({
-    // ---- existing joining-letter fields ----
-    working_area: "",
-    appoint_under: "",
-    appoint_under_name: "",
-    job_role_name: "",
-    department_name: "",
-    appointer_state: "",
-    date_of_issue: "",
-    basic: "",
-    house_rent: "",
-    medical: "",
-    dearness_allowance: "",
-    other_allowance: "",
-    petrol_per_km: "",
-    max_km: "",
-    min_km: "",
-    show_stamp: false,
+  // CHANGED (Dec 2026 - Package HR): the empty form comes from emptyJoiningForm() (also used by Discard Draft)
+  const [formData, setFormData] = useState(emptyJoiningForm);
 
-    // ---- Employee / appointment particulars (Joining Letter + Agreement) ----
-    ref_no: "",
-    employee_id: "",
-    father_spouse_name: "",
-    aadhaar_last4: "",
-    employment_start_time: "",
-    reporting_manager_name: "",
-    reporting_manager_id: "",
-    reporting_manager_designation: "",
-    territory_area: "",
-    place_of_posting: "",
-    notice_period_confirmed_days: "",
-    hr_email: "",
-    total_monthly_earning: "",
-    total_annual_earning: "",
-
-    // ---- Salary / notice pay (Annexure A) ----
-    variable_pay_upto: "",
-    notice_pay_base_amount: "",
-    salary_revision_after_months: "",
-    salary_revision_percent: "",
-
-    // ---- TA / DA & expenses (Annexure A + Schedule C-5) ----
-    approved_mode_of_travel: "",
-    car_rate_per_km: "",
-    hotel_limit_per_night: "",
-    ta_daily_allowance: "",
-    expense_submission_days: "",
-    expense_approval_authority: "",
-
-    // ---- Performance incentive matrix (Annexure A) ----
-    incentive_level1_percent: "",
-    incentive_level1_amount: "",
-    incentive_level2_percent: "",
-    incentive_level2_amount: "",
-    incentive_level3_percent: "",
-    incentive_level3_amount: "",
-    incentive_accelerator_percent: "",
-    incentive_accelerator_amount: "",
-    incentive_super_accelerator_percent: "",
-    incentive_super_accelerator_amount: "",
-
-    // ---- KPI / Target (Annexure B) ----
-    review_month_season: "",
-    annual_sales_commitment: "",
-    monthly_sales_target: "",
-    collection_target: "",
-    new_dealer_target: "",
-    product_booking_target: "",
-    field_visit_standard: "",
-    team_target: "",
-    other_kpi_name: "",
-    other_kpi_measurement: "",
-
-    // ---- Policy contacts (Schedule C-3) ----
-    ic_chairperson_name: "",
-    ic_contact_email: "",
-    hr_alternate_contact: "",
-  });
+  // NEW (Dec 2026 - Package HR): saved draft for this employee's joining letter
+  const toast = useToast();
+  const letterDraft = useLetterDraft("joining_letter", id);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [pendingDraft, setPendingDraft] = useState(null); // applied after the employee prefill
 
   /* ================= FETCH EMPLOYEE LIST ================= */
 
@@ -159,6 +173,10 @@ const EmpJoiningLetter = () => {
       const res = await API.get(`${API_ENDPOINTS.get_emp_details}/${id}`);
 
       if (res.status === 200) {
+        // NEW (Dec 2026 - Package HR): load the saved draft together with the employee; it is put
+        // into the form after the employee prefill / salary auto-fill below, so the saved values win.
+        const saved = await letterDraft.load();
+        setPendingDraft(saved?.form_data || null);
         setEmployee(res.data?.data);
       }
 
@@ -318,6 +336,47 @@ const fetchReportingManagerDesignation = async (managerId) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.basic, formData.house_rent, formData.medical, formData.dearness_allowance, formData.other_allowance, formData.variable_pay_upto]);
 
+  /* ================= NEW (Dec 2026 - Package HR): APPLY SAVED DRAFT ================= */
+  // Declared after the employee prefill effects so it runs after them and the saved values win.
+
+  useEffect(() => {
+    if (!employee || !pendingDraft) return;
+    setFormData((prev) => mergeDraftInto(prev, pendingDraft));
+    setPendingDraft(null);
+  }, [employee, pendingDraft]);
+
+  /* ================= NEW (Dec 2026 - Package HR): SAVE / DISCARD DRAFT ================= */
+
+  const saveDraftNow = async ({ silent = false } = {}) => {
+    if (!silent) setSavingDraft(true);
+    try {
+      const saved = await letterDraft.save(formData, formData.ref_no);
+      if (!silent) {
+        toast({ description: "Joining letter details saved as draft", status: "success", duration: 2000, position: "top-right" });
+      }
+      return saved;
+    } catch (e) {
+      if (!silent) {
+        toast({ description: draftErrorMessage(e, "Could not save the draft"), status: "error", duration: 3000, isClosable: true, position: "top-right" });
+      }
+      throw e;
+    } finally {
+      if (!silent) setSavingDraft(false);
+    }
+  };
+
+  const discardDraft = async () => {
+    try {
+      await letterDraft.discard();
+      setFormData(emptyJoiningForm());
+      // a new object re-runs the employee prefill, salary auto-fill and reference effects
+      setEmployee((prev) => (prev ? { ...prev } : prev));
+      toast({ description: "Draft discarded", status: "info", duration: 2000, position: "top-right" });
+    } catch (e) {
+      toast({ description: draftErrorMessage(e, "Could not discard the draft"), status: "error", duration: 3000, isClosable: true, position: "top-right" });
+    }
+  };
+
   /* ================= HELPER: bind simple text/number inputs ================= */
 
   const bind = (field) => ({
@@ -396,6 +455,16 @@ const fetchReportingManagerDesignation = async (managerId) => {
             Fill in the appointment, salary and policy details to generate the letter.
           </Text>
         </Box>
+
+        {/* NEW (Dec 2026 - Package HR): draft status, Save as Draft, Discard Draft */}
+        <DraftStatusBar
+          draft={letterDraft.draft}
+          dirty={letterDraft.isDirty(formData)}
+          notSetUp={letterDraft.notSetUp}
+          saving={savingDraft}
+          onSave={() => saveDraftNow().catch(() => {})}
+          onDiscard={discardDraft}
+        />
 
         {/* ================= EMPLOYEE INFO ================= */}
 
@@ -923,7 +992,22 @@ const fetchReportingManagerDesignation = async (managerId) => {
           </AccordionItem>
 
         </Accordion>
-        <HStack justifyContent="center">
+        <HStack justifyContent="center" spacing={3} flexWrap="wrap">
+          {/* NEW (Dec 2026 - Package HR) */}
+          <Button
+            variant="outline"
+            colorScheme="orange"
+            fontSize="14px"
+            size="lg" height="38px" px={8}
+            borderRadius="10px"
+            leftIcon={<FiSave />}
+            isLoading={savingDraft}
+            loadingText="Saving..."
+            isDisabled={letterDraft.notSetUp}
+            onClick={() => saveDraftNow().catch(() => {})}
+          >
+            Save as Draft
+          </Button>
           <Button colorScheme="blue"
             bg="#5570F1" fontSize="14px"
             _hover={{ bg: "#4560E0" }}
@@ -937,7 +1021,19 @@ const fetchReportingManagerDesignation = async (managerId) => {
       </Box>
 
       {/* ================= STICKY ACTION BAR ================= */}
-      <EmpJoiningLetterPreview isOpen={isOpen} onClose={onClose} employee={employee} formData={formData} />
+      <EmpJoiningLetterPreview
+        isOpen={isOpen}
+        onClose={onClose}
+        employee={employee}
+        formData={formData}
+        onSaveDraft={letterDraft.notSetUp ? undefined : saveDraftNow}
+        onDownloaded={letterDraft.markDownloaded}
+        onUploaded={letterDraft.load}
+        missingForUpload={[
+          !formData.ref_no && "Ref. No.",
+          !formData.date_of_issue && "Date of Issue",
+        ].filter(Boolean)}
+      />
 
     </Box>
   );

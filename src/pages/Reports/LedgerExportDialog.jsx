@@ -12,6 +12,9 @@ const CHECKS = [
   ["showPartyAddress", "Show party's address details also", "Address, GSTIN and mobile under the party name"],
   ["showVoucherNumbers", "Show voucher numbers also", "A Vch No. column"],
   ["showInventory", "Show inventory details", "Items, quantity, rate and amount under each Sales / Purchase / Credit / Debit note"],
+  // NEW (29 Dec 2026)
+  ["showBatchDetails", "Show batch details", "Batch number (with quantity and expiry) under each item"],
+  ["showReferenceNumber", "Show reference number", "Invoice reference / supplier invoice no. / bills adjusted, under each voucher"],
   ["showNarrations", "Show narrations", "The voucher's narration under it"],
   ["showRunningBalance", "Show running balance", "A Balance column after every voucher"],
   ["includeOpeningBalance", "Include opening balance", "The balance at the start of the period as the first line"],
@@ -65,7 +68,7 @@ const LedgerExportDialog = ({ isOpen, onClose, initialFormat = "PDF", partyName,
           <Divider my={4} />
           <Flex justify="space-between" align="baseline" mb={2}>
             <Text fontSize="11px" fontWeight="700" color="gray.500" textTransform="uppercase">Show in the statement</Text>
-            {!isPdf && <Text fontSize="11px" color="gray.500">Excel always contains every detail</Text>}
+            {!isPdf && <Text fontSize="11px" color="gray.500">Excel always contains every detail (items, batches, Ref. No., narration)</Text>}
           </Flex>
           <Stack spacing={2.5} opacity={isPdf ? 1 : 0.45}>
             {CHECKS.map(([key, label, hint]) => (

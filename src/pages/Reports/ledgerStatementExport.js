@@ -47,6 +47,19 @@ export const DEFAULT_EXPORT_OPTIONS = {
   showNarrations: true,
   showRunningBalance: true,
   includeOpeningBalance: true,
+  showBatchDetails: true, // NEW (29 Dec 2026): batch no. (+ qty, expiry) under each item
+  showReferenceNumber: true, // NEW (29 Dec 2026): Ref. No. of the voucher (invoice ref / bills adjusted)
+};
+
+// NEW (29 Dec 2026): "B-101 × 10, B-102 × 5" (+ expiry when known)
+const batchText = (it) => {
+  const list = Array.isArray(it.batches) && it.batches.length ? it.batches : it.batch_no ? [{ batch_no: it.batch_no, qty: it.qty }] : [];
+  return list
+    .map((b) => {
+      const exp = b.expiry_date ? ` (Exp ${dmy(b.expiry_date)})` : "";
+      return `${b.batch_no}${list.length > 1 || Number(b.qty) !== Number(it.qty) ? ` × ${qtyText(b.qty)}` : ""}${exp}`;
+    })
+    .join(", ");
 };
 
 // app theme (APK AppColors)
@@ -124,10 +137,15 @@ export const statementRows = (report, meta) => {
     },
   ];
   for (const r of report.data || []) {
+    // CHANGED (29 Dec 2026): Tally particulars — "To <other ledger>" on debit, "By <other ledger>" on credit
+    const other = r.particulars || r.purchase_ledger_name || "";
+    const more = Number(r.particulars_more || 0);
     rows.push({
       kind: "voucher",
       date: tallyDate(r.transaction_date),
-      particulars: r.purchase_ledger_name || r.particulars || "-",
+      particulars: other ? `${Number(r.debit || 0) > 0 ? "To" : "By"} ${other}${more > 0 ? ` (+${more} more)` : ""}` : "-",
+      reference: r.reference_no || null,
+      remarks: r.remarks && r.remarks !== other ? r.remarks : null,
       type: typeLabel(r.transaction_type),
       voucher: r.voucher_no || "",
       debit: Number(r.debit || 0),
@@ -250,6 +268,18 @@ export const downloadLedgerPdf = async (report, meta, options = {}) => {
     y += 2;
   };
 
+  // NEW (29 Dec 2026): thin column rules + frame from the table head to the current line
+  let tableTop = 0;
+  const drawColumnRules = () => {
+    if (!tableTop || y <= tableTop) return;
+    doc.setDrawColor(...C.line);
+    doc.setLineWidth(0.15);
+    for (const d of defs.slice(1)) doc.line(d.x, tableTop, d.x, y);
+    doc.line(M, tableTop, M, y);
+    doc.line(W - M, tableTop, W - M, y);
+    doc.setLineWidth(0.2);
+  };
+
   const drawTableHeader = () => {
     doc.setFillColor(...C.green900);
     doc.rect(M, y, usable, 7.2, "F");
@@ -258,11 +288,13 @@ export const downloadLedgerPdf = async (report, meta, options = {}) => {
       doc.text(d.label, d.right ? d.x + d.w - 1.8 : d.x + 1.8, y + 4.8, { align: d.right ? "right" : "left" });
     }
     y += 7.2;
+    tableTop = y;
   };
 
   let page = 1;
   const pageBreak = (need) => {
     if (y + need <= H - 16) return;
+    drawColumnRules(); // NEW (29 Dec 2026)
     doc.addPage();
     page += 1;
     y = M;
@@ -282,7 +314,11 @@ export const downloadLedgerPdf = async (report, meta, options = {}) => {
     const mainH = Math.max(6, partLines.length * 3.7 + 2.4);
     const items = o.showInventory ? r.items : [];
     const narr = o.showNarrations && r.narration ? doc.splitTextToSize(`Narration: ${r.narration}`, spanEnd - spanStart - 8) : [];
-    const subH = items.length * 4.2 + narr.length * 3.6 + (items.length || narr.length ? 1.4 : 0);
+    // NEW (29 Dec 2026): Ref. No. line and batch lines (print options)
+    const refLine = o.showReferenceNumber && r.reference ? doc.splitTextToSize(`Ref. No.: ${r.reference}`, spanEnd - spanStart - 8) : [];
+    const batchCount = o.showBatchDetails ? items.filter((it) => batchText(it)).length : 0;
+    const subH = refLine.length * 3.6 + items.length * 4.2 + batchCount * 3.6 + narr.length * 3.6
+      + (items.length || narr.length || refLine.length ? 1.4 : 0);
     pageBreak(mainH + Math.min(subH, 40));
 
     const blockH = mainH + subH;
@@ -310,6 +346,13 @@ export const downloadLedgerPdf = async (report, meta, options = {}) => {
     }
     y += mainH;
 
+    // NEW (29 Dec 2026): the voucher's reference number
+    if (refLine.length) {
+      pageBreak(refLine.length * 3.6);
+      setText(7.6, true, C.green700);
+      doc.text(refLine, spanStart + 5, y + 2.8);
+      y += refLine.length * 3.6;
+    }
     // item lines: name (left) ... qty unit x rate = amount (right), Tally's inventory style
     for (const it of items) {
       pageBreak(4.2);
@@ -320,6 +363,14 @@ export const downloadLedgerPdf = async (report, meta, options = {}) => {
       doc.text(name, spanStart + 5, y + 2.9);
       doc.text(right, spanEnd - 1.8, y + 2.9, { align: "right" });
       y += 4.2;
+      // NEW (29 Dec 2026): batch details under the item (option "Show Batch Details")
+      const bt = o.showBatchDetails ? batchText(it) : "";
+      if (bt) {
+        pageBreak(3.6);
+        setText(7, false, C.slate600);
+        doc.text(doc.splitTextToSize(`Batch: ${bt}`, spanEnd - spanStart - 12)[0], spanStart + 9, y + 2.6);
+        y += 3.6;
+      }
     }
     if (narr.length) {
       pageBreak(narr.length * 3.6);
@@ -327,10 +378,11 @@ export const downloadLedgerPdf = async (report, meta, options = {}) => {
       doc.text(narr, spanStart + 5, y + 2.8);
       y += narr.length * 3.6;
     }
-    if (items.length || narr.length) y += 1.4;
+    if (items.length || narr.length || refLine.length) y += 1.4;
     doc.setDrawColor(...C.line);
     doc.line(M, y, W - M, y);
   }
+  drawColumnRules(); // NEW (29 Dec 2026): Tally-like ruled columns on the last page
 
   // totals (Tally: Current Total / Closing Balance)
   pageBreak(16);
@@ -392,8 +444,9 @@ export const downloadLedgerExcel = async (report, meta) => {
     { key: "particulars", header: "Particulars", width: 38 },
     { key: "type", header: "Vch Type", width: 13 },
     { key: "voucher", header: "Vch No.", width: 18 },
+    { key: "reference", header: "Ref. No.", width: 18 }, // NEW (29 Dec 2026)
     { key: "item", header: "Item", width: 32 },
-    { key: "batch", header: "Batch", width: 12 },
+    { key: "batch", header: "Batch", width: 22 },
     { key: "qty", header: "Qty", width: 10 },
     { key: "unit", header: "Unit", width: 8 },
     { key: "rate", header: "Rate", width: 12 },
@@ -437,10 +490,10 @@ export const downloadLedgerExcel = async (report, meta) => {
   ws.mergeCells(r, 1, r, last);
   put(r, 1, "Ledger Account", font({ bold: true, size: 13, color: { argb: `FF${hex(C.green900)}` } }), { horizontal: "center" });
   r += 1;
-  ws.mergeCells(r, 1, r, 8);
+  ws.mergeCells(r, 1, r, 9);
   put(r, 1, ledgerName, font({ bold: true, size: 12 }));
-  ws.mergeCells(r, 9, r, last);
-  put(r, 9, `${tallyDate(meta.fromDate)} to ${tallyDate(meta.toDate)}`, font({ bold: true, color: { argb: `FF${hex(C.green700)}` } }), { horizontal: "right" });
+  ws.mergeCells(r, 10, r, last);
+  put(r, 10, `${tallyDate(meta.fromDate)} to ${tallyDate(meta.toDate)}`, font({ bold: true, color: { argb: `FF${hex(C.green700)}` } }), { horizontal: "right" });
   for (const l of [...partyLines(report, meta, true), filterText(meta)].filter(Boolean)) {
     r += 1;
     ws.mergeCells(r, 1, r, last);
@@ -469,10 +522,11 @@ export const downloadLedgerExcel = async (report, meta) => {
       particulars: row.particulars,
       type: row.type,
       voucher: row.voucher,
+      reference: row.reference || "",
       debit: row.debit || null,
       credit: row.credit || null,
       balance: row.balance,
-      narration: row.narration || "",
+      narration: [row.narration, row.remarks].filter(Boolean).join("  ·  "),
     });
     v.font = font({ bold: row.kind === "opening" });
     if (row.kind === "opening") v.eachCell({ includeEmpty: true }, (c) => { c.fill = fill(C.gold100); });
@@ -482,7 +536,7 @@ export const downloadLedgerExcel = async (report, meta) => {
       const ir = ws.addRow({
         particulars: "",
         item: `   ${it.item_name || "-"}`,
-        batch: it.batch_no || "",
+        batch: batchText(it), // CHANGED (29 Dec 2026): every batch of the line (+ qty / expiry)
         qty: Number(it.qty || 0),
         unit: it.unit || "",
         rate: Number(it.rate || 0),

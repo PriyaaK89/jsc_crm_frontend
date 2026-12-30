@@ -93,6 +93,44 @@ const Section = ({ title, right, children }) => (
   </Box>
 );
 
+// NEW (30 Dec 2026): the ORIGINAL assigned yearly Sales / Collection / New Distributor targets
+// (Target Management, same as /all-targets?duration_type=YEARLY for the sheet's financial year) and the
+// quarterly reference = yearly ÷ 4. Shown apart from the employee's own quarterly planned targets.
+const AssignedYearlyTargets = ({ data }) => {
+  if (!data || !data.yearly) return null;
+  const y = data.yearly;
+  const rows = [y.sales, y.collection, y.new_distributor].filter(Boolean).map((t) => {
+    const fmt = (v) => (t.is_count ? qty(v) : money(v));
+    return {
+      key: t.target_type,
+      label: t.label,
+      period: t.assigned ? `${fmtDate(t.start_date)} – ${fmtDate(t.end_date)}` : "Not assigned",
+      annual: t.assigned ? fmt(t.annual_target) : "—",
+      quarter: t.assigned ? fmt(t.quarter_reference) : "—",
+      note: (t.others || []).length ? `${t.others.length} more yearly target(s) overlap this year` : "",
+    };
+  });
+  return (
+    <Section title={`Assigned Yearly Targets — FY ${y.financial_year || data.financial_year || ""} (Target Management)`}>
+      <DataTable
+        rows={rows}
+        rowKey={(r) => r.key}
+        emptyText="No yearly target is assigned."
+        columns={[
+          { key: "label", label: "Target", render: (r) => <Text as="span" fontWeight="700">{r.label}</Text> },
+          { key: "period", label: "Target Period", render: (r) => r.period },
+          { key: "annual", label: "Annual Assigned Target", numeric: true, render: (r) => <Text as="span" fontWeight="800">{r.annual}</Text> },
+          { key: "quarter", label: "Quarterly Reference (Annual ÷ 4)", numeric: true, render: (r) => <Text as="span" fontWeight="800">{r.quarter}</Text> },
+          { key: "note", label: "", wrap: true, render: (r) => <Text as="span" fontSize="xs" color="gray.500">{r.note}</Text> },
+        ]}
+      />
+      <Text fontSize="xs" color="gray.500" mt={2}>
+        Reference only — the original yearly targets assigned in Target Management. The employee's own quarterly planned targets are shown separately in section 8.
+      </Text>
+    </Section>
+  );
+};
+
 // NEW (Dec 2026): the employee's assigned targets (Target Management) and this quarter's share — reference only
 const AssignedTargets = ({ data }) => {
   if (!data) return null;
@@ -116,7 +154,7 @@ const AssignedTargets = ({ data }) => {
   });
   const anyEdited = rows.some((r) => String(r.quarter).endsWith(" *"));
   return (
-    <Section title="Assigned Targets (reference from Target Management)">
+    <Section title="Assigned Targets — month plan of this quarter (reference from Target Management)">
       <DataTable
         rows={rows}
         rowKey={(r) => r.key}
@@ -155,8 +193,8 @@ const PlanTargets = ({ targets, values }) => {
     { key: "coll", label: "Collection Target", cells: kpis.collection || [], money: true },
     ...(targets.abs_enabled
       ? [
-          { key: "absB", label: "ABS Booking Target", cells: kpis.abs_booking || [], money: true },
-          { key: "absA", label: "ABS Advance Target (inside collection)", cells: kpis.abs_advance || [], money: true },
+          { key: "absB", label: "ABS Sales Target", cells: kpis.abs_booking || [], money: true }, // RENAMED (29 Dec 2026): label only
+          { key: "absA", label: "ABS Collection Target (inside collection)", cells: kpis.abs_advance || [], money: true },
         ]
       : []),
     { key: "nd", label: "New Active Distributors", cells: devCells(kpis.new_distributors, dev.quarter_new_distributor_target) },
@@ -428,8 +466,16 @@ const BpTargetSheetView = () => {
         ["Quarter Collection Target (₹)", money(pt.summary?.quarter_collection_target)],
         ["Season Sales Target of the plans (₹)", money(pt.summary?.season_sales_target)],
         ["Annual Sales Target of the plans (₹)", money(pt.summary?.annual_sales_target)],
+        // CHANGED (30 Dec 2026): the original assigned YEARLY targets (Target Management) and the
+        // quarterly reference = yearly ÷ 4 — separate from the plan's own quarter targets above
+        ["Assigned Annual Sales Target (₹)", assigned?.summary ? money(assigned.summary.annual_sales) : "—"],
+        ["Assigned Annual Collection Target (₹)", assigned?.summary ? money(assigned.summary.annual_collection) : "—"],
+        ["Assigned Annual New Distributor Target", assigned?.summary ? qty(assigned.summary.annual_new_distributor) : "—"],
+        ["Quarterly Reference Sales Target (Annual ÷ 4) (₹)", assigned?.summary ? money(assigned.summary.quarter_sales) : "—"],
+        ["Quarterly Reference Collection Target (Annual ÷ 4) (₹)", assigned?.summary ? money(assigned.summary.quarter_collection) : "—"],
+        ["Quarterly Reference New Distributor Target (Annual ÷ 4)", assigned?.summary ? qty(assigned.summary.quarter_new_distributor) : "—"],
         ...(pt.abs_enabled
-          ? [["Quarter ABS Booking Target (₹)", money(pt.summary?.quarter_abs_booking_target)], ["Quarter ABS Advance Target (₹)", money(pt.summary?.quarter_abs_advance_target)]]
+          ? [["Quarter ABS Sales Target (₹)", money(pt.summary?.quarter_abs_booking_target)], ["Quarter ABS Collection Target (₹)", money(pt.summary?.quarter_abs_advance_target)]] // RENAMED (29 Dec 2026): labels only
           : []),
         ["New Active Distributor Target (quarter)", qty(pt.development?.quarter_new_distributor_target)],
         ["New Retailer Target (quarter)", qty(pt.development?.quarter_new_retailer_target)],
@@ -508,6 +554,7 @@ const BpTargetSheetView = () => {
         </Section>
       ))}
 
+      <AssignedYearlyTargets data={assigned} />{/* NEW (30 Dec 2026): original yearly targets + ÷ 4 */}
       <AssignedTargets data={assigned} />{/* NEW (Dec 2026) */}
 
       {legacy ? (

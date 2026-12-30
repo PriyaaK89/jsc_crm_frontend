@@ -1,6 +1,5 @@
-import { Box, Button, HStack, Image, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, VStack, Divider, Flex, useToast, Table, Thead, Tr, Th, Tbody, Td, SimpleGrid, LightMode } from "@chakra-ui/react";
-import { toJpeg } from "html-to-image";
-import jsPDF from "jspdf";
+import { Box, HStack, Image, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, VStack, Divider, Flex, Table, Thead, Tr, Th, Tbody, Td, SimpleGrid, LightMode } from "@chakra-ui/react";
+import LetterPdfActions from "./LetterPdfActions"; // NEW (Dec 2026 - Package HR): separate Download / Upload / Save Draft
 import top_ele1 from "../../../assets/images/pdf_logo__1.png";
 import bottom_ele1 from "../../../assets/images/pdf_logo__2.png";
 import company_logo from "../../../assets/images/jsc_logo_.png";
@@ -9,9 +8,6 @@ import { formatDate } from "../../../components/common/helper";
 import emailIcon from "../../../assets/images/email_pdf.png";
 import webIcon from "../../../assets/images/web_pdf.png";
 import jsc_stamp from "../../../assets/images/stamp_jsc.png"
-import { useRef, useState } from "react"; // NEW (Dec 2026): download spinner
-import API from "../../../services/api";
-import { API_ENDPOINTS } from "../../../services/endpoints";
 
 // Rows for the Month 1-3 performance commitment table (must match OfferLetterPage.jsx)
 const TARGET_ROWS = [
@@ -23,113 +19,10 @@ const TARGET_ROWS = [
   { key: "farmer_visits", label: "Farmer Visits / Meetings (Nos.)" },
 ];
 
-const OfferLetterPreviewModal = ({ isOpen, onClose, employee, formData }) => {
-
-  const toast = useToast();
-  // NEW (Dec 2026): spinner from the click until the PDF is built, downloaded and uploaded
-  const [downloading, setDownloading] = useState(false);
-  const busyRef = useRef(false); // stops a double click starting a second download
-
-  const handleDownloadPDF = async () => {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    setDownloading(true);
-    // let the spinner paint before the heavy page-to-image work starts
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    try {
-      const pages = document.querySelectorAll(".pdf-page");
-      const pdf = new jsPDF("p", "mm", "a4");
-
-      for (let i = 0; i < pages.length; i++) {
-        const page = pages[i];
-
-        const dataUrl = await toJpeg(page, {
-          quality: 0.75,
-          pixelRatio: 1.5,
-          cacheBust: true
-        });
-
-        const imgProps = pdf.getImageProperties(dataUrl);
-        const pdfWidth = 210;
-        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-        if (i > 0) {
-          pdf.addPage();
-        }
-
-        pdf.addImage(dataUrl, "JPEG", 0, 0, pdfWidth, pdfHeight);
-      }
-
-      const pdfBlob = pdf.output("blob");
-
-      const url = URL.createObjectURL(pdfBlob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `Offer_Letter_${employee?.name}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      const formDataObj = new FormData();
-
-      formDataObj.append(
-        "file",
-        pdfBlob,
-        `Offer_Letter_${employee?.name}.pdf`
-      );
-
-      formDataObj.append("type", "employee_letters");
-      formDataObj.append("employee_id", employee?.id);
-      formDataObj.append("employee_name", employee?.name);
-      formDataObj.append("document_type", "offer_letter");
-      formDataObj.append("email", employee?.email);
-      formDataObj.append("phone", employee?.contact_no);
-      formDataObj.append("reference_no", formData.offer_ref_no);
-
-      if (pdfBlob.size > 5 * 1024 * 1024) {
-        toast({
-          description: "PDF too large. Please reduce content.",
-          status: "error",
-        });
-        return;
-      }
-      const res = await API.post(
-        API_ENDPOINTS?.upload_emp_letters,
-        formDataObj,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data"
-          }
-        }
-      );
-
-      if (res?.status === 200) {
-        toast({
-          description:
-            "Offer Letter Uploaded Successfully!" || res?.data?.message,
-          duration: 2000,
-          status: "success"
-        });
-      }
-
-    } catch (error) {
-      console.error("PDF generation/upload error:", error);
-
-      toast({
-        description:
-          error?.response?.data?.message ||
-          "Something went wrong, Please try again!",
-        status: "error",
-        duration: 2000,
-        isClosable: true,
-        position: "top-right"
-      });
-    } finally {
-      // NEW (Dec 2026): always stop the spinner (success, error, or "PDF too large")
-      busyRef.current = false;
-      setDownloading(false);
-    }
-  };
+const OfferLetterPreviewModal = ({ isOpen, onClose, employee, formData, onSaveDraft, onDownloaded, onUploaded, missingForUpload = [] }) => {
+  // CHANGED (Dec 2026 - Package HR): Download and Upload are separate actions now (LetterPdfActions).
+  // Downloading no longer uploads; only "Upload to Verify Documents" does, and a failed upload keeps
+  // the saved draft so the details never have to be typed again.
 
   return (
     <LightMode>{/* NEW (Dec 2026): paper stays light in the dark theme */}<Modal isOpen={isOpen} onClose={onClose} size="5xl">
@@ -587,19 +480,20 @@ const OfferLetterPreviewModal = ({ isOpen, onClose, employee, formData }) => {
 
         </ModalBody>
 
-        <ModalFooter>
-          {downloading ? (
-            <Text fontSize="12px" color="gray.600" mr={3}>Please wait - building and saving the offer letter</Text>
-          ) : null}
-          <Button
-            colorScheme="blue"
-            onClick={handleDownloadPDF}
-            isLoading={downloading}
-            loadingText="Preparing PDF..."
-            spinnerPlacement="start"
-          >
-            Download PDF
-          </Button>
+        <ModalFooter p={0} borderTop="1px solid" borderColor="#bdbcbc">
+          <LetterPdfActions
+            employee={employee}
+            documentType="offer_letter"
+            letterName="Offer Letter"
+            fileLabel="Offer_Letter"
+            referenceNo={formData?.offer_ref_no}
+            maxBytes={5 * 1024 * 1024}
+            onSaveDraft={onSaveDraft}
+            onDownloaded={onDownloaded}
+            onUploaded={onUploaded}
+            onClose={onClose}
+            missingForUpload={missingForUpload}
+          />
         </ModalFooter>
       </ModalContent>
     </Modal></LightMode>

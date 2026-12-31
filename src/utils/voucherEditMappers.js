@@ -296,7 +296,10 @@ const creditNote = async (data) => {
     items, showItemsTable: items.length > 0,
     totals: totalsOf(h),
     billRefRows: (data.bill_references || []).map((b) => ({
-      sales_bill_reference_id: b.sales_bill_reference_id, bill_no: s(b.bill_no), bill_date: day(b.bill_date),
+      // CHANGED (31 Dec 2026): + row type (Agst Ref / New Ref / Advance / On Account)
+      reference_type: b.reference_type || (b.sales_bill_reference_id ? "AGST REF" : "ON ACCOUNT"),
+      reference_no: b.sales_bill_reference_id ? "" : s(b.reference_no), due_date: day(b.due_date),
+      sales_bill_reference_id: b.sales_bill_reference_id || "", bill_no: s(b.bill_no), bill_date: day(b.bill_date),
       original_amount: r2(b.original_amount), pending_amount: r2(b.pending_amount), amount: r2(b.amount),
     })),
   };

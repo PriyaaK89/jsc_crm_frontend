@@ -121,6 +121,9 @@ const computeItemAmounts = (item) => {
 
 // ─── Bill Reference row ───────────────────────────────────────────────────────
 const emptyBillRef = () => ({
+  reference_type: "AGST REF", // NEW (31 Dec 2026): AGST REF | NEW REF | ADVANCE | ON ACCOUNT (as in Receipt)
+  reference_no: "",           // NEW (31 Dec 2026): reference of a New Ref / Advance / On Account row
+  due_date: "",               // NEW (31 Dec 2026): New Ref due date
   sales_bill_reference_id: "",
   bill_no: "",
   bill_date: "",
@@ -128,6 +131,67 @@ const emptyBillRef = () => ({
   pending_amount: 0,
   amount: "",
 });
+
+// NEW (31 Dec 2026): Bill-wise allocation of the credit note amount (same rules as Receipt's Bill Wise Details)
+// CHANGED (31 Dec 2026, fix): the split is worked out again from what the user ENTERED every time
+// (before, a row kept its last capped amount, so the result depended on the order of typing).
+//   The credit note value (returned stock + GST) is shared out top-down:
+//   - Agst Ref row: what the bill can still take = MIN(bill pending, value not yet shared out).
+//       Nothing typed -> it takes all of that. Typed -> the typed amount, never more than that.
+//       A typed amount above it is cut; the rest moves on to the next rows / On Account.
+//   - New Ref / Advance / On Account row: the amount typed (never more than what is left).
+//   - Whatever is still left -> ONE automatic On Account row at the end.
+//   So the rows ALWAYS add up to the credit note value; nothing is ever adjusted twice or lost.
+const CN_REF_TYPES = [
+  { value: "AGST REF", label: "Agst Ref" },
+  { value: "ADVANCE", label: "Advance" },
+  { value: "NEW REF", label: "New Ref" },
+  { value: "ON ACCOUNT", label: "On Account" },
+];
+const r2 = (v) => Math.round(Number(v || 0) * 100) / 100;
+const autoOnAccountRow = (amount) => ({ ...emptyBillRef(), reference_type: "ON ACCOUNT", amount: r2(amount), entered: null, _auto: true });
+// what the user entered: null = "as much as possible" (Agst Ref), "" = nothing yet (0)
+const enteredOf = (row) => {
+  if (Object.prototype.hasOwnProperty.call(row, "entered")) return row.entered;
+  // rows from a saved draft / Full Edit (no "entered" yet): their saved amount
+  const a = Number(row.amount);
+  return Number.isFinite(a) && a > 0 ? String(row.amount) : null;
+};
+const allocateBillRefRows = (rows, totalAmount, bills = []) => {
+  const value = Math.max(0, r2(totalAmount));
+  let left = value;
+  const kept = (rows || []).filter((r) => !r._auto).map((row) => {
+    const type = row.reference_type || "AGST REF";
+    const entered = enteredOf(row);
+    const typed = entered === null || entered === undefined ? null : r2(entered === "" ? 0 : entered);
+    if (type === "AGST REF") {
+      if (!row.sales_bill_reference_id) return { ...row, reference_type: type, entered, amount: "", max: 0, capped: 0 };
+      const bill = bills.find((b) => String(b.id) === String(row.sales_bill_reference_id));
+      const pending = Math.max(0, r2(bill ? bill.pending_amount : row.pending_amount));
+      const max = Math.min(pending, left);
+      const amount = typed === null ? max : Math.max(0, Math.min(typed, max));
+      left = r2(left - amount);
+      // cut_by: "BILL" = the bill can take no more (the rest goes on); "VALUE" = the credit note value is used up
+      return { ...row, reference_type: type, entered, pending_amount: pending, amount, max, capped: typed !== null && typed > max ? r2(typed - max) : 0, cut_by: pending <= left ? "BILL" : "VALUE" };
+    }
+    const max = left;
+    const amount = Math.max(0, Math.min(typed === null ? 0 : typed, max));
+    left = r2(left - amount);
+    return { ...row, reference_type: type, sales_bill_reference_id: "", entered: entered === null ? "" : entered, amount, max, capped: typed !== null && typed > max ? r2(typed - max) : 0, cut_by: "VALUE" };
+  });
+  const blankOnly = kept.length === 1 && kept[0].reference_type === "AGST REF" && !kept[0].sales_bill_reference_id;
+  const base = blankOnly && !bills.length ? [] : kept; // no bills at all: only the On Account row
+  return left > 0.005 ? [...base, autoOnAccountRow(left)] : (base.length ? base : [emptyBillRef()]);
+};
+// NEW (31 Dec 2026, fix): the summary under the table
+const billRefSummary = (rows, totalAmount) => {
+  const sum = (f) => r2((rows || []).filter(f).reduce((a, r) => a + Number(r.amount || 0), 0));
+  const bills = sum((r) => (r.reference_type || "AGST REF") === "AGST REF");
+  const onAccount = sum((r) => r.reference_type === "ON ACCOUNT");
+  const otherRefs = sum((r) => r.reference_type === "NEW REF" || r.reference_type === "ADVANCE");
+  const value = Math.max(0, r2(totalAmount));
+  return { value, bills, otherRefs, onAccount, total: r2(bills + otherRefs + onAccount), difference: r2(value - bills - otherRefs - onAccount) };
+};
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 const GenerateCreditNote = ({ salesLedger }) => {
@@ -664,22 +728,73 @@ const GenerateCreditNote = ({ salesLedger }) => {
       updated[index] = {
         ...updated[index],
         sales_bill_reference_id: value,
-        bill_no: found?.bill_no || "",
+        // CHANGED (31 Dec 2026): the server sends reference_no / bill_amount (bill_no / original_amount kept as fallback)
+        bill_no: found?.bill_no || found?.reference_no || "",
         bill_date: found?.bill_date || "",
-        original_amount: found?.original_amount || 0,
+        original_amount: found?.original_amount ?? found?.bill_amount ?? 0,
         pending_amount: found?.pending_amount || 0,
+        amount: "", // NEW (31 Dec 2026): filled with what the bill can take (pending / what is left)
+        entered: null, // CHANGED (31 Dec 2026, fix): nothing typed -> the bill takes as much as it can
+        _auto: false,
       };
+    } else if (field === "reference_type") {
+      // NEW (31 Dec 2026): changing the type of a row (the automatic On Account row becomes a normal row)
+      const was = updated[index];
+      updated[index] = {
+        ...was,
+        reference_type: value,
+        sales_bill_reference_id: value === "AGST REF" ? was.sales_bill_reference_id : "",
+        bill_no: value === "AGST REF" ? was.bill_no : "",
+        pending_amount: value === "AGST REF" ? was.pending_amount : 0,
+        // CHANGED (31 Dec 2026, fix): Agst Ref takes what the bill can; the other types keep the row's amount
+        entered: value === "AGST REF" ? null : String(Number(was.amount || 0) || ""),
+        _auto: false,
+      };
+    } else if (field === "amount") {
+      // CHANGED (31 Dec 2026, fix): the typed amount is kept as typed; the split follows at once
+      // (a part the row cannot take moves on to the next rows / On Account while typing)
+      updated[index] = { ...updated[index], entered: value, _auto: false };
     } else {
-      updated[index] = { ...updated[index], [field]: value };
+      updated[index] = { ...updated[index], [field]: value, _auto: false };
     }
-    setBillRefRows(updated);
+    setBillRefRows(allocateBillRefRows(updated, totals.total_amount, billReferences)); // CHANGED (31 Dec 2026, fix): always
+  };
+  // NEW (31 Dec 2026, fix): the amount box being typed in shows what was typed; the others show the split
+  const [billAmountFocus, setBillAmountFocus] = useState(null);
+  const handleBillRefAmountBlur = () => {
+    setBillAmountFocus(null);
+    // an Agst Ref left empty -> the bill takes as much as it can again
+    setBillRefRows((prev) => allocateBillRefRows(
+      prev.map((r) => ((r.reference_type || "AGST REF") === "AGST REF" && r.entered === "" ? { ...r, entered: null } : r)),
+      totals.total_amount, billReferences));
   };
 
-  const addBillRefRow = () => setBillRefRows((prev) => [...prev, emptyBillRef()]);
+  const addBillRefRow = () => setBillRefRows((prev) => allocateBillRefRows([...prev.filter((r) => !r._auto), emptyBillRef()], totals.total_amount, billReferences)); // CHANGED (31 Dec 2026)
   const removeBillRefRow = (index) => {
     const updated = billRefRows.filter((_, i) => i !== index);
-    setBillRefRows(updated.length ? updated : [emptyBillRef()]);
+    setBillRefRows(allocateBillRefRows(updated.length ? updated : [emptyBillRef()], totals.total_amount, billReferences)); // CHANGED (31 Dec 2026)
   };
+
+  // NEW (31 Dec 2026): the credit note total or the party's bills changed -> rows follow
+  useEffect(() => {
+    setBillRefRows((prev) => {
+      // NEW (31 Dec 2026, fix): against an original invoice, its bill is adjusted first (picked for you)
+      let rows = prev;
+      const nothingPicked = !prev.some((r) => r.sales_bill_reference_id || (!r._auto && r.reference_type && r.reference_type !== "AGST REF"));
+      if (originalSaleId && nothingPicked) {
+        const bill = billReferences.find((b) => Number(b.pending_amount) > 0);
+        if (bill) {
+          rows = [{
+            ...emptyBillRef(), sales_bill_reference_id: bill.id, bill_no: bill.bill_no || bill.reference_no || "",
+            bill_date: bill.bill_date || "", original_amount: bill.original_amount ?? bill.bill_amount ?? 0,
+            pending_amount: bill.pending_amount || 0, entered: null,
+          }];
+        }
+      }
+      return allocateBillRefRows(rows, totals.total_amount, billReferences);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [totals.total_amount, billReferences]);
 
   // ─── Save ─────────────────────────────────────────────────────────────────
   const handleSave = async () => {
@@ -709,8 +824,18 @@ const GenerateCreditNote = ({ salesLedger }) => {
       return;
     }
 
-    const validBillRefs = billRefRows.filter(
-      (r) => r.sales_bill_reference_id && Number(r.amount) > 0
+    // CHANGED (31 Dec 2026): + New Ref / Advance / On Account rows (no bill)
+    const finalBillRefs = allocateBillRefRows(billRefRows, totals.total_amount, billReferences);
+    if (finalBillRefs.some((r) => (r.reference_type || "AGST REF") === "AGST REF" && !r.sales_bill_reference_id && Number(r.amount) > 0)) {
+      toast({ description: "Please select a bill for every Agst Ref row (or change its type).", status: "error", duration: 3000 });
+      return;
+    }
+    if (finalBillRefs.some((r) => r.reference_type === "NEW REF" && Number(r.amount) > 0 && !String(r.reference_no || "").trim())) {
+      toast({ description: "Please enter the reference no. of every New Ref row.", status: "error", duration: 3000 });
+      return;
+    }
+    const validBillRefs = finalBillRefs.filter(
+      (r) => Number(r.amount) > 0 && (r.sales_bill_reference_id || (r.reference_type && r.reference_type !== "AGST REF"))
     );
 
     setSaving(true);
@@ -873,7 +998,10 @@ const GenerateCreditNote = ({ salesLedger }) => {
         "bill_references",
         JSON.stringify(
           validBillRefs.map((r) => ({
-            sales_bill_reference_id: r.sales_bill_reference_id,
+            reference_type: r.reference_type || "AGST REF", // NEW (31 Dec 2026)
+            sales_bill_reference_id: r.reference_type && r.reference_type !== "AGST REF" ? null : r.sales_bill_reference_id,
+            reference_no: r.reference_type && r.reference_type !== "AGST REF" ? (r.reference_no || null) : undefined, // NEW (31 Dec 2026)
+            due_date: r.reference_type === "NEW REF" ? (r.due_date || null) : undefined, // NEW (31 Dec 2026)
             amount: Number(r.amount || 0),
           }))
         )
@@ -1594,7 +1722,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
         )}
 
         {/* ── Section 6: Bill References ── */}
-        {showItemsTable && billReferences.length > 0 && (
+        {showItemsTable && (Number(totals.total_amount) > 0 || billReferences.length > 0) && ( /* CHANGED (31 Dec 2026): also without pending bills (On Account) */
           <Box {...sectionStyle}>
             <Flex
               justify="space-between"
@@ -1605,7 +1733,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
               py={2}
               borderTopRadius="md"
             >
-              <Text fontWeight="500" fontSize="sm">Bill References (Against Invoice)</Text>
+              <Text fontWeight="500" fontSize="sm">Bill References (Against Invoice / On Account)</Text>
               <Button
                 size="xs"
                 padding={3}
@@ -1622,16 +1750,36 @@ const GenerateCreditNote = ({ salesLedger }) => {
             <Table size="sm" variant="simple" className="material_mfg">
               <Thead bg="gray.50">
                 <Tr>
+                  <Th {...thStyle}>Type</Th>{/* NEW (31 Dec 2026) */}
                   <Th {...thStyle}>Bill Reference</Th>
+                  <Th {...thStyle}>Bill Amount</Th>{/* NEW (31 Dec 2026, fix) */}
                   <Th {...thStyle}>Pending Amount</Th>
                   <Th {...thStyle}>Adjust Amount</Th>
+                  <Th {...thStyle}>Balance After</Th>{/* NEW (31 Dec 2026, fix) */}
                   <Th {...thStyle} minW="30px"></Th>
                 </Tr>
               </Thead>
               <Tbody>
                 {billRefRows.map((row, index) => (
                   <Tr key={index} bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
+                    {/* NEW (31 Dec 2026): row type, as in Receipt's Bill Wise Details */}
                     <Td {...tdStyle}>
+                      <Select
+                        {...inputStyle}
+                        value={row.reference_type || "AGST REF"}
+                        onChange={(e) => handleBillRefChange(index, "reference_type", e.target.value)}
+                        minW="120px"
+                      >
+                        {CN_REF_TYPES.map((t) => (
+                          <option key={t.value} value={t.value}>{t.label}</option>
+                        ))}
+                      </Select>
+                      {row._auto && (
+                        <Text fontSize="10px" color="text.muted" mt={0.5}>auto: amount not adjusted against bills</Text>
+                      )}
+                    </Td>
+                    <Td {...tdStyle}>
+                      {(row.reference_type || "AGST REF") === "AGST REF" ? (
                       <Select
                         {...inputStyle}
                         value={row.sales_bill_reference_id}
@@ -1641,12 +1789,48 @@ const GenerateCreditNote = ({ salesLedger }) => {
                         minW="180px"
                       >
                         <option value="">-- Select Bill Reference --</option>
-                        {billReferences.map((b) => (
+                        {billReferences
+                          // NEW (31 Dec 2026): a bill already used in another row is not offered again
+                          .filter((b) => String(b.id) === String(row.sales_bill_reference_id) || !billRefRows.some((x, i) => i !== index && String(x.sales_bill_reference_id) === String(b.id)))
+                          .map((b) => (
                           <option key={b.id} value={b.id}>
-                            {b.bill_no || `Ref #${b.id}`} — ₹{Number(b.pending_amount || 0).toFixed(2)} pending
+                            {b.bill_no || b.reference_no || `Ref #${b.id}`} — ₹{Number(b.pending_amount || 0).toFixed(2)} pending{/* CHANGED (31 Dec 2026): reference_no */}
                           </option>
                         ))}
                       </Select>
+                      ) : (
+                        /* NEW (31 Dec 2026): New Ref / Advance / On Account: a reference (and a due date for New Ref) */
+                        <Flex gap={1}>
+                          <Input
+                            {...inputStyle}
+                            value={row.reference_no || ""}
+                            onChange={(e) => handleBillRefChange(index, "reference_no", e.target.value)}
+                            placeholder={row.reference_type === "NEW REF" ? "New ref no. *" : row.reference_type === "ADVANCE" ? "Advance ref…" : "On Account ref…"}
+                            maxLength={100}
+                            minW="140px"
+                          />
+                          {row.reference_type === "NEW REF" && (
+                            <Input
+                              {...inputStyle}
+                              type="date"
+                              value={row.due_date || ""}
+                              onChange={(e) => handleBillRefChange(index, "due_date", e.target.value)}
+                              title="Due date"
+                              minW="130px"
+                            />
+                          )}
+                        </Flex>
+                      )}
+                    </Td>
+                    {/* NEW (31 Dec 2026, fix): the bill's full amount */}
+                    <Td {...tdStyle}>
+                      <Input
+                        {...readonlyInputStyle}
+                        value={row.sales_bill_reference_id ? Number(row.original_amount || 0).toFixed(2) : ""}
+                        readOnly
+                        textAlign="right"
+                        minW="80px"
+                      />
                     </Td>
                     <Td {...tdStyle}>
                       <Input
@@ -1665,15 +1849,42 @@ const GenerateCreditNote = ({ salesLedger }) => {
                       <Input
                         {...inputStyle}
                         type="number"
-                        value={row.amount}
+                        min={0}
+                        // CHANGED (31 Dec 2026, fix): the box being typed in shows what is typed, the rest show the split
+                        value={billAmountFocus === index ? (row.entered ?? (row.amount === "" ? "" : String(row.amount))) : (row.amount === "" ? "" : Number(row.amount || 0).toFixed(2))}
+                        onFocus={() => setBillAmountFocus(index)}
                         onChange={(e) => handleBillRefChange(index, "amount", e.target.value)}
+                        onBlur={handleBillRefAmountBlur} // NEW (31 Dec 2026): cap at the pending, the rest On Account
+                        isReadOnly={!!row._auto} // the automatic On Account row follows the other rows
+                        bg={row._auto ? "var(--chakra-colors-dkbg-hf0f4f0)" : undefined}
+                        textAlign="right"
+                        minW="90px"
+                        placeholder="0.00"
+                      />
+                      {/* NEW (31 Dec 2026, fix): what this row can take, and where a bigger amount goes */}
+                      {(row.reference_type || "AGST REF") === "AGST REF" && row.sales_bill_reference_id && (
+                        <Text fontSize="10px" color="text.muted" mt={0.5} textAlign="right">max ₹{Number(row.max || 0).toFixed(2)}</Text>
+                      )}
+                      {Number(row.capped) > 0 && (
+                        <Text fontSize="10px" color="orange.600" mt={0.5} textAlign="right">
+                          {row.cut_by === "BILL"
+                            ? `₹${Number(row.capped).toFixed(2)} is more than the bill's pending: it moves to the next row / On Account`
+                            : `₹${Number(row.capped).toFixed(2)} is more than the credit note value left (₹${Number(row.max || 0).toFixed(2)}): it cannot be adjusted`}
+                        </Text>
+                      )}
+                    </Td>
+                    {/* NEW (31 Dec 2026, fix): the bill's pending after this credit note */}
+                    <Td {...tdStyle}>
+                      <Input
+                        {...readonlyInputStyle}
+                        value={row.sales_bill_reference_id ? Math.max(0, Number(row.pending_amount || 0) - Number(row.amount || 0)).toFixed(2) : ""}
+                        readOnly
                         textAlign="right"
                         minW="80px"
-                        placeholder="0.00"
                       />
                     </Td>
                     <Td {...tdStyle} textAlign="center">
-                      {billRefRows.length > 1 && (
+                      {billRefRows.length > 1 && !row._auto && ( /* CHANGED (31 Dec 2026): the automatic On Account row follows the rest */
                         <Button
                           size="xs"
                           colorScheme="red"
@@ -1686,6 +1897,34 @@ const GenerateCreditNote = ({ salesLedger }) => {
                     </Td>
                   </Tr>
                 ))}
+                {/* CHANGED (31 Dec 2026, fix): how the credit note value is shared out */}
+                {(() => {
+                  const sm = billRefSummary(billRefRows, totals.total_amount);
+                  const line = (label, amount, bold) => (
+                    <Tr key={label}>
+                      <Td {...tdStyle} colSpan={4} textAlign="right"><Text fontSize="12px" fontWeight={bold ? "700" : "500"}>{label}</Text></Td>
+                      <Td {...tdStyle} textAlign="right"><Text fontSize="12px" fontWeight={bold ? "700" : "500"}>₹{Number(amount).toFixed(2)}</Text></Td>
+                      <Td {...tdStyle} colSpan={2}></Td>
+                    </Tr>
+                  );
+                  return (
+                    <>
+                      {line("Credit note value (returned stock incl. GST)", sm.value, true)}
+                      {line("Adjusted against bills (Agst Ref)", sm.bills)}
+                      {sm.otherRefs > 0 && line("New Ref / Advance", sm.otherRefs)}
+                      {line("On Account", sm.onAccount)}
+                      <Tr>
+                        <Td {...tdStyle} colSpan={4} textAlign="right"><Text fontSize="12px" fontWeight="700">Total</Text></Td>
+                        <Td {...tdStyle} textAlign="right">
+                          <Text fontSize="12px" fontWeight="700" color={Math.abs(sm.difference) > 0.005 ? "red.600" : "green.700"}>
+                            ₹{sm.total.toFixed(2)} {Math.abs(sm.difference) > 0.005 ? `(₹${sm.difference.toFixed(2)} not shared out)` : "✓"}
+                          </Text>
+                        </Td>
+                        <Td {...tdStyle} colSpan={2}></Td>
+                      </Tr>
+                    </>
+                  );
+                })()}
               </Tbody>
             </Table>
           </Box>

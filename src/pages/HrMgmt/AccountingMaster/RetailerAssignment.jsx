@@ -25,6 +25,7 @@ import useUsersapi from '../../../Apis/GetUsersapi';
 import API from '../../../services/api';
 
 import { API_ENDPOINTS } from '../../../services/endpoints';
+import SearchableSelect from "../../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 function RetailerAssignment() {
 
@@ -200,7 +201,7 @@ function RetailerAssignment() {
         <FormControl mt={5}>
           <FormLabel> Retailer Name </FormLabel>
 
-          <Select fontSize="13px" placeholder='Select Retailer' value={selectedRetailer} onChange={handleRetailerChange}>
+          <SearchableSelect fontSize="13px" placeholder='Select Retailer' value={selectedRetailer} onChange={handleRetailerChange}>
 
             {retailers?.map((item) => (
               <option key={item.retailer_id} value={item.retailer_id}>
@@ -209,7 +210,7 @@ function RetailerAssignment() {
               </option>
             ))}
 
-          </Select>
+          </SearchableSelect>
         </FormControl>
 
         <FormControl mt={5}>

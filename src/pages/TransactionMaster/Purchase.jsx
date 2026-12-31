@@ -27,6 +27,7 @@ import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
 import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Package G)
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // ─── Empty item template ──────────────────────────────────────────────────────
 const emptyItem = () => ({
@@ -819,7 +820,7 @@ const Purchase = () => {
 
                             <Text {...labelStyle}>Party A/c Name</Text>
                             <Flex gap={2} align="center">
-                                <Select
+                                <SearchableSelect
                                     {...inputStyle}
                                     name="supplier_ledger_id"
                                     value={formData.supplier_ledger_id}
@@ -830,7 +831,7 @@ const Purchase = () => {
                                     {supplierList.map((s) => (
                                         <option key={s.id} value={s.id}>{s.ledger_name}</option>
                                     ))}
-                                </Select>
+                                </SearchableSelect>
 
                             </Flex>
                         </GridItem>
@@ -928,7 +929,7 @@ const Purchase = () => {
                         <GridItem>
 
                             <Text {...labelStyle}>Purchase Ledger</Text>
-                            <Select
+                            <SearchableSelect
 
                                 name="purchase_ledger_id"
                                 value={formData.purchase_ledger_id}
@@ -938,7 +939,7 @@ const Purchase = () => {
                                 {purchaseLedgerList.map((l) => (
                                     <option key={l.id} value={l.id}>{l.ledger_name}</option>
                                 ))}
-                            </Select>
+                            </SearchableSelect>
                         </GridItem>
 
                         <GridItem>
@@ -1151,7 +1152,7 @@ const Purchase = () => {
                                     </Td>
                                     {/* Stock Item */}
                                     <Td {...tdStyle}>
-                                        <Select {...inputStyle}
+                                        <SearchableSelect {...inputStyle}
 
                                             value={item.stock_item_id}
                                             onChange={(e) => handleStockItemSelect(index, e.target.value)}
@@ -1163,7 +1164,7 @@ const Purchase = () => {
                                             {stockGroupFilter.itemsFor(index, item.stock_item_id).map((s) => (
                                                 <option key={s.id} value={s.id}>{s.item_name}</option>
                                             ))}
-                                        </Select>
+                                        </SearchableSelect>
                                     </Td>
 
                                     {/* GoDown */}
@@ -1359,7 +1360,7 @@ const Purchase = () => {
                             {extraLedgers.map((row, i) => (
                                 <Tr key={i} bg={i % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                                     <Td {...tdStyle}>
-                                        <Select
+                                        <SearchableSelect
                                             {...inputStyle}
                                             value={row.ledger_id}
                                             onChange={(e) => handleExtraLedger(i, "ledger_id", e.target.value)}
@@ -1369,7 +1370,7 @@ const Purchase = () => {
                                             {allLedgers.map((l) => (
                                                 <option key={l.id} value={l.id}>{l.ledger_name}</option>
                                             ))}
-                                        </Select>
+                                        </SearchableSelect>
                                     </Td>
                                     <Td {...tdStyle}>
                                         <Input

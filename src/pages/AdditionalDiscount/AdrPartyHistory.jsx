@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Box, Flex, Input, Select, Text } from "@chakra-ui/react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AdrBadge, DataTable, ErrorBox, Loading, PageTitle, Tile, TileGrid, adrApi, apiError, fmtDate, rs, useAdrToast } from "./adrShared";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 const AdrPartyHistory = () => {
   const [params, setParams] = useSearchParams();
@@ -51,10 +52,10 @@ const AdrPartyHistory = () => {
       <PageTitle title="Party Discount History" subtitle="Last 10 submitted requests of a party" />
       <Flex gap={2} mb={4} wrap="wrap">
         <Input size="sm" maxW="240px" placeholder="Search party" value={search} onChange={(e) => setSearch(e.target.value)} borderRadius="8px" />
-        <Select size="sm" maxW="320px" value={partyId} onChange={(e) => setParams(e.target.value ? { party: e.target.value } : {})} placeholder="-- Select party --" borderRadius="8px">
+        <SearchableSelect size="sm" maxW="320px" value={partyId} onChange={(e) => setParams(e.target.value ? { party: e.target.value } : {})} placeholder="-- Select party --" borderRadius="8px">
           {parties.map((p) => <option key={p.id} value={p.id}>{p.ledger_name}</option>)}
           {data && data.party && !parties.some((p) => p.id === data.party.id) && <option value={data.party.id}>{data.party.ledger_name}</option>}
-        </Select>
+        </SearchableSelect>
       </Flex>
       {error && <ErrorBox message={error} />}
       {loading && <Loading />}

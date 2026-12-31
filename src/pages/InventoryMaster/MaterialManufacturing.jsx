@@ -9,6 +9,7 @@ import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import CustomDatePicker from "../../components/common/CustomDatepicker";
 import { newRequestKey } from "../../Apis/commanApi"; // NEW (stock-ledger)
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 const BatchFields = ({
   batchOptions,
@@ -685,7 +686,7 @@ if (invalidCoproductRow) {
             <Text mb="2px" fontSize="12px" fontWeight="medium" color="var(--chakra-colors-tx-gray-600)">
               Name of Product<RequiredMark />
             </Text>
-            <Select
+            <SearchableSelect
               name="finished_item_id" onFocus={onRefreshStockItems}
               value={formData.finished_item_id} onChange={handleFormChange} sx={selectSx}
             >
@@ -693,7 +694,7 @@ if (invalidCoproductRow) {
               {stockItem.map((item) => (
                 <option key={item.id} value={item.id}>{item.item_name}</option>
               ))}
-            </Select>
+            </SearchableSelect>
           </GridItem>
 
           {/* Godown */}
@@ -807,7 +808,7 @@ if (invalidCoproductRow) {
                 <Tr key={index}>
                   {/* Item */}
                   <Td minW="180px">
-                    <Select
+                    <SearchableSelect
                       value={row.item_id} sx={selectSx} onFocus={onRefreshStockItems}
                       onChange={(e) => handleComponentChange(index, "item_id", e.target.value)}
                     >
@@ -815,7 +816,7 @@ if (invalidCoproductRow) {
                       {stockItem.map((item) => (
                         <option key={item.id} value={item.id}>{item.item_name}</option>
                       ))}
-                    </Select>
+                    </SearchableSelect>
                   </Td>
 
                   {/* Godown */}
@@ -920,7 +921,7 @@ if (invalidCoproductRow) {
                 <Tr key={index}>
                   {/* Item */}
                   <Td minW="180px">
-                    <Select
+                    <SearchableSelect
                       value={row.item_id} sx={selectSx} onFocus={onRefreshStockItems}
                       onChange={(e) => handleCoProductChange(index, "item_id", e.target.value)}
                     >
@@ -928,7 +929,7 @@ if (invalidCoproductRow) {
                       {stockItem.map((item) => (
                         <option key={item.id} value={item.id}>{item.item_name}</option>
                       ))}
-                    </Select>
+                    </SearchableSelect>
                   </Td>
 
                   {/* Godown */}
@@ -1023,14 +1024,14 @@ if (invalidCoproductRow) {
               {additionalCosts.map((row, index) => (
                 <Tr key={index}>
                   <Td minW="260px">
-                    <Select
+                    <SearchableSelect
                       value={row.ledger_id} sx={selectSx} onFocus={onRefreshLedgers}
                       onChange={(e) => handleAdditionalCostChange(index, "ledger_id", e.target.value)} >
                       <option value="">Please Select</option>
                       {ledger.map((item) => (
                         <option key={item.id} value={item.id}>{item.ledger_name}</option>
                       ))}
-                    </Select>
+                    </SearchableSelect>
                   </Td>
                   <Td minW="160px">
                     <Input

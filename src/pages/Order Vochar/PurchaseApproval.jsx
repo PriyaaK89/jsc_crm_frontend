@@ -14,6 +14,7 @@ import {
   fetchGodownList, fetchLedgerDropdown,
   fetchAvailableStock, fetchBatches, fetchLedgerDetailsByID,
 } from "../../Apis/commanApi";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const round2 = (num) => Math.round((Number(num || 0) + Number.EPSILON) * 100) / 100;
@@ -733,14 +734,14 @@ useEffect(() => {
           </GridItem>
           <GridItem>
             <Text {...labelStyle}>Party A/c Name</Text>
-            <Select {...inputStyle} pointerEvents="none" bg="gray.100"
+            <SearchableSelect {...inputStyle} pointerEvents="none" bg="gray.100"
               value={formData.partyLedgerId}
               onChange={(e) => setFormData((prev) => ({ ...prev, partyLedgerId: e.target.value }))}>
               <option value="">-- Select Party --</option>
               {ledgerList.map((ledger) => (
                 <option key={ledger.id} value={ledger.id}>{ledger.ledger_name || ledger.name}</option>
               ))}
-            </Select>
+            </SearchableSelect>
           </GridItem>
           
           <GridItem>
@@ -919,13 +920,13 @@ useEffect(() => {
         <Grid templateColumns={{ base: "1fr", md: "repeat(2,1fr)" }} gap={4} p={4}>
          <GridItem>
             <Text {...labelStyle}>Purchase Ledger</Text>
-            <Select {...inputStyle} value={formData.purchaseLedgerId}
+            <SearchableSelect {...inputStyle} value={formData.purchaseLedgerId}
               onChange={(e) => setFormData((prev) => ({ ...prev, purchaseLedgerId: e.target.value }))}>
               <option value="">-- Select --</option>
               {purchaseLedgerOptions.map((l) => (
                 <option key={l.id} value={l.id}>{l.ledger_name || l.name}</option>
               ))}
-            </Select>
+            </SearchableSelect>
           </GridItem>
           <Box>
   <Text {...labelStyle}>Employee Under</Text>
@@ -1056,12 +1057,12 @@ useEffect(() => {
                   return (
                     <Tr key={index} bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                       <Td {...tdStyle}>
-                        <Select {...inputStyle} value={row.ledger_id} onChange={(e) => handleExtraLedgerChange(index, "ledger_id", e.target.value)} minW="220px">
+                        <SearchableSelect {...inputStyle} value={row.ledger_id} onChange={(e) => handleExtraLedgerChange(index, "ledger_id", e.target.value)} minW="220px">
                           <option value="">-- Select Ledger --</option>
                           {ledgerList.map((l) => (
                             <option key={l.id} value={l.id}>{l.ledger_name || l.name}</option>
                           ))}
-                        </Select>
+                        </SearchableSelect>
                       </Td>
                       <Td {...tdStyle}>
                         <Input {...inputStyle} type="number" value={row.amount} onChange={(e) => handleExtraLedgerChange(index, "amount", e.target.value)}

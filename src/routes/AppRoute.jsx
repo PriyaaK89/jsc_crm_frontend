@@ -48,6 +48,9 @@ import ViewDistributorLayout from "../components/layout/Reports/ViewDistributorL
 
 import SchedulingAlertsReportLayout from "../components/layout/Reports/Scheduling&AlertReportLayout";
 import PartyTransactionReportLayout from '../components/layout/Reports/PartyTransactionReportLayout';
+import DistributorCreditReportLayout from '../components/layout/Reports/DistributorCreditReportLayout'; // NEW (31 Dec 2026)
+import AgingReportLayout from '../components/layout/Reports/AgingReportLayout'; // NEW (31 Dec 2026, Package 9)
+import TeamLedgersLayout from '../components/layout/Reports/TeamLedgersLayout'; // NEW (31 Dec 2026, Package 9)
 import GetEmployeeExpenseReportLayout from '../components/layout/Reports/GetEmployeeExpenseReportLayout';
 import PartyLedgerReportLayout from "../components/layout/Reports/PartyLedgerReportLayout";
 import CreditDaysReminderReportLayout from '../components/layout/Reports/CreditDaysReminderReportLayout';
@@ -296,6 +299,9 @@ function App() {
         <Route path="/report/emp-attendance-report" element={<EmpAttendanceLayout />} />
         <Route path="/report/scheduling-alert-report" element={<SchedulingAlertsReportLayout />} />
         <Route path="/report/party-transaction-report" element={<PartyTransactionReportLayout />} />
+        <Route path="/report/distributor-credit-report" element={<DistributorCreditReportLayout />} />{/* NEW (31 Dec 2026) */}
+        <Route path="/report/aging-report" element={<AgingReportLayout />} />{/* NEW (31 Dec 2026, Package 9) */}
+        <Route path="/report/team-ledgers" element={<TeamLedgersLayout />} />{/* NEW (31 Dec 2026, Package 9) */}
         <Route path="/report/get-emp-expense-report" element={<GetEmployeeExpenseReportLayout />} />
         <Route path="/report/party-ledger-report" element={<PartyLedgerReportLayout />} />
         <Route path="/report/credit-days-reminder-report" element={<CreditDaysReminderReportLayout />} />

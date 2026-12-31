@@ -133,6 +133,7 @@ export const statementRows = (report, meta) => {
       credit: opening.type === "Cr" ? Number(opening.amount || 0) : 0,
       balance: balText(opening.amount, opening.type),
       items: [],
+      lines: [], // NEW (31 Dec 2026)
       narration: null,
     },
   ];
@@ -152,6 +153,7 @@ export const statementRows = (report, meta) => {
       credit: Number(r.credit || 0),
       balance: balText(r.balance, r.balance_type),
       items: Array.isArray(r.items) ? r.items : [],
+      lines: Array.isArray(r.voucher_lines) ? r.voucher_lines : [], // NEW (31 Dec 2026): freight / GST / discount lines
       narration: r.narration || null,
     });
   }
@@ -317,7 +319,9 @@ export const downloadLedgerPdf = async (report, meta, options = {}) => {
     // NEW (29 Dec 2026): Ref. No. line and batch lines (print options)
     const refLine = o.showReferenceNumber && r.reference ? doc.splitTextToSize(`Ref. No.: ${r.reference}`, spanEnd - spanStart - 8) : [];
     const batchCount = o.showBatchDetails ? items.filter((it) => batchText(it)).length : 0;
-    const subH = refLine.length * 3.6 + items.length * 4.2 + batchCount * 3.6 + narr.length * 3.6
+    // NEW (31 Dec 2026): the voucher's other ledger lines (freight, GST, discount) under the items
+    const vLines = items.length ? (r.lines || []) : [];
+    const subH = refLine.length * 3.6 + items.length * 4.2 + vLines.length * 4.2 + batchCount * 3.6 + narr.length * 3.6
       + (items.length || narr.length || refLine.length ? 1.4 : 0);
     pageBreak(mainH + Math.min(subH, 40));
 
@@ -371,6 +375,17 @@ export const downloadLedgerPdf = async (report, meta, options = {}) => {
         doc.text(doc.splitTextToSize(`Batch: ${bt}`, spanEnd - spanStart - 12)[0], spanStart + 9, y + 2.6);
         y += 3.6;
       }
+    }
+    // NEW (31 Dec 2026): "+ Transport Freight ... 400.00" — items + these lines = the voucher amount
+    for (const ln of vLines) {
+      pageBreak(4.2);
+      setText(7.6, true, C.slate600);
+      const right = `${ln.sign === "-" ? "- " : "+ "}${money(ln.amount)}`;
+      const rightW = doc.getTextWidth(right);
+      const name = doc.splitTextToSize(`${ln.sign === "-" ? "Less" : "Add"}: ${ln.name || "-"}`, Math.max(20, spanEnd - spanStart - rightW - 10))[0];
+      doc.text(name, spanStart + 5, y + 2.9);
+      doc.text(right, spanEnd - 1.8, y + 2.9, { align: "right" });
+      y += 4.2;
     }
     if (narr.length) {
       pageBreak(narr.length * 3.6);
@@ -543,6 +558,15 @@ export const downloadLedgerExcel = async (report, meta) => {
         itemAmount: Number(it.amount || 0),
       });
       ir.font = font({ italic: true, size: 9, color: { argb: `FF${hex(C.slate600)}` } });
+    }
+    // NEW (31 Dec 2026): the voucher's other ledger lines (freight, GST, discount) under the items
+    for (const ln of row.items.length ? (row.lines || []) : []) {
+      const lr = ws.addRow({
+        particulars: "",
+        item: `   ${ln.sign === "-" ? "Less" : "Add"}: ${ln.name || "-"}`,
+        itemAmount: ln.sign === "-" ? -Number(ln.amount || 0) : Number(ln.amount || 0),
+      });
+      lr.font = font({ bold: true, size: 9, color: { argb: `FF${hex(C.slate600)}` } });
     }
   }
   for (let i = firstDataRow; i <= ws.rowCount; i += 1) {

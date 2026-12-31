@@ -12,6 +12,7 @@ import useUsersapi from '../../../Apis/GetUsersapi';
 import API from '../../../services/api';
 import { API_ENDPOINTS } from '../../../services/endpoints';
 import { usePermissions } from '../../../context/PermissionContext';
+import SearchableSelect from "../../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // Ledger employee assignment — several employees per ledger.
 //   Primary employee    = ledgers.employee_under (sales, targets and reports are credited to him)
@@ -232,7 +233,7 @@ function EditLedgerAssignment() {
         <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5} >
           <FormControl mt={3}>
             <FormLabel> Ledger Name </FormLabel>
-            <Select
+            <SearchableSelect
               fontSize="13px"
               placeholder='Select Ledger name'
               value={selectedLedgerId}
@@ -244,7 +245,7 @@ function EditLedgerAssignment() {
                   {p?.additional_employee_count ? ` +${p.additional_employee_count}` : ""}
                 </option>
               ))}
-            </Select>
+            </SearchableSelect>
           </FormControl>
 
           {/* Employee Dropdown */}

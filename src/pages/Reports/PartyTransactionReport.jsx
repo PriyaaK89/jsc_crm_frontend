@@ -21,6 +21,7 @@ import PaymentInvoice from "./Invoice/PaymentInvoice";
 import PurchaseInvoice from "./Invoice/PurchaseInvoice";
 import { Link } from "react-router-dom";
 import { usePermissions } from "../../context/PermissionContext";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 const TRANSACTION_TYPES = [
   "PURCHASE",
@@ -339,7 +340,7 @@ function PartyTransactionReport() {
 
           <FormControl>
             <FormLabel>Select Party</FormLabel>
-            <Select
+            <SearchableSelect
               placeholder="--Please Select--"
               value={formData.ledger_id}
               onChange={(e) => handleChange("ledger_id", e.target.value)}
@@ -349,7 +350,7 @@ function PartyTransactionReport() {
                   {ledger.ledger_name}
                 </option>
               ))}
-            </Select>
+            </SearchableSelect>
           </FormControl>
 
           <FormControl>
@@ -502,25 +503,37 @@ function PartyTransactionReport() {
                           <Td isNumeric> {Number(row.bill_due_amount).toFixed(2)} </Td>
                           <Td>{row.entry_type}</Td>
                           <Td>
+                            {!row.is_cancelled && can("EDIT_ACTIVE_VOUCHER") && (
+                              <Button size="xs" marginRight={3} colorScheme="purple" variant="outline" ml={1} onClick={() => openFullEdit(row.transaction_type, row.reference_id)} data-testid="full-edit-active-btn">
+                                Edit
+                              </Button>
+                            )}
                             {/* CHANGED (Dec 2026): Tally-like Cancel (CANCEL_VOUCHER, or the old DELETE_TRANSACTION) */}
                             {!row.is_cancelled && (can("CANCEL_VOUCHER") || can("DELETE_TRANSACTION")) && (<Button size="xs" colorScheme="red" variant="outline" onClick={() => handleDeleteClick(row)}>
                               Cancel
                             </Button>)}
+                            {/* NEW (31 Dec 2026): Edit (details) / Full edit of an ACTIVE voucher (EDIT_ACTIVE_VOUCHER) */}
+                            {/* {!row.is_cancelled && can("EDIT_ACTIVE_VOUCHER") && (
+                              <Button size="xs" colorScheme="blue" variant="outline" ml={1} onClick={() => openEdit(row)} data-testid="edit-active-btn">
+                                Edit
+                              </Button>
+                            )} */}
+                            
                             {row.is_cancelled && (
                               <Text as="span" fontSize="10px" color="text.muted" noOfLines={2} maxW="160px" whiteSpace="normal">
                                 {row.cancel_reason || "Cancelled"}
                               </Text>
                             )}
                             {/* NEW (31 Dec 2026): Edit details of a cancelled voucher (EDIT_CANCELLED_VOUCHER) */}
-                            {row.is_cancelled && can("EDIT_CANCELLED_VOUCHER") && (
+                            {/* {row.is_cancelled && can("EDIT_CANCELLED_VOUCHER") && (
                               <Button size="xs" colorScheme="blue" variant="outline" mt={1} mr={1} onClick={() => openEdit(row)} data-testid="edit-cancelled-btn">
                                 Edit
                               </Button>
-                            )}
+                            )} */}
                             {/* NEW (31 Dec 2026): Full edit (items, ledgers, amounts ...) of a cancelled voucher, on its own form */}
                             {row.is_cancelled && can("EDIT_CANCELLED_VOUCHER") && (
                               <Button size="xs" colorScheme="purple" variant="outline" mt={1} mr={1} onClick={() => openFullEdit(row.transaction_type, row.reference_id)} data-testid="full-edit-cancelled-btn">
-                                Full edit
+                                Edit
                               </Button>
                             )}
                             {/* NEW (29 Dec 2026): Reactivate (REACTIVATE_VOUCHER) / Delete permanently (DELETE_VOUCHER) */}

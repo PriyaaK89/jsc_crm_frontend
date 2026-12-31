@@ -19,6 +19,7 @@ import {
 import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { absApi, apiError } from "../../services/absApi";
 import { AbsBadge, DataTable, ErrorBox, Loading, PageTitle, fmtDate, fmtDateTime, money, qty, useAbsMasters, useAbsToast, useConfirm } from "./absShared";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 const F = ({ label, help, children, isRequired }) => (
   <FormControl isRequired={isRequired}>
@@ -89,9 +90,9 @@ const PolicyForm = ({ masters, onSaved }) => {
           </Select>
         </F>
         <F label="Sales ledger for dispatch invoices">
-          <Select size="sm" value={f.sales_ledger_id} onChange={set("sales_ledger_id")} placeholder="Select (required to dispatch)">
+          <SearchableSelect size="sm" value={f.sales_ledger_id} onChange={set("sales_ledger_id")} placeholder="Select (required to dispatch)">
             {(masters ? masters.sales_ledgers : []).map((l) => <option key={l.id} value={l.id}>{l.ledger_name || l.name}</option>)}
-          </Select>
+          </SearchableSelect>
         </F>
         <F label="Advance of quantity not supplied / cancelled / rejected">
           <Select size="sm" value={f.cancellation_refund_rule} onChange={set("cancellation_refund_rule")}>
@@ -380,10 +381,10 @@ const PriceList = ({ season, onSaved }) => {
               {crops.map((c) => <option key={c.crop_id} value={c.crop_id}>{c.crop_name} ({c.in_price_list}/{c.product_count} in list)</option>)}
             </Select>
             <Input size="sm" placeholder="Search product…" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <Select size="sm" value={pick} onChange={(e) => setPick(e.target.value)} isDisabled={locked || loadingOptions}
+            <SearchableSelect size="sm" value={pick} onChange={(e) => setPick(e.target.value)} isDisabled={locked || loadingOptions}
               placeholder={loadingOptions ? "Loading…" : free.length ? `Select a ${crop ? crop.crop_name : ""} product (${free.length})` : "No more products of this crop"}>
               {free.map((o) => <option key={o.stock_item_id} value={o.stock_item_id}>{o.item_name}{o.unit ? ` · ${o.unit}` : ""}</option>)}
-            </Select>
+            </SearchableSelect>
             <HStack>
               <Button size="sm" colorScheme="teal" isDisabled={!pick || locked} onClick={addPicked}>Add</Button>
               <Button size="sm" variant="outline" colorScheme="teal" isDisabled={!free.length || locked} onClick={addAll}>Add all ({free.length})</Button>
@@ -526,9 +527,9 @@ const SchemeModal = ({ season, scheme, onClose, onSaved }) => {
             </F>
             {f.scope === "PRODUCT" && (
               <F label="Product" isRequired>
-                <Select size="sm" value={f.stock_item_id} onChange={set("stock_item_id")} placeholder="Select">
+                <SearchableSelect size="sm" value={f.stock_item_id} onChange={set("stock_item_id")} placeholder="Select">
                   {(season.products || []).map((p) => <option key={p.stock_item_id} value={p.stock_item_id}>{p.item_name}{p.crop_name ? ` (${p.crop_name})` : ""}</option>)}
-                </Select>
+                </SearchableSelect>
               </F>
             )}
             <F label="Valid from"><Input size="sm" type="date" value={f.valid_from} onChange={set("valid_from")} /></F>

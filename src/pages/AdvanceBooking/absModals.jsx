@@ -29,6 +29,7 @@ import {
 } from "@chakra-ui/react";
 import { absApi, apiError } from "../../services/absApi";
 import { Loading, money, qty, todayIST, useAbsToast } from "./absShared";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 const Frame = ({ title, isOpen, onClose, children, onSubmit, busy, yes = "Save", size = "lg", danger = false, disabled = false }) => (
   <Modal isOpen={isOpen} onClose={busy ? () => {} : onClose} size={size} scrollBehavior="inside">
@@ -160,9 +161,9 @@ export const PaymentModal = ({ booking, masters, isOpen, onClose, onDone }) => {
           {f.post_now && (
             <SimpleGrid columns={2} spacing={3}>
               <F label="Cash / bank ledger" isRequired>
-                <Select size="sm" placeholder="Select" value={f.account_ledger_id} onChange={s("account_ledger_id")}>
+                <SearchableSelect size="sm" placeholder="Select" value={f.account_ledger_id} onChange={s("account_ledger_id")}>
                   {masters.account_ledgers.map((l) => <option key={l.id} value={l.id}>{l.ledger_name}</option>)}
-                </Select>
+                </SearchableSelect>
               </F>
               <F label="Receipt date"><Input size="sm" type="date" value={f.receipt_date} onChange={s("receipt_date")} /></F>
             </SimpleGrid>
@@ -187,9 +188,9 @@ export const VerifyModal = ({ payment, masters, isOpen, onClose, onDone }) => {
       <Alert status="info" fontSize="sm" borderRadius="8px" mb={3}><AlertIcon />A Receipt voucher is posted to the party ledger with an Advance reference = booking no. Only post once the money is in the bank (cheque cleared).</Alert>
       <SimpleGrid columns={2} spacing={3}>
         <F label="Cash / bank ledger" isRequired>
-          <Select size="sm" placeholder="Select" value={ledger} onChange={(e) => setLedger(e.target.value)}>
+          <SearchableSelect size="sm" placeholder="Select" value={ledger} onChange={(e) => setLedger(e.target.value)}>
             {(masters ? masters.account_ledgers : []).map((l) => <option key={l.id} value={l.id}>{l.ledger_name}</option>)}
-          </Select>
+          </SearchableSelect>
         </F>
         <F label="Receipt date"><Input size="sm" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></F>
       </SimpleGrid>
@@ -303,9 +304,9 @@ export const DispatchModal = ({ booking, masters, isOpen, onClose, onDone }) => 
               <Select size="sm" value={f.tax_mode || ""} onChange={s("tax_mode")}><option value="CGST_SGST">CGST + SGST</option><option value="IGST">IGST</option></Select>
             </F>
             <F label="Sales ledger" isRequired>
-              <Select size="sm" placeholder="Select" value={f.sales_ledger_id || ""} onChange={s("sales_ledger_id")}>
+              <SearchableSelect size="sm" placeholder="Select" value={f.sales_ledger_id || ""} onChange={s("sales_ledger_id")}>
                 {(masters ? masters.sales_ledgers : []).map((l) => <option key={l.id} value={l.id}>{l.ledger_name}</option>)}
-              </Select>
+              </SearchableSelect>
             </F>
             <F label="Vehicle no." isRequired><Input size="sm" value={f.vehicle_no || ""} onChange={s("vehicle_no")} placeholder="RJ14GA1234" /></F>
             <F label="Transporter"><Input size="sm" value={f.transport_name || ""} onChange={s("transport_name")} /></F>

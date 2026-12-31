@@ -10,6 +10,7 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import useUsersapi from "../../Apis/GetUsersapi";
 import { fetchGodownList, fetchBatches, fetchAvailableStock, fetchLedgerDetailsByID,} from "../../Apis/commanApi";
 import WhatsappMessageModal from "../../components/models/whatsappnotification/WhatsappMessageModal";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
 const round2 = (num) => Math.round((Number(num || 0) + Number.EPSILON) * 100) / 100;
@@ -871,7 +872,7 @@ const handleSendWhatsappConfirm = async () => {
           <GridItem>
             <FormControl isInvalid={!!errors.salesReturnLedgerId}>
               <Text {...labelStyle}>Sales Return Ledger <Text as="span" color="red.500">*</Text></Text>
-              <Select
+              <SearchableSelect
                 {...inputStyle}
                 value={formData.salesReturnLedgerId}
                 onChange={(e) => {
@@ -883,7 +884,7 @@ const handleSendWhatsappConfirm = async () => {
                 {salesReturnLedgerOptions.map((l) => (
                   <option key={l.id} value={l.id}>{l.ledger_name || l.name}</option>
                 ))}
-              </Select>
+              </SearchableSelect>
               {errors.salesReturnLedgerId && (
                 <Text fontSize="11px" color="red.500" mt="2px">{errors.salesReturnLedgerId}</Text>
               )}

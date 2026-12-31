@@ -362,6 +362,9 @@ const menuColor = useColorModeValue("#64748B", "#cad3e1");
         { label: "Party Transaction Report", path: "/report/party-transaction-report", icon: MdSyncAlt },
         { label: "Scheduling & Alert Report", path: "/report/scheduling-alert-report", icon: MdNotificationsActive },
         { label: "Credit Days Reminder Report", path: "/report/credit-days-reminder-report", icon: MdAlarm },
+        { label: "Distributor Credit Report", path: "/report/distributor-credit-report", icon: MdAccountBalanceWallet }, // NEW (31 Dec 2026)
+        { label: "Ledger Aging Report", path: "/report/aging-report", icon: MdAccountBalanceWallet }, // NEW (31 Dec 2026, Package 9)
+        { label: "Team Ledgers", path: "/report/team-ledgers", icon: MdAccountBalanceWallet }, // NEW (31 Dec 2026, Package 9)
         { label: "Employee Balance Sheet", path: "/report/emp-balance-sheet", icon: MdAccountBalanceWallet },
         { label: "Interest Report", path: "/report/interest-report", icon: MdShowChart },
         { label: "Product Report", path: "/report/product-report", icon: MdCategory },

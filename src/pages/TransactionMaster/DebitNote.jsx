@@ -21,6 +21,7 @@ import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
 import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Package G)
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // ─── empty item row ───────────────────────────────────────────────────────────
 const emptyItem = () => ({
@@ -706,7 +707,7 @@ const GenerateDebitNote = () => {
                             <Text {...labelStyle}>
                                 Party A/c Name (Supplier) <Text as="span" color="red.500">*</Text>
                             </Text>
-                            <Select
+                            <SearchableSelect
                                 {...inputStyle}
                                 name="supplier_ledger_id"
                                 value={formData.supplier_ledger_id}
@@ -716,7 +717,7 @@ const GenerateDebitNote = () => {
                                 {supplierList.map((s) => (
                                     <option key={s.id} value={s.id}>{s.ledger_name}</option>
                                 ))}
-                            </Select>
+                            </SearchableSelect>
                         </GridItem>
 
                         {/* Original Invoice No. — dropdown filtered by supplier */}
@@ -794,7 +795,7 @@ const GenerateDebitNote = () => {
                             <Text {...labelStyle}>
                                 Purchase Return Ledger <Text as="span" color="red.500">*</Text>
                             </Text>
-                            <Select
+                            <SearchableSelect
                                 {...inputStyle}
                                 name="purchase_return_ledger_id"
                                 value={formData.purchase_return_ledger_id}
@@ -804,7 +805,7 @@ const GenerateDebitNote = () => {
                                 {purchaseReturnLedgerList.map((l) => (
                                     <option key={l.id} value={l.id}>{l.ledger_name}</option>
                                 ))}
-                            </Select>
+                            </SearchableSelect>
                         </GridItem>
                     </Grid>
                 </Box>
@@ -991,7 +992,7 @@ const GenerateDebitNote = () => {
                                     </Td>
                                     {/* Name of Item */}
                                     <Td {...tdStyle}>
-                                        <Select
+                                        <SearchableSelect
                                             {...inputStyle} minW="140px"
                                             value={item.stock_item_id}
                                             onChange={(e) => handleStockItemSelect(index, e.target.value)}
@@ -1001,7 +1002,7 @@ const GenerateDebitNote = () => {
                                             {stockGroupFilter.itemsFor(index, item.stock_item_id).map((s) => (
                                                 <option key={s.id} value={s.id}>{s.item_name}</option>
                                             ))}
-                                        </Select>
+                                        </SearchableSelect>
                                     </Td>
 
                                     {/* GoDown */}

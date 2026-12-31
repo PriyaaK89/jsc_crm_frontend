@@ -13,6 +13,7 @@ import { API_ENDPOINTS } from "../../services/endpoints";
 import useUsersapi from "../../Apis/GetUsersapi";
 import { AuthContext } from "../../context/AuthContext";
 import WhatsappMessageModal from "../../components/models/whatsappnotification/WhatsappMessageModal";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // ── attachment helpers ──────────────────────────────────────────────────────
 
@@ -741,7 +742,7 @@ const ReceiptApproval = () => {
           <GridItem>
             <FormControl isRequired>
               <FormLabel>Account</FormLabel>
-              <Select
+              <SearchableSelect
                 {...inputStyle}
                 value={formData.account_ledger_id}
                 onChange={(e) => handleAccountSelect(e.target.value)}
@@ -752,7 +753,7 @@ const ReceiptApproval = () => {
                     {item.ledger_name}
                   </option>
                 ))}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </GridItem>
 
@@ -810,7 +811,7 @@ const ReceiptApproval = () => {
               {formData.entries.map((entry, index) => (
                 <Tr key={index}>
                   <Td minW="170px">
-                    <Select
+                    <SearchableSelect
                       {...inputStyle}
                       value={entry.ledger_id}
                       onChange={(e) => handleEntryLedgerChange(index, e.target.value)}
@@ -820,7 +821,7 @@ const ReceiptApproval = () => {
                           {item.ledger_name}
                         </option>
                       ))}
-                    </Select>
+                    </SearchableSelect>
                   </Td>
 
                   <Td isNumeric>
@@ -868,7 +869,7 @@ const ReceiptApproval = () => {
                   </Td>
 
                   <Td>
-                    <Select
+                    <SearchableSelect
                       {...inputStyle}
                       value={entry.bank_name}
                       onChange={(e) => handleEntryChange(index, "bank_name", e.target.value)}
@@ -879,7 +880,7 @@ const ReceiptApproval = () => {
                           {item.ledger_name}
                         </option>
                       ))}
-                    </Select>
+                    </SearchableSelect>
                   </Td>
 
                   <Td textAlign="center">

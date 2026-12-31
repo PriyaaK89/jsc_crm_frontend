@@ -13,6 +13,7 @@ import useUsersapi from "../../Apis/GetUsersapi";
 import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -556,7 +557,7 @@ const Journal = () => {
 
                                         {/* PARTICULARS / LEDGER */}
                                         <Td px={0} py={3} minW="220px">
-                                            <Select
+                                            <SearchableSelect
                                             
                                                 value={entry.ledger_id}
                                                 onChange={(e) => handleLedgerSelect(index, e.target.value)}
@@ -568,7 +569,7 @@ const Journal = () => {
                                                         {l.ledger_name}
                                                     </option>
                                                 ))}
-                                            </Select>
+                                            </SearchableSelect>
                                         </Td>
 
                                         {/* CURRENT BALANCE */}

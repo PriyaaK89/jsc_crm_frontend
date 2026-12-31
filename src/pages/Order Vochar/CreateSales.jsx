@@ -16,6 +16,7 @@ import {
   fetchLedgerDetailsByID, fetchStockItemDetailsByID,
   ledgerStatusMeta, // NEW (stock-ledger)
 } from "../../Apis/commanApi";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 const round2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
 
@@ -449,7 +450,7 @@ const SalesCreate = () => {
             <Text {...labelStyle}>
               Party A/c Name <Text as="span" color="red.500">*</Text>
             </Text>
-            <Select {...inputStyle} value={formData.partyLedgerId}
+            <SearchableSelect {...inputStyle} value={formData.partyLedgerId}
               onChange={e => {
                 setFormData(prev => ({ ...prev, partyLedgerId: e.target.value }));
                 // an additional discount belongs to one party: remove it when the party changes
@@ -462,7 +463,7 @@ const SalesCreate = () => {
                   {l.ledger_name || l.name}{l.ledger_status && l.ledger_status !== "ACTIVE" ? ` — ${ledgerStatusMeta(l.ledger_status).label}` : ""}
                 </option>
               ))}
-            </Select>
+            </SearchableSelect>
           </GridItem>
           <GridItem>
             <Text {...labelStyle}>Is Consignee</Text>
@@ -617,13 +618,13 @@ const SalesCreate = () => {
 
                   {/* Item select */}
                   <Td {...tdStyle}>
-                    <Select {...inputStyle} value={item.stock_item_id}
+                    <SearchableSelect {...inputStyle} value={item.stock_item_id}
                       onChange={e => handleItemSelect(index, e.target.value)} minW="190px">
                       <option value="">-- Select Item --</option>
                       {stockItemList.map(s => (
                         <option key={s.id} value={s.id}>{s.name || s.item_name}</option>
                       ))}
-                    </Select>
+                    </SearchableSelect>
                     <AdrLinePicker
                       partyId={formData.partyLedgerId}
                       stockItemId={item.stock_item_id}

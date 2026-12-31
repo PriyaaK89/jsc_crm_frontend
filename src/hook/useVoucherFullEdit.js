@@ -46,6 +46,13 @@ const reasonError = (config) => {
   return err;
 };
 const sameUrl = (url, target) => { const t = cleanUrl(target); return url === t || url.endsWith(`/${t}`); };
+// NEW (31 Dec 2026): the forms' pending-bill lists (Receipt, Payment, Journal, Credit Note)
+const BILL_LISTS = [
+  API_ENDPOINTS.GET_PENDING_BILLS || "getPendingBills",
+  API_ENDPOINTS.GET_BILL_REFERENCE || "bill-references",
+  API_ENDPOINTS.GET_JOURNAL_BILL_REFERENCE || "get-journal-bill-references",
+  API_ENDPOINTS.GET_SALES_BILL_REFERENCES || "sales-bill-references",
+];
 const FLASH_KEY = "voucherFullEditSaved";
 const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
 
@@ -58,6 +65,12 @@ const install = () => {
     if (!where || !CREATE_URL[where.type]) return config;
     const url = cleanUrl(config.url);
     const method = String(config.method || "get").toLowerCase();
+
+    // NEW (31 Dec 2026): the pending-bill lists count this voucher's own adjustments back in
+    // (an ACTIVE voucher being edited; the server ignores it for a cancelled one)
+    if (method === "get" && BILL_LISTS.some((u) => url.startsWith(cleanUrl(u)) || url.includes(`/${cleanUrl(u)}`))) {
+      return { ...config, params: { ...(config.params || {}), edit_voucher: `${where.type}:${where.id}` } };
+    }
 
     // the form asks for the next voucher number -> the edited voucher's own number
     if (method === "get" && sameUrl(url, API_ENDPOINTS.GET_NEXTVOUCHER_NO || "next-voucher-no")) {
@@ -114,6 +127,7 @@ export default function useVoucherFullEdit(draftType, { onLoad } = {}) {
   const [loading, setLoading] = useState(!!wanted);
   const [reason, setReasonState] = useState("");
   const flashLabel = useRef("Voucher");
+  const flashActive = useRef(false); // NEW (31 Dec 2026): an active voucher is being edited
 
   const key = wanted ? `${voucherType}:${wanted}` : null;
   if (key) entryFor(key); // before the form asks for its voucher number
@@ -140,7 +154,7 @@ export default function useVoucherFullEdit(draftType, { onLoad } = {}) {
     }
     const delay = how === "error" ? 2500 : 0; // the message stays readable for a moment
     if (saved) {
-      try { sessionStorage.setItem(FLASH_KEY, JSON.stringify({ title: `${flashLabel.current} updated`, description: "It stays cancelled until you reactivate it." })); } catch (_) { /* ignore */ }
+      try { sessionStorage.setItem(FLASH_KEY, JSON.stringify({ title: `${flashLabel.current} updated`, description: flashActive.current ? "The new figures are posted." : "It stays cancelled until you reactivate it." })); } catch (_) { /* ignore */ }
     }
     setTimeout(() => window.location.replace(target), delay);
   }, [key, back, fromReport, voucherType, wanted]);
@@ -180,8 +194,12 @@ export default function useVoucherFullEdit(draftType, { onLoad } = {}) {
         if (cancelled) return;
         setInfo(d);
         flashLabel.current = `${d.voucher_label} ${d.voucher_no || `#${d.voucher_id}`}`;
+        flashActive.current = !!d.is_active_edit; // NEW (31 Dec 2026)
         if (onLoadRef.current) await onLoadRef.current(formState, null);
-        toast({ title: `${d.voucher_label} ${d.voucher_no || `#${d.voucher_id}`} opened for editing`, description: "It is cancelled; saving keeps it cancelled until you reactivate it.", status: "info", duration: 4000, isClosable: true });
+        toast({ title: `${d.voucher_label} ${d.voucher_no || `#${d.voucher_id}`} opened for editing`,
+          description: d.is_active_edit // CHANGED (31 Dec 2026): active vouchers too
+            ? "It is active; saving posts the new figures at once (with the usual stock and bill checks)."
+            : "It is cancelled; saving keeps it cancelled until you reactivate it.", status: "info", duration: 4000, isClosable: true });
       } catch (err) {
         if (cancelled) return;
         toast({ title: err?.response?.data?.message || "Could not open the voucher for editing", status: "error", duration: 5000, isClosable: true });
@@ -203,7 +221,7 @@ export default function useVoucherFullEdit(draftType, { onLoad } = {}) {
   const handleSaved = useCallback(() => {
     const label = info ? `${info.voucher_label} ${info.voucher_no || `#${info.voucher_id}`}` : "Voucher";
     toast.closeAll();
-    toast({ title: `${label} updated`, description: "It stays cancelled until you reactivate it.", status: "success", duration: 5000, isClosable: true });
+    toast({ title: `${label} updated`, description: info && info.is_active_edit ? "The new figures are posted." : "It stays cancelled until you reactivate it.", status: "success", duration: 5000, isClosable: true }); // CHANGED (31 Dec 2026)
     leave("saved");
   }, [info, toast, leave]);
 

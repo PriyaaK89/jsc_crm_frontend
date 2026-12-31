@@ -18,6 +18,7 @@ import {
   fetchLedgerDetailsByID, fetchStockItemDetailsByID,
 } from "../../Apis/commanApi";
 import { GoHomeFill } from "react-icons/go";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 const round2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
 
@@ -392,13 +393,13 @@ const PurchaseCreate = () => {
             <Text {...labelStyle}>
               Party A/c Name <Text as="span" color="red.500">*</Text>
             </Text>
-            <Select {...inputStyle} value={formData.partyLedgerId}
+            <SearchableSelect {...inputStyle} value={formData.partyLedgerId}
               onChange={e => setFormData(prev => ({ ...prev, partyLedgerId: e.target.value }))}>
               <option value="">-- Select Party --</option>
               {ledgerList.map(l => (
                 <option key={l.id} value={l.id}>{l.ledger_name || l.name}</option>
               ))}
-            </Select>
+            </SearchableSelect>
           </GridItem>
           <GridItem>
             <Text {...labelStyle}>Employee Under</Text>
@@ -516,13 +517,13 @@ const PurchaseCreate = () => {
                     <Text fontSize="11px" color="#888" textAlign="center">{index + 1}</Text>
                   </Td>
                   <Td {...tdStyle}>
-                    <Select {...inputStyle} value={item.stock_item_id}
+                    <SearchableSelect {...inputStyle} value={item.stock_item_id}
                       onChange={e => handleItemSelect(index, e.target.value)} minW="190px">
                       <option value="">-- Select Item --</option>
                       {stockItemList.map(s => (
                         <option key={s.id} value={s.id}>{s.name || s.item_name}</option>
                       ))}
-                    </Select>
+                    </SearchableSelect>
                   </Td>
                   <Td {...tdStyle}>
                     <Input {...inputStyle} type="number" min={0} value={item.billed_qty}

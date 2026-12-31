@@ -147,7 +147,7 @@ const EditCancelledVoucherModal = ({ isOpen, onClose, transactionType, reference
       <ModalOverlay />
       <ModalContent>
         <ModalHeader>
-          Edit Cancelled Voucher
+          {p && !p.is_cancelled ? "Edit Voucher" : "Edit Cancelled Voucher"}{/* CHANGED (31 Dec 2026): active vouchers too */}
           <Text fontSize="sm" fontWeight="500" color="text.secondary" mt={1}>
             {label(transactionType)} {p?.voucher_no || voucherNo || `#${referenceId}`}
           </Text>
@@ -186,11 +186,19 @@ const EditCancelledVoucherModal = ({ isOpen, onClose, transactionType, reference
                       <>
                         <Alert status="info" borderRadius="md" alignItems="flex-start">
                           <AlertIcon />
+                          {p.is_cancelled ? (
                           <AlertDescription fontSize="sm">
                             Amounts, ledgers, items and stock cannot be changed here. The voucher stays <b>cancelled</b>.
                             When you <b>Reactivate</b> it, the same ledger entries count again with these details. Nothing is posted twice.
                             A new date must be in the same financial year. The ledger and stock entries and the bill's due date move with it.
                           </AlertDescription>
+                          ) : (
+                          /* NEW (31 Dec 2026): an active voucher */
+                          <AlertDescription fontSize="sm">
+                            The voucher stays <b>active</b>. Amounts, ledgers, items and stock are not changed here (use <b>Full edit…</b> for those).
+                            A new date must be in the same financial year. The ledger and stock entries and the bill's due date move with it at once.
+                          </AlertDescription>
+                          )}
                         </Alert>
 
                         <SimpleGrid columns={{ base: 1, md: 2 }} spacing={3}>

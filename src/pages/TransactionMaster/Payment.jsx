@@ -9,6 +9,7 @@ import { AddIcon } from "@chakra-ui/icons";
 import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 const emptyEntry = () => ({
     ledger_id: "",
@@ -678,7 +679,7 @@ const PaymentTransaction = () => {
                 <GridItem>
                     <FormControl isRequired>
                         <FormLabel>Account</FormLabel>
-                        <Select
+                        <SearchableSelect
                             name="account_ledger_id"
                             value={formData.account_ledger_id}
                             onChange={handleAccountSelect}
@@ -688,7 +689,7 @@ const PaymentTransaction = () => {
                                     {item.ledger_name}
                                 </option>
                             ))}
-                        </Select>
+                        </SearchableSelect>
                     </FormControl>
                 </GridItem>
 
@@ -742,7 +743,7 @@ const PaymentTransaction = () => {
                             <Tr key={index}>
                                 {/* LEDGER */}
                                 <Td minW="170px">
-                                    <Select
+                                    <SearchableSelect
                                         value={entry.ledger_id}
                                         onChange={(e) => handleLedgerSelect(index, e.target.value)}
                                         placeholder="End Of List" >
@@ -751,7 +752,7 @@ const PaymentTransaction = () => {
                                                 {item.ledger_name}
                                             </option>
                                         ))}
-                                    </Select>
+                                    </SearchableSelect>
                                 </Td>
 
                                 {/* CURRENT BALANCE */}
@@ -793,13 +794,13 @@ const PaymentTransaction = () => {
 
                                 {/* BANK NAME */}
                                 <Td>
-                                    <Select
+                                    <SearchableSelect
                                         value={entry.bank_name}
                                         onChange={(e) => handleEntryChange(index, "bank_name", e.target.value)}
                                         placeholder="Select Bank"
                                         w="180px" >
                                         {account.map((item) => (<option key={item.id} value={item.ledger_name} > {item.ledger_name} </option>))}
-                                    </Select>
+                                    </SearchableSelect>
                                 </Td>
 
                                 {/* BILL REFS INDICATOR */}

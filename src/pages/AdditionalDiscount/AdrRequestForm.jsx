@@ -12,6 +12,7 @@ import {
   AttachmentList, ErrorBox, Loading, PageTitle, Section, adrApi, apiError, label, rs, useAdrMe, useAdrToast,
   LINKABLE_ORDER_TYPES, LinkedOrderBox,
 } from "./adrShared";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 const STEPS = ["Party", "Products", "Reason", "Payment & order", "Documents", "Review"];
 const emptyLine = () => ({ key: Math.random().toString(36).slice(2), stock_item_id: "", qty: "", discount_type: "PERCENT", discount_value: "" });
@@ -271,9 +272,9 @@ const AdrRequestForm = () => {
             </FormControl>
             <FormControl isRequired>
               <FormLabel fontSize="sm">Party (your assigned parties)</FormLabel>
-              <Select size="sm" value={header.party_ledger_id} onChange={(e) => setH("party_ledger_id", e.target.value)} placeholder="-- Select party --" isDisabled={lockedParty}>
+              <SearchableSelect size="sm" value={header.party_ledger_id} onChange={(e) => setH("party_ledger_id", e.target.value)} placeholder="-- Select party --" isDisabled={lockedParty}>
                 {parties.map((p) => <option key={p.id} value={p.id}>{p.ledger_name}{p.state ? ` · ${p.state}` : ""}</option>)}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </SimpleGrid>
           {party && (

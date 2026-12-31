@@ -30,6 +30,7 @@ import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import Pagination from "../../Pagination/Pagination";
 import CustomDatePicker from "../../components/common/CustomDatepicker";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 function StockTransferReport() {
   const toast = useToast();
@@ -264,7 +265,7 @@ useEffect(() => {
               <FormLabel fontSize="xs" fontWeight="600" color="var(--chakra-colors-tx-gray-600)" mb={1}>
                 Select Item
               </FormLabel>
-              <Select
+              <SearchableSelect
                 placeholder="Select Stock Item"
                 name="item_id"
                 value={filters.item_id}
@@ -280,7 +281,7 @@ useEffect(() => {
                     {item.item_name}
                   </option>
                 ))}
-              </Select>
+              </SearchableSelect>
             </FormControl>
 
             <CustomDatePicker

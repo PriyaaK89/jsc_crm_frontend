@@ -15,6 +15,7 @@ import ContraInvoice from "./Invoice/ContraInvoice";
 import { downloadLedgerExcel, downloadLedgerPdf, TYPE_LABELS, typeLabel } from "./ledgerStatementExport";
 import LedgerExportDialog from "./LedgerExportDialog"; // NEW (Package Y): Tally-style export options
 import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // NEW (Package X): date range presets. Financial year = 1 April .. 31 March (India).
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -269,7 +270,7 @@ function PartyLedgerReport() {
         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={5}>
           <FormControl>
             <FormLabel>Select Party</FormLabel>
-            <Select
+            <SearchableSelect
               placeholder="Select Party"
               name="ledger_id" height="40px" fontSize="14px"
               value={filters.ledger_id}
@@ -277,7 +278,7 @@ function PartyLedgerReport() {
               {ledgerList.map((item) => (
                 <option key={item.id} value={item.id}> {item.ledger_name} </option>
               ))}
-            </Select>
+            </SearchableSelect>
           </FormControl>
 
           {/* NEW (Package X): date range preset */}

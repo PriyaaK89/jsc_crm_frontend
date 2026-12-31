@@ -14,6 +14,7 @@ import WhatsappMessageModal from "../../components/models/whatsappnotification/W
 import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -859,7 +860,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                     <GridItem>
                         <FormControl isRequired>
                             <FormLabel>Account</FormLabel>
-                            <Select {...inputStyle}
+                            <SearchableSelect {...inputStyle}
                                 name="account_ledger_id"
                                 value={formData.account_ledger_id}
                                 onChange={handleAccountSelect}
@@ -870,7 +871,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                                         {item.ledger_name}
                                     </option>
                                 ))}
-                            </Select>
+                            </SearchableSelect>
                         </FormControl>
                     </GridItem>
 
@@ -930,7 +931,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                                 <Tr key={index}>
                                     {/* PARTICULARS LEDGER */}
                                     <Td minW="170px">
-                                        <Select {...inputStyle}
+                                        <SearchableSelect {...inputStyle}
                                             size="sm"
                                             value={entry.ledger_id}
                                             onChange={(e) => handleLedgerSelect(index, e.target.value)}
@@ -941,7 +942,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                                                     {item.ledger_name}
                                                 </option>
                                             ))}
-                                        </Select>
+                                        </SearchableSelect>
                                     </Td>
 
                                     {/* CURRENT BALANCE */}
@@ -994,14 +995,14 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
 
                                     {/* BANK NAME */}
                                     <Td>
-                                        <Select {...inputStyle} size="sm" value={entry.bank_name}
+                                        <SearchableSelect {...inputStyle} size="sm" value={entry.bank_name}
                                             onChange={(e) => handleEntryChange(index, "bank_name", e.target.value)}
                                             placeholder="Select Bank"
                                             w="180px" >
                                             {account.map((item) => (
                                                 <option key={item.id} value={item.ledger_name}> {item.ledger_name} </option>
                                             ))}
-                                        </Select>
+                                        </SearchableSelect>
                                     </Td>
 
                                     {/* BILL REFS INDICATOR */}

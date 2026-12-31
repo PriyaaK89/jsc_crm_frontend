@@ -72,11 +72,12 @@ const EditBanner = ({ draft }) => {
     <Box mb={3} px={3} py={2} bg="purple.50" border="1px solid" borderColor="purple.200" borderRadius="md">
       <Flex justify="space-between" align="center" flexWrap="wrap" gap={2}>
         <HStack spacing={2} flexWrap="wrap">
-          <Badge colorScheme="red" fontSize="10px">CANCELLED</Badge>
+          <Badge colorScheme={v.is_active_edit ? "green" : "red"} fontSize="10px">{v.is_active_edit ? "ACTIVE" : "CANCELLED"}</Badge>{/* CHANGED (31 Dec 2026) */}
           <Text fontSize="13px" fontWeight="600">Editing {v.voucher_label} {v.voucher_no || `#${v.voucher_id}`}</Text>
           <Text fontSize="12px" color="var(--chakra-colors-tx-gray-600)">
-            Change anything (items, quantities, rates, ledgers, extra ledgers, amounts, bills). Save keeps the same number
-            and the voucher stays cancelled until you reactivate it; reactivating posts the new figures.
+            {v.is_active_edit
+              ? "Change anything (items, quantities, rates, ledgers, extra ledgers, amounts, bills). Save keeps the same number and posts the new figures at once; stock and bills are checked first, and if a check fails nothing changes."
+              : "Change anything (items, quantities, rates, ledgers, extra ledgers, amounts, bills). Save keeps the same number and the voucher stays cancelled until you reactivate it; reactivating posts the new figures."}
           </Text>
         </HStack>
         <Link fontSize="12px" color="var(--chakra-colors-tx-teal-700)" onClick={draft.cancelEdit}>Close without saving</Link>

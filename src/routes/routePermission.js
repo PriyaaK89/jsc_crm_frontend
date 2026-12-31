@@ -16,6 +16,10 @@ export const ADR_RSM = "__adr_rsm__";
 // who approves his team's holiday attendance requests without the holiday permission
 export const HOL_TEAM_APPROVER = "__hol_team_approver__";
 
+// NEW (31 Dec 2026, Package 9) set from /permissions/me (has_team): somebody reports to the user
+// (Team Ledgers / Ledger Aging Report — the server shows only his own team)
+export const TEAM_MANAGER = "__team_manager__";
+
 const FIN = "VIEW_FINANCIAL_REPORT";
 const INV = "VIEW_INVENTORY_REPORT";
 const EMP = "VIEW_EMPLOYEE_REPORT";
@@ -173,6 +177,9 @@ export const ROUTE_PERMISSIONS = [
   ["/report/party-transaction-report", [FIN]],
   ["/report/party-ledger-report", [FIN]],
   ["/report/credit-days-reminder-report", [FIN]],
+  ["/report/distributor-credit-report", [FIN]], // NEW (31 Dec 2026)
+  ["/report/aging-report", [FIN, "VIEW_ALL_DISTRIBUTORS", TEAM_MANAGER]], // NEW (31 Dec 2026, Package 9)
+  ["/report/team-ledgers", [FIN, "VIEW_ALL_DISTRIBUTORS", TEAM_MANAGER]], // NEW (31 Dec 2026, Package 9)
   ["/report/interest-report", [FIN]],
   ["/report/supercash-bill-report", [FIN]],
   ["/report/psl-report", [FIN]],

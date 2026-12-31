@@ -6,6 +6,7 @@ import {
 import { AddIcon, DeleteIcon } from "@chakra-ui/icons";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 const createSourceRow = () => ({
   item_id: "",
@@ -672,7 +673,7 @@ if (field === "batch_no") {
 
                       {/* Item */}
                       <Td minW="190px">
-                        <Select p={0}
+                        <SearchableSelect p={0}
                           value={row.item_id} {...inputStyle}
                           onChange={(e) =>
                             handleSourceChange(index, "item_id", e.target.value)
@@ -684,7 +685,7 @@ if (field === "batch_no") {
                               {item.item_name}
                             </option>
                           ))}
-                        </Select>
+                        </SearchableSelect>
                       </Td>
 
                       {/* Godown */}
@@ -831,7 +832,7 @@ if (field === "batch_no") {
 
                       {/* Item */}
                       <Td minW="190px">
-                        <Select {...inputStyle}
+                        <SearchableSelect {...inputStyle}
                           value={row.item_id}
                           onChange={(e) =>
                             handleDestinationChange(
@@ -847,7 +848,7 @@ if (field === "batch_no") {
                               {item.item_name}
                             </option>
                           ))}
-                        </Select>
+                        </SearchableSelect>
                       </Td>
 
                       {/* Godown */}
@@ -989,7 +990,7 @@ if (field === "batch_no") {
                 {formData.additional_costs.map((row, index) => (
                   <Tr key={index}>
                     <Td>
-                      <Select
+                      <SearchableSelect
                         value={row.ledger_id}
                         onChange={(e) =>
                           handleCostChange(index, "ledger_id", e.target.value)
@@ -1001,7 +1002,7 @@ if (field === "batch_no") {
                             {l.ledger_name}
                           </option>
                         ))}
-                      </Select>
+                      </SearchableSelect>
                     </Td>
 
                     <Td>

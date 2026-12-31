@@ -6,6 +6,7 @@ import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import { AuthContext } from "../../context/AuthContext";
 import useUsersapi from "../../Apis/GetUsersapi";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // ── Design tokens (matched to SalesCreate) ──
 const sectionStyle = { bg: "var(--chakra-colors-surface-card)", border: "1px solid var(--chakra-colors-dkbd-hd0d7de)", borderRadius: "6px", p: 0, mb: 3, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" };
@@ -267,7 +268,7 @@ const ReceiptOrderRequest = () => {
             <Text {...labelStyle}>
               Account <Text as="span" color="red.500">*</Text>
             </Text>
-            <Select
+            <SearchableSelect
               {...inputStyle}
               placeholder="Select Account"
               value={accountLedgerId}
@@ -279,7 +280,7 @@ const ReceiptOrderRequest = () => {
                   {item.ledger_name}
                 </option>
               ))}
-            </Select>
+            </SearchableSelect>
           </GridItem>
            <GridItem>
                       <Text {...labelStyle}>Employee Under</Text>
@@ -343,7 +344,7 @@ const ReceiptOrderRequest = () => {
                   </Td>
 
                   <Td {...tdStyle}>
-                    <Select
+                    <SearchableSelect
                       {...inputStyle}
                       placeholder="End Of List"
                       value={entry.ledger_id}
@@ -354,7 +355,7 @@ const ReceiptOrderRequest = () => {
                           {item.ledger_name}
                         </option>
                       ))}
-                    </Select>
+                    </SearchableSelect>
                   </Td>
 
                   <Td {...tdStyle}>
@@ -388,7 +389,7 @@ const ReceiptOrderRequest = () => {
                   </Td>
 
                   <Td {...tdStyle}>
-                    <Select
+                    <SearchableSelect
                       {...inputStyle}
                       placeholder="Select Bank"
                       value={entry.bank_name}
@@ -398,7 +399,7 @@ const ReceiptOrderRequest = () => {
                           {item.ledger_name}
                         </option>
                       ))}
-                    </Select>
+                    </SearchableSelect>
                   </Td>
 
                   <Td {...tdStyle} textAlign="center">

@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import API, { PERMISSIONS_CHANGED_EVENT } from "../services/api";
 import { API_ENDPOINTS } from "../services/endpoints";
 import { AuthContext } from "./AuthContext";
-import { ADR_RSM, HOL_TEAM_APPROVER, SUPER_ADMIN_ONLY, TASK_ASSIGNER } from "../routes/routePermission";
+import { ADR_RSM, HOL_TEAM_APPROVER, SUPER_ADMIN_ONLY, TASK_ASSIGNER, TEAM_MANAGER } from "../routes/routePermission"; // CHANGED (Package 9): + TEAM_MANAGER
 
 
 const PermissionContext = createContext({
@@ -79,6 +79,7 @@ export const PermissionProvider = ({ children }) => {
         codes: new Set([
           ...(data?.permissions || []),
           ...(data?.can_assign_tasks ? [TASK_ASSIGNER] : []),
+          ...(data?.has_team ? [TEAM_MANAGER] : []), // NEW (31 Dec 2026, Package 9)
           ...(adrMe?.can_rsm_approve ? [ADR_RSM] : []),
           ...(holidayTeam ? [HOL_TEAM_APPROVER] : []), // NEW (Dec 2026)
         ]),

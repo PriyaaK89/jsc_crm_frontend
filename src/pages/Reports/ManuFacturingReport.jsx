@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import Pagination from "../../Pagination/Pagination"; // NEW (Dec 2026): shared pagination with Items per page
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 function ManuFacturingReport() {
 
@@ -197,7 +198,7 @@ function ManuFacturingReport() {
                 Select Item
               </FormLabel>
 
-              <Select
+              <SearchableSelect
                 placeholder="--Please Select--"
                 value={selectedItem}
                 onChange={(e) =>
@@ -218,7 +219,7 @@ function ManuFacturingReport() {
                   ))
                 }
 
-              </Select>
+              </SearchableSelect>
 
             </FormControl>
           )

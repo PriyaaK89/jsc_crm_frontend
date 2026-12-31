@@ -19,6 +19,7 @@ import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
 import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Package G)
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // ─── Styles (matching Purchase) ───────────────────────────────────────────────
 const sectionStyle = {
@@ -1107,7 +1108,7 @@ const SalesTransaction = () => {
                         <GridItem>
                             <Text {...labelStyle}>Party A/c Name</Text>
                             <Flex gap={2} align="center">
-                                <Select
+                                <SearchableSelect
                                     {...inputStyle}
                                     value={customerLedgerId}
                                     onChange={(e) => handleCustomerSelect(e.target.value)}
@@ -1119,7 +1120,7 @@ const SalesTransaction = () => {
                                             {l.ledger_name}{l.ledger_status && l.ledger_status !== "ACTIVE" ? ` — ${ledgerStatusMeta(l.ledger_status).label}` : ""}
                                         </option>
                                     ))}
-                                </Select>
+                                </SearchableSelect>
                             </Flex>
                             {(() => {
                                 // NEW (stock-ledger): direct sale is allowed for a deactivated party, with a warning
@@ -1242,7 +1243,7 @@ const SalesTransaction = () => {
                         )}
                         <GridItem>
                             <Text {...labelStyle}>Sales Ledger</Text>
-                            <Select
+                            <SearchableSelect
                                 {...inputStyle}
                                 value={salesLedgerId}
                                 onChange={(e) => setSalesLedgerId(e.target.value)}>
@@ -1252,7 +1253,7 @@ const SalesTransaction = () => {
                                         {l.ledger_name}
                                     </option>
                                 ))}
-                            </Select>
+                            </SearchableSelect>
                         </GridItem>
                         <GridItem>
                             <Text {...labelStyle}>Select Tax Mode</Text>
@@ -1650,7 +1651,7 @@ const SalesTransaction = () => {
                                     </Td>
                                     {/* Stock Item */}
                                     <Td {...tdStyle}>
-                                        <Select
+                                        <SearchableSelect
                                             {...inputStyle}
                                             fontSize="11px"
                                             value={item.stock_item_id}
@@ -1664,7 +1665,7 @@ const SalesTransaction = () => {
                                                     {s.item_name}
                                                 </option>
                                             ))}
-                                        </Select>
+                                        </SearchableSelect>
                                         <AdrLinePicker
                                             partyId={customerLedgerId}
                                             stockItemId={item.stock_item_id}
@@ -1940,7 +1941,7 @@ const SalesTransaction = () => {
                             {extraLedgers.map((row, index) => (
                                 <Tr key={index}>
                                     <Td>
-                                        <Select
+                                        <SearchableSelect
                                             value={row.ledger_id}
                                             onChange={(e) => {
                                                 const updated = [...extraLedgers];
@@ -1953,7 +1954,7 @@ const SalesTransaction = () => {
                                                     {ledger.ledger_name}
                                                 </option>
                                             ))}
-                                        </Select>
+                                        </SearchableSelect>
                                     </Td>
 
                                     <Td>

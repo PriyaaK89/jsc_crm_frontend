@@ -12,6 +12,7 @@ import { fetchNextVoucherNo } from "../../Apis/commanApi";
 import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -404,7 +405,7 @@ const Contra = () => {
                     <GridItem>
                         <FormControl>
                             <FormLabel fontSize="13px">Account</FormLabel>
-                            <Select
+                            <SearchableSelect
                                 {...inputStyle}
                                 name="account_ledger_id"
                                 value={formData.account_ledger_id}
@@ -416,7 +417,7 @@ const Contra = () => {
                                         {item.ledger_name}
                                     </option>
                                 ))}
-                            </Select>
+                            </SearchableSelect>
                         </FormControl>
                     </GridItem>
 
@@ -499,7 +500,7 @@ const Contra = () => {
                                 <Tr key={index}>
                                     {/* PARTICULARS */}
                                     <Td minW="180px" borderColor="dkbd.hdde3e9">
-                                        <Select
+                                        <SearchableSelect
                                             {...inputStyle}
                                             size="sm"
                                             value={entry.ledger_id}
@@ -513,7 +514,7 @@ const Contra = () => {
                                                     {item.ledger_name}
                                                 </option>
                                             ))}
-                                        </Select>
+                                        </SearchableSelect>
                                     </Td>
 
                                     {/* CURRENT BALANCE */}
@@ -574,7 +575,7 @@ const Contra = () => {
 
                                     {/* BANK NAME */}
                                     <Td minW="160px" borderColor="dkbd.hdde3e9">
-                                        <Select
+                                        <SearchableSelect
                                             {...inputStyle}
                                             size="sm"
                                             value={entry.bank_name}
@@ -588,7 +589,7 @@ const Contra = () => {
                                                     {item.ledger_name}
                                                 </option>
                                             ))}
-                                        </Select>
+                                        </SearchableSelect>
                                     </Td>
 
                                     {/* ADD / REMOVE */}

@@ -18,6 +18,7 @@ import {
 import SalesOrderPreviewModal from "./modals/SalesOrderPreview";
 import WhatsappMessageModal from "../../components/models/whatsappnotification/WhatsappMessageModal";
 import PreviewOptionsModal from "./modals/PreviewOptionsModal";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -1002,7 +1003,7 @@ const handleSkipWhatsapp = () => {
           </GridItem>
           <GridItem>
             <Text {...labelStyle}>Party A/c Name</Text>
-            <Select
+            <SearchableSelect
               {...inputStyle}
               pointerEvents="none"
               bg="gray.100"
@@ -1013,7 +1014,7 @@ const handleSkipWhatsapp = () => {
               {ledgerList.map((ledger) => (
                 <option key={ledger.id} value={ledger.id}>{ledger.ledger_name || ledger.name}</option>
               ))}
-            </Select>
+            </SearchableSelect>
           </GridItem>
           <GridItem>
             <Text {...labelStyle}>Is Consignee</Text>
@@ -1350,7 +1351,7 @@ const handleSkipWhatsapp = () => {
           <Box>
             <FormControl isInvalid={!!errors.salesLedgerId}>
               <Text {...labelStyle}>Sales Ledger</Text>
-              <Select {...inputStyle} value={formData.salesLedgerId}
+              <SearchableSelect {...inputStyle} value={formData.salesLedgerId}
                 onChange={(e) => {
                   setFormData((prev) => ({ ...prev, salesLedgerId: e.target.value }));
                   if (e.target.value) setErrors((prev) => ({ ...prev, salesLedgerId: undefined }));
@@ -1360,7 +1361,7 @@ const handleSkipWhatsapp = () => {
                 {salesLedgerOptions.map((ledger) => (
                   <option key={ledger.id} value={ledger.id}>{ledger.ledger_name || ledger.name}</option>
                 ))}
-              </Select>
+              </SearchableSelect>
               {errors.salesLedgerId && (
                 <Text fontSize="11px" color="red.500" mt="2px">{errors.salesLedgerId}</Text>
               )}
@@ -1549,7 +1550,7 @@ const handleSkipWhatsapp = () => {
                   return (
                     <Tr key={index} bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                       <Td {...tdStyle}>
-                        <Select
+                        <SearchableSelect
                           {...inputStyle}
                           value={row.ledger_id}
                           onChange={(e) => handleExtraLedgerChange(index, "ledger_id", e.target.value)}
@@ -1561,7 +1562,7 @@ const handleSkipWhatsapp = () => {
                               {l.ledger_name || l.name}
                             </option>
                           ))}
-                        </Select>
+                        </SearchableSelect>
                       </Td>
                       <Td {...tdStyle}>
                         <Input

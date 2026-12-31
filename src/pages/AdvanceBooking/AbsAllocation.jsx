@@ -5,6 +5,7 @@ import { Alert, AlertIcon, Box, Button, Flex, HStack, Select, Text } from "@chak
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { absApi, apiError } from "../../services/absApi";
 import { DataTable, ErrorBox, Loading, PageTitle, SeasonSelect, Tile, TileGrid, fmtDate, qty, useAbsMasters, useAbsToast, useConfirm } from "./absShared";
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 const AbsAllocation = () => {
   const navigate = useNavigate();
@@ -70,9 +71,9 @@ const AbsAllocation = () => {
       <PageTitle title="Stock Allocation" subtitle="Reserve godown / batch stock for confirmed bookings" />
       <Flex gap={2} mb={4} wrap="wrap">
         <SeasonSelect seasons={masters ? masters.seasons : []} value={seasonId} onChange={(v) => { setSeasonId(v); setItemId(""); }} />
-        <Select size="sm" maxW="320px" borderRadius="8px" value={itemId} onChange={(e) => setItemId(Number(e.target.value))}>
+        <SearchableSelect size="sm" maxW="320px" borderRadius="8px" value={itemId} onChange={(e) => setItemId(Number(e.target.value))}>
           {products.map((p) => <option key={p.stock_item_id} value={p.stock_item_id}>{p.item_name}</option>)}
-        </Select>
+        </SearchableSelect>
       </Flex>
       {error && <ErrorBox message={error} onRetry={load} />}
       {!data ? (itemId ? <Loading /> : <Text fontSize="sm" color="gray.500">Pick a season and a variety.</Text>) : (

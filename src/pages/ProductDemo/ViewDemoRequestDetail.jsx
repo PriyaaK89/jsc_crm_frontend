@@ -7,6 +7,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import { fetchGodownList, fetchBatches, fetchAvailableStock } from "../../Apis/commanApi"; // NEW (stock-ledger)
+import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
 // NEW (stock-ledger): one line per item/godown/batch that would go below zero
 const negativeLines = (warnings = []) => warnings.map((w) =>
@@ -878,11 +879,11 @@ const ViewDemoRequestDetail = () => {
                     <Td {...tdStyle}><Text fontSize="11px" color="#888" textAlign="center">{index + 1}</Text></Td>
                     <Td {...tdStyle}>
                       {!lockProduct ? (
-                        <Select {...inputStyle} value={item.stock_item_id} onChange={(e) => handleItemSelect(index, e.target.value)} data-testid={`product-select-${index}`}>
+                        <SearchableSelect {...inputStyle} value={item.stock_item_id} onChange={(e) => handleItemSelect(index, e.target.value)} data-testid={`product-select-${index}`}>
                           <option value="">-- Select Item --</option>
                           {itemOptionsFor(index).map((s) => <option key={s.id} value={s.id}>{s.name || s.item_name}</option>)}
                           {noItemsText(index) && <option value="" disabled>{noItemsText(index)}</option>}
-                        </Select>
+                        </SearchableSelect>
                       ) : <Text fontSize="12px">{item.item_name}</Text>}
                     </Td>
                     <Td {...tdStyle}><Input {...readonlyInputStyle} readOnly value={item.crop_name || "—"} /></Td>

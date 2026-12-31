@@ -29,6 +29,7 @@ const DraftActions = ({ draft, onSaveDraft, isDisabled = false, size = "md" }) =
     refreshCount();
   }, [refreshCount, draft.draftId, draft.draft?.version]);
 
+  if (draft.isEditing) return null; // NEW (31 Dec 2026): no drafts while a cancelled voucher is edited
   if (perms.loading || (!perms.canRead && !perms.canCreate)) return null;
 
   // an open draft is saved as an edit; a new form creates a draft

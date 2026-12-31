@@ -9,6 +9,8 @@ import CustomDatePicker from "../../components/common/CustomDatepicker";
 import { useDisclosure } from "@chakra-ui/react";
 import CancelVoucherModal from "../../components/models/CancelVoucherModal"; // NEW (Dec 2026): Tally-like cancellation
 import VoucherActionModal from "../../components/models/VoucherActionModal"; // NEW (29 Dec 2026): reactivate / permanent delete
+import EditCancelledVoucherModal from "../../components/models/EditCancelledVoucherModal"; // NEW (31 Dec 2026): edit details of a cancelled voucher
+import { openFullEdit, FULL_EDIT_SAVED_MESSAGE } from "../../utils/voucherEditMappers"; // NEW (31 Dec 2026): full edit of a cancelled voucher
 import ContraInvoice from "./Invoice/ContraInvoice";
 import JournalInvoice from "./Invoice/JournalInvoice";
 import DebitNoteInvoice from "./Invoice/DebitNoteInvoice";
@@ -208,6 +210,24 @@ function PartyTransactionReport() {
     onActionOpen();
   };
 
+  // NEW (31 Dec 2026): edit the details of a cancelled voucher (EDIT_CANCELLED_VOUCHER)
+  const { isOpen: isEditOpen, onOpen: onEditOpen, onClose: onEditClose } = useDisclosure();
+  const [editRow, setEditRow] = useState(null);
+  const openEdit = (row) => {
+    setEditRow(row);
+    onEditOpen();
+  };
+
+  // NEW (31 Dec 2026): a full edit saved in its own tab -> refresh this page of the report
+  useEffect(() => {
+    const onMessage = (e) => {
+      if (e.origin !== window.location.origin || e.data?.type !== FULL_EDIT_SAVED_MESSAGE) return;
+      fetchPartyTransactionReport(page, limit);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  });
+
   const openVoucher = (transactionType, referenceId) => {
     if (transactionType === "PURCHASE") {
       setSelectedInvoiceId(referenceId);
@@ -274,6 +294,15 @@ function PartyTransactionReport() {
           transactionType={action.row?.transaction_type}
           referenceId={action.row?.reference_id}
           voucherNo={action.row?.voucher_no}
+          onSuccess={handleDeleteSuccess}
+        />
+        {/* NEW (31 Dec 2026) */}
+        <EditCancelledVoucherModal
+          isOpen={isEditOpen}
+          onClose={onEditClose}
+          transactionType={editRow?.transaction_type}
+          referenceId={editRow?.reference_id}
+          voucherNo={editRow?.voucher_no}
           onSuccess={handleDeleteSuccess}
         />
 
@@ -481,6 +510,18 @@ function PartyTransactionReport() {
                               <Text as="span" fontSize="10px" color="text.muted" noOfLines={2} maxW="160px" whiteSpace="normal">
                                 {row.cancel_reason || "Cancelled"}
                               </Text>
+                            )}
+                            {/* NEW (31 Dec 2026): Edit details of a cancelled voucher (EDIT_CANCELLED_VOUCHER) */}
+                            {row.is_cancelled && can("EDIT_CANCELLED_VOUCHER") && (
+                              <Button size="xs" colorScheme="blue" variant="outline" mt={1} mr={1} onClick={() => openEdit(row)} data-testid="edit-cancelled-btn">
+                                Edit
+                              </Button>
+                            )}
+                            {/* NEW (31 Dec 2026): Full edit (items, ledgers, amounts ...) of a cancelled voucher, on its own form */}
+                            {row.is_cancelled && can("EDIT_CANCELLED_VOUCHER") && (
+                              <Button size="xs" colorScheme="purple" variant="outline" mt={1} mr={1} onClick={() => openFullEdit(row.transaction_type, row.reference_id)} data-testid="full-edit-cancelled-btn">
+                                Full edit
+                              </Button>
                             )}
                             {/* NEW (29 Dec 2026): Reactivate (REACTIVATE_VOUCHER) / Delete permanently (DELETE_VOUCHER) */}
                             {row.is_cancelled && can("REACTIVATE_VOUCHER") && (

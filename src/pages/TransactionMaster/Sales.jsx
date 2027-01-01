@@ -20,6 +20,7 @@ import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
 import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Package G)
 import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
+import { countedRows, extraLedgerError, extraLedgerToast, missingLedger, hasAmount, LEDGER_FIRST, ROW_NEEDS_LEDGER } from "../../utils/extraLedgerRules"; // NEW (1 Jan 2027): ledger required in extra-ledger rows
 
 // ─── Styles (matching Purchase) ───────────────────────────────────────────────
 const sectionStyle = {
@@ -450,7 +451,8 @@ const SalesTransaction = () => {
         const tax_total = igst_total + cgst_total + sgst_total;
 
         let extraLedgerAmount = 0;
-        (extraLedgersArr || []).forEach((ledger) => {
+        // CHANGED (1 Jan 2027): only rows with a ledger count (a row without one is never saved)
+        countedRows(extraLedgersArr).forEach((ledger) => {
             const amount = Number(ledger.amount || 0);
             if (ledger.operation === "PLUS") {
                 extraLedgerAmount += amount;
@@ -800,6 +802,13 @@ const SalesTransaction = () => {
                 status: "error",
                 duration: 2000,
             });
+            return;
+        }
+
+        // NEW (1 Jan 2027): an extra-ledger amount needs a ledger
+        const extraErr = extraLedgerError(extraLedgers);
+        if (extraErr) {
+            toast(extraLedgerToast(extraErr));
             return;
         }
 
@@ -1943,10 +1952,17 @@ const SalesTransaction = () => {
                                     <Td>
                                         <SearchableSelect
                                             value={row.ledger_id}
+                                            isInvalid={missingLedger(row)} // NEW (1 Jan 2027)
                                             onChange={(e) => {
                                                 const updated = [...extraLedgers];
                                                 updated[index].ledger_id = e.target.value;
+                                                // NEW (1 Jan 2027): no ledger -> no amount (and back to "+")
+                                                if (!e.target.value) {
+                                                    updated[index].amount = "";
+                                                    updated[index].operation = "PLUS";
+                                                }
                                                 setExtraLedgers(updated);
+                                                recalcTotals(items, updated); // NEW (1 Jan 2027): the row now counts / no longer counts
                                             }}>
                                             <option value="">Select</option>
                                             {customerList.map((ledger) => (
@@ -1955,12 +1971,18 @@ const SalesTransaction = () => {
                                                 </option>
                                             ))}
                                         </SearchableSelect>
+                                        {missingLedger(row) && (
+                                            <Text fontSize="11px" color="red.500" mt="2px">{ROW_NEEDS_LEDGER}</Text>
+                                        )}
                                     </Td>
 
                                     <Td>
                                         <Input
                                             value={row.amount}
                                             type="number"
+                                            isDisabled={!row.ledger_id && !hasAmount(row)} // NEW (1 Jan 2027): ledger first
+                                            placeholder={row.ledger_id ? "0.00" : LEDGER_FIRST}
+                                            isInvalid={missingLedger(row)}
                                             onChange={(e) => {
                                                 const updated = [...extraLedgers];
                                                 updated[index].amount = e.target.value;
@@ -1975,6 +1997,8 @@ const SalesTransaction = () => {
                                         <Button
                                             size="sm"
                                             colorScheme={row.operation === "PLUS" ? "red" : "green"}  // red = subtract toggle, green = add toggle
+                                            isDisabled={!row.ledger_id} // NEW (1 Jan 2027): ledger first
+                                            title={row.ledger_id ? undefined : LEDGER_FIRST}
                                             onClick={() => {
                                                 const updated = [...extraLedgers];
                                                 updated[index].operation =
@@ -2003,6 +2027,8 @@ const SalesTransaction = () => {
                                             <Button
                                                 size="sm"
                                                 colorScheme="teal"
+                                                isDisabled={!row.ledger_id} // NEW (1 Jan 2027): fill this row's ledger first
+                                                title={row.ledger_id ? "Add another ledger row" : "Select a ledger in this row first"}
                                                 onClick={() => {
                                                     setExtraLedgers([...extraLedgers, emptyExtraLedger()]);
                                                 }}>

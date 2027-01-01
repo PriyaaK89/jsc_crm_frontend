@@ -19,6 +19,7 @@ import SalesOrderPreviewModal from "./modals/SalesOrderPreview";
 import WhatsappMessageModal from "../../components/models/whatsappnotification/WhatsappMessageModal";
 import PreviewOptionsModal from "./modals/PreviewOptionsModal";
 import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
+import { countedRows, extraLedgerError, extraLedgerToast, missingLedger, hasAmount, LEDGER_FIRST, ROW_NEEDS_LEDGER } from "../../utils/extraLedgerRules"; // NEW (1 Jan 2027): ledger required in extra-ledger rows
 
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -358,7 +359,8 @@ const [approvedLevel, setApprovedLevel] = useState(null);
   }, [items]);
 
   const extraLedgerTotal = useMemo(() => {
-    return extraLedgers.reduce((sum, row) => {
+    // CHANGED (1 Jan 2027): only rows with a ledger count (a row without one is never saved)
+    return countedRows(extraLedgers).reduce((sum, row) => {
       const amt = Number(row.amount || 0);
       return sum + amt; // negative amounts auto-subtract
     }, 0);
@@ -396,6 +398,7 @@ const [approvedLevel, setApprovedLevel] = useState(null);
     setExtraLedgers(prev => {
       const updated = [...prev];
       updated[index] = { ...updated[index], [field]: value };
+      if (field === "ledger_id" && !value) updated[index].amount = ""; // NEW (1 Jan 2027): no ledger -> no amount
       return updated;
     });
   };
@@ -672,6 +675,12 @@ const [approvedLevel, setApprovedLevel] = useState(null);
   };
 
   const handleResubmit = async () => {
+    // NEW (1 Jan 2027): an additional-ledger amount needs a ledger
+    const extraErr = extraLedgerError(extraLedgers);
+    if (extraErr) {
+      toast(extraLedgerToast(extraErr));
+      return;
+    }
     if (items.length === 0) {
       toast({
         title: "At least one item is required",
@@ -715,6 +724,12 @@ const [approvedLevel, setApprovedLevel] = useState(null);
   // CHANGED (stock-ledger): confirmNegative = true after the approver accepts the
   // negative-stock warning (Senior level); the click event is not "true"
   const handleApprove = async (confirmNegative) => {
+    // NEW (1 Jan 2027): an additional-ledger amount needs a ledger
+    const extraErr = extraLedgerError(extraLedgers);
+    if (extraErr) {
+      toast(extraLedgerToast(extraErr));
+      return;
+    }
     if (items.length === 0) {
       toast({
         title: "At least one item is required",
@@ -1522,6 +1537,8 @@ const handleSkipWhatsapp = () => {
                 size="xs" variant="outline" color="white" borderColor="white"
                 fontSize="11px" onClick={addExtraLedgerRow}
                 _hover={{ bg: "whiteAlpha.200" }}
+                isDisabled={extraLedgers.some((r) => !r.ledger_id)} // NEW (1 Jan 2027): use the empty row first
+                title={extraLedgers.some((r) => !r.ledger_id) ? "Select a ledger in the empty row first" : "Add another ledger row"}
               >
                 + Add Row
               </Button>
@@ -1555,6 +1572,7 @@ const handleSkipWhatsapp = () => {
                           value={row.ledger_id}
                           onChange={(e) => handleExtraLedgerChange(index, "ledger_id", e.target.value)}
                           minW="220px"
+                          isInvalid={missingLedger(row)} // NEW (1 Jan 2027)
                         >
                           <option value="">-- Select Ledger --</option>
                           {ledgerList.map((l) => (
@@ -1563,6 +1581,9 @@ const handleSkipWhatsapp = () => {
                             </option>
                           ))}
                         </SearchableSelect>
+                        {missingLedger(row) && (
+                          <Text fontSize="10px" color="red.500" mt="2px">{ROW_NEEDS_LEDGER}</Text>
+                        )}
                       </Td>
                       <Td {...tdStyle}>
                         <Input
@@ -1573,7 +1594,9 @@ const handleSkipWhatsapp = () => {
                           textAlign="right"
                           color={isNegative ? "var(--chakra-colors-tx-red-600)" : isPositive ? "var(--chakra-colors-tx-green-600)" : "inherit"}
                           fontWeight={amt !== 0 ? "600" : "400"}
-                          placeholder="e.g. 100 or -50"
+                          placeholder={row.ledger_id ? "e.g. 100 or -50" : LEDGER_FIRST} // CHANGED (1 Jan 2027)
+                          isDisabled={!row.ledger_id && !hasAmount(row)} // NEW (1 Jan 2027): ledger first
+                          isInvalid={missingLedger(row)}
                         />
                         {/* live operation badge */}
                         {amt !== 0 && (

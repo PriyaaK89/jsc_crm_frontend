@@ -28,6 +28,7 @@ import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
 import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Package G)
 import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
+import { countedRows, extraLedgerError, extraLedgerToast, missingLedger, hasAmount, LEDGER_FIRST, ROW_NEEDS_LEDGER } from "../../utils/extraLedgerRules"; // NEW (1 Jan 2027): ledger required in extra-ledger rows
 
 // ─── Empty item template ──────────────────────────────────────────────────────
 const emptyItem = () => ({
@@ -371,7 +372,8 @@ const Purchase = () => {
             sgst_total += Number(item.sgst_amount || 0);
         });
 
-        const ledgerTotal = (ledgers || []).reduce(
+        // CHANGED (1 Jan 2027): only rows with a ledger count (a row without one is never saved)
+        const ledgerTotal = countedRows(ledgers).reduce(
             (sum, row) => sum + Number(row.amount || 0), 0
         );
 
@@ -635,6 +637,8 @@ const Purchase = () => {
         setExtraLedgers((prev) => {
             const updated = [...prev];
             updated[i] = { ...updated[i], [field]: value };
+            // NEW (1 Jan 2027): no ledger -> no amount
+            if (field === "ledger_id" && !value) updated[i].amount = "";
             // Recalculate totals when ledger amounts change
             setFormData((fd) => {
                 const totals = recalcTotals(fd.items, fd.transport_freight, updated);
@@ -661,6 +665,12 @@ const Purchase = () => {
 
     // ─── Submit ────────────────────────────────────────────────────────────────
     const handleSave = async () => {
+        // NEW (1 Jan 2027): an extra-ledger amount needs a ledger
+        const extraErr = extraLedgerError(extraLedgers);
+        if (extraErr) {
+            toast(extraLedgerToast(extraErr));
+            return;
+        }
         if (!formData.supplier_invoice_no) {
             toast({
                 description: 'Supplier Invoice No cannot be blank!',
@@ -1341,6 +1351,8 @@ const Purchase = () => {
                             size="xs" padding={3} fontWeight="500" marginRight="4px" leftIcon={<AddIcon fontSize="11px" />}
                             colorScheme="whiteAlpha" variant="solid"
                             onClick={addLedgerRow}
+                            isDisabled={extraLedgers.some((r) => !r.ledger_id)} // NEW (1 Jan 2027): use the empty row first
+                            title={extraLedgers.some((r) => !r.ledger_id) ? "Select a ledger in the empty row first" : "Add another ledger row"}
                             _hover={{ bg: "#2d595a" }}>
                             Add Row
                         </Button>
@@ -1365,12 +1377,16 @@ const Purchase = () => {
                                             value={row.ledger_id}
                                             onChange={(e) => handleExtraLedger(i, "ledger_id", e.target.value)}
                                             borderColor="dkbd.hc8d0d8"
+                                            isInvalid={missingLedger(row)} // NEW (1 Jan 2027)
                                         >
                                             <option value="">-- End Of List --</option>
                                             {allLedgers.map((l) => (
                                                 <option key={l.id} value={l.id}>{l.ledger_name}</option>
                                             ))}
                                         </SearchableSelect>
+                                        {missingLedger(row) && (
+                                            <Text fontSize="11px" color="red.500" mt="2px">{ROW_NEEDS_LEDGER}</Text>
+                                        )}
                                     </Td>
                                     <Td {...tdStyle}>
                                         <Input
@@ -1380,7 +1396,9 @@ const Purchase = () => {
                                             onChange={(e) => handleExtraLedger(i, "amount", e.target.value)}
                                             textAlign="right"
                                             borderColor="dkbd.hc8d0d8"
-                                            placeholder="0.00"
+                                            isDisabled={!row.ledger_id && !hasAmount(row)} // NEW (1 Jan 2027): ledger first
+                                            isInvalid={missingLedger(row)}
+                                            placeholder={row.ledger_id ? "0.00" : LEDGER_FIRST}
                                         />
                                     </Td>
                                     <Td {...tdStyle}>
@@ -1463,7 +1481,7 @@ const Purchase = () => {
                                     },
                                     { label: "Subtotal", value: formData.subtotal, color: "var(--chakra-colors-dktx-h333333)", dividerBefore: true },
                                     //   { label: "Transport Freight", value: Number(formData.transport_freight || 0), color: "var(--chakra-colors-dktx-h333333)" },
-                                    { label: "Extra Charges", value: extraLedgers.reduce((s, r) => s + Number(r.amount || 0), 0), color: "var(--chakra-colors-dktx-h333333)" },
+                                    { label: "Extra Charges", value: countedRows(extraLedgers).reduce((s, r) => s + Number(r.amount || 0), 0), color: "var(--chakra-colors-dktx-h333333)" }, // CHANGED (1 Jan 2027): rows with a ledger
                                 ].map(({ label, value, color, dividerBefore }, i) => (
                                     <React.Fragment key={label}>
                                         {dividerBefore && <Divider borderColor="dkbd.he0e8e2" />}

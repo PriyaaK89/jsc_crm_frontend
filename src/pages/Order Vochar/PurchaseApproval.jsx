@@ -15,6 +15,7 @@ import {
   fetchAvailableStock, fetchBatches, fetchLedgerDetailsByID,
 } from "../../Apis/commanApi";
 import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
+import { countedRows, extraLedgerError, extraLedgerToast, missingLedger, hasAmount, LEDGER_FIRST, ROW_NEEDS_LEDGER } from "../../utils/extraLedgerRules"; // NEW (1 Jan 2027): ledger required in extra-ledger rows
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const round2 = (num) => Math.round((Number(num || 0) + Number.EPSILON) * 100) / 100;
@@ -320,7 +321,7 @@ useEffect(() => {
   }, [items]);
 
   const extraLedgerTotal = useMemo(() => {
-    return extraLedgers.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+    return countedRows(extraLedgers).reduce((sum, row) => sum + Number(row.amount || 0), 0); // CHANGED (1 Jan 2027): rows with a ledger
   }, [extraLedgers]);
 
   const grandTotal = useMemo(() => {
@@ -346,6 +347,7 @@ useEffect(() => {
     setExtraLedgers(prev => {
       const updated = [...prev];
       updated[index] = { ...updated[index], [field]: value };
+      if (field === "ledger_id" && !value) updated[index].amount = ""; // NEW (1 Jan 2027): no ledger -> no amount
       return updated;
     });
   };
@@ -555,6 +557,12 @@ useEffect(() => {
 
   // ─── Approve / Reject / Return / Resubmit ─────────────────────────────────
   const handleApprove = async () => {
+    // NEW (1 Jan 2027): an additional-ledger amount needs a ledger
+    const extraErr = extraLedgerError(extraLedgers);
+    if (extraErr) {
+      toast(extraLedgerToast(extraErr));
+      return;
+    }
     if (items.length === 0) {
       toast({ title: "At least one item is required", status: "warning", duration: 3000, isClosable: true });
       return;
@@ -650,6 +658,12 @@ useEffect(() => {
   };
 
   const handleResubmit = async () => {
+    // NEW (1 Jan 2027): an additional-ledger amount needs a ledger
+    const extraErr = extraLedgerError(extraLedgers);
+    if (extraErr) {
+      toast(extraLedgerToast(extraErr));
+      return;
+    }
     if (items.length === 0) {
       toast({ title: "At least one item is required", status: "warning", duration: 3000, isClosable: true });
       return;
@@ -1033,7 +1047,9 @@ useEffect(() => {
           <Box {...sectionHeaderStyle} bg="#5d6e6e">
             <Flex justify="space-between" align="center">
               <Text fontWeight="500" fontSize="sm">Additional Ledgers</Text>
-              <Button size="xs" variant="outline" color="white" borderColor="white" fontSize="11px" onClick={addExtraLedgerRow} _hover={{ bg: "whiteAlpha.200" }}>
+              <Button size="xs" variant="outline" color="white" borderColor="white" fontSize="11px" onClick={addExtraLedgerRow} _hover={{ bg: "whiteAlpha.200" }}
+                isDisabled={extraLedgers.some((r) => !r.ledger_id)} /* NEW (1 Jan 2027): use the empty row first */
+                title={extraLedgers.some((r) => !r.ledger_id) ? "Select a ledger in the empty row first" : "Add another ledger row"}>
                 + Add Row
               </Button>
             </Flex>
@@ -1057,16 +1073,21 @@ useEffect(() => {
                   return (
                     <Tr key={index} bg={index % 2 === 0 ? "var(--chakra-colors-surface-card)" : "var(--chakra-colors-dkbg-hf7faf8)"}>
                       <Td {...tdStyle}>
-                        <SearchableSelect {...inputStyle} value={row.ledger_id} onChange={(e) => handleExtraLedgerChange(index, "ledger_id", e.target.value)} minW="220px">
+                        <SearchableSelect {...inputStyle} value={row.ledger_id} onChange={(e) => handleExtraLedgerChange(index, "ledger_id", e.target.value)} minW="220px"
+                          isInvalid={missingLedger(row)} /* NEW (1 Jan 2027) */>
                           <option value="">-- Select Ledger --</option>
                           {ledgerList.map((l) => (
                             <option key={l.id} value={l.id}>{l.ledger_name || l.name}</option>
                           ))}
                         </SearchableSelect>
+                        {missingLedger(row) && <Text fontSize="10px" color="red.500" mt="2px">{ROW_NEEDS_LEDGER}</Text>}
                       </Td>
                       <Td {...tdStyle}>
                         <Input {...inputStyle} type="number" value={row.amount} onChange={(e) => handleExtraLedgerChange(index, "amount", e.target.value)}
-                          textAlign="right" color={amt < 0 ? "var(--chakra-colors-tx-red-600)" : amt > 0 ? "var(--chakra-colors-tx-green-600)" : "inherit"} fontWeight={amt !== 0 ? "600" : "400"} placeholder="e.g. 100 or -50" />
+                          textAlign="right" color={amt < 0 ? "var(--chakra-colors-tx-red-600)" : amt > 0 ? "var(--chakra-colors-tx-green-600)" : "inherit"} fontWeight={amt !== 0 ? "600" : "400"}
+                          placeholder={row.ledger_id ? "e.g. 100 or -50" : LEDGER_FIRST} /* CHANGED (1 Jan 2027) */
+                          isDisabled={!row.ledger_id && !hasAmount(row)} /* NEW (1 Jan 2027): ledger first */
+                          isInvalid={missingLedger(row)} />
                         {amt !== 0 && (
                           <Badge mt="2px" colorScheme={amt < 0 ? "red" : "green"} fontSize="9px">
                             {amt < 0 ? "MINUS" : "PLUS"} ₹{Math.abs(amt).toFixed(2)}

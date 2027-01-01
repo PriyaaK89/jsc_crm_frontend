@@ -10,6 +10,9 @@ import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
 import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
+// NEW (1 Jan 2027, Package 12): bill-wise amount allocated automatically (first bill, next bills, then On Account)
+// CHANGED (Package 14): step-by-step bill-wise flow. Previous: import { autoAllocateBills, allocatedTotal } ...
+import { allocatedTotal, openFirstRows, selectBillStep, openNextRow, reallocateRows } from "../../utils/billWiseAutoAllocate";
 
 const emptyEntry = () => ({
     ledger_id: "",
@@ -235,6 +238,16 @@ const PaymentTransaction = () => {
         }
     };
 
+    // NEW (Package 12): amount changed after the bills were allocated -> open Bill-wise details again
+    // (it allocates the new amount at once). Only for bill-by-bill ledgers with a transaction type.
+    const handleAmountBlur = (index) => {
+        const entry = formData.entries[index];
+        if (!entry || Number(entry.maintain_bill_by_bill) !== 1 || !entry.transaction_type || !entry.ledger_id) return;
+        if (!(entry.bill_references || []).length) return;
+        if (Math.abs(allocatedTotal(entry.bill_references) - Number(entry.amount || 0)) <= 0.01) return;
+        openBillModal(index, entry.ledger_id);
+    };
+
     // ─── Transaction type clicked/changed → open bill modal if needed ─────────────
     const handleTransactionTypeClick = (index) => {
         const entry = formData.entries[index];
@@ -369,17 +382,24 @@ const PaymentTransaction = () => {
                         };
                     });
                     const entryAmount = Number(formData.entries[index]?.amount || 0);
-                    setBillReferenceData(applyWaterfallAllocation(rehydrated, entryAmount, serverBills));
+                    // CHANGED (Package 12): the whole amount is allocated again (bills, then On Account). Previous:
+                    // setBillReferenceData(applyWaterfallAllocation(rehydrated, entryAmount, serverBills));
+                    // CHANGED (Package 14): saved rows re-allocated; if money is left, ONE next row opens. Previous:
+                    // setBillReferenceData(entryAmount > 0
+                    //     ? autoAllocateBills({ rows: rehydrated, amount: entryAmount, bills: serverBills, idKey: "purchase_bill_reference_id", drCr: "Dr" })
+                    //     : applyWaterfallAllocation(rehydrated, entryAmount, serverBills));
+                    setBillReferenceData(entryAmount > 0
+                        ? openFirstRows({ savedRows: rehydrated, amount: entryAmount, bills: serverBills, idKey: "purchase_bill_reference_id", drCr: "Dr" })
+                        : applyWaterfallAllocation(rehydrated, entryAmount, serverBills));
                 } else {
                     const entryAmount = Number(formData.entries[index]?.amount || 0);
-                    setBillReferenceData([{
-                        reference_type: "AGST REF",
-                        reference_no: "",
-                        purchase_bill_reference_id: null,
-                        reference_amount: 0, // was entryAmount before — now computed only after a bill is picked
-                        due_date: "",
-                        dr_cr: "Dr",
-                    }]);
+                    // CHANGED (Package 12): the first bill is selected and allocated, then the next bills, then
+                    // On Account for what is left (no bills: one On Account row). Previous: one empty Agst Ref row.
+                    // setBillReferenceData([{ reference_type: "AGST REF", reference_no: "", purchase_bill_reference_id: null, reference_amount: 0, due_date: "", dr_cr: "Dr" }]);
+                    // CHANGED (Package 14): one empty Agst Ref row — the user picks the first bill himself
+                    // (no pending bills: one On Account row with the amount). Previous:
+                    // setBillReferenceData(autoAllocateBills({ rows: [], amount: entryAmount, bills: serverBills, idKey: "purchase_bill_reference_id", drCr: "Dr" }));
+                    setBillReferenceData(openFirstRows({ savedRows: [], amount: entryAmount, bills: serverBills, idKey: "purchase_bill_reference_id", drCr: "Dr" }));
                 }
             }
         } catch (err) {
@@ -427,6 +447,8 @@ const PaymentTransaction = () => {
         setBillReferenceData((prev) => {
             let updated = [...prev];
             updated[rowIndex] = { ...updated[rowIndex], [field]: value };
+            // NEW (Package 12): a typed amount / type makes an automatic On Account row the user's own
+            if (field === "reference_amount" || field === "reference_type") updated[rowIndex]._auto = false;
 
             if (field === "reference_type" && (value === "ON ACCOUNT" || value === "ADVANCE" || value === "NEW REF")) {
                 updated[rowIndex].reference_no = "";
@@ -434,7 +456,9 @@ const PaymentTransaction = () => {
             }
 
             if (field === "reference_type" || field === "reference_amount") {
-                updated = applyWaterfallAllocation(updated, outsideAmount);
+                // CHANGED (Package 14): same allocation, and an automatic On Account row takes the rest.
+                // Previous: updated = applyWaterfallAllocation(updated, outsideAmount);
+                updated = reallocateRows({ rows: updated, amount: outsideAmount, bills: billReferenceOptions, idKey: "purchase_bill_reference_id" });
             }
 
             return updated;
@@ -452,6 +476,16 @@ const PaymentTransaction = () => {
 
     const addBillRow = () => {
         const outsideAmount = formData.entries[selectedEntryIndex]?.amount || 0;
+        // NEW (Package 14): money left -> + opens the next row with the next bill selected (or On Account)
+        const remainingNow = Number(outsideAmount || 0) - allocatedTotal(billReferenceData);
+        const blankRowOpen = billReferenceData.some((r) => r.reference_type === "AGST REF" && !r.purchase_bill_reference_id);
+        if (remainingNow > 0.005 && !blankRowOpen) {
+            setBillReferenceData((prev) =>
+                openNextRow({ rows: prev, amount: outsideAmount, bills: billReferenceOptions, idKey: "purchase_bill_reference_id", drCr: "Dr" })
+            );
+            return;
+        }
+        // nothing left to allocate: a blank New Ref row, as before
         setBillReferenceData((prev) =>
             applyWaterfallAllocation(
                 [...prev, { reference_type: "NEW REF", reference_no: "", purchase_bill_reference_id: null, reference_amount: 0, due_date: "", dr_cr: "Dr" }],
@@ -462,7 +496,9 @@ const PaymentTransaction = () => {
     const removeBillRow = (rowIndex) => {
         const outsideAmount = formData.entries[selectedEntryIndex]?.amount || 0;
         setBillReferenceData((prev) =>
-            applyWaterfallAllocation(prev.filter((_, i) => i !== rowIndex), outsideAmount)
+            // CHANGED (Package 14): same allocation; an automatic On Account row takes the rest.
+            // Previous: applyWaterfallAllocation(prev.filter((_, i) => i !== rowIndex), outsideAmount)
+            reallocateRows({ rows: prev.filter((_, i) => i !== rowIndex), amount: outsideAmount, bills: billReferenceOptions, idKey: "purchase_bill_reference_id" })
         );
     };
 
@@ -647,10 +683,13 @@ const PaymentTransaction = () => {
 
     const isAmountMismatched = Math.abs(billDiff) > 0.01; // small epsilon for float rounding
 
+    // CHANGED (Package 14): clearer messages. Previous: "Allocated amount doesn't match entry amount."
     const billModalError = hasBlankAgstRef
         ? "Please select a bill for all Agst Ref rows."
         : isAmountMismatched
-            ? "Allocated amount doesn't match entry amount."
+            ? (billDiff > 0
+                ? `₹${billDiff.toFixed(2)} is still to allocate — press + to open the next bill / On Account.`
+                : `Allocated amount is ₹${Math.abs(billDiff).toFixed(2)} more than the entry amount.`)
             : null;
 
     const isSaveDisabled = billModalError !== null || billReferenceData.length === 0;
@@ -765,7 +804,9 @@ const PaymentTransaction = () => {
                                 {/* AMOUNT */}
                                 <Td>
                                     <Input type="number" min={0} value={entry.amount}
-                                        onChange={(e) => handleEntryChange(index, "amount", e.target.value)} w="100px" />
+                                        onChange={(e) => handleEntryChange(index, "amount", e.target.value)}
+                                        onBlur={() => handleAmountBlur(index)} // NEW (Package 12)
+                                        w="100px" />
                                 </Td>
 
                                 {/* TRANSACTION TYPE — opening bill modal on change */}
@@ -1017,17 +1058,12 @@ const PaymentTransaction = () => {
                                                                     );
                                                                     const outsideAmount = formData.entries[selectedEntryIndex]?.amount || 0;
 
-                                                                    setBillReferenceData((prev) => {
-                                                                        const updated = [...prev];
-                                                                        updated[rowIndex] = {
-                                                                            ...updated[rowIndex],
-                                                                            purchase_bill_reference_id: matchedBill ? matchedBill.id : null,
-                                                                            reference_no: matchedBill ? matchedBill.reference_no : "",
-                                                                            due_date: matchedBill?.due_date ?? updated[rowIndex].due_date,
-                                                                        };
-                                                                        // amount is now computed by the waterfall, not copied from pending_amount directly
-                                                                        return applyWaterfallAllocation(updated, outsideAmount);
-                                                                    });
+                                                                    // CHANGED (Package 14): this row gets the bill; if money is left, ONE next row
+                                                                    // opens with the next bill selected (or On Account when no bill is left).
+                                                                    // Previous (Package 12): autoAllocateBills({ rows: updated, ..., fromIndex: rowIndex })
+                                                                    setBillReferenceData((prev) =>
+                                                                        selectBillStep({ rows: prev, rowIndex, bill: matchedBill || null, amount: outsideAmount, bills: billReferenceOptions, idKey: "purchase_bill_reference_id", drCr: "Dr" })
+                                                                    );
                                                                 }} >
                                                                 <option value="">-- Select --</option>
                                                                 {billReferenceOptions.map((b) => (

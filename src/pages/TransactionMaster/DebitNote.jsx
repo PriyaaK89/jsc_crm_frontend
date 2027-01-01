@@ -22,6 +22,9 @@ import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
 import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Package G)
 import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
+// NEW (1 Jan 2027, Package 12): Extra Ledgers, same rows and rules as Credit Note
+import { ExtraLedgersSection, ExtraLedgerSummaryLines, emptyExtraLedger, extraLedgerNet, extraLedgersToSend, extraLedgersFrom } from "../../components/common/ExtraLedgersSection";
+import { extraLedgerError, extraLedgerToast } from "../../utils/extraLedgerRules";
 
 // ─── empty item row ───────────────────────────────────────────────────────────
 const emptyItem = () => ({
@@ -123,6 +126,13 @@ const GenerateDebitNote = () => {
 
     // form state
     const [formData, setFormData] = useState(initialForm);
+    // NEW (Package 12): Extra Ledger rows; the ref holds the latest rows for recalcTotals (called from many places)
+    const [extraLedgers, setExtraLedgers] = useState([emptyExtraLedger()]);
+    const extraLedgersRef = useRef(extraLedgers);
+    const setExtraRows = (rows) => {
+        extraLedgersRef.current = rows;
+        setExtraLedgers(rows);
+    };
     const [saving, setSaving] = useState(false);
     const [supplierInfo, setSupplierInfo] = useState({
         current_balance: "", balance_type: "Dr",
@@ -176,7 +186,8 @@ const GenerateDebitNote = () => {
     };
 
     // ── totals recalculation ──────────────────────────────────────────────────
-    const recalcTotals = useCallback((items, freight) => {
+    // CHANGED (Package 12): + the Extra Ledger rows (+ adds, − deducts; only rows with a ledger count)
+    const recalcTotals = useCallback((items, freight, extraArr = extraLedgersRef.current) => {
         let subtotal = 0, igst_total = 0, cgst_total = 0, sgst_total = 0;
         items.forEach((item) => {
             subtotal += Number(item.amount || 0);
@@ -185,7 +196,7 @@ const GenerateDebitNote = () => {
             sgst_total += Number(item.sgst_amount || 0);
         });
         const tax_total = igst_total + cgst_total + sgst_total;
-        const total_amount = subtotal + tax_total;
+        const total_amount = subtotal + tax_total + extraLedgerNet(extraArr); // CHANGED (Package 12): + extra ledgers
         return {
             subtotal: Number(subtotal.toFixed(2)),
             igst_total: Number(igst_total.toFixed(2)),
@@ -215,6 +226,7 @@ const GenerateDebitNote = () => {
                 voucher_no: prev.voucher_no,
                 voucher_type_id: prev.voucher_type_id,
             }));
+            setExtraRows(extraLedgersFrom(saved.extraLedgers)); // NEW (Package 12)
             clearFileInputs();
             setPurchasesBySupplier([]);
             if (f.supplier_ledger_id) {
@@ -243,7 +255,7 @@ const GenerateDebitNote = () => {
         const supplier = supplierList.find((s) => String(s.id) === String(formData.supplier_ledger_id));
         const lines = formData.items.filter((i) => i.stock_item_id).length;
         const saved = await draft.saveDraft({
-            formState: { formData: rest },
+            formState: { formData: rest, extraLedgers }, // CHANGED (Package 12): + extraLedgers
             files: { bill_t_image: formData.bill_t_image, dispatch_doc_image: formData.dispatch_doc_image },
             summary: {
                 party_ledger_id: formData.supplier_ledger_id || null,
@@ -498,6 +510,9 @@ const GenerateDebitNote = () => {
         if (!validItems.length) {
             toast({ description: "Add at least one valid item with return qty!", status: "error", duration: 1500 }); return;
         }
+        // NEW (Package 12): an extra-ledger amount needs a ledger
+        const extraErr = extraLedgerError(extraLedgers);
+        if (extraErr) { toast(extraLedgerToast(extraErr)); return; }
 
         setSaving(true);
         try {
@@ -530,6 +545,7 @@ const GenerateDebitNote = () => {
             formPayload.append( "sgst_total", formData.sgst_total );
             formPayload.append( "tax_total", formData.tax_total );
             formPayload.append( "total_amount", formData.total_amount );
+            formPayload.append("extra_ledgers", JSON.stringify(extraLedgersToSend(extraLedgers))); // NEW (Package 12)
             formPayload.append( "narration", formData.narration );
             if (formData.bill_t_image) { formPayload.append( "bill_t_image", formData.bill_t_image ); }
             if (formData.dispatch_doc_image) { formPayload.append( "dispatch_doc_image", formData.dispatch_doc_image ); }
@@ -577,6 +593,7 @@ const GenerateDebitNote = () => {
                 });
                 draft.handlePosted(); // NEW (transaction drafts)
                 setFormData({ ...initialForm });
+                setExtraRows([emptyExtraLedger()]); // NEW (Package 12)
                 setSupplierInfo({
                     current_balance: "", balance_type: "Dr",
                     security_amount: "0.0", credit_limit: "Not Specified",
@@ -602,6 +619,7 @@ const GenerateDebitNote = () => {
 
     const handleReset = () => {
         setFormData({ ...initialForm });
+        setExtraRows([emptyExtraLedger()]); // NEW (Package 12)
         setSupplierInfo({
             current_balance: "", balance_type: "Dr",
             security_amount: "0.0", credit_limit: "Not Specified",
@@ -1165,6 +1183,18 @@ const GenerateDebitNote = () => {
                     </Flex>
                 </Box>
 
+                {/* ── NEW (Package 12): Extra Ledgers (same as Credit Note) ── */}
+                <Box mt={4}>
+                    <ExtraLedgersSection
+                        rows={extraLedgers}
+                        ledgers={supplierList}
+                        onChange={(rows) => {
+                            setExtraRows(rows);
+                            setFormData((prev) => ({ ...prev, ...recalcTotals(prev.items, prev.transport_freight, rows) }));
+                        }}
+                    />
+                </Box>
+
                 {/* ── Section 6: Narration + Tax Summary ── */}
                 <Box {...sectionStyle} mt={4} padding={3}>
                     <Grid templateColumns="1fr 320px" gap={5}>
@@ -1217,6 +1247,8 @@ const GenerateDebitNote = () => {
                                         </Flex>
                                     </React.Fragment>
                                 ))}
+                                {/* NEW (Package 12): extra ledger lines between Subtotal and Total */}
+                                <ExtraLedgerSummaryLines rows={extraLedgers} ledgers={supplierList} />
                                 <Flex justify="space-between" align="center" px={3} py={2} bg="#5d6e6e">
                                     <Text fontSize="13px" color="white" fontWeight="700">Total Amount</Text>
                                     <Text fontSize="14px" color="white" fontWeight="800">

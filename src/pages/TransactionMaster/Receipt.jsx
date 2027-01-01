@@ -15,6 +15,9 @@ import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
 import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
+// NEW (1 Jan 2027, Package 12): bill-wise amount allocated automatically (first bill, next bills, then On Account)
+// CHANGED (Package 14): step-by-step bill-wise flow. Previous: import { autoAllocateBills, allocatedTotal } ...
+import { allocatedTotal, openFirstRows, selectBillStep, openNextRow, reallocateRows } from "../../utils/billWiseAutoAllocate";
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -271,6 +274,16 @@ const Receipt = () => {
         }
     };
 
+    // NEW (Package 12): amount changed after the bills were allocated -> open Bill-wise details again
+    // (it allocates the new amount at once). Only for bill-by-bill ledgers with a transaction type.
+    const handleAmountBlur = (index) => {
+        const entry = formData.entries[index];
+        if (!entry || entry.maintain_bill_by_bill !== 1 || !entry.transaction_type || !entry.ledger_id) return;
+        if (!(entry.bill_references || []).length) return;
+        if (Math.abs(allocatedTotal(entry.bill_references) - Number(entry.amount || 0)) <= 0.01) return;
+        openBillModal(index, entry.ledger_id);
+    };
+
     // ── entry row add / remove ───────────────────────────────────────────────────
 
     const addEntryRow = () => {
@@ -319,13 +332,22 @@ const Receipt = () => {
                     });
                     // setBillReferenceData(autoFillRemainingBills(rehydrated, entryAmount, serverBills));
                     // setBillReferenceData(autoCascadeBills(rehydrated, rehydrated.length - 1, entryAmount, serverBills));
-                    setBillReferenceData(addNextRowIfNeeded(rehydrated, rehydrated.length - 1, entryAmount, serverBills));
+                    // CHANGED (Package 12): the whole amount is allocated again (bills, then On Account). Previous:
+                    // setBillReferenceData(addNextRowIfNeeded(rehydrated, rehydrated.length - 1, entryAmount, serverBills));
+                    // CHANGED (Package 14): saved rows re-allocated; if money is left, ONE next row opens. Previous:
+                    // setBillReferenceData(entryAmount > 0
+                    //     ? autoAllocateBills({ rows: rehydrated, amount: entryAmount, bills: serverBills, idKey: "sales_bill_reference_id", drCr: "Cr" })
+                    //     : rehydrated);
+                    setBillReferenceData(openFirstRows({ savedRows: rehydrated, amount: entryAmount, bills: serverBills, idKey: "sales_bill_reference_id", drCr: "Cr" }));
                 } else if (serverBills.length > 0) {
-                    // Bills exist — default row is AGST REF, empty selection.
-                    // Picking a bill triggers the cascade above.
-                    setBillReferenceData([
-                        { reference_type: "AGST REF", reference_no: "", sales_bill_reference_id: null, reference_amount: 0, due_date: "", dr_cr: "Cr" },
-                    ]);
+                    // CHANGED (Package 12): with an amount, the first bill is selected and allocated, then the next
+                    // bills, then On Account for what is left. Without an amount: one empty Agst Ref row (as before).
+                    // setBillReferenceData([
+                    //     { reference_type: "AGST REF", reference_no: "", sales_bill_reference_id: null, reference_amount: 0, due_date: "", dr_cr: "Cr" },
+                    // ]);
+                    // CHANGED (Package 14): one empty Agst Ref row — the user picks the first bill himself. Previous:
+                    // setBillReferenceData(autoAllocateBills({ rows: [], amount: entryAmount, bills: serverBills, idKey: "sales_bill_reference_id", drCr: "Cr" }));
+                    setBillReferenceData(openFirstRows({ savedRows: [], amount: entryAmount, bills: serverBills, idKey: "sales_bill_reference_id", drCr: "Cr" }));
                 } else {
                     // No bill-wise references — fall back to ON ACCOUNT,
                     // pre-filled with the ledger's current balance.
@@ -500,16 +522,18 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
         });
     }
 
-    setBillReferenceData((prev) => {
-        const updated = [...prev];
-        updated[rowIndex] = {
-            ...updated[rowIndex],
-            reference_no: matchedBill?.reference_no ?? "",
-            sales_bill_reference_id: matchedBill ? matchedBill.id : null,
-            due_date: matchedBill?.due_date ? String(matchedBill.due_date).slice(0, 10) : updated[rowIndex].due_date,
-        };
-        return addNextRowIfNeeded(updated, rowIndex, outsideAmount);
-    });
+    // CHANGED (Package 14): this row gets the bill; if money is left, ONE next row opens with the next
+    // bill selected (or On Account when no bill is left). Previous (Package 12):
+    // setBillReferenceData((prev) => {
+    //     const updated = [...prev];
+    //     updated[rowIndex] = { ...updated[rowIndex], reference_no: matchedBill?.reference_no ?? "",
+    //         sales_bill_reference_id: matchedBill ? matchedBill.id : null,
+    //         due_date: matchedBill?.due_date ? String(matchedBill.due_date).slice(0, 10) : updated[rowIndex].due_date };
+    //     return autoAllocateBills({ rows: updated, amount: outsideAmount, bills: pendingBills, idKey: "sales_bill_reference_id", drCr: "Cr", fromIndex: rowIndex });
+    // });
+    setBillReferenceData((prev) =>
+        selectBillStep({ rows: prev, rowIndex, bill: matchedBill || null, amount: outsideAmount, bills: pendingBills, idKey: "sales_bill_reference_id", drCr: "Cr" })
+    );
 };
 
     // const handleBillReferenceChange = (rowIndex, field, value) => {
@@ -543,14 +567,28 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
         setBillReferenceData((prev) => {
             let updated = [...prev];
             updated[rowIndex] = { ...updated[rowIndex], [field]: value };
+            // NEW (Package 12): a typed amount / type makes an automatic On Account row the user's own
+            if (field === "reference_amount" || field === "reference_type") updated[rowIndex]._auto = false;
             if (field === "reference_type" || field === "reference_amount") {
-                updated = applyWaterfallAllocation(updated, outsideAmount);
+                // CHANGED (Package 14): same allocation, and an automatic On Account row takes the rest.
+                // Previous: updated = applyWaterfallAllocation(updated, outsideAmount);
+                updated = reallocateRows({ rows: updated, amount: outsideAmount, bills: pendingBills, idKey: "sales_bill_reference_id" });
             }
             return updated;
         });
     };
     const addBillRow = () => {
         const outsideAmount = formData.entries[selectedEntryIndex]?.amount || 0;
+        // NEW (Package 14): money left -> + opens the next row with the next bill selected (or On Account)
+        const remainingNow = Number(outsideAmount || 0) - allocatedTotal(billReferenceData);
+        const blankRowOpen = billReferenceData.some((r) => r.reference_type === "AGST REF" && !r.sales_bill_reference_id);
+        if (remainingNow > 0.005 && !blankRowOpen) {
+            setBillReferenceData((prev) =>
+                openNextRow({ rows: prev, amount: outsideAmount, bills: pendingBills, idKey: "sales_bill_reference_id", drCr: "Cr" })
+            );
+            return;
+        }
+        // nothing left to allocate: an empty Agst Ref row, as before
         setBillReferenceData((prev) =>
             applyWaterfallAllocation(
                 [...prev, { reference_type: "AGST REF", reference_no: "", sales_bill_reference_id: null, reference_amount: 0, due_date: "", dr_cr: "Cr" }],
@@ -577,7 +615,9 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
     const removeBillRow = (rowIndex) => {
         const outsideAmount = formData.entries[selectedEntryIndex]?.amount || 0;
         setBillReferenceData((prev) =>
-            applyWaterfallAllocation(prev.filter((_, i) => i !== rowIndex), outsideAmount)
+            // CHANGED (Package 14): same allocation; an automatic On Account row takes the rest.
+            // Previous: applyWaterfallAllocation(prev.filter((_, i) => i !== rowIndex), outsideAmount)
+            reallocateRows({ rows: prev.filter((_, i) => i !== rowIndex), amount: outsideAmount, bills: pendingBills, idKey: "sales_bill_reference_id" })
         );
     };
     // const saveBillAllocation = () => {
@@ -810,10 +850,14 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
         (row) => row.reference_type === "AGST REF" && !row.sales_bill_reference_id
     );
     const isAmountMismatched = Math.abs(billDiff) > 0.01;
+    // CHANGED (Package 14): clearer messages. Previous: "Please select a bill for all Agst Ref rows." /
+    // "Allocated amount doesn't match entry amount."
     const billModalError = hasBlankAgstRef
         ? "Please select a bill for all Agst Ref rows."
         : isAmountMismatched
-            ? "Allocated amount doesn't match entry amount."
+            ? (billDiff > 0
+                ? `₹${billDiff.toFixed(2)} is still to allocate — press + to open the next bill / On Account.`
+                : `Allocated amount is ₹${Math.abs(billDiff).toFixed(2)} more than the entry amount.`)
             : null;
     const isSaveDisabled = billModalError !== null || billReferenceData.length === 0;
 
@@ -965,6 +1009,7 @@ const handleAgstRefSelect = (rowIndex, selectedBillId) => {
                                             min={0}
                                             value={entry.amount}
                                             onChange={(e) => handleEntryChange(index, "amount", e.target.value)}
+                                            onBlur={() => handleAmountBlur(index)} // NEW (Package 12)
                                             w="90px"
                                         />
                                     </Td>

@@ -169,7 +169,8 @@ const purchase = async (data) => {
       due_date: day(bill.due_date),
       items,
     },
-    extraLedgers: [],
+    // CHANGED (1 Jan 2027, Package 12): the purchase's Extra Ledger rows (were not stored before). Previous: extraLedgers: [],
+    extraLedgers: (data.extra_ledgers || []).map((l) => ({ ledger_id: s(l.ledger_id), amount: r2(l.amount), comments: s(l.comments), operation: l.operation || "PLUS" })),
   };
 };
 
@@ -332,6 +333,8 @@ const debitNote = async (data) => {
         };
       }),
     },
+    // NEW (1 Jan 2027, Package 12): the debit note's Extra Ledger rows
+    extraLedgers: (data.extra_ledgers || []).map((l) => ({ ledger_id: s(l.ledger_id), amount: r2(l.amount), comments: s(l.comments), operation: l.operation || "PLUS" })),
   };
 };
 

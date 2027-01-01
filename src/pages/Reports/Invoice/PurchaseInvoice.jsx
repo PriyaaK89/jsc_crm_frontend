@@ -123,10 +123,17 @@ const taxTotal = items.reduce(
 //   purchase.transport_freight || 0
 // );
 
+// NEW (1 Jan 2027, Package 12): Extra Ledger rows (+ added / - Less)
+const extraLedgers = invoice.extraLedgers || [];
+const extraLedgersTotal = invoice.extraLedgersNet ??
+  extraLedgers.reduce((sum, el) => sum + parseFloat(el.signed_amount ?? el.amount ?? 0), 0);
+
+// CHANGED (Package 12): + extra ledgers. Previous: const grossTotal = itemsTotal + taxTotal
 const grossTotal =
   itemsTotal +
-  taxTotal 
-  
+  taxTotal +
+  extraLedgersTotal
+
 
 const finalTotal = Math.round(grossTotal);
 
@@ -413,6 +420,16 @@ const roundOff = finalTotal - grossTotal;
     <Text>{freight.toFixed(2)}</Text>
   </Flex>
 )} */}
+
+{/* NEW (Package 12): Extra Ledger lines */}
+{extraLedgers.map((el, index) => (
+  <Flex justify="space-between" key={el.id || index}>
+    <Text>{el.ledger_name || "Extra"} :</Text>
+    <Text color={el.operation === "MINUS" ? "red.600" : "green.600"}>
+      {el.operation === "MINUS" ? "-" : "+"}{parseFloat(el.amount || 0).toFixed(2)}
+    </Text>
+  </Flex>
+))}
 
 <Flex justify="space-between">
   <Text>Round Off :</Text>

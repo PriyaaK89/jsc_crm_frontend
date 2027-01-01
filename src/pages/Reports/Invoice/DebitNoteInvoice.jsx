@@ -99,6 +99,10 @@ const DebitNoteInvoice = ({ isOpen, onClose, debitNoteId }) => {
     const dn = invoice.debitNote;
     const items = invoice.items;
     const billReferences = invoice.billReferences || [];
+    // NEW (1 Jan 2027, Package 12): Extra Ledger rows (+ added / - Less)
+    const extraLedgers = invoice.extraLedgers || [];
+    const extraLedgersTotal = invoice.extraLedgersNet ??
+      extraLedgers.reduce((sum, el) => sum + parseFloat(el.signed_amount ?? el.amount ?? 0), 0);
 
     // ── Totals ──────────────────────────────────────────────────────────────
     const totalQty = items.reduce(
@@ -115,7 +119,7 @@ const DebitNoteInvoice = ({ isOpen, onClose, debitNoteId }) => {
         parseFloat(item.sgst_amount || 0),
       0
     );
-    const grossTotal = totalAmount + totalTaxAmount;
+    const grossTotal = totalAmount + totalTaxAmount + extraLedgersTotal; // CHANGED (Package 12): + extra ledgers
     const finalTotal = Math.round(grossTotal);
     const roundOff = finalTotal - grossTotal;
 
@@ -387,6 +391,15 @@ const DebitNoteInvoice = ({ isOpen, onClose, debitNoteId }) => {
                 </Text>
               </Flex>
             )}
+            {/* NEW (Package 12): Extra Ledger lines */}
+            {extraLedgers.map((el, index) => (
+              <Flex justify="space-between" key={el.id || index}>
+                <Text fontSize="12px" fontWeight="600">{el.ledger_name || "Extra"} :</Text>
+                <Text fontSize="12px" fontWeight="600" color={el.operation === "MINUS" ? "red.600" : "green.600"}>
+                  {el.operation === "MINUS" ? "-" : "+"}{parseFloat(el.amount || 0).toFixed(2)}
+                </Text>
+              </Flex>
+            ))}
             {Math.abs(roundOff) > 0 && (
               <Flex justify="space-between">
                 <Text fontSize="12px" fontWeight="600">Round Off :</Text>

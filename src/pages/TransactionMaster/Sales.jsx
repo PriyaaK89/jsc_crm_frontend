@@ -7,8 +7,7 @@ import {
 import { AsyncButton } from "../../components/common/AsyncButton"; // NEW (Package F): spinner + no double click
 import { AddIcon } from "@chakra-ui/icons";
 import useUsersapi from "../../Apis/GetUsersapi";
-import {
-    fetchStockItemDropdown, fetchGodownList, fetchNextVoucherNo, fetchBatches, fetchStockItemDetailsByID, fetchLedgerDetailsByID,
+import { fetchStockItemDropdown, fetchGodownList, fetchNextVoucherNo, fetchBatches, fetchStockItemDetailsByID, fetchLedgerDetailsByID,
     fetchAvailableStock, newRequestKey, ledgerStatusMeta, // NEW (stock-ledger)
 } from "../../Apis/commanApi";
 import API from "../../services/api";
@@ -191,10 +190,7 @@ const SalesTransaction = () => {
     const [deliveryPlace, setDeliveryPlace] = useState("");
     const [taxMode, setTaxMode] = useState("CGST_SGST");
 
-    // const [extraLedgers, setExtraLedgers] = useState([emptyExtraLedger()]);
-    const [extraLedgers, setExtraLedgers] = useState(
-        Array.from({ length: 5 }, () => emptyExtraLedger())
-    );
+    const [extraLedgers, setExtraLedgers] = useState([emptyExtraLedger()]);
     const [dispatchDocImage, setDispatchDocImage] = useState(null);
     const [billTImage, setBillTImage] = useState(null);
     const [fileResetKey, setFileResetKey] = useState(0);
@@ -297,18 +293,7 @@ const SalesTransaction = () => {
             setTransporterGst(s.transporterGst || "");
             setDeliveryPlace(s.deliveryPlace || "");
             setTaxMode(s.taxMode || "CGST_SGST");
-            // setExtraLedgers(Array.isArray(s.extraLedgers) && s.extraLedgers.length ? s.extraLedgers : [emptyExtraLedger()]);
-            setExtraLedgers(
-                Array.isArray(s.extraLedgers) && s.extraLedgers.length
-                    ? [
-                        ...s.extraLedgers,
-                        ...Array.from(
-                            { length: Math.max(0, 5 - s.extraLedgers.length) },
-                            () => emptyExtraLedger()
-                        ),
-                    ]
-                    : Array.from({ length: 5 }, () => emptyExtraLedger())
-            );
+            setExtraLedgers(Array.isArray(s.extraLedgers) && s.extraLedgers.length ? s.extraLedgers : [emptyExtraLedger()]);
             setItems(Array.isArray(s.items) && s.items.length ? s.items : [emptyItem()]);
             if (s.totals) setTotals(s.totals);
             setIsSuperCashSale(!!s.isSuperCashSale);
@@ -961,7 +946,7 @@ const SalesTransaction = () => {
                     duration: 3000,
                 });
             }
-        } catch (err) {
+        }  catch (err) {
             const data = err?.response?.data;
 
             if (draft.handlePostError(err)) return; // NEW (transaction drafts)
@@ -1025,8 +1010,7 @@ const SalesTransaction = () => {
         setIsSuperCashSale(false);
 
         setItems([emptyItem()]);
-        // setExtraLedgers([emptyExtraLedger()]);
-        setExtraLedgers(Array.from({ length: 5 }, () => emptyExtraLedger()));
+        setExtraLedgers([emptyExtraLedger()]);
 
         setDispatchDocImage(null);
         setBillTImage(null);

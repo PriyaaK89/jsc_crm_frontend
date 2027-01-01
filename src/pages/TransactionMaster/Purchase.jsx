@@ -60,15 +60,11 @@ const emptyItem = () => ({
 });
 
 // ─── Empty extra ledger row ───────────────────────────────────────────────────
-const emptyLedger = () => ({ ledger_id: "", amount: "", comments: "" });
-
-const DEFAULT_LEDGER_ROWS = 5;
-
-// keeps the given rows and adds blank ones until there are at least 5
-const withDefaultRows = (rows = []) => [
-    ...rows,
-    ...Array.from({ length: Math.max(0, DEFAULT_LEDGER_ROWS - rows.length) }, emptyLedger),
-];
+// CHANGED (1 Jan 2027, Package 12): + operation (PLUS adds to the bill, MINUS = Less). Previous:
+// const emptyLedger = () => ({ ledger_id: "", amount: "", comments: "" });
+const emptyLedger = () => ({ ledger_id: "", amount: "", comments: "", operation: "PLUS" });
+// NEW (Package 12): a row's signed amount (rows saved before Package 12 have no operation = PLUS)
+const signedExtra = (row) => (row.operation === "MINUS" ? -1 : 1) * Number(row.amount || 0);
 
 // ─── Initial form state ───────────────────────────────────────────────────────
 const initialForm = {
@@ -256,10 +252,9 @@ const Purchase = () => {
     });
 
     // Extra ledger rows – dynamic, starts with 5, user can add more
-    // const [extraLedgers, setExtraLedgers] = useState(
-    //     Array.from({ length: 1 }, emptyLedger)
-    // );
-    const [extraLedgers, setExtraLedgers] = useState(() => withDefaultRows());
+    const [extraLedgers, setExtraLedgers] = useState(
+        Array.from({ length: 1 }, emptyLedger)
+    );
 
     const [saving, setSaving] = useState(false);
 
@@ -282,8 +277,9 @@ const Purchase = () => {
                 voucher_no: prev.voucher_no,
                 voucher_type_id: prev.voucher_type_id,
             }));
-            // setExtraLedgers(Array.isArray(saved.extraLedgers) && saved.extraLedgers.length ? saved.extraLedgers : Array.from({ length: 1 }, emptyLedger));
-            setExtraLedgers(withDefaultRows(Array.isArray(saved.extraLedgers) ? saved.extraLedgers : []));
+            setExtraLedgers(Array.isArray(saved.extraLedgers) && saved.extraLedgers.length
+                ? saved.extraLedgers
+                : Array.from({ length: 1 }, emptyLedger));
             clearFileInputs();
             if (f.supplier_ledger_id) {
                 const details = await fetchLedgerDetailsByID(f.supplier_ledger_id);
@@ -381,8 +377,9 @@ const Purchase = () => {
         });
 
         // CHANGED (1 Jan 2027): only rows with a ledger count (a row without one is never saved)
+        // CHANGED (Package 12): Less rows deduct (was always added)
         const ledgerTotal = countedRows(ledgers).reduce(
-            (sum, row) => sum + Number(row.amount || 0), 0
+            (sum, row) => sum + signedExtra(row), 0
         );
 
         // const tax_total = igst_total; //  Only IGST in totals
@@ -647,6 +644,7 @@ const Purchase = () => {
             updated[i] = { ...updated[i], [field]: value };
             // NEW (1 Jan 2027): no ledger -> no amount
             if (field === "ledger_id" && !value) updated[i].amount = "";
+            if (field === "ledger_id" && !value) updated[i].operation = "PLUS"; // NEW (Package 12): back to "+"
             // Recalculate totals when ledger amounts change
             setFormData((fd) => {
                 const totals = recalcTotals(fd.items, fd.transport_freight, updated);
@@ -765,8 +763,7 @@ const Purchase = () => {
                 })
                 draft.handlePosted(); // NEW (transaction drafts)
                 setFormData({ ...initialForm });
-                // setExtraLedgers(Array.from({ length: 1 }, emptyLedger));
-                setExtraLedgers(withDefaultRows());
+                setExtraLedgers(Array.from({ length: 1 }, emptyLedger));
                 loadVoucherNo();
                 if (billTImageRef.current) {
                     billTImageRef.current.value = "";
@@ -1371,9 +1368,10 @@ const Purchase = () => {
                     <Table size="sm" variant="simple" className="material_mfg">
                         <Thead bg="gray.50">
                             <Tr>
-                                <Th {...thStyle} w="40%">Ledger</Th>
-                                <Th {...thStyle} w="20%">Amount (₹)</Th>
-                                <Th {...thStyle} w="35%">Comments</Th>
+                                <Th {...thStyle} w="38%">Ledger</Th>
+                                <Th {...thStyle} w="18%">Amount (₹)</Th>
+                                <Th {...thStyle} w="7%">+ / -</Th>{/* NEW (Package 12): Add / Less, as in Sales */}
+                                <Th {...thStyle} w="32%">Comments</Th>
                                 <Th {...thStyle} w="5%"></Th>
                             </Tr>
                         </Thead>
@@ -1409,6 +1407,18 @@ const Purchase = () => {
                                             isInvalid={missingLedger(row)}
                                             placeholder={row.ledger_id ? "0.00" : LEDGER_FIRST}
                                         />
+                                    </Td>
+                                    {/* NEW (Package 12): Add / Less toggle — same as Sales (red "−" = click to deduct) */}
+                                    <Td {...tdStyle} textAlign="center">
+                                        <Button
+                                            size="sm"
+                                            colorScheme={row.operation === "MINUS" ? "green" : "red"}
+                                            isDisabled={!row.ledger_id}
+                                            title={row.ledger_id ? (row.operation === "MINUS" ? "Deducted from the bill — click to add instead" : "Added to the bill — click to deduct (Less)") : LEDGER_FIRST}
+                                            onClick={() => handleExtraLedger(i, "operation", row.operation === "MINUS" ? "PLUS" : "MINUS")}
+                                        >
+                                            {row.operation === "MINUS" ? "+" : "−"}
+                                        </Button>
                                     </Td>
                                     <Td {...tdStyle}>
                                         <Input
@@ -1490,7 +1500,8 @@ const Purchase = () => {
                                     },
                                     { label: "Subtotal", value: formData.subtotal, color: "var(--chakra-colors-dktx-h333333)", dividerBefore: true },
                                     //   { label: "Transport Freight", value: Number(formData.transport_freight || 0), color: "var(--chakra-colors-dktx-h333333)" },
-                                    { label: "Extra Charges", value: countedRows(extraLedgers).reduce((s, r) => s + Number(r.amount || 0), 0), color: "var(--chakra-colors-dktx-h333333)" }, // CHANGED (1 Jan 2027): rows with a ledger
+                                    // CHANGED (Package 12): Less rows deduct. Previous (1 Jan 2027): Extra Charges = sum of the rows with a ledger
+                                    { label: "Extra Ledgers (+/−)", value: countedRows(extraLedgers).reduce((s, r) => s + signedExtra(r), 0), color: "var(--chakra-colors-dktx-h333333)" },
                                 ].map(({ label, value, color, dividerBefore }, i) => (
                                     <React.Fragment key={label}>
                                         {dividerBefore && <Divider borderColor="dkbd.he0e8e2" />}
@@ -1498,7 +1509,8 @@ const Purchase = () => {
                                             borderBottom="1px solid var(--chakra-colors-dkbd-hf0f4f0)" >
                                             <Text fontSize="12px" color={color} fontWeight="500">{label}</Text>
                                             <Text fontSize="12px" color={color} fontWeight="600">
-                                                ₹{value > 0 ? value.toFixed(2) : "0.00"}
+                                                {/* CHANGED (Package 12): a net Less shows as -₹ (was shown as 0.00). Previous: ₹{value > 0 ? value.toFixed(2) : "0.00"} */}
+                                                {value < 0 ? `-₹${Math.abs(value).toFixed(2)}` : `₹${value > 0 ? value.toFixed(2) : "0.00"}`}
                                             </Text>
                                         </Flex>
                                     </React.Fragment>
@@ -1525,8 +1537,7 @@ const Purchase = () => {
                         px={6}
                         onClick={() => {
                             setFormData({ ...initialForm });
-                            setExtraLedgers(withDefaultRows());
-                            // setExtraLedgers(Array.from({ length: 5 }, emptyLedger));
+                            setExtraLedgers(Array.from({ length: 5 }, emptyLedger));
                             loadVoucherNo(); }} >
                         RESET
                     </Button>

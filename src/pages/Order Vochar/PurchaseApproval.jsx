@@ -261,7 +261,10 @@ const PurchaseApproval = () => {
       if (parsedExtraLedgers.length > 0) {
         setExtraLedgers(parsedExtraLedgers.map(l => ({
           ledger_id: l.ledger_id || "",
-          amount: l.amount || "",
+          // CHANGED (1 Jan 2027, Package 12): a saved Less (MINUS) row comes back as a negative amount, so it
+          // stays a Less when saved again (before it came back positive = PLUS). Previous: amount: l.amount || "",
+          amount: l.amount === undefined || l.amount === null || l.amount === "" ? ""
+            : (String(l.operation || "").toUpperCase() === "MINUS" ? -Math.abs(Number(l.amount)) : Number(l.amount)),
           comments: l.comments || "",
         })));
       }

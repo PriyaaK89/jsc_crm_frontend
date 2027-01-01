@@ -394,6 +394,14 @@ export const API_ENDPOINTS = {
   AREA_TERRITORY_EMPLOYEES: "/area-territory-employees",
   AREA_TERRITORY_SAVE_SELECTION: "/area-territories/save-selection", // Assign Area: Territory name
   EMPLOYEE_AREA_TERRITORIES: (id) => `/employee-territories/${id}`,
+  // NEW (1 Jan 2027, Package 11): Territory hierarchy — Named Territory → Area → Region → Zone
+  TERRITORY_HIERARCHY: "/territory-hierarchy",
+  TERRITORY_HIERARCHY_MINE: "/territory-hierarchy/mine",
+  TERRITORY_HIERARCHY_GROUPS: "/territory-hierarchy/groups",
+  TERRITORY_HIERARCHY_GROUP: (id) => `/territory-hierarchy/groups/${id}`,
+  TERRITORY_HIERARCHY_HEAD: (id) => `/territory-hierarchy/groups/${id}/head`,
+  TERRITORY_HIERARCHY_UNASSIGN_HEAD: (id) => `/territory-hierarchy/groups/${id}/unassign-head`,
+  TERRITORY_HIERARCHY_ARCHIVE: (id) => `/territory-hierarchy/groups/${id}/archive`,
 
 
 

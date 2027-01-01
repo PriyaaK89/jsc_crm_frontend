@@ -16,16 +16,6 @@ import { countedRows, hasAmount, missingLedger, LEDGER_FIRST, ROW_NEEDS_LEDGER }
 
 export const emptyExtraLedger = () => ({ ledger_id: "", amount: "", comments: "", operation: "PLUS" });
 
-// the section always shows at least this many rows
-export const DEFAULT_EXTRA_LEDGER_ROWS = 4;
-
-// keeps the given rows and adds blank ones until there are DEFAULT_EXTRA_LEDGER_ROWS
-const withDefaultRows = (rows) => {
-  const list = rows || [];
-  const missing = Math.max(0, DEFAULT_EXTRA_LEDGER_ROWS - list.length);
-  return [...list, ...Array.from({ length: missing }, emptyExtraLedger)];
-};
-
 // + PLUS rows − MINUS rows (rows with a ledger only), 2 decimals
 export const extraLedgerNet = (rows) =>
   Number(
@@ -41,7 +31,6 @@ export const extraLedgersToSend = (rows) =>
     .map((r) => ({ ledger_id: r.ledger_id, amount: Number(r.amount), operation: r.operation === "MINUS" ? "MINUS" : "PLUS", comments: r.comments || "" }));
 
 // rows loaded back (draft / approval payload / edit): always at least one (empty) row
-// (the section itself pads them to DEFAULT_EXTRA_LEDGER_ROWS when editable)
 export const extraLedgersFrom = (list) =>
   Array.isArray(list) && list.length
     ? list.map((l) => ({
@@ -53,8 +42,7 @@ export const extraLedgersFrom = (list) =>
     : [emptyExtraLedger()];
 
 export const ExtraLedgersSection = ({ rows, ledgers, onChange, isReadOnly = false, headerBg = "#4f9190", sx }) => {
-  // read-only views show only the saved rows; editable forms show at least 5
-  const list = isReadOnly ? (rows && rows.length ? rows : [emptyExtraLedger()]) : withDefaultRows(rows);
+  const list = rows && rows.length ? rows : [emptyExtraLedger()];
   const set = (index, patch) => onChange(list.map((r, i) => (i === index ? { ...r, ...patch } : r)));
   return (
     <Box
@@ -137,7 +125,7 @@ export const ExtraLedgersSection = ({ rows, ledgers, onChange, isReadOnly = fals
                   >
                     +
                   </Button>
-                  {!isReadOnly && (list.length > DEFAULT_EXTRA_LEDGER_ROWS || row.ledger_id || row.comments || hasAmount(row)) && (
+                  {list.length > 1 && !isReadOnly && (
                     <Button size="sm" colorScheme="red" variant="ghost" onClick={() => onChange(list.filter((_, i) => i !== index))}>
                       ×
                     </Button>

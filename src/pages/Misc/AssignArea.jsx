@@ -51,6 +51,7 @@ import { usePermissions } from "../../context/PermissionContext";
 import { AREA_UPDATE } from "../../services/areaAssignmentPermissions";
 // NEW (Package T): named territories on this page (separate from Business Plan territories)
 import { NamedTerritoriesCard } from "./AssignAreaTerritories";
+import { TerritoryHierarchyCard } from "./AssignAreaHierarchy"; // NEW (1 Jan 2027, Package 11): Area / Region / Zone
 
 /* =====================================================
    CONSTANTS & HELPERS
@@ -1888,6 +1889,20 @@ const AssignArea = () => {
             if (employeeId) handleEmployeeChange({ target: { value: employeeId } });
           }}
         />
+      </SectionCard>
+
+      {/* NEW (1 Jan 2027, Package 11): Named Territory → Area → Region → Zone */}
+      <SectionCard mt={6}>
+        <HStack spacing={2} mb={1}>
+          <Icon as={FiMapPin} color={PRIMARY} boxSize={5} />
+          <Heading size="sm" color="var(--chakra-colors-tx-gray-800)">
+            Territory hierarchy
+          </Heading>
+        </HStack>
+        <Text fontSize="sm" color="gray.500" mb={4}>
+          Merge Named Territories into Areas, Areas into Regions and Regions into Zones, and give each one a head.
+        </Text>
+        <TerritoryHierarchyCard canEdit={canEdit} refreshKey={territoriesKey} />
       </SectionCard>
     </Box>
   );

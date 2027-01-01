@@ -294,6 +294,8 @@ const creditNote = async (data) => {
     ewayNumber: s(h.eway_number), transporterGst: s(h.transporter_gst), deliveryPlace: s(h.delivery_place),
     selectedInvoice: os, invoiceSearchQuery: invoiceNo,
     items, showItemsTable: items.length > 0,
+    // NEW (1 Jan 2027, Package 10): the credit note's Extra Ledger rows
+    extraLedgers: (data.extra_ledgers || []).map((l) => ({ ledger_id: s(l.ledger_id), amount: r2(l.amount), comments: s(l.comments), operation: l.operation || "PLUS" })),
     totals: totalsOf(h),
     billRefRows: (data.bill_references || []).map((b) => ({
       // CHANGED (31 Dec 2026): + row type (Agst Ref / New Ref / Advance / On Account)

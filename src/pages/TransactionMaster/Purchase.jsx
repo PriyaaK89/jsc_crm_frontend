@@ -62,6 +62,14 @@ const emptyItem = () => ({
 // ─── Empty extra ledger row ───────────────────────────────────────────────────
 const emptyLedger = () => ({ ledger_id: "", amount: "", comments: "" });
 
+const DEFAULT_LEDGER_ROWS = 5;
+
+// keeps the given rows and adds blank ones until there are at least 5
+const withDefaultRows = (rows = []) => [
+    ...rows,
+    ...Array.from({ length: Math.max(0, DEFAULT_LEDGER_ROWS - rows.length) }, emptyLedger),
+];
+
 // ─── Initial form state ───────────────────────────────────────────────────────
 const initialForm = {
     voucher_type_id: "",
@@ -248,9 +256,10 @@ const Purchase = () => {
     });
 
     // Extra ledger rows – dynamic, starts with 5, user can add more
-    const [extraLedgers, setExtraLedgers] = useState(
-        Array.from({ length: 1 }, emptyLedger)
-    );
+    // const [extraLedgers, setExtraLedgers] = useState(
+    //     Array.from({ length: 1 }, emptyLedger)
+    // );
+    const [extraLedgers, setExtraLedgers] = useState(() => withDefaultRows());
 
     const [saving, setSaving] = useState(false);
 
@@ -273,9 +282,8 @@ const Purchase = () => {
                 voucher_no: prev.voucher_no,
                 voucher_type_id: prev.voucher_type_id,
             }));
-            setExtraLedgers(Array.isArray(saved.extraLedgers) && saved.extraLedgers.length
-                ? saved.extraLedgers
-                : Array.from({ length: 1 }, emptyLedger));
+            // setExtraLedgers(Array.isArray(saved.extraLedgers) && saved.extraLedgers.length ? saved.extraLedgers : Array.from({ length: 1 }, emptyLedger));
+            setExtraLedgers(withDefaultRows(Array.isArray(saved.extraLedgers) ? saved.extraLedgers : []));
             clearFileInputs();
             if (f.supplier_ledger_id) {
                 const details = await fetchLedgerDetailsByID(f.supplier_ledger_id);
@@ -757,7 +765,8 @@ const Purchase = () => {
                 })
                 draft.handlePosted(); // NEW (transaction drafts)
                 setFormData({ ...initialForm });
-                setExtraLedgers(Array.from({ length: 1 }, emptyLedger));
+                // setExtraLedgers(Array.from({ length: 1 }, emptyLedger));
+                setExtraLedgers(withDefaultRows());
                 loadVoucherNo();
                 if (billTImageRef.current) {
                     billTImageRef.current.value = "";
@@ -1516,7 +1525,8 @@ const Purchase = () => {
                         px={6}
                         onClick={() => {
                             setFormData({ ...initialForm });
-                            setExtraLedgers(Array.from({ length: 5 }, emptyLedger));
+                            setExtraLedgers(withDefaultRows());
+                            // setExtraLedgers(Array.from({ length: 5 }, emptyLedger));
                             loadVoucherNo(); }} >
                         RESET
                     </Button>

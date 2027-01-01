@@ -8,7 +8,10 @@ import { useParams, useNavigate } from "react-router-dom";
 import API from "../../services/api";
 import { API_ENDPOINTS } from "../../services/endpoints";
 import useUsersapi from "../../Apis/GetUsersapi";
-import { fetchGodownList, fetchBatches, fetchAvailableStock, fetchLedgerDetailsByID,} from "../../Apis/commanApi";
+import { fetchGodownList, fetchBatches, fetchAvailableStock, fetchLedgerDetailsByID, fetchLedgerDropdown,} from "../../Apis/commanApi"; // CHANGED (Package 10): + fetchLedgerDropdown
+// NEW (1 Jan 2027, Package 10): Extra Ledgers, same rows and rules as Sales
+import { ExtraLedgersSection, ExtraLedgerSummaryLines, emptyExtraLedger, extraLedgerNet, extraLedgersToSend, extraLedgersFrom } from "../../components/common/ExtraLedgersSection";
+import { extraLedgerError, extraLedgerToast } from "../../utils/extraLedgerRules";
 import WhatsappMessageModal from "../../components/models/whatsappnotification/WhatsappMessageModal";
 import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
 
@@ -77,6 +80,8 @@ const CreditNoteApproval = () => {
   const [salesReturnLedgerOptions, setSalesReturnLedgerOptions] = useState([]);
   const [voucherInfo, setVoucherInfo] = useState({ voucher_no: "", voucher_type_id: null });
   const [items, setItems] = useState([]);
+  const [extraLedgers, setExtraLedgers] = useState([emptyExtraLedger()]); // NEW (Package 10)
+  const [allLedgers, setAllLedgers] = useState([]); // NEW (Package 10): every ledger, for the Extra Ledger rows
   const [godownModal, setGodownModal] = useState(emptyGodownModal);
 
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
@@ -180,6 +185,7 @@ const [approvedCreditNoteId, setApprovedCreditNoteId] = useState(null);
         loadGodownList(),
         loadSalesReturnLedgerDropdown(),
         loadVoucherNo(),
+        fetchLedgerDropdown().then((l) => setAllLedgers(l || [])), // NEW (Package 10)
       ]);
     } finally {
       setLoading(false);
@@ -283,6 +289,8 @@ const [approvedCreditNoteId, setApprovedCreditNoteId] = useState(null);
       const hydratedItems = await hydrateItemAvailability(mappedItems);
       setItems(hydratedItems);
 
+      setExtraLedgers(extraLedgersFrom(safeParseJSON(payload.extra_ledgers, []))); // NEW (Package 10)
+
       const parsedBillRefs = safeParseJSON(payload.bill_references, []);
       setBillRefRows(
         parsedBillRefs.map((r) => ({
@@ -356,14 +364,16 @@ const [approvedCreditNoteId, setApprovedCreditNoteId] = useState(null);
       sgstPercents.add(Number(item.sgst_percent) || 0);
     });
     const singlePercent = (set) => (set.size === 1 ? [...set][0] : null);
+    const extraNet = extraLedgerNet(extraLedgers); // NEW (Package 10): + adds, − deducts
     return {
       igst: round2(igst), cgst: round2(cgst), sgst: round2(sgst),
-      totalAmount: round2(totalAmount),
+      totalAmount: round2(totalAmount + extraNet), // CHANGED (Package 10): + extra ledgers
+      extraNet,
       igstPercent: singlePercent(igstPercents),
       cgstPercent: singlePercent(cgstPercents),
       sgstPercent: singlePercent(sgstPercents),
     };
-  }, [items]);
+  }, [items, extraLedgers]); // CHANGED (Package 10): + extraLedgers
   const hasIGST = useMemo(
     () => items.some((item) => Number(item.igst_percent || 0) > 0),
     [items],
@@ -588,6 +598,7 @@ const [approvedCreditNoteId, setApprovedCreditNoteId] = useState(null);
       dispatch_doc_image: formData.dispatchDocImagePath || null,
       tax_mode: hasIGST ? "IGST" : "CGST_SGST",
       items: JSON.stringify(items),
+      extra_ledgers: extraLedgersToSend(extraLedgers), // NEW (Package 10)
       bill_references: JSON.stringify(
         validBillRefs.map((r) => ({
           sales_bill_reference_id: r.sales_bill_reference_id,
@@ -617,6 +628,12 @@ const [approvedCreditNoteId, setApprovedCreditNoteId] = useState(null);
 const handleApprove = async () => {
   if (items.length === 0) {
     toast({ title: "At least one item is required", status: "warning", duration: 3000, isClosable: true });
+    return;
+  }
+  // NEW (Package 10): an extra-ledger amount needs a ledger
+  const extraErr = extraLedgerError(extraLedgers);
+  if (extraErr) {
+    toast(extraLedgerToast(extraErr));
     return;
   }
 
@@ -716,6 +733,12 @@ const handleApprove = async () => {
   const handleResubmit = async () => {
     if (items.length === 0) {
       toast({ title: "At least one item is required", status: "warning", duration: 3000, isClosable: true });
+      return;
+    }
+    // NEW (Package 10): an extra-ledger amount needs a ledger
+    const extraErr = extraLedgerError(extraLedgers);
+    if (extraErr) {
+      toast(extraLedgerToast(extraErr));
       return;
     }
     setSubmitting(true);
@@ -1276,6 +1299,9 @@ const handleSendWhatsappConfirm = async () => {
         </Flex>
       </Box>
 
+      {/* ── NEW (Package 10): Extra Ledgers (same as Sales) ── */}
+      <ExtraLedgersSection rows={extraLedgers} ledgers={allLedgers} onChange={setExtraLedgers} />
+
       {/* ── Section 7: Bill References (Against Invoice) ── */}
       {availableBillRefs.length > 0 && (
         <Box {...sectionStyle}>
@@ -1409,6 +1435,8 @@ const handleSendWhatsappConfirm = async () => {
                   </Flex>
                 </React.Fragment>
               ))}
+              {/* NEW (Package 10): extra ledger lines between Subtotal and Total */}
+              <ExtraLedgerSummaryLines rows={extraLedgers} ledgers={allLedgers} />
               <Flex justify="space-between" align="center" px={3} py={2} bg="#5d6e6e">
                 <Text fontSize="13px" color="white" fontWeight="700">Total Amount</Text>
                 <Text fontSize="14px" color="white" fontWeight="800">₹{totals.totalAmount.toFixed(2)}</Text>

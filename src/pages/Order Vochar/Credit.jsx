@@ -16,6 +16,9 @@ import {
 } from "../../Apis/commanApi";
 import useUsersapi from "../../Apis/GetUsersapi";
 import SearchableSelect from "../../components/common/SearchableSelect"; // NEW (31 Dec 2026, Package 9): type-to-search party / stock item lists
+// NEW (1 Jan 2027, Package 10): Extra Ledgers, same rows and rules as Sales
+import { ExtraLedgersSection, emptyExtraLedger, extraLedgerNet, extraLedgersToSend } from "../../components/common/ExtraLedgersSection";
+import { extraLedgerError, extraLedgerToast } from "../../utils/extraLedgerRules";
 
 const round2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
 
@@ -64,6 +67,8 @@ const [employeeUnder, setEmployeeUnder] = useState("");
   const [selectedInvoice, setSelectedInvoice] = useState(null);
 
   const [items, setItems] = useState([makeEmptyItem()]);
+  const [extraLedgers, setExtraLedgers] = useState([emptyExtraLedger()]); // NEW (Package 10)
+  const [allLedgers, setAllLedgers] = useState([]); // NEW (Package 10): every ledger, for the Extra Ledger rows
 
   const [formData, setFormData] = useState({
     date: new Date().toISOString().split("T")[0],
@@ -91,6 +96,7 @@ const [employeeUnder, setEmployeeUnder] = useState("");
           loadLedgerDropdown(),
           loadStockItems(),
           fetchNextOrderNumber(),
+          fetchLedgerDropdown().then((l) => setAllLedgers(l || [])), // NEW (Package 10)
         ]);
       } finally {
         setLoading(false);
@@ -326,11 +332,13 @@ const [employeeUnder, setEmployeeUnder] = useState("");
       taxTotal += Number(item.tax_amount || 0);
       totalAmount += Number(item.total_amount || 0);
     });
+    const extraNet = extraLedgerNet(extraLedgers); // NEW (Package 10): + adds, − deducts
     return {
       subtotal: round2(subtotal), igst: round2(igst), cgst: round2(cgst),
-      sgst: round2(sgst), taxTotal: round2(taxTotal), totalAmount: round2(totalAmount),
+      sgst: round2(sgst), taxTotal: round2(taxTotal), totalAmount: round2(totalAmount + extraNet),
+      extraNet,
     };
-  }, [items]);
+  }, [items, extraLedgers]); // CHANGED (Package 10): + extraLedgers
 
   // ── Images ──
   const handleBillTImage = (e) => {
@@ -371,6 +379,13 @@ const [employeeUnder, setEmployeeUnder] = useState("");
       return;
     }
 
+    // NEW (Package 10): an extra-ledger amount needs a ledger
+    const extraErr = extraLedgerError(extraLedgers);
+    if (extraErr) {
+      toast(extraLedgerToast(extraErr));
+      return;
+    }
+
     const hasIGST = filledItems.some((i) => Number(i.igst_percent || 0) > 0);
 
     const normalizedItems = filledItems.map((item) => {
@@ -402,6 +417,7 @@ const [employeeUnder, setEmployeeUnder] = useState("");
     formDataObj.append("total_amount", totals.totalAmount);
     formDataObj.append("items", JSON.stringify(normalizedItems));
     formDataObj.append("bill_references", JSON.stringify([]));
+    formDataObj.append("extra_ledgers", JSON.stringify(extraLedgersToSend(extraLedgers))); // NEW (Package 10)
     formDataObj.append("employee_under_id", employeeUnder || "");
 
     if (formData.billTImageFile) {
@@ -785,15 +801,19 @@ const [employeeUnder, setEmployeeUnder] = useState("");
         </Box>
       )}
 
+      {/* NEW (Package 10): Extra Ledgers (same as Sales) */}
+      {mode && <ExtraLedgersSection rows={extraLedgers} ledgers={allLedgers} onChange={setExtraLedgers} />}
+
       {/* Totals */}
       {mode && (
         <Box bg="dkbg.hf0f4f0" p={3} border="1px solid var(--chakra-colors-dkbd-hd0d7de)" my={4} borderRadius="8px">
-          <Grid templateColumns="repeat(5, 1fr)" gap={3}>
+          <Grid templateColumns={`repeat(${totals.extraNet !== 0 ? 6 : 5}, 1fr)`} gap={3}>
             {[
               { label: "Subtotal", value: totals.subtotal },
               { label: "IGST Total", value: totals.igst },
               { label: "CGST Total", value: totals.cgst },
               { label: "SGST Total", value: totals.sgst },
+              ...(totals.extraNet !== 0 ? [{ label: "Extra Ledgers (+/−)", value: totals.extraNet }] : []), // NEW (Package 10)
               { label: "Total Amount", value: totals.totalAmount },
             ].map(({ label, value }) => (
               <Box key={label}>

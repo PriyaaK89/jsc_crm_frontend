@@ -25,6 +25,9 @@ import useTransactionDraft from "../../hook/useTransactionDraft";
 import DraftActions from "../../components/Drafts/DraftActions";
 import DraftBanner from "../../components/Drafts/DraftBanner";
 import { useStockGroupFilter } from "../../utils/stockGroupFilter"; // NEW (Package G)
+// NEW (1 Jan 2027, Package 10): Extra Ledgers, same rows and rules as Sales
+import { ExtraLedgersSection, ExtraLedgerSummaryLines, emptyExtraLedger, extraLedgerNet, extraLedgersToSend, extraLedgersFrom } from "../../components/common/ExtraLedgersSection";
+import { extraLedgerError, extraLedgerToast } from "../../utils/extraLedgerRules";
 
 // ─── Styles (matching Sales component) ───────────────────────────────────────
 const sectionStyle = {
@@ -242,6 +245,14 @@ const GenerateCreditNote = ({ salesLedger }) => {
     total_amount: 0,
   });
 
+  // ── Extra Ledgers — NEW (Package 10). The ref holds the latest rows for recalcTotals (called from many places).
+  const [extraLedgers, setExtraLedgers] = useState([emptyExtraLedger()]);
+  const extraLedgersRef = useRef(extraLedgers);
+  const setExtraRows = (rows) => {
+    extraLedgersRef.current = rows;
+    setExtraLedgers(rows);
+  };
+
   // ── Bill References
   const [billReferences, setBillReferences] = useState([]);
   const [billRefRows, setBillRefRows] = useState([emptyBillRef()]);
@@ -284,6 +295,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
       setShowInvoiceDropdown(false);
       setItems(Array.isArray(s.items) ? s.items : []);
       setShowItemsTable(!!s.showItemsTable);
+      setExtraRows(extraLedgersFrom(s.extraLedgers)); // NEW (Package 10): before the totals (recalcTotals reads them)
       if (s.totals) setTotals(s.totals);
       else recalcTotals(Array.isArray(s.items) ? s.items : []);
       setBillReferences(Array.isArray(s.billReferences) ? s.billReferences : []);
@@ -341,6 +353,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
         billTNo, vehicleNo, transportFreight, ewayNumber, transporterGst, deliveryPlace,
         selectedInvoice, invoiceSearchQuery, items, showItemsTable, totals, billReferences,
         billRefRows, customerInfo,
+        extraLedgers, // NEW (Package 10)
       },
       files: { bill_t_image: billTImage, dispatch_doc_image: dispatchDocImage },
       summary: {
@@ -408,7 +421,8 @@ const GenerateCreditNote = ({ salesLedger }) => {
   };
 
   // ─── Recalculate totals ───────────────────────────────────────────────────
-  const recalcTotals = useCallback((itemsArr) => {
+  // CHANGED (Package 10): + the Extra Ledger rows (+ adds, − deducts; only rows with a ledger count)
+  const recalcTotals = useCallback((itemsArr, extraArr = extraLedgersRef.current) => {
     let subtotal = 0,
       igst_total = 0,
       cgst_total = 0,
@@ -420,7 +434,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
       sgst_total += Number(item.sgst_amount || 0);
     });
     const tax_total = igst_total + cgst_total + sgst_total;
-    const total_amount = subtotal + tax_total;
+    const total_amount = subtotal + tax_total + extraLedgerNet(extraArr); // CHANGED (Package 10): + extra ledgers
     setTotals({
       subtotal: Number(subtotal.toFixed(2)),
       igst_total: Number(igst_total.toFixed(2)),
@@ -772,6 +786,13 @@ const GenerateCreditNote = ({ salesLedger }) => {
       return;
     }
 
+    // NEW (Package 10): an extra-ledger amount needs a ledger
+    const extraErr = extraLedgerError(extraLedgers);
+    if (extraErr) {
+      toast(extraLedgerToast(extraErr));
+      return;
+    }
+
     // CHANGED (31 Dec 2026): + New Ref / Advance / On Account rows (no bill)
     const finalBillRefs = allocateBillRefRows(billRefRows, totals.total_amount, billReferences);
     if (finalBillRefs.some((r) => (r.reference_type || "AGST REF") === "AGST REF" && !r.sales_bill_reference_id && Number(r.amount) > 0)) {
@@ -888,6 +909,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
       formData.append("sgst_total", totals.sgst_total || 0);
       formData.append("tax_total", totals.tax_total || 0);
       formData.append("total_amount", totals.total_amount || 0);
+      formData.append("extra_ledgers", JSON.stringify(extraLedgersToSend(extraLedgers))); // NEW (Package 10)
 
       // ==========================
       // OTHER DETAILS
@@ -1020,6 +1042,7 @@ const GenerateCreditNote = ({ salesLedger }) => {
     setItems([]);
     setShowItemsTable(false);
     setBillRefRows([emptyBillRef()]);
+    setExtraRows([emptyExtraLedger()]); // NEW (Package 10)
     setTotals({
       subtotal: 0,
       igst_total: 0,
@@ -1669,6 +1692,18 @@ const GenerateCreditNote = ({ salesLedger }) => {
           </Box>
         )}
 
+        {/* ── NEW (Package 10): Extra Ledgers (same as Sales) ── */}
+        {showItemsTable && (
+          <ExtraLedgersSection
+            rows={extraLedgers}
+            ledgers={customerList}
+            onChange={(rows) => {
+              setExtraRows(rows);
+              recalcTotals(items, rows);
+            }}
+          />
+        )}
+
         {/* ── Section 6: Bill References ── */}
         {showItemsTable && (Number(totals.total_amount) > 0 || billReferences.length > 0) && ( /* CHANGED (31 Dec 2026): also without pending bills (On Account) */
           <Box {...sectionStyle}>
@@ -1880,6 +1915,8 @@ const GenerateCreditNote = ({ salesLedger }) => {
                     </Flex>
                   </React.Fragment>
                 ))}
+                {/* NEW (Package 10): extra ledger lines between Subtotal and Total */}
+                <ExtraLedgerSummaryLines rows={extraLedgers} ledgers={customerList} />
                 <Flex
                   justify="space-between"
                   align="center"
